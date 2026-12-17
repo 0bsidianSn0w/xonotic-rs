@@ -1,0 +1,49 @@
+diff --git a/gl_backend.c b/gl_backend.c
+index ec19b987..4235789b 100644
+--- a/gl_backend.c
++++ b/gl_backend.c
+@@ -413,9 +413,23 @@ void GL_FrameLatency_Reset(void)
+ #endif
+ }
+ 
++#include <stdlib.h>
++static void (*lQC)(GLuint,GLenum);static void (*lGQ)(GLuint,GLenum,GLuint64*);static void (*lGI)(GLenum,long long*);
++#define LN 64
++static GLuint lq[LN];static double lt[LN],lo[LN];static int lhead,ltail;static double loff;double lat_input;static float *ls;static int lsn,lcal;
++void *GL_GetProcAddress(const char*);
++static int lcmp(const void*a,const void*b){float x=*(const float*)a,y=*(const float*)b;return (x>y)-(x<y);}
++void Lat_Print(void){if(lsn<500)return;qsort(ls,lsn,4,lcmp);{double m=0;int i;for(i=0;i<lsn*99/100;i++)m+=ls[i];printf("LATENCY n=%d min=%.2f mean99=%.2fms p50=%.2f p95=%.2f p99=%.2f\n",lsn,ls[0],m/(lsn*99/100),ls[lsn/2],ls[lsn*95/100],ls[lsn*99/100]);fflush(stdout);}}
++static void lcalib(void){long long g;double a=Sys_DirtyTime(),b;lGI(0x8E28,&g);b=Sys_DirtyTime();loff=(a+b)*0.5-g*1e-9;}
++static void Lat_End(void){
++ if(!lQC){lQC=(void(*)(GLuint,GLenum))GL_GetProcAddress("glQueryCounter");lGQ=(void(*)(GLuint,GLenum,GLuint64*))GL_GetProcAddress("glGetQueryObjectui64v");lGI=(void(*)(GLenum,long long*))GL_GetProcAddress("glGetInteger64v");qglGenQueries(LN,lq);lcalib();ls=(float*)malloc(4<<20);}
++ if(++lcal%16==0){lcalib();lcalib();}
++ while(ltail!=lhead){GLuint av=0;GLuint64 v;qglGetQueryObjectuiv(lq[ltail%LN],0x8867,&av);if(!av&&lhead-ltail<LN-1)break;lGQ(lq[ltail%LN],0x8866,&v);if(cls.timedemo&&lsn<1000000)ls[lsn++]=(float)((v*1e-9+lo[ltail%LN]-lt[ltail%LN])*1000);ltail++;}
++ lt[lhead%LN]=lat_input;lo[lhead%LN]=loff;lQC(lq[lhead%LN],0x8E28);lhead++;}
+ /// Called right after a frame was presented.
+ void GL_FrameLatency_EndFrame(void)
+ {
++	Lat_End();
+ #ifndef USE_GLES2
+ 	if (gl_maxframelatency.integer <= 0 || cls.state == ca_dedicated)
+ 	{
+diff --git a/vid_sdl.c b/vid_sdl.c
+index 7174256d..dc74947d 100644
+--- a/vid_sdl.c
++++ b/vid_sdl.c
+@@ -1052,6 +1052,7 @@ void Sys_SDL_HandleEvents(void)
+ 	// let the GPU catch up first so that we get the newest input possible
+ 	if (context)
+ 		GL_FrameLatency_Wait();
++	{extern double lat_input;lat_input=Sys_DirtyTime();}
+ 
+ 	VID_EnableJoystick(true);
+ 
+@@ -1870,7 +1871,7 @@ void VID_Shutdown (void)
+ 	VID_SetMouse(false, false);
+ 
+ 	if (context)
+-		GL_FrameLatency_Reset();
++		{extern void Lat_Print(void);Lat_Print();GL_FrameLatency_Reset();}
+ 	SDL_GL_DeleteContext(context);
+ 	context = NULL;
+ 	SDL_DestroyWindow(window);

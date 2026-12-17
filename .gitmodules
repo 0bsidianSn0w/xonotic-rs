@@ -1,0 +1,3 @@
+[submodule "engine"]
+	path = engine
+	url = ssh://forgejo@git.homelab.internal:2222/artificialIntel/xonotic-defrag.git
