@@ -7,6 +7,7 @@
 //! by differential tests against the original C (tests/) and by the engine gates (tools/).
 
 pub mod bih;
+pub mod bihtrace;
 pub mod collision;
 /// C types and functions of the engine (tools/bindgen.sh)
 pub mod sys;

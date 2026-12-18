@@ -19,7 +19,7 @@ mod difftest {
     pub fn build() {
         let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
-        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h"] {
+        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c"] {
             println!("cargo:rerun-if-changed={}", engine.join(f).display());
         }
         cc::Build::new()
@@ -42,6 +42,14 @@ mod difftest {
         );
         c += &function(&src, "void Collision_TraceLineBrushFloat(").replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(");
         c += &function(&src, "void Collision_TraceLineTriangleFloat(").replace("Collision_TraceLineTriangleFloat(", "C_Collision_TraceLineTriangleFloat(");
+        // the BIH line walk, calling the C traces above
+        let mb = std::fs::read_to_string(engine.join("model_brush.c")).unwrap();
+        c += "cvar_t collision_bih_fullrecursion = {0};\ncvar_t mod_q3bsp_curves_collisions = {.integer = 1};\n\
+              void Mod_CollisionBIH_TracePoint(model_t *m, const frameblend_t *f, const skeleton_t *s, trace_t *t, const vec3_t p, int a, int b, int c) { abort(); }\n";
+        c += &function(&mb, "static void Mod_CollisionBIH_TraceLineShared(")
+            .replace("static void Mod_CollisionBIH_TraceLineShared(", "void C_Mod_CollisionBIH_TraceLineShared(")
+            .replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(")
+            .replace("Collision_TraceLineTriangleFloat(", "C_Collision_TraceLineTriangleFloat(");
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
@@ -50,7 +58,7 @@ mod difftest {
         for f in String::from_utf8_lossy(&sdl.stdout).split_whitespace() {
             b.flag(f);
         }
-        b.define("XRS_QC", None).define("CONFIG_MENU", None).define("_FILE_OFFSET_BITS", "64").define("__KERNEL_STRICT_NAMES", None);
+        b.define("XRS_QC", None).define("CONFIG_MENU", None).define("CONFIG_VIDEO_CAPTURE", None).define("_FILE_OFFSET_BITS", "64").define("__KERNEL_STRICT_NAMES", None);
         b.compile("xrs_c_collision");
         // collision_impactnudge is read through the cvar by the C and passed in by value to the Rust
     }
