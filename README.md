@@ -24,6 +24,11 @@ fork the Rust parts are linked into. `PLAN.md` has the plan, the port order and 
   through the world and entities.
 - Dynamic meshes (text, HUD): vertex welding and triangles.
 
+## Speed
+
+In live play xonotic-rs runs about 28% faster than the stock client; see [BENCHMARKING.md](BENCHMARKING.md) for
+the numbers, the method and how to run the benchmarks yourself.
+
 ## Downloads
 
 Every push to `main` that builds is published as the
