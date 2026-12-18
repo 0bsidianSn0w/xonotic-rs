@@ -150,3 +150,8 @@ Port order (game logic first: it is the hardest to keep exact and it has the bes
 6. the QuakeC VM shell around qcjit (builtins, strings, entity storage), then sound and the renderer.
 The bar for every port: identical output, and no measurable slowdown (it should be faster when it can be:
 safe Rust without the C's aliasing and with simpler data structures, where that keeps the output identical).
+- 2026-12-18, batch 1 (BIH line walk, point trace, brush/brush, brush/triangle, BIH box walk): HASH OK, physics
+  OK, client state and pixels identical (xdwc2026-5). Speed, 8 alternating rounds CPU-only: ds1 1482, builtin
+  table 1505, + BIH and line traces 1496, + all five 1491 fps: no change beyond noise (the 4-round run said -6%,
+  noise). Batch 2 so far: box brushes, entity box/point clips, trace extension, brush translate/transform.
+- Gates now after every 5 changes, pixels on one demo (user's call).

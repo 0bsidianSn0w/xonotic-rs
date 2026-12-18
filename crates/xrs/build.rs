@@ -90,6 +90,21 @@ mod difftest {
         c += &function(&ml, "void Matrix4x4_TransformPositivePlane(");
         c += &function(&src, "static void Collision_TranslateBrush(").replace("static void Collision_TranslateBrush(", "void C_Collision_TranslateBrush(");
         c += &function(&src, "static void Collision_TransformBrush(").replace("static void Collision_TransformBrush(", "void C_Collision_TransformBrush(");
+        // the front-ends, calling the C helpers above
+        c += "vec3_t vec3_origin = {0, 0, 0};\n";
+        let front = |name: &str| {
+            function(&src, &format!("void {name}("))
+                .replace(&format!("void {name}("), &format!("void C_{name}("))
+                .replace("Collision_ClipExtendPrepare(", "C_Collision_ClipExtendPrepare(")
+                .replace("Collision_ClipExtendFinish(", "C_Collision_ClipExtendFinish(")
+                .replace("Collision_ClipTrace_Box(", "C_Collision_ClipTrace_Box(")
+                .replace("Collision_ClipTrace_Point(", "C_Collision_ClipTrace_Point(")
+                .replace("Collision_TranslateBrush(", "C_Collision_TranslateBrush(")
+                .replace("Collision_TransformBrush(", "C_Collision_TransformBrush(")
+        };
+        for f in ["Collision_ClipToGenericEntity", "Collision_ClipToWorld", "Collision_ClipLineToGenericEntity", "Collision_ClipLineToWorld", "Collision_ClipPointToGenericEntity", "Collision_ClipPointToWorld", "Collision_CombineTraces"] {
+            c += &front(f);
+        }
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
