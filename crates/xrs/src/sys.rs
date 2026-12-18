@@ -4,6 +4,9 @@
 #![allow(non_upper_case_globals, non_camel_case_types, non_snake_case, dead_code, clippy::all)]
 
 pub type qbool = bool;
+pub type prvm_vec_t = f32;
+pub type prvm_int_t = i32;
+pub type prvm_uint_t = u32;
 pub type vec_t = f32;
 pub type vec3_t = [vec_t; 3usize];
 pub type vec4_t = [vec_t; 4usize];
@@ -23,6 +26,7 @@ const _: () = {
     ["Offset of field: llist_s::prev"][::core::mem::offset_of!(llist_s, prev) - 0usize];
     ["Offset of field: llist_s::next"][::core::mem::offset_of!(llist_s, next) - 8usize];
 };
+pub type llist_t = llist_s;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct mempool_s {
@@ -66,6 +70,55 @@ const _: () = {
 pub type mempool_t = mempool_s;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
+pub struct memexpandablearray_array_s {
+    pub data: *mut ::core::ffi::c_uchar,
+    pub allocflags: *mut ::core::ffi::c_uchar,
+    pub numflaggedrecords: usize,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of memexpandablearray_array_s"]
+        [::core::mem::size_of::<memexpandablearray_array_s>() - 24usize];
+    ["Alignment of memexpandablearray_array_s"]
+        [::core::mem::align_of::<memexpandablearray_array_s>() - 8usize];
+    ["Offset of field: memexpandablearray_array_s::data"]
+        [::core::mem::offset_of!(memexpandablearray_array_s, data) - 0usize];
+    ["Offset of field: memexpandablearray_array_s::allocflags"]
+        [::core::mem::offset_of!(memexpandablearray_array_s, allocflags) - 8usize];
+    ["Offset of field: memexpandablearray_array_s::numflaggedrecords"]
+        [::core::mem::offset_of!(memexpandablearray_array_s, numflaggedrecords) - 16usize];
+};
+pub type memexpandablearray_array_t = memexpandablearray_array_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct memexpandablearray_s {
+    pub mempool: *mut mempool_t,
+    pub recordsize: usize,
+    pub numrecordsperarray: usize,
+    pub numarrays: usize,
+    pub maxarrays: usize,
+    pub arrays: *mut memexpandablearray_array_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of memexpandablearray_s"][::core::mem::size_of::<memexpandablearray_s>() - 48usize];
+    ["Alignment of memexpandablearray_s"][::core::mem::align_of::<memexpandablearray_s>() - 8usize];
+    ["Offset of field: memexpandablearray_s::mempool"]
+        [::core::mem::offset_of!(memexpandablearray_s, mempool) - 0usize];
+    ["Offset of field: memexpandablearray_s::recordsize"]
+        [::core::mem::offset_of!(memexpandablearray_s, recordsize) - 8usize];
+    ["Offset of field: memexpandablearray_s::numrecordsperarray"]
+        [::core::mem::offset_of!(memexpandablearray_s, numrecordsperarray) - 16usize];
+    ["Offset of field: memexpandablearray_s::numarrays"]
+        [::core::mem::offset_of!(memexpandablearray_s, numarrays) - 24usize];
+    ["Offset of field: memexpandablearray_s::maxarrays"]
+        [::core::mem::offset_of!(memexpandablearray_s, maxarrays) - 32usize];
+    ["Offset of field: memexpandablearray_s::arrays"]
+        [::core::mem::offset_of!(memexpandablearray_s, arrays) - 40usize];
+};
+pub type memexpandablearray_t = memexpandablearray_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct cvar_s {
     pub flags: ::core::ffi::c_uint,
     pub name: *const ::core::ffi::c_char,
@@ -107,12 +160,313 @@ const _: () = {
         [::core::mem::offset_of!(cvar_s, globaldefindex_stringno) - 108usize];
     ["Offset of field: cvar_s::next"][::core::mem::offset_of!(cvar_s, next) - 120usize];
 };
+#[repr(u32)]
+#[non_exhaustive]
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
+pub enum gamemode_e {
+    GAME_NORMAL = 0,
+    GAME_HIPNOTIC = 1,
+    GAME_ROGUE = 2,
+    GAME_QUOTH = 3,
+    GAME_NEHAHRA = 4,
+    GAME_NEXUIZ = 5,
+    GAME_XONOTIC = 6,
+    GAME_TRANSFUSION = 7,
+    GAME_GOODVSBAD2 = 8,
+    GAME_TEU = 9,
+    GAME_BATTLEMECH = 10,
+    GAME_ZYMOTIC = 11,
+    GAME_SETHERAL = 12,
+    GAME_TENEBRAE = 13,
+    GAME_NEOTERIC = 14,
+    GAME_OPENQUARTZ = 15,
+    GAME_PRYDON = 16,
+    GAME_DELUXEQUAKE = 17,
+    GAME_THEHUNTED = 18,
+    GAME_DEFEATINDETAIL2 = 19,
+    GAME_DARSANA = 20,
+    GAME_CONTAGIONTHEORY = 21,
+    GAME_EDU2P = 22,
+    GAME_PROPHECY = 23,
+    GAME_BLOODOMNICIDE = 24,
+    GAME_STEELSTORM = 25,
+    GAME_STEELSTORM2 = 26,
+    GAME_SSAMMO = 27,
+    GAME_STEELSTORMREVENANTS = 28,
+    GAME_TOMESOFMEPHISTOPHELES = 29,
+    GAME_STRAPBOMB = 30,
+    GAME_MOONHELM = 31,
+    GAME_VORETOURNAMENT = 32,
+    GAME_DOOMBRINGER = 33,
+    GAME_BATTLEMETAL = 34,
+    GAME_QUAKE15 = 35,
+    GAME_AD = 36,
+    GAME_CTSJ2 = 37,
+    GAME_COUNT = 38,
+}
+pub use self::gamemode_e as gamemode_t;
+unsafe extern "C" {
+    pub static mut gamemode: gamemode_t;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct sizebuf_s {
+    pub allowoverflow: qbool,
+    pub overflowed: qbool,
+    pub data: *mut ::core::ffi::c_uchar,
+    pub maxsize: ::core::ffi::c_int,
+    pub cursize: ::core::ffi::c_int,
+    pub readcount: ::core::ffi::c_int,
+    pub badread: qbool,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of sizebuf_s"][::core::mem::size_of::<sizebuf_s>() - 32usize];
+    ["Alignment of sizebuf_s"][::core::mem::align_of::<sizebuf_s>() - 8usize];
+    ["Offset of field: sizebuf_s::allowoverflow"]
+        [::core::mem::offset_of!(sizebuf_s, allowoverflow) - 0usize];
+    ["Offset of field: sizebuf_s::overflowed"]
+        [::core::mem::offset_of!(sizebuf_s, overflowed) - 1usize];
+    ["Offset of field: sizebuf_s::data"][::core::mem::offset_of!(sizebuf_s, data) - 8usize];
+    ["Offset of field: sizebuf_s::maxsize"][::core::mem::offset_of!(sizebuf_s, maxsize) - 16usize];
+    ["Offset of field: sizebuf_s::cursize"][::core::mem::offset_of!(sizebuf_s, cursize) - 20usize];
+    ["Offset of field: sizebuf_s::readcount"]
+        [::core::mem::offset_of!(sizebuf_s, readcount) - 24usize];
+    ["Offset of field: sizebuf_s::badread"][::core::mem::offset_of!(sizebuf_s, badread) - 28usize];
+};
+pub type sizebuf_t = sizebuf_s;
+#[repr(C)]
+#[derive(Debug)]
+pub struct qfile_s {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct fssearch_s {
+    pub numfilenames: ::core::ffi::c_int,
+    pub filenames: *mut *mut ::core::ffi::c_char,
+    pub filenamesbuffer: *mut ::core::ffi::c_char,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of fssearch_s"][::core::mem::size_of::<fssearch_s>() - 24usize];
+    ["Alignment of fssearch_s"][::core::mem::align_of::<fssearch_s>() - 8usize];
+    ["Offset of field: fssearch_s::numfilenames"]
+        [::core::mem::offset_of!(fssearch_s, numfilenames) - 0usize];
+    ["Offset of field: fssearch_s::filenames"]
+        [::core::mem::offset_of!(fssearch_s, filenames) - 8usize];
+    ["Offset of field: fssearch_s::filenamesbuffer"]
+        [::core::mem::offset_of!(fssearch_s, filenamesbuffer) - 16usize];
+};
+pub type xcommand_t = ::core::option::Option<unsafe extern "C" fn(cmd: *mut cmd_state_s)>;
+#[repr(u32)]
+#[non_exhaustive]
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
+pub enum cmd_source_s {
+    src_client = 0,
+    src_local = 1,
+}
+pub use self::cmd_source_s as cmd_source_t;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct cmd_alias_s {
+    pub next: *mut cmd_alias_s,
+    pub name: [::core::ffi::c_char; 32usize],
+    pub value: *mut ::core::ffi::c_char,
+    pub initstate: qbool,
+    pub initialvalue: *mut ::core::ffi::c_char,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of cmd_alias_s"][::core::mem::size_of::<cmd_alias_s>() - 64usize];
+    ["Alignment of cmd_alias_s"][::core::mem::align_of::<cmd_alias_s>() - 8usize];
+    ["Offset of field: cmd_alias_s::next"][::core::mem::offset_of!(cmd_alias_s, next) - 0usize];
+    ["Offset of field: cmd_alias_s::name"][::core::mem::offset_of!(cmd_alias_s, name) - 8usize];
+    ["Offset of field: cmd_alias_s::value"][::core::mem::offset_of!(cmd_alias_s, value) - 40usize];
+    ["Offset of field: cmd_alias_s::initstate"]
+        [::core::mem::offset_of!(cmd_alias_s, initstate) - 48usize];
+    ["Offset of field: cmd_alias_s::initialvalue"]
+        [::core::mem::offset_of!(cmd_alias_s, initialvalue) - 56usize];
+};
+pub type cmd_alias_t = cmd_alias_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct cmd_function_s {
+    pub flags: ::core::ffi::c_uint,
+    pub next: *mut cmd_function_s,
+    pub name: *const ::core::ffi::c_char,
+    pub description: *const ::core::ffi::c_char,
+    pub function: xcommand_t,
+    pub qcfunc: qbool,
+    pub overridden: *mut cmd_function_s,
+    pub autofunc: qbool,
+    pub initstate: qbool,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of cmd_function_s"][::core::mem::size_of::<cmd_function_s>() - 64usize];
+    ["Alignment of cmd_function_s"][::core::mem::align_of::<cmd_function_s>() - 8usize];
+    ["Offset of field: cmd_function_s::flags"]
+        [::core::mem::offset_of!(cmd_function_s, flags) - 0usize];
+    ["Offset of field: cmd_function_s::next"]
+        [::core::mem::offset_of!(cmd_function_s, next) - 8usize];
+    ["Offset of field: cmd_function_s::name"]
+        [::core::mem::offset_of!(cmd_function_s, name) - 16usize];
+    ["Offset of field: cmd_function_s::description"]
+        [::core::mem::offset_of!(cmd_function_s, description) - 24usize];
+    ["Offset of field: cmd_function_s::function"]
+        [::core::mem::offset_of!(cmd_function_s, function) - 32usize];
+    ["Offset of field: cmd_function_s::qcfunc"]
+        [::core::mem::offset_of!(cmd_function_s, qcfunc) - 40usize];
+    ["Offset of field: cmd_function_s::overridden"]
+        [::core::mem::offset_of!(cmd_function_s, overridden) - 48usize];
+    ["Offset of field: cmd_function_s::autofunc"]
+        [::core::mem::offset_of!(cmd_function_s, autofunc) - 56usize];
+    ["Offset of field: cmd_function_s::initstate"]
+        [::core::mem::offset_of!(cmd_function_s, initstate) - 57usize];
+};
+pub type cmd_function_t = cmd_function_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct cmd_userdefined_s {
+    pub qc_functions: *mut cmd_function_t,
+    pub alias: *mut cmd_alias_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of cmd_userdefined_s"][::core::mem::size_of::<cmd_userdefined_s>() - 16usize];
+    ["Alignment of cmd_userdefined_s"][::core::mem::align_of::<cmd_userdefined_s>() - 8usize];
+    ["Offset of field: cmd_userdefined_s::qc_functions"]
+        [::core::mem::offset_of!(cmd_userdefined_s, qc_functions) - 0usize];
+    ["Offset of field: cmd_userdefined_s::alias"]
+        [::core::mem::offset_of!(cmd_userdefined_s, alias) - 8usize];
+};
+pub type cmd_userdefined_t = cmd_userdefined_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct cmd_buf_s {
+    pub start: llist_t,
+    pub deferred: llist_t,
+    pub free: llist_t,
+    pub wait: qbool,
+    pub maxsize: usize,
+    pub size: usize,
+    pub tokenizebuffer: [::core::ffi::c_char; 16464usize],
+    pub tokenizebufferpos: ::core::ffi::c_int,
+    pub deferred_oldtime: f64,
+    pub lock: *mut ::core::ffi::c_void,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of cmd_buf_s"][::core::mem::size_of::<cmd_buf_s>() - 16560usize];
+    ["Alignment of cmd_buf_s"][::core::mem::align_of::<cmd_buf_s>() - 8usize];
+    ["Offset of field: cmd_buf_s::start"][::core::mem::offset_of!(cmd_buf_s, start) - 0usize];
+    ["Offset of field: cmd_buf_s::deferred"]
+        [::core::mem::offset_of!(cmd_buf_s, deferred) - 16usize];
+    ["Offset of field: cmd_buf_s::free"][::core::mem::offset_of!(cmd_buf_s, free) - 32usize];
+    ["Offset of field: cmd_buf_s::wait"][::core::mem::offset_of!(cmd_buf_s, wait) - 48usize];
+    ["Offset of field: cmd_buf_s::maxsize"][::core::mem::offset_of!(cmd_buf_s, maxsize) - 56usize];
+    ["Offset of field: cmd_buf_s::size"][::core::mem::offset_of!(cmd_buf_s, size) - 64usize];
+    ["Offset of field: cmd_buf_s::tokenizebuffer"]
+        [::core::mem::offset_of!(cmd_buf_s, tokenizebuffer) - 72usize];
+    ["Offset of field: cmd_buf_s::tokenizebufferpos"]
+        [::core::mem::offset_of!(cmd_buf_s, tokenizebufferpos) - 16536usize];
+    ["Offset of field: cmd_buf_s::deferred_oldtime"]
+        [::core::mem::offset_of!(cmd_buf_s, deferred_oldtime) - 16544usize];
+    ["Offset of field: cmd_buf_s::lock"][::core::mem::offset_of!(cmd_buf_s, lock) - 16552usize];
+};
+pub type cmd_buf_t = cmd_buf_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct cmd_state_s {
+    pub mempool: *mut mempool_s,
+    pub argc: ::core::ffi::c_int,
+    pub cmdline: *const ::core::ffi::c_char,
+    pub argv: [*const ::core::ffi::c_char; 80usize],
+    pub null_string: *const ::core::ffi::c_char,
+    pub args: *const ::core::ffi::c_char,
+    pub source: cmd_source_t,
+    pub cbuf: *mut cmd_buf_t,
+    pub userdefined: *mut cmd_userdefined_t,
+    pub engine_functions: *mut cmd_function_t,
+    pub cvars: *mut cvar_state_s,
+    pub cvars_flagsmask: ::core::ffi::c_uint,
+    pub cmd_flagsmask: ::core::ffi::c_uint,
+    pub Handle: ::core::option::Option<
+        unsafe extern "C" fn(
+            arg1: *mut cmd_state_s,
+            arg2: *mut cmd_function_s,
+            arg3: *const ::core::ffi::c_char,
+            arg4: usize,
+            arg5: cmd_source_s,
+        ) -> qbool,
+    >,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of cmd_state_s"][::core::mem::size_of::<cmd_state_s>() - 736usize];
+    ["Alignment of cmd_state_s"][::core::mem::align_of::<cmd_state_s>() - 8usize];
+    ["Offset of field: cmd_state_s::mempool"]
+        [::core::mem::offset_of!(cmd_state_s, mempool) - 0usize];
+    ["Offset of field: cmd_state_s::argc"][::core::mem::offset_of!(cmd_state_s, argc) - 8usize];
+    ["Offset of field: cmd_state_s::cmdline"]
+        [::core::mem::offset_of!(cmd_state_s, cmdline) - 16usize];
+    ["Offset of field: cmd_state_s::argv"][::core::mem::offset_of!(cmd_state_s, argv) - 24usize];
+    ["Offset of field: cmd_state_s::null_string"]
+        [::core::mem::offset_of!(cmd_state_s, null_string) - 664usize];
+    ["Offset of field: cmd_state_s::args"][::core::mem::offset_of!(cmd_state_s, args) - 672usize];
+    ["Offset of field: cmd_state_s::source"]
+        [::core::mem::offset_of!(cmd_state_s, source) - 680usize];
+    ["Offset of field: cmd_state_s::cbuf"][::core::mem::offset_of!(cmd_state_s, cbuf) - 688usize];
+    ["Offset of field: cmd_state_s::userdefined"]
+        [::core::mem::offset_of!(cmd_state_s, userdefined) - 696usize];
+    ["Offset of field: cmd_state_s::engine_functions"]
+        [::core::mem::offset_of!(cmd_state_s, engine_functions) - 704usize];
+    ["Offset of field: cmd_state_s::cvars"][::core::mem::offset_of!(cmd_state_s, cvars) - 712usize];
+    ["Offset of field: cmd_state_s::cvars_flagsmask"]
+        [::core::mem::offset_of!(cmd_state_s, cvars_flagsmask) - 720usize];
+    ["Offset of field: cmd_state_s::cmd_flagsmask"]
+        [::core::mem::offset_of!(cmd_state_s, cmd_flagsmask) - 724usize];
+    ["Offset of field: cmd_state_s::Handle"]
+        [::core::mem::offset_of!(cmd_state_s, Handle) - 728usize];
+};
 pub type cvar_t = cvar_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct cvar_hash_s {
+    pub cvar: *mut cvar_t,
+    pub next: *mut cvar_hash_s,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of cvar_hash_s"][::core::mem::size_of::<cvar_hash_s>() - 16usize];
+    ["Alignment of cvar_hash_s"][::core::mem::align_of::<cvar_hash_s>() - 8usize];
+    ["Offset of field: cvar_hash_s::cvar"][::core::mem::offset_of!(cvar_hash_s, cvar) - 0usize];
+    ["Offset of field: cvar_hash_s::next"][::core::mem::offset_of!(cvar_hash_s, next) - 8usize];
+};
+pub type cvar_hash_t = cvar_hash_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct cvar_state_s {
+    pub vars: *mut cvar_t,
+    pub hashtable: [*mut cvar_hash_t; 65536usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of cvar_state_s"][::core::mem::size_of::<cvar_state_s>() - 524296usize];
+    ["Alignment of cvar_state_s"][::core::mem::align_of::<cvar_state_s>() - 8usize];
+    ["Offset of field: cvar_state_s::vars"][::core::mem::offset_of!(cvar_state_s, vars) - 0usize];
+    ["Offset of field: cvar_state_s::hashtable"]
+        [::core::mem::offset_of!(cvar_state_s, hashtable) - 8usize];
+};
 unsafe extern "C" {
     pub fn Con_Printf(fmt: *const ::core::ffi::c_char, ...);
 }
 unsafe extern "C" {
     pub fn Con_DPrintf(fmt: *const ::core::ffi::c_char, ...);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Print(in_: *const matrix4x4_s);
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -126,6 +480,259 @@ const _: () = {
     ["Offset of field: matrix4x4_s::m"][::core::mem::offset_of!(matrix4x4_s, m) - 0usize];
 };
 pub type matrix4x4_t = matrix4x4_s;
+unsafe extern "C" {
+    pub fn Matrix4x4_Copy(out: *mut matrix4x4_t, in_: *const matrix4x4_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_CopyRotateOnly(out: *mut matrix4x4_t, in_: *const matrix4x4_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_CopyTranslateOnly(out: *mut matrix4x4_t, in_: *const matrix4x4_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Concat(
+        out: *mut matrix4x4_t,
+        in1: *const matrix4x4_t,
+        in2: *const matrix4x4_t,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Transpose(out: *mut matrix4x4_t, in1: *const matrix4x4_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Invert_Full(
+        out: *mut matrix4x4_t,
+        in1: *const matrix4x4_t,
+    ) -> ::core::ffi::c_int;
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Invert_Simple(out: *mut matrix4x4_t, in1: *const matrix4x4_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Interpolate(
+        out: *mut matrix4x4_t,
+        in1: *mut matrix4x4_t,
+        in2: *mut matrix4x4_t,
+        frac: f64,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Clear(out: *mut matrix4x4_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Accumulate(out: *mut matrix4x4_t, in_: *mut matrix4x4_t, weight: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Normalize(out: *mut matrix4x4_t, in1: *mut matrix4x4_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Normalize3(out: *mut matrix4x4_t, in1: *mut matrix4x4_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Reflect(
+        out: *mut matrix4x4_t,
+        normalx: f64,
+        normaly: f64,
+        normalz: f64,
+        dist: f64,
+        axisscale: f64,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_CreateIdentity(out: *mut matrix4x4_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_CreateTranslate(out: *mut matrix4x4_t, x: f64, y: f64, z: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_CreateRotate(out: *mut matrix4x4_t, angle: f64, x: f64, y: f64, z: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_CreateScale(out: *mut matrix4x4_t, x: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_CreateScale3(out: *mut matrix4x4_t, x: f64, y: f64, z: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_CreateFromQuakeEntity(
+        out: *mut matrix4x4_t,
+        x: f64,
+        y: f64,
+        z: f64,
+        pitch: f64,
+        yaw: f64,
+        roll: f64,
+        scale: f64,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_QuakeToDuke3D(
+        in_: *const matrix4x4_t,
+        out: *mut matrix4x4_t,
+        maxShearAngle: f64,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ToVectors(
+        in_: *const matrix4x4_t,
+        vx: *mut vec_t,
+        vy: *mut vec_t,
+        vz: *mut vec_t,
+        t: *mut vec_t,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromVectors(
+        out: *mut matrix4x4_t,
+        vx: *const vec_t,
+        vy: *const vec_t,
+        vz: *const vec_t,
+        t: *const vec_t,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ToArrayDoubleGL(in_: *const matrix4x4_t, out: *mut f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromArrayDoubleGL(out: *mut matrix4x4_t, in_: *const f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ToArrayDoubleD3D(in_: *const matrix4x4_t, out: *mut f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromArrayDoubleD3D(out: *mut matrix4x4_t, in_: *const [f64; 4usize]);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ToArrayFloatGL(in_: *const matrix4x4_t, out: *mut f32);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromArrayFloatGL(out: *mut matrix4x4_t, in_: *const f32);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ToArrayFloatD3D(in_: *const matrix4x4_t, out: *mut f32);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromArrayFloatD3D(out: *mut matrix4x4_t, in_: *const f32);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ToArray12FloatGL(in_: *const matrix4x4_t, out: *mut [f32; 3usize]);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromArray12FloatGL(out: *mut matrix4x4_t, in_: *const f32);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ToArray12FloatD3D(in_: *const matrix4x4_t, out: *mut f32);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromArray12FloatD3D(out: *mut matrix4x4_t, in_: *const f32);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromOriginQuat(
+        m: *mut matrix4x4_t,
+        ox: f64,
+        oy: f64,
+        oz: f64,
+        x: f64,
+        y: f64,
+        z: f64,
+        w: f64,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ToOrigin3Quat4Float(m: *const matrix4x4_t, origin: *mut f32, quat: *mut f32);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromDoom3Joint(
+        m: *mut matrix4x4_t,
+        ox: f64,
+        oy: f64,
+        oz: f64,
+        x: f64,
+        y: f64,
+        z: f64,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_FromBonePose7s(
+        m: *mut matrix4x4_t,
+        originscale: f32,
+        pose7s: *const ::core::ffi::c_short,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ToBonePose7s(
+        m: *const matrix4x4_t,
+        origininvscale: f32,
+        pose7s: *mut ::core::ffi::c_short,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Blend(
+        out: *mut matrix4x4_t,
+        in1: *const matrix4x4_t,
+        in2: *const matrix4x4_t,
+        blend: f64,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Transform(in_: *const matrix4x4_t, v: *const vec_t, out: *mut vec_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Transform4(in_: *const matrix4x4_t, v: *const vec_t, out: *mut vec_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Transform3x3(in_: *const matrix4x4_t, v: *const vec_t, out: *mut vec_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_TransformPositivePlane(
+        in_: *const matrix4x4_t,
+        x: vec_t,
+        y: vec_t,
+        z: vec_t,
+        d: vec_t,
+        o: *mut vec_t,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_TransformStandardPlane(
+        in_: *const matrix4x4_t,
+        x: vec_t,
+        y: vec_t,
+        z: vec_t,
+        d: vec_t,
+        o: *mut vec_t,
+    );
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ConcatTranslate(out: *mut matrix4x4_t, x: f64, y: f64, z: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ConcatRotate(out: *mut matrix4x4_t, angle: f64, x: f64, y: f64, z: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ConcatScale(out: *mut matrix4x4_t, x: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ConcatScale3(out: *mut matrix4x4_t, x: f64, y: f64, z: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_OriginFromMatrix(in_: *const matrix4x4_t, out: *mut vec_t);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_ScaleFromMatrix(in_: *const matrix4x4_t) -> f64;
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_SetOrigin(out: *mut matrix4x4_t, x: f64, y: f64, z: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_AdjustOrigin(out: *mut matrix4x4_t, x: f64, y: f64, z: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Scale(out: *mut matrix4x4_t, rotatescale: f64, originscale: f64);
+}
+unsafe extern "C" {
+    pub fn Matrix4x4_Abs(out: *mut matrix4x4_t);
+}
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct rtexture_s {
@@ -244,6 +851,76 @@ const _: () = {
 };
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
+pub struct usercmd_s {
+    pub viewangles: vec3_t,
+    pub forwardmove: f32,
+    pub sidemove: f32,
+    pub upmove: f32,
+    pub cursor_screen: vec3_t,
+    pub cursor_start: vec3_t,
+    pub cursor_end: vec3_t,
+    pub cursor_impact: vec3_t,
+    pub cursor_normal: vec3_t,
+    pub cursor_fraction: vec_t,
+    pub cursor_entitynumber: ::core::ffi::c_int,
+    pub time: f64,
+    pub receivetime: f32,
+    pub msec: ::core::ffi::c_uchar,
+    pub buttons: ::core::ffi::c_int,
+    pub impulse: ::core::ffi::c_int,
+    pub sequence: ::core::ffi::c_uint,
+    pub applied: qbool,
+    pub predicted: qbool,
+    pub frametime: f64,
+    pub canjump: qbool,
+    pub jump: qbool,
+    pub crouch: qbool,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of usercmd_s"][::core::mem::size_of::<usercmd_s>() - 144usize];
+    ["Alignment of usercmd_s"][::core::mem::align_of::<usercmd_s>() - 8usize];
+    ["Offset of field: usercmd_s::viewangles"]
+        [::core::mem::offset_of!(usercmd_s, viewangles) - 0usize];
+    ["Offset of field: usercmd_s::forwardmove"]
+        [::core::mem::offset_of!(usercmd_s, forwardmove) - 12usize];
+    ["Offset of field: usercmd_s::sidemove"]
+        [::core::mem::offset_of!(usercmd_s, sidemove) - 16usize];
+    ["Offset of field: usercmd_s::upmove"][::core::mem::offset_of!(usercmd_s, upmove) - 20usize];
+    ["Offset of field: usercmd_s::cursor_screen"]
+        [::core::mem::offset_of!(usercmd_s, cursor_screen) - 24usize];
+    ["Offset of field: usercmd_s::cursor_start"]
+        [::core::mem::offset_of!(usercmd_s, cursor_start) - 36usize];
+    ["Offset of field: usercmd_s::cursor_end"]
+        [::core::mem::offset_of!(usercmd_s, cursor_end) - 48usize];
+    ["Offset of field: usercmd_s::cursor_impact"]
+        [::core::mem::offset_of!(usercmd_s, cursor_impact) - 60usize];
+    ["Offset of field: usercmd_s::cursor_normal"]
+        [::core::mem::offset_of!(usercmd_s, cursor_normal) - 72usize];
+    ["Offset of field: usercmd_s::cursor_fraction"]
+        [::core::mem::offset_of!(usercmd_s, cursor_fraction) - 84usize];
+    ["Offset of field: usercmd_s::cursor_entitynumber"]
+        [::core::mem::offset_of!(usercmd_s, cursor_entitynumber) - 88usize];
+    ["Offset of field: usercmd_s::time"][::core::mem::offset_of!(usercmd_s, time) - 96usize];
+    ["Offset of field: usercmd_s::receivetime"]
+        [::core::mem::offset_of!(usercmd_s, receivetime) - 104usize];
+    ["Offset of field: usercmd_s::msec"][::core::mem::offset_of!(usercmd_s, msec) - 108usize];
+    ["Offset of field: usercmd_s::buttons"][::core::mem::offset_of!(usercmd_s, buttons) - 112usize];
+    ["Offset of field: usercmd_s::impulse"][::core::mem::offset_of!(usercmd_s, impulse) - 116usize];
+    ["Offset of field: usercmd_s::sequence"]
+        [::core::mem::offset_of!(usercmd_s, sequence) - 120usize];
+    ["Offset of field: usercmd_s::applied"][::core::mem::offset_of!(usercmd_s, applied) - 124usize];
+    ["Offset of field: usercmd_s::predicted"]
+        [::core::mem::offset_of!(usercmd_s, predicted) - 125usize];
+    ["Offset of field: usercmd_s::frametime"]
+        [::core::mem::offset_of!(usercmd_s, frametime) - 128usize];
+    ["Offset of field: usercmd_s::canjump"][::core::mem::offset_of!(usercmd_s, canjump) - 136usize];
+    ["Offset of field: usercmd_s::jump"][::core::mem::offset_of!(usercmd_s, jump) - 137usize];
+    ["Offset of field: usercmd_s::crouch"][::core::mem::offset_of!(usercmd_s, crouch) - 138usize];
+};
+pub type usercmd_t = usercmd_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct framegroupblend_s {
     pub frame: ::core::ffi::c_int,
     pub lerp: f32,
@@ -276,6 +953,302 @@ const _: () = {
         [::core::mem::offset_of!(skeleton_s, relativetransforms) - 8usize];
 };
 pub type skeleton_t = skeleton_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entity_state_s {
+    pub time: f64,
+    pub netcenter: [f32; 3usize],
+    pub origin: [f32; 3usize],
+    pub angles: [f32; 3usize],
+    pub effects: ::core::ffi::c_int,
+    pub customizeentityforclient: ::core::ffi::c_uint,
+    pub number: ::core::ffi::c_ushort,
+    pub modelindex: ::core::ffi::c_ushort,
+    pub frame: ::core::ffi::c_ushort,
+    pub tagentity: ::core::ffi::c_ushort,
+    pub specialvisibilityradius: ::core::ffi::c_ushort,
+    pub viewmodelforclient: ::core::ffi::c_ushort,
+    pub exteriormodelforclient: ::core::ffi::c_ushort,
+    pub nodrawtoclient: ::core::ffi::c_ushort,
+    pub drawonlytoclient: ::core::ffi::c_ushort,
+    pub traileffectnum: ::core::ffi::c_ushort,
+    pub light: [::core::ffi::c_ushort; 4usize],
+    pub active: ::core::ffi::c_uchar,
+    pub lightstyle: ::core::ffi::c_uchar,
+    pub lightpflags: ::core::ffi::c_uchar,
+    pub colormap: ::core::ffi::c_uchar,
+    pub skin: ::core::ffi::c_uchar,
+    pub alpha: ::core::ffi::c_uchar,
+    pub scale: ::core::ffi::c_uchar,
+    pub glowsize: ::core::ffi::c_uchar,
+    pub glowcolor: ::core::ffi::c_uchar,
+    pub flags: ::core::ffi::c_uchar,
+    pub internaleffects: ::core::ffi::c_uchar,
+    pub tagindex: ::core::ffi::c_uchar,
+    pub colormod: [::core::ffi::c_uchar; 3usize],
+    pub glowmod: [::core::ffi::c_uchar; 3usize],
+    pub framegroupblend: [framegroupblend_t; 4usize],
+    pub skeletonobject: skeleton_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entity_state_s"][::core::mem::size_of::<entity_state_s>() - 184usize];
+    ["Alignment of entity_state_s"][::core::mem::align_of::<entity_state_s>() - 8usize];
+    ["Offset of field: entity_state_s::time"]
+        [::core::mem::offset_of!(entity_state_s, time) - 0usize];
+    ["Offset of field: entity_state_s::netcenter"]
+        [::core::mem::offset_of!(entity_state_s, netcenter) - 8usize];
+    ["Offset of field: entity_state_s::origin"]
+        [::core::mem::offset_of!(entity_state_s, origin) - 20usize];
+    ["Offset of field: entity_state_s::angles"]
+        [::core::mem::offset_of!(entity_state_s, angles) - 32usize];
+    ["Offset of field: entity_state_s::effects"]
+        [::core::mem::offset_of!(entity_state_s, effects) - 44usize];
+    ["Offset of field: entity_state_s::customizeentityforclient"]
+        [::core::mem::offset_of!(entity_state_s, customizeentityforclient) - 48usize];
+    ["Offset of field: entity_state_s::number"]
+        [::core::mem::offset_of!(entity_state_s, number) - 52usize];
+    ["Offset of field: entity_state_s::modelindex"]
+        [::core::mem::offset_of!(entity_state_s, modelindex) - 54usize];
+    ["Offset of field: entity_state_s::frame"]
+        [::core::mem::offset_of!(entity_state_s, frame) - 56usize];
+    ["Offset of field: entity_state_s::tagentity"]
+        [::core::mem::offset_of!(entity_state_s, tagentity) - 58usize];
+    ["Offset of field: entity_state_s::specialvisibilityradius"]
+        [::core::mem::offset_of!(entity_state_s, specialvisibilityradius) - 60usize];
+    ["Offset of field: entity_state_s::viewmodelforclient"]
+        [::core::mem::offset_of!(entity_state_s, viewmodelforclient) - 62usize];
+    ["Offset of field: entity_state_s::exteriormodelforclient"]
+        [::core::mem::offset_of!(entity_state_s, exteriormodelforclient) - 64usize];
+    ["Offset of field: entity_state_s::nodrawtoclient"]
+        [::core::mem::offset_of!(entity_state_s, nodrawtoclient) - 66usize];
+    ["Offset of field: entity_state_s::drawonlytoclient"]
+        [::core::mem::offset_of!(entity_state_s, drawonlytoclient) - 68usize];
+    ["Offset of field: entity_state_s::traileffectnum"]
+        [::core::mem::offset_of!(entity_state_s, traileffectnum) - 70usize];
+    ["Offset of field: entity_state_s::light"]
+        [::core::mem::offset_of!(entity_state_s, light) - 72usize];
+    ["Offset of field: entity_state_s::active"]
+        [::core::mem::offset_of!(entity_state_s, active) - 80usize];
+    ["Offset of field: entity_state_s::lightstyle"]
+        [::core::mem::offset_of!(entity_state_s, lightstyle) - 81usize];
+    ["Offset of field: entity_state_s::lightpflags"]
+        [::core::mem::offset_of!(entity_state_s, lightpflags) - 82usize];
+    ["Offset of field: entity_state_s::colormap"]
+        [::core::mem::offset_of!(entity_state_s, colormap) - 83usize];
+    ["Offset of field: entity_state_s::skin"]
+        [::core::mem::offset_of!(entity_state_s, skin) - 84usize];
+    ["Offset of field: entity_state_s::alpha"]
+        [::core::mem::offset_of!(entity_state_s, alpha) - 85usize];
+    ["Offset of field: entity_state_s::scale"]
+        [::core::mem::offset_of!(entity_state_s, scale) - 86usize];
+    ["Offset of field: entity_state_s::glowsize"]
+        [::core::mem::offset_of!(entity_state_s, glowsize) - 87usize];
+    ["Offset of field: entity_state_s::glowcolor"]
+        [::core::mem::offset_of!(entity_state_s, glowcolor) - 88usize];
+    ["Offset of field: entity_state_s::flags"]
+        [::core::mem::offset_of!(entity_state_s, flags) - 89usize];
+    ["Offset of field: entity_state_s::internaleffects"]
+        [::core::mem::offset_of!(entity_state_s, internaleffects) - 90usize];
+    ["Offset of field: entity_state_s::tagindex"]
+        [::core::mem::offset_of!(entity_state_s, tagindex) - 91usize];
+    ["Offset of field: entity_state_s::colormod"]
+        [::core::mem::offset_of!(entity_state_s, colormod) - 92usize];
+    ["Offset of field: entity_state_s::glowmod"]
+        [::core::mem::offset_of!(entity_state_s, glowmod) - 95usize];
+    ["Offset of field: entity_state_s::framegroupblend"]
+        [::core::mem::offset_of!(entity_state_s, framegroupblend) - 104usize];
+    ["Offset of field: entity_state_s::skeletonobject"]
+        [::core::mem::offset_of!(entity_state_s, skeletonobject) - 168usize];
+};
+pub type entity_state_t = entity_state_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entity_frame_s {
+    pub time: f64,
+    pub framenum: ::core::ffi::c_int,
+    pub numentities: ::core::ffi::c_int,
+    pub firstentitynum: ::core::ffi::c_int,
+    pub lastentitynum: ::core::ffi::c_int,
+    pub eye: vec3_t,
+    pub entitydata: [entity_state_t; 65536usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entity_frame_s"][::core::mem::size_of::<entity_frame_s>() - 12058664usize];
+    ["Alignment of entity_frame_s"][::core::mem::align_of::<entity_frame_s>() - 8usize];
+    ["Offset of field: entity_frame_s::time"]
+        [::core::mem::offset_of!(entity_frame_s, time) - 0usize];
+    ["Offset of field: entity_frame_s::framenum"]
+        [::core::mem::offset_of!(entity_frame_s, framenum) - 8usize];
+    ["Offset of field: entity_frame_s::numentities"]
+        [::core::mem::offset_of!(entity_frame_s, numentities) - 12usize];
+    ["Offset of field: entity_frame_s::firstentitynum"]
+        [::core::mem::offset_of!(entity_frame_s, firstentitynum) - 16usize];
+    ["Offset of field: entity_frame_s::lastentitynum"]
+        [::core::mem::offset_of!(entity_frame_s, lastentitynum) - 20usize];
+    ["Offset of field: entity_frame_s::eye"]
+        [::core::mem::offset_of!(entity_frame_s, eye) - 24usize];
+    ["Offset of field: entity_frame_s::entitydata"]
+        [::core::mem::offset_of!(entity_frame_s, entitydata) - 40usize];
+};
+pub type entity_frame_t = entity_frame_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entity_frameinfo_s {
+    pub time: f64,
+    pub framenum: ::core::ffi::c_int,
+    pub firstentity: ::core::ffi::c_int,
+    pub endentity: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entity_frameinfo_s"][::core::mem::size_of::<entity_frameinfo_s>() - 24usize];
+    ["Alignment of entity_frameinfo_s"][::core::mem::align_of::<entity_frameinfo_s>() - 8usize];
+    ["Offset of field: entity_frameinfo_s::time"]
+        [::core::mem::offset_of!(entity_frameinfo_s, time) - 0usize];
+    ["Offset of field: entity_frameinfo_s::framenum"]
+        [::core::mem::offset_of!(entity_frameinfo_s, framenum) - 8usize];
+    ["Offset of field: entity_frameinfo_s::firstentity"]
+        [::core::mem::offset_of!(entity_frameinfo_s, firstentity) - 12usize];
+    ["Offset of field: entity_frameinfo_s::endentity"]
+        [::core::mem::offset_of!(entity_frameinfo_s, endentity) - 16usize];
+};
+pub type entity_frameinfo_t = entity_frameinfo_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entityframe_database_s {
+    pub numframes: ::core::ffi::c_int,
+    pub latestframenum: ::core::ffi::c_int,
+    pub ackframenum: ::core::ffi::c_int,
+    pub eye: vec3_t,
+    pub frames: [entity_frameinfo_t; 64usize],
+    pub entitydata: [entity_state_t; 65536usize],
+    pub deltaframe: entity_frame_t,
+    pub framedata: entity_frame_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entityframe_database_s"]
+        [::core::mem::size_of::<entityframe_database_s>() - 36177512usize];
+    ["Alignment of entityframe_database_s"]
+        [::core::mem::align_of::<entityframe_database_s>() - 8usize];
+    ["Offset of field: entityframe_database_s::numframes"]
+        [::core::mem::offset_of!(entityframe_database_s, numframes) - 0usize];
+    ["Offset of field: entityframe_database_s::latestframenum"]
+        [::core::mem::offset_of!(entityframe_database_s, latestframenum) - 4usize];
+    ["Offset of field: entityframe_database_s::ackframenum"]
+        [::core::mem::offset_of!(entityframe_database_s, ackframenum) - 8usize];
+    ["Offset of field: entityframe_database_s::eye"]
+        [::core::mem::offset_of!(entityframe_database_s, eye) - 12usize];
+    ["Offset of field: entityframe_database_s::frames"]
+        [::core::mem::offset_of!(entityframe_database_s, frames) - 24usize];
+    ["Offset of field: entityframe_database_s::entitydata"]
+        [::core::mem::offset_of!(entityframe_database_s, entitydata) - 1560usize];
+    ["Offset of field: entityframe_database_s::deltaframe"]
+        [::core::mem::offset_of!(entityframe_database_s, deltaframe) - 12060184usize];
+    ["Offset of field: entityframe_database_s::framedata"]
+        [::core::mem::offset_of!(entityframe_database_s, framedata) - 24118848usize];
+};
+pub type entityframe_database_t = entityframe_database_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entity_database4_commit_s {
+    pub framenum: ::core::ffi::c_int,
+    pub numentities: ::core::ffi::c_int,
+    pub maxentities: ::core::ffi::c_int,
+    pub entity: *mut entity_state_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entity_database4_commit_s"]
+        [::core::mem::size_of::<entity_database4_commit_s>() - 24usize];
+    ["Alignment of entity_database4_commit_s"]
+        [::core::mem::align_of::<entity_database4_commit_s>() - 8usize];
+    ["Offset of field: entity_database4_commit_s::framenum"]
+        [::core::mem::offset_of!(entity_database4_commit_s, framenum) - 0usize];
+    ["Offset of field: entity_database4_commit_s::numentities"]
+        [::core::mem::offset_of!(entity_database4_commit_s, numentities) - 4usize];
+    ["Offset of field: entity_database4_commit_s::maxentities"]
+        [::core::mem::offset_of!(entity_database4_commit_s, maxentities) - 8usize];
+    ["Offset of field: entity_database4_commit_s::entity"]
+        [::core::mem::offset_of!(entity_database4_commit_s, entity) - 16usize];
+};
+pub type entity_database4_commit_t = entity_database4_commit_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entity_database4_s {
+    pub mempool: *mut mempool_s,
+    pub referenceframenum: ::core::ffi::c_int,
+    pub maxreferenceentities: ::core::ffi::c_int,
+    pub referenceentity: *mut entity_state_t,
+    pub commit: [entity_database4_commit_t; 64usize],
+    pub currentcommit: *mut entity_database4_commit_t,
+    pub currententitynumber: ::core::ffi::c_int,
+    pub latestframenumber: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entity_database4_s"][::core::mem::size_of::<entity_database4_s>() - 1576usize];
+    ["Alignment of entity_database4_s"][::core::mem::align_of::<entity_database4_s>() - 8usize];
+    ["Offset of field: entity_database4_s::mempool"]
+        [::core::mem::offset_of!(entity_database4_s, mempool) - 0usize];
+    ["Offset of field: entity_database4_s::referenceframenum"]
+        [::core::mem::offset_of!(entity_database4_s, referenceframenum) - 8usize];
+    ["Offset of field: entity_database4_s::maxreferenceentities"]
+        [::core::mem::offset_of!(entity_database4_s, maxreferenceentities) - 12usize];
+    ["Offset of field: entity_database4_s::referenceentity"]
+        [::core::mem::offset_of!(entity_database4_s, referenceentity) - 16usize];
+    ["Offset of field: entity_database4_s::commit"]
+        [::core::mem::offset_of!(entity_database4_s, commit) - 24usize];
+    ["Offset of field: entity_database4_s::currentcommit"]
+        [::core::mem::offset_of!(entity_database4_s, currentcommit) - 1560usize];
+    ["Offset of field: entity_database4_s::currententitynumber"]
+        [::core::mem::offset_of!(entity_database4_s, currententitynumber) - 1568usize];
+    ["Offset of field: entity_database4_s::latestframenumber"]
+        [::core::mem::offset_of!(entity_database4_s, latestframenumber) - 1572usize];
+};
+pub type entityframe4_database_t = entity_database4_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entityframeqw_snapshot_s {
+    pub time: f64,
+    pub invalid: qbool,
+    pub num_entities: ::core::ffi::c_int,
+    pub entities: [entity_state_t; 64usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entityframeqw_snapshot_s"]
+        [::core::mem::size_of::<entityframeqw_snapshot_s>() - 11792usize];
+    ["Alignment of entityframeqw_snapshot_s"]
+        [::core::mem::align_of::<entityframeqw_snapshot_s>() - 8usize];
+    ["Offset of field: entityframeqw_snapshot_s::time"]
+        [::core::mem::offset_of!(entityframeqw_snapshot_s, time) - 0usize];
+    ["Offset of field: entityframeqw_snapshot_s::invalid"]
+        [::core::mem::offset_of!(entityframeqw_snapshot_s, invalid) - 8usize];
+    ["Offset of field: entityframeqw_snapshot_s::num_entities"]
+        [::core::mem::offset_of!(entityframeqw_snapshot_s, num_entities) - 12usize];
+    ["Offset of field: entityframeqw_snapshot_s::entities"]
+        [::core::mem::offset_of!(entityframeqw_snapshot_s, entities) - 16usize];
+};
+pub type entityframeqw_snapshot_t = entityframeqw_snapshot_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entityframeqw_database_s {
+    pub snapshot: [entityframeqw_snapshot_t; 64usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entityframeqw_database_s"]
+        [::core::mem::size_of::<entityframeqw_database_s>() - 754688usize];
+    ["Alignment of entityframeqw_database_s"]
+        [::core::mem::align_of::<entityframeqw_database_s>() - 8usize];
+    ["Offset of field: entityframeqw_database_s::snapshot"]
+        [::core::mem::offset_of!(entityframeqw_database_s, snapshot) - 0usize];
+};
+pub type entityframeqw_database_t = entityframeqw_database_s;
+pub type sfx_t = sfx_s;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct mmodel_s {
@@ -910,6 +1883,7 @@ const _: () = {
     ["Offset of field: shadowmesh_s::vertexhashentries"]
         [::core::mem::offset_of!(shadowmesh_s, vertexhashentries) - 152usize];
 };
+pub type shadowmesh_t = shadowmesh_s;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct texture_s {
@@ -3322,6 +4296,327 @@ unsafe extern "C" {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
+pub struct link_s {
+    pub list: llist_t,
+    pub entitynumber: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of link_s"][::core::mem::size_of::<link_s>() - 24usize];
+    ["Alignment of link_s"][::core::mem::align_of::<link_s>() - 8usize];
+    ["Offset of field: link_s::list"][::core::mem::offset_of!(link_s, list) - 0usize];
+    ["Offset of field: link_s::entitynumber"]
+        [::core::mem::offset_of!(link_s, entitynumber) - 16usize];
+};
+pub type link_t = link_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct world_physics_s {
+    pub ode: qbool,
+    pub ode_world: *mut ::core::ffi::c_void,
+    pub ode_space: *mut ::core::ffi::c_void,
+    pub ode_contactgroup: *mut ::core::ffi::c_void,
+    pub ode_iterations: ::core::ffi::c_int,
+    pub ode_step: vec_t,
+    pub ode_time: vec_t,
+    pub ode_numobjects: ::core::ffi::c_int,
+    pub ode_activeovjects: ::core::ffi::c_int,
+    pub ode_movelimit: vec_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of world_physics_s"][::core::mem::size_of::<world_physics_s>() - 56usize];
+    ["Alignment of world_physics_s"][::core::mem::align_of::<world_physics_s>() - 8usize];
+    ["Offset of field: world_physics_s::ode"]
+        [::core::mem::offset_of!(world_physics_s, ode) - 0usize];
+    ["Offset of field: world_physics_s::ode_world"]
+        [::core::mem::offset_of!(world_physics_s, ode_world) - 8usize];
+    ["Offset of field: world_physics_s::ode_space"]
+        [::core::mem::offset_of!(world_physics_s, ode_space) - 16usize];
+    ["Offset of field: world_physics_s::ode_contactgroup"]
+        [::core::mem::offset_of!(world_physics_s, ode_contactgroup) - 24usize];
+    ["Offset of field: world_physics_s::ode_iterations"]
+        [::core::mem::offset_of!(world_physics_s, ode_iterations) - 32usize];
+    ["Offset of field: world_physics_s::ode_step"]
+        [::core::mem::offset_of!(world_physics_s, ode_step) - 36usize];
+    ["Offset of field: world_physics_s::ode_time"]
+        [::core::mem::offset_of!(world_physics_s, ode_time) - 40usize];
+    ["Offset of field: world_physics_s::ode_numobjects"]
+        [::core::mem::offset_of!(world_physics_s, ode_numobjects) - 44usize];
+    ["Offset of field: world_physics_s::ode_activeovjects"]
+        [::core::mem::offset_of!(world_physics_s, ode_activeovjects) - 48usize];
+    ["Offset of field: world_physics_s::ode_movelimit"]
+        [::core::mem::offset_of!(world_physics_s, ode_movelimit) - 52usize];
+};
+pub type world_physics_t = world_physics_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct world_s {
+    pub filename: [::core::ffi::c_char; 128usize],
+    pub mins: vec3_t,
+    pub maxs: vec3_t,
+    pub prog: *mut prvm_prog_s,
+    pub areagrid_stats_calls: ::core::ffi::c_int,
+    pub areagrid_stats_nodechecks: ::core::ffi::c_int,
+    pub areagrid_stats_entitychecks: ::core::ffi::c_int,
+    pub areagrid: [link_t; 16384usize],
+    pub areagrid_outside: link_t,
+    pub areagrid_bias: vec3_t,
+    pub areagrid_scale: vec3_t,
+    pub areagrid_mins: vec3_t,
+    pub areagrid_maxs: vec3_t,
+    pub areagrid_size: vec3_t,
+    pub areagrid_marknumber: ::core::ffi::c_int,
+    pub physics: world_physics_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of world_s"][::core::mem::size_of::<world_s>() - 393536usize];
+    ["Alignment of world_s"][::core::mem::align_of::<world_s>() - 8usize];
+    ["Offset of field: world_s::filename"][::core::mem::offset_of!(world_s, filename) - 0usize];
+    ["Offset of field: world_s::mins"][::core::mem::offset_of!(world_s, mins) - 128usize];
+    ["Offset of field: world_s::maxs"][::core::mem::offset_of!(world_s, maxs) - 140usize];
+    ["Offset of field: world_s::prog"][::core::mem::offset_of!(world_s, prog) - 152usize];
+    ["Offset of field: world_s::areagrid_stats_calls"]
+        [::core::mem::offset_of!(world_s, areagrid_stats_calls) - 160usize];
+    ["Offset of field: world_s::areagrid_stats_nodechecks"]
+        [::core::mem::offset_of!(world_s, areagrid_stats_nodechecks) - 164usize];
+    ["Offset of field: world_s::areagrid_stats_entitychecks"]
+        [::core::mem::offset_of!(world_s, areagrid_stats_entitychecks) - 168usize];
+    ["Offset of field: world_s::areagrid"][::core::mem::offset_of!(world_s, areagrid) - 176usize];
+    ["Offset of field: world_s::areagrid_outside"]
+        [::core::mem::offset_of!(world_s, areagrid_outside) - 393392usize];
+    ["Offset of field: world_s::areagrid_bias"]
+        [::core::mem::offset_of!(world_s, areagrid_bias) - 393416usize];
+    ["Offset of field: world_s::areagrid_scale"]
+        [::core::mem::offset_of!(world_s, areagrid_scale) - 393428usize];
+    ["Offset of field: world_s::areagrid_mins"]
+        [::core::mem::offset_of!(world_s, areagrid_mins) - 393440usize];
+    ["Offset of field: world_s::areagrid_maxs"]
+        [::core::mem::offset_of!(world_s, areagrid_maxs) - 393452usize];
+    ["Offset of field: world_s::areagrid_size"]
+        [::core::mem::offset_of!(world_s, areagrid_size) - 393464usize];
+    ["Offset of field: world_s::areagrid_marknumber"]
+        [::core::mem::offset_of!(world_s, areagrid_marknumber) - 393476usize];
+    ["Offset of field: world_s::physics"][::core::mem::offset_of!(world_s, physics) - 393480usize];
+};
+pub type world_t = world_s;
+unsafe extern "C" {
+    pub fn World_EntitiesInBox(
+        world: *mut world_t,
+        mins: *const vec_t,
+        maxs: *const vec_t,
+        maxlist: ::core::ffi::c_int,
+        list: *mut *mut prvm_edict_s,
+    ) -> ::core::ffi::c_int;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct snd_format_s {
+    pub speed: ::core::ffi::c_uint,
+    pub width: ::core::ffi::c_ushort,
+    pub channels: ::core::ffi::c_ushort,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of snd_format_s"][::core::mem::size_of::<snd_format_s>() - 8usize];
+    ["Alignment of snd_format_s"][::core::mem::align_of::<snd_format_s>() - 4usize];
+    ["Offset of field: snd_format_s::speed"][::core::mem::offset_of!(snd_format_s, speed) - 0usize];
+    ["Offset of field: snd_format_s::width"][::core::mem::offset_of!(snd_format_s, width) - 4usize];
+    ["Offset of field: snd_format_s::channels"]
+        [::core::mem::offset_of!(snd_format_s, channels) - 6usize];
+};
+pub type snd_format_t = snd_format_s;
+pub type snd_fetcher_t = snd_fetcher_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct sfx_s {
+    pub name: [::core::ffi::c_char; 128usize],
+    pub next: *mut sfx_s,
+    pub memsize: usize,
+    pub format: snd_format_t,
+    pub flags: ::core::ffi::c_uint,
+    pub loopstart: ::core::ffi::c_uint,
+    pub total_length: ::core::ffi::c_uint,
+    pub fetcher: *const snd_fetcher_t,
+    pub fetcher_data: *mut ::core::ffi::c_void,
+    pub volume_mult: f32,
+    pub volume_peak: f32,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of sfx_s"][::core::mem::size_of::<sfx_s>() - 192usize];
+    ["Alignment of sfx_s"][::core::mem::align_of::<sfx_s>() - 8usize];
+    ["Offset of field: sfx_s::name"][::core::mem::offset_of!(sfx_s, name) - 0usize];
+    ["Offset of field: sfx_s::next"][::core::mem::offset_of!(sfx_s, next) - 128usize];
+    ["Offset of field: sfx_s::memsize"][::core::mem::offset_of!(sfx_s, memsize) - 136usize];
+    ["Offset of field: sfx_s::format"][::core::mem::offset_of!(sfx_s, format) - 144usize];
+    ["Offset of field: sfx_s::flags"][::core::mem::offset_of!(sfx_s, flags) - 152usize];
+    ["Offset of field: sfx_s::loopstart"][::core::mem::offset_of!(sfx_s, loopstart) - 156usize];
+    ["Offset of field: sfx_s::total_length"]
+        [::core::mem::offset_of!(sfx_s, total_length) - 160usize];
+    ["Offset of field: sfx_s::fetcher"][::core::mem::offset_of!(sfx_s, fetcher) - 168usize];
+    ["Offset of field: sfx_s::fetcher_data"]
+        [::core::mem::offset_of!(sfx_s, fetcher_data) - 176usize];
+    ["Offset of field: sfx_s::volume_mult"][::core::mem::offset_of!(sfx_s, volume_mult) - 184usize];
+    ["Offset of field: sfx_s::volume_peak"][::core::mem::offset_of!(sfx_s, volume_peak) - 188usize];
+};
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct channel_s {
+    pub sfx: *mut sfx_s,
+    pub basevolume: f32,
+    pub flags: ::core::ffi::c_uint,
+    pub entnum: ::core::ffi::c_int,
+    pub entchannel: ::core::ffi::c_int,
+    pub origin: vec3_t,
+    pub distfade: vec_t,
+    pub fetcher_data: *mut ::core::ffi::c_void,
+    pub prologic_invert: ::core::ffi::c_int,
+    pub basespeed: f32,
+    pub mixspeed: f32,
+    pub volume: [f32; 8usize],
+    pub position: f64,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of channel_s"][::core::mem::size_of::<channel_s>() - 104usize];
+    ["Alignment of channel_s"][::core::mem::align_of::<channel_s>() - 8usize];
+    ["Offset of field: channel_s::sfx"][::core::mem::offset_of!(channel_s, sfx) - 0usize];
+    ["Offset of field: channel_s::basevolume"]
+        [::core::mem::offset_of!(channel_s, basevolume) - 8usize];
+    ["Offset of field: channel_s::flags"][::core::mem::offset_of!(channel_s, flags) - 12usize];
+    ["Offset of field: channel_s::entnum"][::core::mem::offset_of!(channel_s, entnum) - 16usize];
+    ["Offset of field: channel_s::entchannel"]
+        [::core::mem::offset_of!(channel_s, entchannel) - 20usize];
+    ["Offset of field: channel_s::origin"][::core::mem::offset_of!(channel_s, origin) - 24usize];
+    ["Offset of field: channel_s::distfade"]
+        [::core::mem::offset_of!(channel_s, distfade) - 36usize];
+    ["Offset of field: channel_s::fetcher_data"]
+        [::core::mem::offset_of!(channel_s, fetcher_data) - 40usize];
+    ["Offset of field: channel_s::prologic_invert"]
+        [::core::mem::offset_of!(channel_s, prologic_invert) - 48usize];
+    ["Offset of field: channel_s::basespeed"]
+        [::core::mem::offset_of!(channel_s, basespeed) - 52usize];
+    ["Offset of field: channel_s::mixspeed"]
+        [::core::mem::offset_of!(channel_s, mixspeed) - 56usize];
+    ["Offset of field: channel_s::volume"][::core::mem::offset_of!(channel_s, volume) - 60usize];
+    ["Offset of field: channel_s::position"]
+        [::core::mem::offset_of!(channel_s, position) - 96usize];
+};
+pub type channel_t = channel_s;
+pub type snd_fetcher_getsamplesfloat_t = ::core::option::Option<
+    unsafe extern "C" fn(
+        ch: *mut channel_t,
+        sfx: *mut sfx_s,
+        firstsampleframe: ::core::ffi::c_int,
+        numsampleframes: ::core::ffi::c_int,
+        outsamplesfloat: *mut f32,
+    ),
+>;
+pub type snd_fetcher_stopchannel_t =
+    ::core::option::Option<unsafe extern "C" fn(ch: *mut channel_t)>;
+pub type snd_fetcher_freesfx_t = ::core::option::Option<unsafe extern "C" fn(sfx: *mut sfx_s)>;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct snd_fetcher_s {
+    pub getsamplesfloat: snd_fetcher_getsamplesfloat_t,
+    pub stopchannel: snd_fetcher_stopchannel_t,
+    pub freesfx: snd_fetcher_freesfx_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of snd_fetcher_s"][::core::mem::size_of::<snd_fetcher_s>() - 24usize];
+    ["Alignment of snd_fetcher_s"][::core::mem::align_of::<snd_fetcher_s>() - 8usize];
+    ["Offset of field: snd_fetcher_s::getsamplesfloat"]
+        [::core::mem::offset_of!(snd_fetcher_s, getsamplesfloat) - 0usize];
+    ["Offset of field: snd_fetcher_s::stopchannel"]
+        [::core::mem::offset_of!(snd_fetcher_s, stopchannel) - 8usize];
+    ["Offset of field: snd_fetcher_s::freesfx"]
+        [::core::mem::offset_of!(snd_fetcher_s, freesfx) - 16usize];
+};
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct particle_s {
+    pub sortorigin: vec3_t,
+    pub org: vec3_t,
+    pub vel: vec3_t,
+    pub size: f32,
+    pub alpha: f32,
+    pub stretch: f32,
+    pub stainsize: f32,
+    pub stainalpha: f32,
+    pub sizeincrease: f32,
+    pub alphafade: f32,
+    pub time2: f32,
+    pub bounce: f32,
+    pub gravity: f32,
+    pub airfriction: f32,
+    pub liquidfriction: f32,
+    pub delayedspawn: f32,
+    pub die: f32,
+    pub angle: ::core::ffi::c_short,
+    pub spin: ::core::ffi::c_short,
+    pub color: [::core::ffi::c_uchar; 3usize],
+    pub qualityreduction: ::core::ffi::c_uchar,
+    pub typeindex: ::core::ffi::c_uchar,
+    pub blendmode: ::core::ffi::c_uchar,
+    pub orientation: ::core::ffi::c_uchar,
+    pub texnum: ::core::ffi::c_uchar,
+    pub staincolor: [::core::ffi::c_uchar; 3usize],
+    pub staintexnum: ::core::ffi::c_schar,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of particle_s"][::core::mem::size_of::<particle_s>() - 108usize];
+    ["Alignment of particle_s"][::core::mem::align_of::<particle_s>() - 4usize];
+    ["Offset of field: particle_s::sortorigin"]
+        [::core::mem::offset_of!(particle_s, sortorigin) - 0usize];
+    ["Offset of field: particle_s::org"][::core::mem::offset_of!(particle_s, org) - 12usize];
+    ["Offset of field: particle_s::vel"][::core::mem::offset_of!(particle_s, vel) - 24usize];
+    ["Offset of field: particle_s::size"][::core::mem::offset_of!(particle_s, size) - 36usize];
+    ["Offset of field: particle_s::alpha"][::core::mem::offset_of!(particle_s, alpha) - 40usize];
+    ["Offset of field: particle_s::stretch"]
+        [::core::mem::offset_of!(particle_s, stretch) - 44usize];
+    ["Offset of field: particle_s::stainsize"]
+        [::core::mem::offset_of!(particle_s, stainsize) - 48usize];
+    ["Offset of field: particle_s::stainalpha"]
+        [::core::mem::offset_of!(particle_s, stainalpha) - 52usize];
+    ["Offset of field: particle_s::sizeincrease"]
+        [::core::mem::offset_of!(particle_s, sizeincrease) - 56usize];
+    ["Offset of field: particle_s::alphafade"]
+        [::core::mem::offset_of!(particle_s, alphafade) - 60usize];
+    ["Offset of field: particle_s::time2"][::core::mem::offset_of!(particle_s, time2) - 64usize];
+    ["Offset of field: particle_s::bounce"][::core::mem::offset_of!(particle_s, bounce) - 68usize];
+    ["Offset of field: particle_s::gravity"]
+        [::core::mem::offset_of!(particle_s, gravity) - 72usize];
+    ["Offset of field: particle_s::airfriction"]
+        [::core::mem::offset_of!(particle_s, airfriction) - 76usize];
+    ["Offset of field: particle_s::liquidfriction"]
+        [::core::mem::offset_of!(particle_s, liquidfriction) - 80usize];
+    ["Offset of field: particle_s::delayedspawn"]
+        [::core::mem::offset_of!(particle_s, delayedspawn) - 84usize];
+    ["Offset of field: particle_s::die"][::core::mem::offset_of!(particle_s, die) - 88usize];
+    ["Offset of field: particle_s::angle"][::core::mem::offset_of!(particle_s, angle) - 92usize];
+    ["Offset of field: particle_s::spin"][::core::mem::offset_of!(particle_s, spin) - 94usize];
+    ["Offset of field: particle_s::color"][::core::mem::offset_of!(particle_s, color) - 96usize];
+    ["Offset of field: particle_s::qualityreduction"]
+        [::core::mem::offset_of!(particle_s, qualityreduction) - 99usize];
+    ["Offset of field: particle_s::typeindex"]
+        [::core::mem::offset_of!(particle_s, typeindex) - 100usize];
+    ["Offset of field: particle_s::blendmode"]
+        [::core::mem::offset_of!(particle_s, blendmode) - 101usize];
+    ["Offset of field: particle_s::orientation"]
+        [::core::mem::offset_of!(particle_s, orientation) - 102usize];
+    ["Offset of field: particle_s::texnum"][::core::mem::offset_of!(particle_s, texnum) - 103usize];
+    ["Offset of field: particle_s::staincolor"]
+        [::core::mem::offset_of!(particle_s, staincolor) - 104usize];
+    ["Offset of field: particle_s::staintexnum"]
+        [::core::mem::offset_of!(particle_s, staintexnum) - 107usize];
+};
+pub type particle_t = particle_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct tridecal_s {
     pub texcoord2f: [[f32; 2usize]; 3usize],
     pub vertex3f: [[f32; 3usize]; 3usize],
@@ -3392,6 +4687,347 @@ const _: () = {
         [::core::mem::offset_of!(decalsystem_s, element3s) - 64usize];
 };
 pub type decalsystem_t = decalsystem_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct effect_s {
+    pub active: ::core::ffi::c_int,
+    pub origin: vec3_t,
+    pub starttime: f64,
+    pub framerate: f32,
+    pub model: *mut model_t,
+    pub startframe: ::core::ffi::c_int,
+    pub endframe: ::core::ffi::c_int,
+    pub frame: ::core::ffi::c_int,
+    pub frame1time: f64,
+    pub frame2time: f64,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of effect_s"][::core::mem::size_of::<effect_s>() - 72usize];
+    ["Alignment of effect_s"][::core::mem::align_of::<effect_s>() - 8usize];
+    ["Offset of field: effect_s::active"][::core::mem::offset_of!(effect_s, active) - 0usize];
+    ["Offset of field: effect_s::origin"][::core::mem::offset_of!(effect_s, origin) - 4usize];
+    ["Offset of field: effect_s::starttime"]
+        [::core::mem::offset_of!(effect_s, starttime) - 16usize];
+    ["Offset of field: effect_s::framerate"]
+        [::core::mem::offset_of!(effect_s, framerate) - 24usize];
+    ["Offset of field: effect_s::model"][::core::mem::offset_of!(effect_s, model) - 32usize];
+    ["Offset of field: effect_s::startframe"]
+        [::core::mem::offset_of!(effect_s, startframe) - 40usize];
+    ["Offset of field: effect_s::endframe"][::core::mem::offset_of!(effect_s, endframe) - 44usize];
+    ["Offset of field: effect_s::frame"][::core::mem::offset_of!(effect_s, frame) - 48usize];
+    ["Offset of field: effect_s::frame1time"]
+        [::core::mem::offset_of!(effect_s, frame1time) - 56usize];
+    ["Offset of field: effect_s::frame2time"]
+        [::core::mem::offset_of!(effect_s, frame2time) - 64usize];
+};
+pub type cl_effect_t = effect_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct beam_s {
+    pub entity: ::core::ffi::c_int,
+    pub lightning: ::core::ffi::c_int,
+    pub model: *mut model_s,
+    pub endtime: f32,
+    pub start: vec3_t,
+    pub end: vec3_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of beam_s"][::core::mem::size_of::<beam_s>() - 48usize];
+    ["Alignment of beam_s"][::core::mem::align_of::<beam_s>() - 8usize];
+    ["Offset of field: beam_s::entity"][::core::mem::offset_of!(beam_s, entity) - 0usize];
+    ["Offset of field: beam_s::lightning"][::core::mem::offset_of!(beam_s, lightning) - 4usize];
+    ["Offset of field: beam_s::model"][::core::mem::offset_of!(beam_s, model) - 8usize];
+    ["Offset of field: beam_s::endtime"][::core::mem::offset_of!(beam_s, endtime) - 16usize];
+    ["Offset of field: beam_s::start"][::core::mem::offset_of!(beam_s, start) - 20usize];
+    ["Offset of field: beam_s::end"][::core::mem::offset_of!(beam_s, end) - 32usize];
+};
+pub type beam_t = beam_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct rtlight_particle_s {
+    pub origin: [f32; 3usize],
+    pub color: [f32; 3usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of rtlight_particle_s"][::core::mem::size_of::<rtlight_particle_s>() - 24usize];
+    ["Alignment of rtlight_particle_s"][::core::mem::align_of::<rtlight_particle_s>() - 4usize];
+    ["Offset of field: rtlight_particle_s::origin"]
+        [::core::mem::offset_of!(rtlight_particle_s, origin) - 0usize];
+    ["Offset of field: rtlight_particle_s::color"]
+        [::core::mem::offset_of!(rtlight_particle_s, color) - 12usize];
+};
+pub type rtlight_particle_t = rtlight_particle_s;
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct rtlight_s {
+    pub matrix_lighttoworld: matrix4x4_t,
+    pub matrix_worldtolight: matrix4x4_t,
+    pub color: vec3_t,
+    pub radius: vec_t,
+    pub cubemapname: [::core::ffi::c_char; 64usize],
+    pub style: ::core::ffi::c_int,
+    pub shadow: ::core::ffi::c_int,
+    pub corona: vec_t,
+    pub coronasizescale: vec_t,
+    pub ambientscale: vec_t,
+    pub diffusescale: vec_t,
+    pub specularscale: vec_t,
+    pub flags: ::core::ffi::c_int,
+    pub shadoworigin: vec3_t,
+    pub cullmins: vec3_t,
+    pub cullmaxs: vec3_t,
+    pub trace_timer: f64,
+    pub currentcolor: vec3_t,
+    pub corona_visibility: f32,
+    pub corona_queryindex_visiblepixels: ::core::ffi::c_uint,
+    pub corona_queryindex_allpixels: ::core::ffi::c_uint,
+    pub currentcubemap: *mut rtexture_t,
+    pub draw: qbool,
+    pub castshadows: qbool,
+    pub cached_numlightentities: ::core::ffi::c_int,
+    pub cached_numlightentities_noselfshadow: ::core::ffi::c_int,
+    pub cached_numshadowentities: ::core::ffi::c_int,
+    pub cached_numshadowentities_noselfshadow: ::core::ffi::c_int,
+    pub cached_numsurfaces: ::core::ffi::c_int,
+    pub cached_lightentities: *mut *mut entity_render_s,
+    pub cached_lightentities_noselfshadow: *mut *mut entity_render_s,
+    pub cached_shadowentities: *mut *mut entity_render_s,
+    pub cached_shadowentities_noselfshadow: *mut *mut entity_render_s,
+    pub cached_shadowtrispvs: *mut ::core::ffi::c_uchar,
+    pub cached_lighttrispvs: *mut ::core::ffi::c_uchar,
+    pub cached_surfacelist: *mut ::core::ffi::c_int,
+    pub cached_cullmins: vec3_t,
+    pub cached_cullmaxs: vec3_t,
+    pub cached_numfrustumplanes: ::core::ffi::c_int,
+    pub cached_frustumplanes: [mplane_t; 5usize],
+    pub isstatic: ::core::ffi::c_int,
+    pub compiled: ::core::ffi::c_int,
+    pub shadowmapsidesize: ::core::ffi::c_int,
+    pub shadowmapatlasposition: [::core::ffi::c_int; 2usize],
+    pub shadowmapatlassidesize: ::core::ffi::c_int,
+    pub static_meshchain_shadow_shadowmap: *mut shadowmesh_t,
+    pub static_numleafs: ::core::ffi::c_int,
+    pub static_numleafpvsbytes: ::core::ffi::c_int,
+    pub static_leaflist: *mut ::core::ffi::c_int,
+    pub static_leafpvs: *mut ::core::ffi::c_uchar,
+    pub static_numsurfaces: ::core::ffi::c_int,
+    pub static_surfacelist: *mut ::core::ffi::c_int,
+    pub static_numshadowtrispvsbytes: ::core::ffi::c_int,
+    pub static_shadowtrispvs: *mut ::core::ffi::c_uchar,
+    pub static_numlighttrispvsbytes: ::core::ffi::c_int,
+    pub static_lighttrispvs: *mut ::core::ffi::c_uchar,
+    pub static_shadowmap_receivers: ::core::ffi::c_int,
+    pub static_shadowmap_casters: ::core::ffi::c_int,
+    pub particlecache_numparticles: ::core::ffi::c_int,
+    pub particlecache_maxparticles: ::core::ffi::c_int,
+    pub particlecache_updateparticle: ::core::ffi::c_int,
+    pub particlecache_particles: *mut rtlight_particle_t,
+    pub bouncegrid_photoncolor: [f32; 3usize],
+    pub bouncegrid_photons: f32,
+    pub bouncegrid_hits: ::core::ffi::c_int,
+    pub bouncegrid_traces: ::core::ffi::c_int,
+    pub bouncegrid_effectiveradius: f32,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of rtlight_s"][::core::mem::size_of::<rtlight_s>() - 720usize];
+    ["Alignment of rtlight_s"][::core::mem::align_of::<rtlight_s>() - 8usize];
+    ["Offset of field: rtlight_s::matrix_lighttoworld"]
+        [::core::mem::offset_of!(rtlight_s, matrix_lighttoworld) - 0usize];
+    ["Offset of field: rtlight_s::matrix_worldtolight"]
+        [::core::mem::offset_of!(rtlight_s, matrix_worldtolight) - 64usize];
+    ["Offset of field: rtlight_s::color"][::core::mem::offset_of!(rtlight_s, color) - 128usize];
+    ["Offset of field: rtlight_s::radius"][::core::mem::offset_of!(rtlight_s, radius) - 140usize];
+    ["Offset of field: rtlight_s::cubemapname"]
+        [::core::mem::offset_of!(rtlight_s, cubemapname) - 144usize];
+    ["Offset of field: rtlight_s::style"][::core::mem::offset_of!(rtlight_s, style) - 208usize];
+    ["Offset of field: rtlight_s::shadow"][::core::mem::offset_of!(rtlight_s, shadow) - 212usize];
+    ["Offset of field: rtlight_s::corona"][::core::mem::offset_of!(rtlight_s, corona) - 216usize];
+    ["Offset of field: rtlight_s::coronasizescale"]
+        [::core::mem::offset_of!(rtlight_s, coronasizescale) - 220usize];
+    ["Offset of field: rtlight_s::ambientscale"]
+        [::core::mem::offset_of!(rtlight_s, ambientscale) - 224usize];
+    ["Offset of field: rtlight_s::diffusescale"]
+        [::core::mem::offset_of!(rtlight_s, diffusescale) - 228usize];
+    ["Offset of field: rtlight_s::specularscale"]
+        [::core::mem::offset_of!(rtlight_s, specularscale) - 232usize];
+    ["Offset of field: rtlight_s::flags"][::core::mem::offset_of!(rtlight_s, flags) - 236usize];
+    ["Offset of field: rtlight_s::shadoworigin"]
+        [::core::mem::offset_of!(rtlight_s, shadoworigin) - 240usize];
+    ["Offset of field: rtlight_s::cullmins"]
+        [::core::mem::offset_of!(rtlight_s, cullmins) - 252usize];
+    ["Offset of field: rtlight_s::cullmaxs"]
+        [::core::mem::offset_of!(rtlight_s, cullmaxs) - 264usize];
+    ["Offset of field: rtlight_s::trace_timer"]
+        [::core::mem::offset_of!(rtlight_s, trace_timer) - 280usize];
+    ["Offset of field: rtlight_s::currentcolor"]
+        [::core::mem::offset_of!(rtlight_s, currentcolor) - 288usize];
+    ["Offset of field: rtlight_s::corona_visibility"]
+        [::core::mem::offset_of!(rtlight_s, corona_visibility) - 300usize];
+    ["Offset of field: rtlight_s::corona_queryindex_visiblepixels"]
+        [::core::mem::offset_of!(rtlight_s, corona_queryindex_visiblepixels) - 304usize];
+    ["Offset of field: rtlight_s::corona_queryindex_allpixels"]
+        [::core::mem::offset_of!(rtlight_s, corona_queryindex_allpixels) - 308usize];
+    ["Offset of field: rtlight_s::currentcubemap"]
+        [::core::mem::offset_of!(rtlight_s, currentcubemap) - 312usize];
+    ["Offset of field: rtlight_s::draw"][::core::mem::offset_of!(rtlight_s, draw) - 320usize];
+    ["Offset of field: rtlight_s::castshadows"]
+        [::core::mem::offset_of!(rtlight_s, castshadows) - 321usize];
+    ["Offset of field: rtlight_s::cached_numlightentities"]
+        [::core::mem::offset_of!(rtlight_s, cached_numlightentities) - 324usize];
+    ["Offset of field: rtlight_s::cached_numlightentities_noselfshadow"]
+        [::core::mem::offset_of!(rtlight_s, cached_numlightentities_noselfshadow) - 328usize];
+    ["Offset of field: rtlight_s::cached_numshadowentities"]
+        [::core::mem::offset_of!(rtlight_s, cached_numshadowentities) - 332usize];
+    ["Offset of field: rtlight_s::cached_numshadowentities_noselfshadow"]
+        [::core::mem::offset_of!(rtlight_s, cached_numshadowentities_noselfshadow) - 336usize];
+    ["Offset of field: rtlight_s::cached_numsurfaces"]
+        [::core::mem::offset_of!(rtlight_s, cached_numsurfaces) - 340usize];
+    ["Offset of field: rtlight_s::cached_lightentities"]
+        [::core::mem::offset_of!(rtlight_s, cached_lightentities) - 344usize];
+    ["Offset of field: rtlight_s::cached_lightentities_noselfshadow"]
+        [::core::mem::offset_of!(rtlight_s, cached_lightentities_noselfshadow) - 352usize];
+    ["Offset of field: rtlight_s::cached_shadowentities"]
+        [::core::mem::offset_of!(rtlight_s, cached_shadowentities) - 360usize];
+    ["Offset of field: rtlight_s::cached_shadowentities_noselfshadow"]
+        [::core::mem::offset_of!(rtlight_s, cached_shadowentities_noselfshadow) - 368usize];
+    ["Offset of field: rtlight_s::cached_shadowtrispvs"]
+        [::core::mem::offset_of!(rtlight_s, cached_shadowtrispvs) - 376usize];
+    ["Offset of field: rtlight_s::cached_lighttrispvs"]
+        [::core::mem::offset_of!(rtlight_s, cached_lighttrispvs) - 384usize];
+    ["Offset of field: rtlight_s::cached_surfacelist"]
+        [::core::mem::offset_of!(rtlight_s, cached_surfacelist) - 392usize];
+    ["Offset of field: rtlight_s::cached_cullmins"]
+        [::core::mem::offset_of!(rtlight_s, cached_cullmins) - 400usize];
+    ["Offset of field: rtlight_s::cached_cullmaxs"]
+        [::core::mem::offset_of!(rtlight_s, cached_cullmaxs) - 412usize];
+    ["Offset of field: rtlight_s::cached_numfrustumplanes"]
+        [::core::mem::offset_of!(rtlight_s, cached_numfrustumplanes) - 424usize];
+    ["Offset of field: rtlight_s::cached_frustumplanes"]
+        [::core::mem::offset_of!(rtlight_s, cached_frustumplanes) - 428usize];
+    ["Offset of field: rtlight_s::isstatic"]
+        [::core::mem::offset_of!(rtlight_s, isstatic) - 548usize];
+    ["Offset of field: rtlight_s::compiled"]
+        [::core::mem::offset_of!(rtlight_s, compiled) - 552usize];
+    ["Offset of field: rtlight_s::shadowmapsidesize"]
+        [::core::mem::offset_of!(rtlight_s, shadowmapsidesize) - 556usize];
+    ["Offset of field: rtlight_s::shadowmapatlasposition"]
+        [::core::mem::offset_of!(rtlight_s, shadowmapatlasposition) - 560usize];
+    ["Offset of field: rtlight_s::shadowmapatlassidesize"]
+        [::core::mem::offset_of!(rtlight_s, shadowmapatlassidesize) - 568usize];
+    ["Offset of field: rtlight_s::static_meshchain_shadow_shadowmap"]
+        [::core::mem::offset_of!(rtlight_s, static_meshchain_shadow_shadowmap) - 576usize];
+    ["Offset of field: rtlight_s::static_numleafs"]
+        [::core::mem::offset_of!(rtlight_s, static_numleafs) - 584usize];
+    ["Offset of field: rtlight_s::static_numleafpvsbytes"]
+        [::core::mem::offset_of!(rtlight_s, static_numleafpvsbytes) - 588usize];
+    ["Offset of field: rtlight_s::static_leaflist"]
+        [::core::mem::offset_of!(rtlight_s, static_leaflist) - 592usize];
+    ["Offset of field: rtlight_s::static_leafpvs"]
+        [::core::mem::offset_of!(rtlight_s, static_leafpvs) - 600usize];
+    ["Offset of field: rtlight_s::static_numsurfaces"]
+        [::core::mem::offset_of!(rtlight_s, static_numsurfaces) - 608usize];
+    ["Offset of field: rtlight_s::static_surfacelist"]
+        [::core::mem::offset_of!(rtlight_s, static_surfacelist) - 616usize];
+    ["Offset of field: rtlight_s::static_numshadowtrispvsbytes"]
+        [::core::mem::offset_of!(rtlight_s, static_numshadowtrispvsbytes) - 624usize];
+    ["Offset of field: rtlight_s::static_shadowtrispvs"]
+        [::core::mem::offset_of!(rtlight_s, static_shadowtrispvs) - 632usize];
+    ["Offset of field: rtlight_s::static_numlighttrispvsbytes"]
+        [::core::mem::offset_of!(rtlight_s, static_numlighttrispvsbytes) - 640usize];
+    ["Offset of field: rtlight_s::static_lighttrispvs"]
+        [::core::mem::offset_of!(rtlight_s, static_lighttrispvs) - 648usize];
+    ["Offset of field: rtlight_s::static_shadowmap_receivers"]
+        [::core::mem::offset_of!(rtlight_s, static_shadowmap_receivers) - 656usize];
+    ["Offset of field: rtlight_s::static_shadowmap_casters"]
+        [::core::mem::offset_of!(rtlight_s, static_shadowmap_casters) - 660usize];
+    ["Offset of field: rtlight_s::particlecache_numparticles"]
+        [::core::mem::offset_of!(rtlight_s, particlecache_numparticles) - 664usize];
+    ["Offset of field: rtlight_s::particlecache_maxparticles"]
+        [::core::mem::offset_of!(rtlight_s, particlecache_maxparticles) - 668usize];
+    ["Offset of field: rtlight_s::particlecache_updateparticle"]
+        [::core::mem::offset_of!(rtlight_s, particlecache_updateparticle) - 672usize];
+    ["Offset of field: rtlight_s::particlecache_particles"]
+        [::core::mem::offset_of!(rtlight_s, particlecache_particles) - 680usize];
+    ["Offset of field: rtlight_s::bouncegrid_photoncolor"]
+        [::core::mem::offset_of!(rtlight_s, bouncegrid_photoncolor) - 688usize];
+    ["Offset of field: rtlight_s::bouncegrid_photons"]
+        [::core::mem::offset_of!(rtlight_s, bouncegrid_photons) - 700usize];
+    ["Offset of field: rtlight_s::bouncegrid_hits"]
+        [::core::mem::offset_of!(rtlight_s, bouncegrid_hits) - 704usize];
+    ["Offset of field: rtlight_s::bouncegrid_traces"]
+        [::core::mem::offset_of!(rtlight_s, bouncegrid_traces) - 708usize];
+    ["Offset of field: rtlight_s::bouncegrid_effectiveradius"]
+        [::core::mem::offset_of!(rtlight_s, bouncegrid_effectiveradius) - 712usize];
+};
+pub type rtlight_t = rtlight_s;
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct dlight_s {
+    pub die: vec_t,
+    pub ent: *mut entity_render_s,
+    pub origin: vec3_t,
+    pub angles: vec3_t,
+    pub matrix: matrix4x4_t,
+    pub color: vec3_t,
+    pub cubemapname: [::core::ffi::c_char; 64usize],
+    pub selected: ::core::ffi::c_int,
+    pub radius: vec_t,
+    pub decay: vec_t,
+    pub intensity: vec_t,
+    pub initialradius: vec_t,
+    pub initialcolor: vec3_t,
+    pub style: ::core::ffi::c_int,
+    pub shadow: ::core::ffi::c_int,
+    pub corona: vec_t,
+    pub coronasizescale: vec_t,
+    pub ambientscale: vec_t,
+    pub diffusescale: vec_t,
+    pub specularscale: vec_t,
+    pub flags: ::core::ffi::c_int,
+    pub next: *mut dlight_s,
+    pub rtlight: rtlight_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of dlight_s"][::core::mem::size_of::<dlight_s>() - 976usize];
+    ["Alignment of dlight_s"][::core::mem::align_of::<dlight_s>() - 8usize];
+    ["Offset of field: dlight_s::die"][::core::mem::offset_of!(dlight_s, die) - 0usize];
+    ["Offset of field: dlight_s::ent"][::core::mem::offset_of!(dlight_s, ent) - 8usize];
+    ["Offset of field: dlight_s::origin"][::core::mem::offset_of!(dlight_s, origin) - 16usize];
+    ["Offset of field: dlight_s::angles"][::core::mem::offset_of!(dlight_s, angles) - 28usize];
+    ["Offset of field: dlight_s::matrix"][::core::mem::offset_of!(dlight_s, matrix) - 40usize];
+    ["Offset of field: dlight_s::color"][::core::mem::offset_of!(dlight_s, color) - 104usize];
+    ["Offset of field: dlight_s::cubemapname"]
+        [::core::mem::offset_of!(dlight_s, cubemapname) - 116usize];
+    ["Offset of field: dlight_s::selected"][::core::mem::offset_of!(dlight_s, selected) - 180usize];
+    ["Offset of field: dlight_s::radius"][::core::mem::offset_of!(dlight_s, radius) - 184usize];
+    ["Offset of field: dlight_s::decay"][::core::mem::offset_of!(dlight_s, decay) - 188usize];
+    ["Offset of field: dlight_s::intensity"]
+        [::core::mem::offset_of!(dlight_s, intensity) - 192usize];
+    ["Offset of field: dlight_s::initialradius"]
+        [::core::mem::offset_of!(dlight_s, initialradius) - 196usize];
+    ["Offset of field: dlight_s::initialcolor"]
+        [::core::mem::offset_of!(dlight_s, initialcolor) - 200usize];
+    ["Offset of field: dlight_s::style"][::core::mem::offset_of!(dlight_s, style) - 212usize];
+    ["Offset of field: dlight_s::shadow"][::core::mem::offset_of!(dlight_s, shadow) - 216usize];
+    ["Offset of field: dlight_s::corona"][::core::mem::offset_of!(dlight_s, corona) - 220usize];
+    ["Offset of field: dlight_s::coronasizescale"]
+        [::core::mem::offset_of!(dlight_s, coronasizescale) - 224usize];
+    ["Offset of field: dlight_s::ambientscale"]
+        [::core::mem::offset_of!(dlight_s, ambientscale) - 228usize];
+    ["Offset of field: dlight_s::diffusescale"]
+        [::core::mem::offset_of!(dlight_s, diffusescale) - 232usize];
+    ["Offset of field: dlight_s::specularscale"]
+        [::core::mem::offset_of!(dlight_s, specularscale) - 236usize];
+    ["Offset of field: dlight_s::flags"][::core::mem::offset_of!(dlight_s, flags) - 240usize];
+    ["Offset of field: dlight_s::next"][::core::mem::offset_of!(dlight_s, next) - 248usize];
+    ["Offset of field: dlight_s::rtlight"][::core::mem::offset_of!(dlight_s, rtlight) - 256usize];
+};
+pub type dlight_t = dlight_s;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct frameblend_s {
@@ -3596,3 +5232,3003 @@ const _: () = {
     ["Offset of field: entity_render_s::userwavefunc_param"]
         [::core::mem::offset_of!(entity_render_s, userwavefunc_param) - 792usize];
 };
+pub type entity_render_t = entity_render_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entity_persistent_s {
+    pub trail_origin: vec3_t,
+    pub oldorigin: vec3_t,
+    pub oldangles: vec3_t,
+    pub neworigin: vec3_t,
+    pub newangles: vec3_t,
+    pub lerpstarttime: vec_t,
+    pub lerpdeltatime: vec_t,
+    pub muzzleflash: f32,
+    pub trail_time: f32,
+    pub trail_allowed: qbool,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entity_persistent_s"][::core::mem::size_of::<entity_persistent_s>() - 80usize];
+    ["Alignment of entity_persistent_s"][::core::mem::align_of::<entity_persistent_s>() - 4usize];
+    ["Offset of field: entity_persistent_s::trail_origin"]
+        [::core::mem::offset_of!(entity_persistent_s, trail_origin) - 0usize];
+    ["Offset of field: entity_persistent_s::oldorigin"]
+        [::core::mem::offset_of!(entity_persistent_s, oldorigin) - 12usize];
+    ["Offset of field: entity_persistent_s::oldangles"]
+        [::core::mem::offset_of!(entity_persistent_s, oldangles) - 24usize];
+    ["Offset of field: entity_persistent_s::neworigin"]
+        [::core::mem::offset_of!(entity_persistent_s, neworigin) - 36usize];
+    ["Offset of field: entity_persistent_s::newangles"]
+        [::core::mem::offset_of!(entity_persistent_s, newangles) - 48usize];
+    ["Offset of field: entity_persistent_s::lerpstarttime"]
+        [::core::mem::offset_of!(entity_persistent_s, lerpstarttime) - 60usize];
+    ["Offset of field: entity_persistent_s::lerpdeltatime"]
+        [::core::mem::offset_of!(entity_persistent_s, lerpdeltatime) - 64usize];
+    ["Offset of field: entity_persistent_s::muzzleflash"]
+        [::core::mem::offset_of!(entity_persistent_s, muzzleflash) - 68usize];
+    ["Offset of field: entity_persistent_s::trail_time"]
+        [::core::mem::offset_of!(entity_persistent_s, trail_time) - 72usize];
+    ["Offset of field: entity_persistent_s::trail_allowed"]
+        [::core::mem::offset_of!(entity_persistent_s, trail_allowed) - 76usize];
+};
+pub type entity_persistent_t = entity_persistent_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct entity_s {
+    pub state_baseline: entity_state_t,
+    pub state_previous: entity_state_t,
+    pub state_current: entity_state_t,
+    pub persistent: entity_persistent_t,
+    pub render: entity_render_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of entity_s"][::core::mem::size_of::<entity_s>() - 1440usize];
+    ["Alignment of entity_s"][::core::mem::align_of::<entity_s>() - 8usize];
+    ["Offset of field: entity_s::state_baseline"]
+        [::core::mem::offset_of!(entity_s, state_baseline) - 0usize];
+    ["Offset of field: entity_s::state_previous"]
+        [::core::mem::offset_of!(entity_s, state_previous) - 184usize];
+    ["Offset of field: entity_s::state_current"]
+        [::core::mem::offset_of!(entity_s, state_current) - 368usize];
+    ["Offset of field: entity_s::persistent"]
+        [::core::mem::offset_of!(entity_s, persistent) - 552usize];
+    ["Offset of field: entity_s::render"][::core::mem::offset_of!(entity_s, render) - 632usize];
+};
+pub type entity_t = entity_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct lightstyle_s {
+    pub length: ::core::ffi::c_int,
+    pub map: [::core::ffi::c_char; 64usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of lightstyle_s"][::core::mem::size_of::<lightstyle_s>() - 68usize];
+    ["Alignment of lightstyle_s"][::core::mem::align_of::<lightstyle_s>() - 4usize];
+    ["Offset of field: lightstyle_s::length"]
+        [::core::mem::offset_of!(lightstyle_s, length) - 0usize];
+    ["Offset of field: lightstyle_s::map"][::core::mem::offset_of!(lightstyle_s, map) - 4usize];
+};
+pub type lightstyle_t = lightstyle_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct scoreboard_s {
+    pub name: [::core::ffi::c_char; 128usize],
+    pub frags: ::core::ffi::c_int,
+    pub colors: ::core::ffi::c_int,
+    pub qw_userid: ::core::ffi::c_int,
+    pub qw_userinfo: [::core::ffi::c_char; 1280usize],
+    pub qw_entertime: f32,
+    pub qw_ping: ::core::ffi::c_int,
+    pub qw_packetloss: ::core::ffi::c_int,
+    pub qw_movementloss: ::core::ffi::c_int,
+    pub qw_spectator: ::core::ffi::c_int,
+    pub qw_team: [::core::ffi::c_char; 8usize],
+    pub qw_skin: [::core::ffi::c_char; 128usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of scoreboard_s"][::core::mem::size_of::<scoreboard_s>() - 1576usize];
+    ["Alignment of scoreboard_s"][::core::mem::align_of::<scoreboard_s>() - 4usize];
+    ["Offset of field: scoreboard_s::name"][::core::mem::offset_of!(scoreboard_s, name) - 0usize];
+    ["Offset of field: scoreboard_s::frags"]
+        [::core::mem::offset_of!(scoreboard_s, frags) - 128usize];
+    ["Offset of field: scoreboard_s::colors"]
+        [::core::mem::offset_of!(scoreboard_s, colors) - 132usize];
+    ["Offset of field: scoreboard_s::qw_userid"]
+        [::core::mem::offset_of!(scoreboard_s, qw_userid) - 136usize];
+    ["Offset of field: scoreboard_s::qw_userinfo"]
+        [::core::mem::offset_of!(scoreboard_s, qw_userinfo) - 140usize];
+    ["Offset of field: scoreboard_s::qw_entertime"]
+        [::core::mem::offset_of!(scoreboard_s, qw_entertime) - 1420usize];
+    ["Offset of field: scoreboard_s::qw_ping"]
+        [::core::mem::offset_of!(scoreboard_s, qw_ping) - 1424usize];
+    ["Offset of field: scoreboard_s::qw_packetloss"]
+        [::core::mem::offset_of!(scoreboard_s, qw_packetloss) - 1428usize];
+    ["Offset of field: scoreboard_s::qw_movementloss"]
+        [::core::mem::offset_of!(scoreboard_s, qw_movementloss) - 1432usize];
+    ["Offset of field: scoreboard_s::qw_spectator"]
+        [::core::mem::offset_of!(scoreboard_s, qw_spectator) - 1436usize];
+    ["Offset of field: scoreboard_s::qw_team"]
+        [::core::mem::offset_of!(scoreboard_s, qw_team) - 1440usize];
+    ["Offset of field: scoreboard_s::qw_skin"]
+        [::core::mem::offset_of!(scoreboard_s, qw_skin) - 1448usize];
+};
+pub type scoreboard_t = scoreboard_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct cshift_s {
+    pub destcolor: [f32; 3usize],
+    pub percent: f32,
+    pub alphafade: f32,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of cshift_s"][::core::mem::size_of::<cshift_s>() - 20usize];
+    ["Alignment of cshift_s"][::core::mem::align_of::<cshift_s>() - 4usize];
+    ["Offset of field: cshift_s::destcolor"][::core::mem::offset_of!(cshift_s, destcolor) - 0usize];
+    ["Offset of field: cshift_s::percent"][::core::mem::offset_of!(cshift_s, percent) - 12usize];
+    ["Offset of field: cshift_s::alphafade"]
+        [::core::mem::offset_of!(cshift_s, alphafade) - 16usize];
+};
+pub type cshift_t = cshift_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct csqc_vidvars_t {
+    pub drawworld: qbool,
+    pub drawenginesbar: qbool,
+    pub drawcrosshair: qbool,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of csqc_vidvars_t"][::core::mem::size_of::<csqc_vidvars_t>() - 3usize];
+    ["Alignment of csqc_vidvars_t"][::core::mem::align_of::<csqc_vidvars_t>() - 1usize];
+    ["Offset of field: csqc_vidvars_t::drawworld"]
+        [::core::mem::offset_of!(csqc_vidvars_t, drawworld) - 0usize];
+    ["Offset of field: csqc_vidvars_t::drawenginesbar"]
+        [::core::mem::offset_of!(csqc_vidvars_t, drawenginesbar) - 1usize];
+    ["Offset of field: csqc_vidvars_t::drawcrosshair"]
+        [::core::mem::offset_of!(csqc_vidvars_t, drawcrosshair) - 2usize];
+};
+#[repr(u32)]
+#[non_exhaustive]
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
+pub enum cl_parsingtextmode_e {
+    CL_PARSETEXTMODE_NONE = 0,
+    CL_PARSETEXTMODE_PING = 1,
+    CL_PARSETEXTMODE_STATUS = 2,
+    CL_PARSETEXTMODE_STATUS_PLAYERID = 3,
+    CL_PARSETEXTMODE_STATUS_PLAYERIP = 4,
+}
+pub use self::cl_parsingtextmode_e as cl_parsingtextmode_t;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct cl_locnode_s {
+    pub next: *mut cl_locnode_s,
+    pub name: *mut ::core::ffi::c_char,
+    pub mins: vec3_t,
+    pub maxs: vec3_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of cl_locnode_s"][::core::mem::size_of::<cl_locnode_s>() - 40usize];
+    ["Alignment of cl_locnode_s"][::core::mem::align_of::<cl_locnode_s>() - 8usize];
+    ["Offset of field: cl_locnode_s::next"][::core::mem::offset_of!(cl_locnode_s, next) - 0usize];
+    ["Offset of field: cl_locnode_s::name"][::core::mem::offset_of!(cl_locnode_s, name) - 8usize];
+    ["Offset of field: cl_locnode_s::mins"][::core::mem::offset_of!(cl_locnode_s, mins) - 16usize];
+    ["Offset of field: cl_locnode_s::maxs"][::core::mem::offset_of!(cl_locnode_s, maxs) - 28usize];
+};
+pub type cl_locnode_t = cl_locnode_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct showlmp_s {
+    pub isactive: qbool,
+    pub x: f32,
+    pub y: f32,
+    pub label: [::core::ffi::c_char; 32usize],
+    pub pic: [::core::ffi::c_char; 128usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of showlmp_s"][::core::mem::size_of::<showlmp_s>() - 172usize];
+    ["Alignment of showlmp_s"][::core::mem::align_of::<showlmp_s>() - 4usize];
+    ["Offset of field: showlmp_s::isactive"][::core::mem::offset_of!(showlmp_s, isactive) - 0usize];
+    ["Offset of field: showlmp_s::x"][::core::mem::offset_of!(showlmp_s, x) - 4usize];
+    ["Offset of field: showlmp_s::y"][::core::mem::offset_of!(showlmp_s, y) - 8usize];
+    ["Offset of field: showlmp_s::label"][::core::mem::offset_of!(showlmp_s, label) - 12usize];
+    ["Offset of field: showlmp_s::pic"][::core::mem::offset_of!(showlmp_s, pic) - 44usize];
+};
+pub type showlmp_t = showlmp_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct client_state_s {
+    pub islocalgame: ::core::ffi::c_int,
+    pub sendnoptime: f32,
+    pub cmd: usercmd_t,
+    pub movecmd: [usercmd_t; 128usize],
+    pub stats: [::core::ffi::c_int; 256usize],
+    pub statsf: *mut f32,
+    pub olditems: ::core::ffi::c_int,
+    pub item_gettime: [f32; 32usize],
+    pub activeweapon: ::core::ffi::c_int,
+    pub weapontime: f32,
+    pub faceanimtime: f32,
+    pub stairsmoothz: f32,
+    pub stairsmoothtime: f64,
+    pub cshifts: [cshift_t; 5usize],
+    pub prev_cshifts: [cshift_t; 5usize],
+    pub mviewangles: [vec3_t; 2usize],
+    pub viewangles: vec3_t,
+    pub mpunchangle: [vec3_t; 2usize],
+    pub punchangle: vec3_t,
+    pub mpunchvector: [vec3_t; 2usize],
+    pub punchvector: vec3_t,
+    pub mvelocity: [vec3_t; 2usize],
+    pub velocity: vec3_t,
+    pub mviewzoom: [vec_t; 2usize],
+    pub viewzoom: vec_t,
+    pub fixangle: [qbool; 2usize],
+    pub movement_predicted: qbool,
+    pub movement_replay: qbool,
+    pub movement_origin: vec3_t,
+    pub movement_velocity: vec3_t,
+    pub movement_replay_canjump: qbool,
+    pub gunangles_prev: vec3_t,
+    pub gunangles_highpass: vec3_t,
+    pub gunangles_adjustment_lowpass: vec3_t,
+    pub gunangles_adjustment_highpass: vec3_t,
+    pub gunorg_prev: vec3_t,
+    pub gunorg_highpass: vec3_t,
+    pub gunorg_adjustment_lowpass: vec3_t,
+    pub gunorg_adjustment_highpass: vec3_t,
+    pub idealpitch: f32,
+    pub pitchvel: f32,
+    pub nodrift: qbool,
+    pub driftmove: f32,
+    pub laststop: f64,
+    pub sensitivityscale: f32,
+    pub csqc_vidvars: csqc_vidvars_t,
+    pub csqc_wantsmousemove: qbool,
+    pub csqc_model_precache: [*mut model_s; 8192usize],
+    pub paused: qbool,
+    pub onground: qbool,
+    pub inwater: qbool,
+    pub oldonground: qbool,
+    pub lastongroundtime: f64,
+    pub hitgroundtime: f64,
+    pub bob2_smooth: f32,
+    pub bobfall_speed: f32,
+    pub bobfall_swing: f32,
+    pub calcrefdef_prevtime: f64,
+    pub intermission: ::core::ffi::c_int,
+    pub completed_time: f64,
+    pub mtime: [f64; 2usize],
+    pub time: f64,
+    pub oldtime: f64,
+    pub realframetime: f64,
+    pub ts_error_num: ::core::ffi::c_uchar,
+    pub ts_error_stor: [f32; 32usize],
+    pub deathfade: f32,
+    pub motionbluralpha: f32,
+    pub last_received_message: f32,
+    pub model_precache: [*mut model_s; 8192usize],
+    pub sound_precache: [*mut sfx_s; 4096usize],
+    pub model_name: [[::core::ffi::c_char; 128usize]; 8192usize],
+    pub sound_name: [[::core::ffi::c_char; 128usize]; 4096usize],
+    pub worldmessage: [::core::ffi::c_char; 128usize],
+    pub worldbasename: [::core::ffi::c_char; 128usize],
+    pub worldname: [::core::ffi::c_char; 128usize],
+    pub worldnamenoextension: [::core::ffi::c_char; 128usize],
+    pub viewentity: ::core::ffi::c_int,
+    pub realplayerentity: ::core::ffi::c_int,
+    pub playerentity: ::core::ffi::c_int,
+    pub maxclients: ::core::ffi::c_int,
+    pub gametype: ::core::ffi::c_int,
+    pub model_bolt: *mut model_t,
+    pub model_bolt2: *mut model_t,
+    pub model_bolt3: *mut model_t,
+    pub model_beam: *mut model_t,
+    pub sfx_wizhit: *mut sfx_t,
+    pub sfx_knighthit: *mut sfx_t,
+    pub sfx_tink1: *mut sfx_t,
+    pub sfx_ric1: *mut sfx_t,
+    pub sfx_ric2: *mut sfx_t,
+    pub sfx_ric3: *mut sfx_t,
+    pub sfx_r_exp3: *mut sfx_t,
+    pub foundteamchatsound: qbool,
+    pub worldmodel: *mut model_s,
+    pub viewent: entity_t,
+    pub cdtrack: ::core::ffi::c_int,
+    pub looptrack: ::core::ffi::c_int,
+    pub scores: *mut scoreboard_t,
+    pub parsingtextmode: cl_parsingtextmode_t,
+    pub parsingtextplayerindex: ::core::ffi::c_int,
+    pub parsingtextexpectingpingforscores: ::core::ffi::c_int,
+    pub latestframenumsposition: ::core::ffi::c_int,
+    pub latestframenums: [::core::ffi::c_int; 32usize],
+    pub latestsendnums: [::core::ffi::c_uint; 32usize],
+    pub entitydatabase: *mut entityframe_database_t,
+    pub entitydatabase4: *mut entityframe4_database_t,
+    pub entitydatabaseqw: *mut entityframeqw_database_t,
+    pub lastquakeentity: ::core::ffi::c_int,
+    pub isquakeentity: [::core::ffi::c_uchar; 32768usize],
+    pub playerstandmins: vec3_t,
+    pub playerstandmaxs: vec3_t,
+    pub playercrouchmins: vec3_t,
+    pub playercrouchmaxs: vec3_t,
+    pub decalsequence: ::core::ffi::c_uint,
+    pub max_entities: ::core::ffi::c_int,
+    pub max_csqcrenderentities: ::core::ffi::c_int,
+    pub max_static_entities: ::core::ffi::c_int,
+    pub max_effects: ::core::ffi::c_int,
+    pub max_beams: ::core::ffi::c_int,
+    pub max_dlights: ::core::ffi::c_int,
+    pub max_lightstyle: ::core::ffi::c_int,
+    pub max_brushmodel_entities: ::core::ffi::c_int,
+    pub max_particles: ::core::ffi::c_int,
+    pub max_showlmps: ::core::ffi::c_int,
+    pub entities: *mut entity_t,
+    pub csqcrenderentities: *mut entity_render_t,
+    pub csqcrenderentities_drawn: *mut ::core::ffi::c_uchar,
+    pub entities_active: *mut ::core::ffi::c_uchar,
+    pub static_entities: *mut entity_t,
+    pub effects: *mut cl_effect_t,
+    pub beams: *mut beam_t,
+    pub dlights: *mut dlight_t,
+    pub lightstyle: *mut lightstyle_t,
+    pub brushmodel_entities: *mut ::core::ffi::c_int,
+    pub particles: *mut particle_t,
+    pub showlmps: *mut showlmp_t,
+    pub num_entities: ::core::ffi::c_int,
+    pub num_static_entities: ::core::ffi::c_int,
+    pub num_brushmodel_entities: ::core::ffi::c_int,
+    pub num_effects: ::core::ffi::c_int,
+    pub num_beams: ::core::ffi::c_int,
+    pub num_dlights: ::core::ffi::c_int,
+    pub num_particles: ::core::ffi::c_int,
+    pub num_decals: ::core::ffi::c_int,
+    pub num_showlmps: ::core::ffi::c_int,
+    pub particles_updatetime: f64,
+    pub decals_updatetime: f64,
+    pub free_particle: ::core::ffi::c_int,
+    pub free_decal: ::core::ffi::c_int,
+    pub loadmodel_current: ::core::ffi::c_int,
+    pub downloadmodel_current: ::core::ffi::c_int,
+    pub loadmodel_total: ::core::ffi::c_int,
+    pub loadsound_current: ::core::ffi::c_int,
+    pub downloadsound_current: ::core::ffi::c_int,
+    pub loadsound_total: ::core::ffi::c_int,
+    pub downloadcsqc: qbool,
+    pub loadcsqc: qbool,
+    pub loadbegun: qbool,
+    pub loadfinished: qbool,
+    pub qw_serverinfo: [::core::ffi::c_char; 1280usize],
+    pub last_ping_request: f64,
+    pub qw_servercount: ::core::ffi::c_int,
+    pub qw_teamplay: ::core::ffi::c_int,
+    pub timesincepacket: f32,
+    pub opt_inputs_since_update: u8,
+    pub moveflags: ::core::ffi::c_uint,
+    pub movevars_wallfriction: f32,
+    pub movevars_waterfriction: f32,
+    pub movevars_friction: f32,
+    pub movevars_timescale: f32,
+    pub movevars_gravity: f32,
+    pub movevars_stopspeed: f32,
+    pub movevars_maxspeed: f32,
+    pub movevars_spectatormaxspeed: f32,
+    pub movevars_accelerate: f32,
+    pub movevars_airaccelerate: f32,
+    pub movevars_wateraccelerate: f32,
+    pub movevars_entgravity: f32,
+    pub movevars_jumpvelocity: f32,
+    pub movevars_edgefriction: f32,
+    pub movevars_maxairspeed: f32,
+    pub movevars_stepheight: f32,
+    pub movevars_airaccel_qw: f32,
+    pub movevars_airaccel_qw_stretchfactor: f32,
+    pub movevars_airaccel_sideways_friction: f32,
+    pub movevars_airstopaccelerate: f32,
+    pub movevars_airstrafeaccelerate: f32,
+    pub movevars_maxairstrafespeed: f32,
+    pub movevars_airstrafeaccel_qw: f32,
+    pub movevars_aircontrol: f32,
+    pub movevars_aircontrol_power: f32,
+    pub movevars_aircontrol_penalty: f32,
+    pub movevars_warsowbunny_airforwardaccel: f32,
+    pub movevars_warsowbunny_accel: f32,
+    pub movevars_warsowbunny_topspeed: f32,
+    pub movevars_warsowbunny_turnaccel: f32,
+    pub movevars_warsowbunny_backtosideratio: f32,
+    pub movevars_ticrate: f32,
+    pub movevars_airspeedlimit_nonqw: f32,
+    pub qw_modelindex_spike: ::core::ffi::c_int,
+    pub qw_modelindex_player: ::core::ffi::c_int,
+    pub qw_modelindex_flag: ::core::ffi::c_int,
+    pub qw_modelindex_s_explod: ::core::ffi::c_int,
+    pub qw_intermission_origin: vec3_t,
+    pub qw_intermission_angles: vec3_t,
+    pub qw_num_nails: ::core::ffi::c_int,
+    pub qw_nails: [[vec_t; 6usize]; 255usize],
+    pub qw_weaponkick: f32,
+    pub qw_validsequence: ::core::ffi::c_uint,
+    pub qw_deltasequence: [::core::ffi::c_uint; 64usize],
+    pub csqc_server2csqcentitynumber: [::core::ffi::c_ushort; 32768usize],
+    pub csqc_vieworigin: vec3_t,
+    pub csqc_viewangles: vec3_t,
+    pub csqc_vieworiginfromengine: vec3_t,
+    pub csqc_viewanglesfromengine: vec3_t,
+    pub csqc_viewmodelmatrixfromengine: matrix4x4_t,
+    pub csqc_usecsqclistener: qbool,
+    pub csqc_listenermatrix: matrix4x4_t,
+    pub csqc_printtextbuf: [::core::ffi::c_char; 16384usize],
+    pub csqc_printtextbuf_len: usize,
+    pub world: world_t,
+    pub locnodes: *mut cl_locnode_t,
+    pub lastdeathorigin: vec3_t,
+    pub buildlightmapmemorysize: usize,
+    pub buildlightmapmemory: *mut ::core::ffi::c_uchar,
+    pub engineskeletonobjects: *mut skeleton_t,
+    pub view_underwater: qbool,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of client_state_s"][::core::mem::size_of::<client_state_s>() - 2276264usize];
+    ["Alignment of client_state_s"][::core::mem::align_of::<client_state_s>() - 8usize];
+    ["Offset of field: client_state_s::islocalgame"]
+        [::core::mem::offset_of!(client_state_s, islocalgame) - 0usize];
+    ["Offset of field: client_state_s::sendnoptime"]
+        [::core::mem::offset_of!(client_state_s, sendnoptime) - 4usize];
+    ["Offset of field: client_state_s::cmd"][::core::mem::offset_of!(client_state_s, cmd) - 8usize];
+    ["Offset of field: client_state_s::movecmd"]
+        [::core::mem::offset_of!(client_state_s, movecmd) - 152usize];
+    ["Offset of field: client_state_s::stats"]
+        [::core::mem::offset_of!(client_state_s, stats) - 18584usize];
+    ["Offset of field: client_state_s::statsf"]
+        [::core::mem::offset_of!(client_state_s, statsf) - 19608usize];
+    ["Offset of field: client_state_s::olditems"]
+        [::core::mem::offset_of!(client_state_s, olditems) - 19616usize];
+    ["Offset of field: client_state_s::item_gettime"]
+        [::core::mem::offset_of!(client_state_s, item_gettime) - 19620usize];
+    ["Offset of field: client_state_s::activeweapon"]
+        [::core::mem::offset_of!(client_state_s, activeweapon) - 19748usize];
+    ["Offset of field: client_state_s::weapontime"]
+        [::core::mem::offset_of!(client_state_s, weapontime) - 19752usize];
+    ["Offset of field: client_state_s::faceanimtime"]
+        [::core::mem::offset_of!(client_state_s, faceanimtime) - 19756usize];
+    ["Offset of field: client_state_s::stairsmoothz"]
+        [::core::mem::offset_of!(client_state_s, stairsmoothz) - 19760usize];
+    ["Offset of field: client_state_s::stairsmoothtime"]
+        [::core::mem::offset_of!(client_state_s, stairsmoothtime) - 19768usize];
+    ["Offset of field: client_state_s::cshifts"]
+        [::core::mem::offset_of!(client_state_s, cshifts) - 19776usize];
+    ["Offset of field: client_state_s::prev_cshifts"]
+        [::core::mem::offset_of!(client_state_s, prev_cshifts) - 19876usize];
+    ["Offset of field: client_state_s::mviewangles"]
+        [::core::mem::offset_of!(client_state_s, mviewangles) - 19976usize];
+    ["Offset of field: client_state_s::viewangles"]
+        [::core::mem::offset_of!(client_state_s, viewangles) - 20000usize];
+    ["Offset of field: client_state_s::mpunchangle"]
+        [::core::mem::offset_of!(client_state_s, mpunchangle) - 20012usize];
+    ["Offset of field: client_state_s::punchangle"]
+        [::core::mem::offset_of!(client_state_s, punchangle) - 20036usize];
+    ["Offset of field: client_state_s::mpunchvector"]
+        [::core::mem::offset_of!(client_state_s, mpunchvector) - 20048usize];
+    ["Offset of field: client_state_s::punchvector"]
+        [::core::mem::offset_of!(client_state_s, punchvector) - 20072usize];
+    ["Offset of field: client_state_s::mvelocity"]
+        [::core::mem::offset_of!(client_state_s, mvelocity) - 20084usize];
+    ["Offset of field: client_state_s::velocity"]
+        [::core::mem::offset_of!(client_state_s, velocity) - 20108usize];
+    ["Offset of field: client_state_s::mviewzoom"]
+        [::core::mem::offset_of!(client_state_s, mviewzoom) - 20120usize];
+    ["Offset of field: client_state_s::viewzoom"]
+        [::core::mem::offset_of!(client_state_s, viewzoom) - 20128usize];
+    ["Offset of field: client_state_s::fixangle"]
+        [::core::mem::offset_of!(client_state_s, fixangle) - 20132usize];
+    ["Offset of field: client_state_s::movement_predicted"]
+        [::core::mem::offset_of!(client_state_s, movement_predicted) - 20134usize];
+    ["Offset of field: client_state_s::movement_replay"]
+        [::core::mem::offset_of!(client_state_s, movement_replay) - 20135usize];
+    ["Offset of field: client_state_s::movement_origin"]
+        [::core::mem::offset_of!(client_state_s, movement_origin) - 20136usize];
+    ["Offset of field: client_state_s::movement_velocity"]
+        [::core::mem::offset_of!(client_state_s, movement_velocity) - 20148usize];
+    ["Offset of field: client_state_s::movement_replay_canjump"]
+        [::core::mem::offset_of!(client_state_s, movement_replay_canjump) - 20160usize];
+    ["Offset of field: client_state_s::gunangles_prev"]
+        [::core::mem::offset_of!(client_state_s, gunangles_prev) - 20164usize];
+    ["Offset of field: client_state_s::gunangles_highpass"]
+        [::core::mem::offset_of!(client_state_s, gunangles_highpass) - 20176usize];
+    ["Offset of field: client_state_s::gunangles_adjustment_lowpass"]
+        [::core::mem::offset_of!(client_state_s, gunangles_adjustment_lowpass) - 20188usize];
+    ["Offset of field: client_state_s::gunangles_adjustment_highpass"]
+        [::core::mem::offset_of!(client_state_s, gunangles_adjustment_highpass) - 20200usize];
+    ["Offset of field: client_state_s::gunorg_prev"]
+        [::core::mem::offset_of!(client_state_s, gunorg_prev) - 20212usize];
+    ["Offset of field: client_state_s::gunorg_highpass"]
+        [::core::mem::offset_of!(client_state_s, gunorg_highpass) - 20224usize];
+    ["Offset of field: client_state_s::gunorg_adjustment_lowpass"]
+        [::core::mem::offset_of!(client_state_s, gunorg_adjustment_lowpass) - 20236usize];
+    ["Offset of field: client_state_s::gunorg_adjustment_highpass"]
+        [::core::mem::offset_of!(client_state_s, gunorg_adjustment_highpass) - 20248usize];
+    ["Offset of field: client_state_s::idealpitch"]
+        [::core::mem::offset_of!(client_state_s, idealpitch) - 20260usize];
+    ["Offset of field: client_state_s::pitchvel"]
+        [::core::mem::offset_of!(client_state_s, pitchvel) - 20264usize];
+    ["Offset of field: client_state_s::nodrift"]
+        [::core::mem::offset_of!(client_state_s, nodrift) - 20268usize];
+    ["Offset of field: client_state_s::driftmove"]
+        [::core::mem::offset_of!(client_state_s, driftmove) - 20272usize];
+    ["Offset of field: client_state_s::laststop"]
+        [::core::mem::offset_of!(client_state_s, laststop) - 20280usize];
+    ["Offset of field: client_state_s::sensitivityscale"]
+        [::core::mem::offset_of!(client_state_s, sensitivityscale) - 20288usize];
+    ["Offset of field: client_state_s::csqc_vidvars"]
+        [::core::mem::offset_of!(client_state_s, csqc_vidvars) - 20292usize];
+    ["Offset of field: client_state_s::csqc_wantsmousemove"]
+        [::core::mem::offset_of!(client_state_s, csqc_wantsmousemove) - 20295usize];
+    ["Offset of field: client_state_s::csqc_model_precache"]
+        [::core::mem::offset_of!(client_state_s, csqc_model_precache) - 20296usize];
+    ["Offset of field: client_state_s::paused"]
+        [::core::mem::offset_of!(client_state_s, paused) - 85832usize];
+    ["Offset of field: client_state_s::onground"]
+        [::core::mem::offset_of!(client_state_s, onground) - 85833usize];
+    ["Offset of field: client_state_s::inwater"]
+        [::core::mem::offset_of!(client_state_s, inwater) - 85834usize];
+    ["Offset of field: client_state_s::oldonground"]
+        [::core::mem::offset_of!(client_state_s, oldonground) - 85835usize];
+    ["Offset of field: client_state_s::lastongroundtime"]
+        [::core::mem::offset_of!(client_state_s, lastongroundtime) - 85840usize];
+    ["Offset of field: client_state_s::hitgroundtime"]
+        [::core::mem::offset_of!(client_state_s, hitgroundtime) - 85848usize];
+    ["Offset of field: client_state_s::bob2_smooth"]
+        [::core::mem::offset_of!(client_state_s, bob2_smooth) - 85856usize];
+    ["Offset of field: client_state_s::bobfall_speed"]
+        [::core::mem::offset_of!(client_state_s, bobfall_speed) - 85860usize];
+    ["Offset of field: client_state_s::bobfall_swing"]
+        [::core::mem::offset_of!(client_state_s, bobfall_swing) - 85864usize];
+    ["Offset of field: client_state_s::calcrefdef_prevtime"]
+        [::core::mem::offset_of!(client_state_s, calcrefdef_prevtime) - 85872usize];
+    ["Offset of field: client_state_s::intermission"]
+        [::core::mem::offset_of!(client_state_s, intermission) - 85880usize];
+    ["Offset of field: client_state_s::completed_time"]
+        [::core::mem::offset_of!(client_state_s, completed_time) - 85888usize];
+    ["Offset of field: client_state_s::mtime"]
+        [::core::mem::offset_of!(client_state_s, mtime) - 85896usize];
+    ["Offset of field: client_state_s::time"]
+        [::core::mem::offset_of!(client_state_s, time) - 85912usize];
+    ["Offset of field: client_state_s::oldtime"]
+        [::core::mem::offset_of!(client_state_s, oldtime) - 85920usize];
+    ["Offset of field: client_state_s::realframetime"]
+        [::core::mem::offset_of!(client_state_s, realframetime) - 85928usize];
+    ["Offset of field: client_state_s::ts_error_num"]
+        [::core::mem::offset_of!(client_state_s, ts_error_num) - 85936usize];
+    ["Offset of field: client_state_s::ts_error_stor"]
+        [::core::mem::offset_of!(client_state_s, ts_error_stor) - 85940usize];
+    ["Offset of field: client_state_s::deathfade"]
+        [::core::mem::offset_of!(client_state_s, deathfade) - 86068usize];
+    ["Offset of field: client_state_s::motionbluralpha"]
+        [::core::mem::offset_of!(client_state_s, motionbluralpha) - 86072usize];
+    ["Offset of field: client_state_s::last_received_message"]
+        [::core::mem::offset_of!(client_state_s, last_received_message) - 86076usize];
+    ["Offset of field: client_state_s::model_precache"]
+        [::core::mem::offset_of!(client_state_s, model_precache) - 86080usize];
+    ["Offset of field: client_state_s::sound_precache"]
+        [::core::mem::offset_of!(client_state_s, sound_precache) - 151616usize];
+    ["Offset of field: client_state_s::model_name"]
+        [::core::mem::offset_of!(client_state_s, model_name) - 184384usize];
+    ["Offset of field: client_state_s::sound_name"]
+        [::core::mem::offset_of!(client_state_s, sound_name) - 1232960usize];
+    ["Offset of field: client_state_s::worldmessage"]
+        [::core::mem::offset_of!(client_state_s, worldmessage) - 1757248usize];
+    ["Offset of field: client_state_s::worldbasename"]
+        [::core::mem::offset_of!(client_state_s, worldbasename) - 1757376usize];
+    ["Offset of field: client_state_s::worldname"]
+        [::core::mem::offset_of!(client_state_s, worldname) - 1757504usize];
+    ["Offset of field: client_state_s::worldnamenoextension"]
+        [::core::mem::offset_of!(client_state_s, worldnamenoextension) - 1757632usize];
+    ["Offset of field: client_state_s::viewentity"]
+        [::core::mem::offset_of!(client_state_s, viewentity) - 1757760usize];
+    ["Offset of field: client_state_s::realplayerentity"]
+        [::core::mem::offset_of!(client_state_s, realplayerentity) - 1757764usize];
+    ["Offset of field: client_state_s::playerentity"]
+        [::core::mem::offset_of!(client_state_s, playerentity) - 1757768usize];
+    ["Offset of field: client_state_s::maxclients"]
+        [::core::mem::offset_of!(client_state_s, maxclients) - 1757772usize];
+    ["Offset of field: client_state_s::gametype"]
+        [::core::mem::offset_of!(client_state_s, gametype) - 1757776usize];
+    ["Offset of field: client_state_s::model_bolt"]
+        [::core::mem::offset_of!(client_state_s, model_bolt) - 1757784usize];
+    ["Offset of field: client_state_s::model_bolt2"]
+        [::core::mem::offset_of!(client_state_s, model_bolt2) - 1757792usize];
+    ["Offset of field: client_state_s::model_bolt3"]
+        [::core::mem::offset_of!(client_state_s, model_bolt3) - 1757800usize];
+    ["Offset of field: client_state_s::model_beam"]
+        [::core::mem::offset_of!(client_state_s, model_beam) - 1757808usize];
+    ["Offset of field: client_state_s::sfx_wizhit"]
+        [::core::mem::offset_of!(client_state_s, sfx_wizhit) - 1757816usize];
+    ["Offset of field: client_state_s::sfx_knighthit"]
+        [::core::mem::offset_of!(client_state_s, sfx_knighthit) - 1757824usize];
+    ["Offset of field: client_state_s::sfx_tink1"]
+        [::core::mem::offset_of!(client_state_s, sfx_tink1) - 1757832usize];
+    ["Offset of field: client_state_s::sfx_ric1"]
+        [::core::mem::offset_of!(client_state_s, sfx_ric1) - 1757840usize];
+    ["Offset of field: client_state_s::sfx_ric2"]
+        [::core::mem::offset_of!(client_state_s, sfx_ric2) - 1757848usize];
+    ["Offset of field: client_state_s::sfx_ric3"]
+        [::core::mem::offset_of!(client_state_s, sfx_ric3) - 1757856usize];
+    ["Offset of field: client_state_s::sfx_r_exp3"]
+        [::core::mem::offset_of!(client_state_s, sfx_r_exp3) - 1757864usize];
+    ["Offset of field: client_state_s::foundteamchatsound"]
+        [::core::mem::offset_of!(client_state_s, foundteamchatsound) - 1757872usize];
+    ["Offset of field: client_state_s::worldmodel"]
+        [::core::mem::offset_of!(client_state_s, worldmodel) - 1757880usize];
+    ["Offset of field: client_state_s::viewent"]
+        [::core::mem::offset_of!(client_state_s, viewent) - 1757888usize];
+    ["Offset of field: client_state_s::cdtrack"]
+        [::core::mem::offset_of!(client_state_s, cdtrack) - 1759328usize];
+    ["Offset of field: client_state_s::looptrack"]
+        [::core::mem::offset_of!(client_state_s, looptrack) - 1759332usize];
+    ["Offset of field: client_state_s::scores"]
+        [::core::mem::offset_of!(client_state_s, scores) - 1759336usize];
+    ["Offset of field: client_state_s::parsingtextmode"]
+        [::core::mem::offset_of!(client_state_s, parsingtextmode) - 1759344usize];
+    ["Offset of field: client_state_s::parsingtextplayerindex"]
+        [::core::mem::offset_of!(client_state_s, parsingtextplayerindex) - 1759348usize];
+    ["Offset of field: client_state_s::parsingtextexpectingpingforscores"]
+        [::core::mem::offset_of!(client_state_s, parsingtextexpectingpingforscores) - 1759352usize];
+    ["Offset of field: client_state_s::latestframenumsposition"]
+        [::core::mem::offset_of!(client_state_s, latestframenumsposition) - 1759356usize];
+    ["Offset of field: client_state_s::latestframenums"]
+        [::core::mem::offset_of!(client_state_s, latestframenums) - 1759360usize];
+    ["Offset of field: client_state_s::latestsendnums"]
+        [::core::mem::offset_of!(client_state_s, latestsendnums) - 1759488usize];
+    ["Offset of field: client_state_s::entitydatabase"]
+        [::core::mem::offset_of!(client_state_s, entitydatabase) - 1759616usize];
+    ["Offset of field: client_state_s::entitydatabase4"]
+        [::core::mem::offset_of!(client_state_s, entitydatabase4) - 1759624usize];
+    ["Offset of field: client_state_s::entitydatabaseqw"]
+        [::core::mem::offset_of!(client_state_s, entitydatabaseqw) - 1759632usize];
+    ["Offset of field: client_state_s::lastquakeentity"]
+        [::core::mem::offset_of!(client_state_s, lastquakeentity) - 1759640usize];
+    ["Offset of field: client_state_s::isquakeentity"]
+        [::core::mem::offset_of!(client_state_s, isquakeentity) - 1759644usize];
+    ["Offset of field: client_state_s::playerstandmins"]
+        [::core::mem::offset_of!(client_state_s, playerstandmins) - 1792412usize];
+    ["Offset of field: client_state_s::playerstandmaxs"]
+        [::core::mem::offset_of!(client_state_s, playerstandmaxs) - 1792424usize];
+    ["Offset of field: client_state_s::playercrouchmins"]
+        [::core::mem::offset_of!(client_state_s, playercrouchmins) - 1792436usize];
+    ["Offset of field: client_state_s::playercrouchmaxs"]
+        [::core::mem::offset_of!(client_state_s, playercrouchmaxs) - 1792448usize];
+    ["Offset of field: client_state_s::decalsequence"]
+        [::core::mem::offset_of!(client_state_s, decalsequence) - 1792460usize];
+    ["Offset of field: client_state_s::max_entities"]
+        [::core::mem::offset_of!(client_state_s, max_entities) - 1792464usize];
+    ["Offset of field: client_state_s::max_csqcrenderentities"]
+        [::core::mem::offset_of!(client_state_s, max_csqcrenderentities) - 1792468usize];
+    ["Offset of field: client_state_s::max_static_entities"]
+        [::core::mem::offset_of!(client_state_s, max_static_entities) - 1792472usize];
+    ["Offset of field: client_state_s::max_effects"]
+        [::core::mem::offset_of!(client_state_s, max_effects) - 1792476usize];
+    ["Offset of field: client_state_s::max_beams"]
+        [::core::mem::offset_of!(client_state_s, max_beams) - 1792480usize];
+    ["Offset of field: client_state_s::max_dlights"]
+        [::core::mem::offset_of!(client_state_s, max_dlights) - 1792484usize];
+    ["Offset of field: client_state_s::max_lightstyle"]
+        [::core::mem::offset_of!(client_state_s, max_lightstyle) - 1792488usize];
+    ["Offset of field: client_state_s::max_brushmodel_entities"]
+        [::core::mem::offset_of!(client_state_s, max_brushmodel_entities) - 1792492usize];
+    ["Offset of field: client_state_s::max_particles"]
+        [::core::mem::offset_of!(client_state_s, max_particles) - 1792496usize];
+    ["Offset of field: client_state_s::max_showlmps"]
+        [::core::mem::offset_of!(client_state_s, max_showlmps) - 1792500usize];
+    ["Offset of field: client_state_s::entities"]
+        [::core::mem::offset_of!(client_state_s, entities) - 1792504usize];
+    ["Offset of field: client_state_s::csqcrenderentities"]
+        [::core::mem::offset_of!(client_state_s, csqcrenderentities) - 1792512usize];
+    ["Offset of field: client_state_s::csqcrenderentities_drawn"]
+        [::core::mem::offset_of!(client_state_s, csqcrenderentities_drawn) - 1792520usize];
+    ["Offset of field: client_state_s::entities_active"]
+        [::core::mem::offset_of!(client_state_s, entities_active) - 1792528usize];
+    ["Offset of field: client_state_s::static_entities"]
+        [::core::mem::offset_of!(client_state_s, static_entities) - 1792536usize];
+    ["Offset of field: client_state_s::effects"]
+        [::core::mem::offset_of!(client_state_s, effects) - 1792544usize];
+    ["Offset of field: client_state_s::beams"]
+        [::core::mem::offset_of!(client_state_s, beams) - 1792552usize];
+    ["Offset of field: client_state_s::dlights"]
+        [::core::mem::offset_of!(client_state_s, dlights) - 1792560usize];
+    ["Offset of field: client_state_s::lightstyle"]
+        [::core::mem::offset_of!(client_state_s, lightstyle) - 1792568usize];
+    ["Offset of field: client_state_s::brushmodel_entities"]
+        [::core::mem::offset_of!(client_state_s, brushmodel_entities) - 1792576usize];
+    ["Offset of field: client_state_s::particles"]
+        [::core::mem::offset_of!(client_state_s, particles) - 1792584usize];
+    ["Offset of field: client_state_s::showlmps"]
+        [::core::mem::offset_of!(client_state_s, showlmps) - 1792592usize];
+    ["Offset of field: client_state_s::num_entities"]
+        [::core::mem::offset_of!(client_state_s, num_entities) - 1792600usize];
+    ["Offset of field: client_state_s::num_static_entities"]
+        [::core::mem::offset_of!(client_state_s, num_static_entities) - 1792604usize];
+    ["Offset of field: client_state_s::num_brushmodel_entities"]
+        [::core::mem::offset_of!(client_state_s, num_brushmodel_entities) - 1792608usize];
+    ["Offset of field: client_state_s::num_effects"]
+        [::core::mem::offset_of!(client_state_s, num_effects) - 1792612usize];
+    ["Offset of field: client_state_s::num_beams"]
+        [::core::mem::offset_of!(client_state_s, num_beams) - 1792616usize];
+    ["Offset of field: client_state_s::num_dlights"]
+        [::core::mem::offset_of!(client_state_s, num_dlights) - 1792620usize];
+    ["Offset of field: client_state_s::num_particles"]
+        [::core::mem::offset_of!(client_state_s, num_particles) - 1792624usize];
+    ["Offset of field: client_state_s::num_decals"]
+        [::core::mem::offset_of!(client_state_s, num_decals) - 1792628usize];
+    ["Offset of field: client_state_s::num_showlmps"]
+        [::core::mem::offset_of!(client_state_s, num_showlmps) - 1792632usize];
+    ["Offset of field: client_state_s::particles_updatetime"]
+        [::core::mem::offset_of!(client_state_s, particles_updatetime) - 1792640usize];
+    ["Offset of field: client_state_s::decals_updatetime"]
+        [::core::mem::offset_of!(client_state_s, decals_updatetime) - 1792648usize];
+    ["Offset of field: client_state_s::free_particle"]
+        [::core::mem::offset_of!(client_state_s, free_particle) - 1792656usize];
+    ["Offset of field: client_state_s::free_decal"]
+        [::core::mem::offset_of!(client_state_s, free_decal) - 1792660usize];
+    ["Offset of field: client_state_s::loadmodel_current"]
+        [::core::mem::offset_of!(client_state_s, loadmodel_current) - 1792664usize];
+    ["Offset of field: client_state_s::downloadmodel_current"]
+        [::core::mem::offset_of!(client_state_s, downloadmodel_current) - 1792668usize];
+    ["Offset of field: client_state_s::loadmodel_total"]
+        [::core::mem::offset_of!(client_state_s, loadmodel_total) - 1792672usize];
+    ["Offset of field: client_state_s::loadsound_current"]
+        [::core::mem::offset_of!(client_state_s, loadsound_current) - 1792676usize];
+    ["Offset of field: client_state_s::downloadsound_current"]
+        [::core::mem::offset_of!(client_state_s, downloadsound_current) - 1792680usize];
+    ["Offset of field: client_state_s::loadsound_total"]
+        [::core::mem::offset_of!(client_state_s, loadsound_total) - 1792684usize];
+    ["Offset of field: client_state_s::downloadcsqc"]
+        [::core::mem::offset_of!(client_state_s, downloadcsqc) - 1792688usize];
+    ["Offset of field: client_state_s::loadcsqc"]
+        [::core::mem::offset_of!(client_state_s, loadcsqc) - 1792689usize];
+    ["Offset of field: client_state_s::loadbegun"]
+        [::core::mem::offset_of!(client_state_s, loadbegun) - 1792690usize];
+    ["Offset of field: client_state_s::loadfinished"]
+        [::core::mem::offset_of!(client_state_s, loadfinished) - 1792691usize];
+    ["Offset of field: client_state_s::qw_serverinfo"]
+        [::core::mem::offset_of!(client_state_s, qw_serverinfo) - 1792692usize];
+    ["Offset of field: client_state_s::last_ping_request"]
+        [::core::mem::offset_of!(client_state_s, last_ping_request) - 1793976usize];
+    ["Offset of field: client_state_s::qw_servercount"]
+        [::core::mem::offset_of!(client_state_s, qw_servercount) - 1793984usize];
+    ["Offset of field: client_state_s::qw_teamplay"]
+        [::core::mem::offset_of!(client_state_s, qw_teamplay) - 1793988usize];
+    ["Offset of field: client_state_s::timesincepacket"]
+        [::core::mem::offset_of!(client_state_s, timesincepacket) - 1793992usize];
+    ["Offset of field: client_state_s::opt_inputs_since_update"]
+        [::core::mem::offset_of!(client_state_s, opt_inputs_since_update) - 1793996usize];
+    ["Offset of field: client_state_s::moveflags"]
+        [::core::mem::offset_of!(client_state_s, moveflags) - 1794000usize];
+    ["Offset of field: client_state_s::movevars_wallfriction"]
+        [::core::mem::offset_of!(client_state_s, movevars_wallfriction) - 1794004usize];
+    ["Offset of field: client_state_s::movevars_waterfriction"]
+        [::core::mem::offset_of!(client_state_s, movevars_waterfriction) - 1794008usize];
+    ["Offset of field: client_state_s::movevars_friction"]
+        [::core::mem::offset_of!(client_state_s, movevars_friction) - 1794012usize];
+    ["Offset of field: client_state_s::movevars_timescale"]
+        [::core::mem::offset_of!(client_state_s, movevars_timescale) - 1794016usize];
+    ["Offset of field: client_state_s::movevars_gravity"]
+        [::core::mem::offset_of!(client_state_s, movevars_gravity) - 1794020usize];
+    ["Offset of field: client_state_s::movevars_stopspeed"]
+        [::core::mem::offset_of!(client_state_s, movevars_stopspeed) - 1794024usize];
+    ["Offset of field: client_state_s::movevars_maxspeed"]
+        [::core::mem::offset_of!(client_state_s, movevars_maxspeed) - 1794028usize];
+    ["Offset of field: client_state_s::movevars_spectatormaxspeed"]
+        [::core::mem::offset_of!(client_state_s, movevars_spectatormaxspeed) - 1794032usize];
+    ["Offset of field: client_state_s::movevars_accelerate"]
+        [::core::mem::offset_of!(client_state_s, movevars_accelerate) - 1794036usize];
+    ["Offset of field: client_state_s::movevars_airaccelerate"]
+        [::core::mem::offset_of!(client_state_s, movevars_airaccelerate) - 1794040usize];
+    ["Offset of field: client_state_s::movevars_wateraccelerate"]
+        [::core::mem::offset_of!(client_state_s, movevars_wateraccelerate) - 1794044usize];
+    ["Offset of field: client_state_s::movevars_entgravity"]
+        [::core::mem::offset_of!(client_state_s, movevars_entgravity) - 1794048usize];
+    ["Offset of field: client_state_s::movevars_jumpvelocity"]
+        [::core::mem::offset_of!(client_state_s, movevars_jumpvelocity) - 1794052usize];
+    ["Offset of field: client_state_s::movevars_edgefriction"]
+        [::core::mem::offset_of!(client_state_s, movevars_edgefriction) - 1794056usize];
+    ["Offset of field: client_state_s::movevars_maxairspeed"]
+        [::core::mem::offset_of!(client_state_s, movevars_maxairspeed) - 1794060usize];
+    ["Offset of field: client_state_s::movevars_stepheight"]
+        [::core::mem::offset_of!(client_state_s, movevars_stepheight) - 1794064usize];
+    ["Offset of field: client_state_s::movevars_airaccel_qw"]
+        [::core::mem::offset_of!(client_state_s, movevars_airaccel_qw) - 1794068usize];
+    ["Offset of field: client_state_s::movevars_airaccel_qw_stretchfactor"][::core::mem::offset_of!(
+        client_state_s,
+        movevars_airaccel_qw_stretchfactor
+    ) - 1794072usize];
+    ["Offset of field: client_state_s::movevars_airaccel_sideways_friction"][::core::mem::offset_of!(
+        client_state_s,
+        movevars_airaccel_sideways_friction
+    ) - 1794076usize];
+    ["Offset of field: client_state_s::movevars_airstopaccelerate"]
+        [::core::mem::offset_of!(client_state_s, movevars_airstopaccelerate) - 1794080usize];
+    ["Offset of field: client_state_s::movevars_airstrafeaccelerate"]
+        [::core::mem::offset_of!(client_state_s, movevars_airstrafeaccelerate) - 1794084usize];
+    ["Offset of field: client_state_s::movevars_maxairstrafespeed"]
+        [::core::mem::offset_of!(client_state_s, movevars_maxairstrafespeed) - 1794088usize];
+    ["Offset of field: client_state_s::movevars_airstrafeaccel_qw"]
+        [::core::mem::offset_of!(client_state_s, movevars_airstrafeaccel_qw) - 1794092usize];
+    ["Offset of field: client_state_s::movevars_aircontrol"]
+        [::core::mem::offset_of!(client_state_s, movevars_aircontrol) - 1794096usize];
+    ["Offset of field: client_state_s::movevars_aircontrol_power"]
+        [::core::mem::offset_of!(client_state_s, movevars_aircontrol_power) - 1794100usize];
+    ["Offset of field: client_state_s::movevars_aircontrol_penalty"]
+        [::core::mem::offset_of!(client_state_s, movevars_aircontrol_penalty) - 1794104usize];
+    ["Offset of field: client_state_s::movevars_warsowbunny_airforwardaccel"][::core::mem::offset_of!(
+        client_state_s,
+        movevars_warsowbunny_airforwardaccel
+    ) - 1794108usize];
+    ["Offset of field: client_state_s::movevars_warsowbunny_accel"]
+        [::core::mem::offset_of!(client_state_s, movevars_warsowbunny_accel) - 1794112usize];
+    ["Offset of field: client_state_s::movevars_warsowbunny_topspeed"]
+        [::core::mem::offset_of!(client_state_s, movevars_warsowbunny_topspeed) - 1794116usize];
+    ["Offset of field: client_state_s::movevars_warsowbunny_turnaccel"]
+        [::core::mem::offset_of!(client_state_s, movevars_warsowbunny_turnaccel) - 1794120usize];
+    ["Offset of field: client_state_s::movevars_warsowbunny_backtosideratio"][::core::mem::offset_of!(
+        client_state_s,
+        movevars_warsowbunny_backtosideratio
+    ) - 1794124usize];
+    ["Offset of field: client_state_s::movevars_ticrate"]
+        [::core::mem::offset_of!(client_state_s, movevars_ticrate) - 1794128usize];
+    ["Offset of field: client_state_s::movevars_airspeedlimit_nonqw"]
+        [::core::mem::offset_of!(client_state_s, movevars_airspeedlimit_nonqw) - 1794132usize];
+    ["Offset of field: client_state_s::qw_modelindex_spike"]
+        [::core::mem::offset_of!(client_state_s, qw_modelindex_spike) - 1794136usize];
+    ["Offset of field: client_state_s::qw_modelindex_player"]
+        [::core::mem::offset_of!(client_state_s, qw_modelindex_player) - 1794140usize];
+    ["Offset of field: client_state_s::qw_modelindex_flag"]
+        [::core::mem::offset_of!(client_state_s, qw_modelindex_flag) - 1794144usize];
+    ["Offset of field: client_state_s::qw_modelindex_s_explod"]
+        [::core::mem::offset_of!(client_state_s, qw_modelindex_s_explod) - 1794148usize];
+    ["Offset of field: client_state_s::qw_intermission_origin"]
+        [::core::mem::offset_of!(client_state_s, qw_intermission_origin) - 1794152usize];
+    ["Offset of field: client_state_s::qw_intermission_angles"]
+        [::core::mem::offset_of!(client_state_s, qw_intermission_angles) - 1794164usize];
+    ["Offset of field: client_state_s::qw_num_nails"]
+        [::core::mem::offset_of!(client_state_s, qw_num_nails) - 1794176usize];
+    ["Offset of field: client_state_s::qw_nails"]
+        [::core::mem::offset_of!(client_state_s, qw_nails) - 1794180usize];
+    ["Offset of field: client_state_s::qw_weaponkick"]
+        [::core::mem::offset_of!(client_state_s, qw_weaponkick) - 1800300usize];
+    ["Offset of field: client_state_s::qw_validsequence"]
+        [::core::mem::offset_of!(client_state_s, qw_validsequence) - 1800304usize];
+    ["Offset of field: client_state_s::qw_deltasequence"]
+        [::core::mem::offset_of!(client_state_s, qw_deltasequence) - 1800308usize];
+    ["Offset of field: client_state_s::csqc_server2csqcentitynumber"]
+        [::core::mem::offset_of!(client_state_s, csqc_server2csqcentitynumber) - 1800564usize];
+    ["Offset of field: client_state_s::csqc_vieworigin"]
+        [::core::mem::offset_of!(client_state_s, csqc_vieworigin) - 1866100usize];
+    ["Offset of field: client_state_s::csqc_viewangles"]
+        [::core::mem::offset_of!(client_state_s, csqc_viewangles) - 1866112usize];
+    ["Offset of field: client_state_s::csqc_vieworiginfromengine"]
+        [::core::mem::offset_of!(client_state_s, csqc_vieworiginfromengine) - 1866124usize];
+    ["Offset of field: client_state_s::csqc_viewanglesfromengine"]
+        [::core::mem::offset_of!(client_state_s, csqc_viewanglesfromengine) - 1866136usize];
+    ["Offset of field: client_state_s::csqc_viewmodelmatrixfromengine"]
+        [::core::mem::offset_of!(client_state_s, csqc_viewmodelmatrixfromengine) - 1866148usize];
+    ["Offset of field: client_state_s::csqc_usecsqclistener"]
+        [::core::mem::offset_of!(client_state_s, csqc_usecsqclistener) - 1866212usize];
+    ["Offset of field: client_state_s::csqc_listenermatrix"]
+        [::core::mem::offset_of!(client_state_s, csqc_listenermatrix) - 1866216usize];
+    ["Offset of field: client_state_s::csqc_printtextbuf"]
+        [::core::mem::offset_of!(client_state_s, csqc_printtextbuf) - 1866280usize];
+    ["Offset of field: client_state_s::csqc_printtextbuf_len"]
+        [::core::mem::offset_of!(client_state_s, csqc_printtextbuf_len) - 1882664usize];
+    ["Offset of field: client_state_s::world"]
+        [::core::mem::offset_of!(client_state_s, world) - 1882672usize];
+    ["Offset of field: client_state_s::locnodes"]
+        [::core::mem::offset_of!(client_state_s, locnodes) - 2276208usize];
+    ["Offset of field: client_state_s::lastdeathorigin"]
+        [::core::mem::offset_of!(client_state_s, lastdeathorigin) - 2276216usize];
+    ["Offset of field: client_state_s::buildlightmapmemorysize"]
+        [::core::mem::offset_of!(client_state_s, buildlightmapmemorysize) - 2276232usize];
+    ["Offset of field: client_state_s::buildlightmapmemory"]
+        [::core::mem::offset_of!(client_state_s, buildlightmapmemory) - 2276240usize];
+    ["Offset of field: client_state_s::engineskeletonobjects"]
+        [::core::mem::offset_of!(client_state_s, engineskeletonobjects) - 2276248usize];
+    ["Offset of field: client_state_s::view_underwater"]
+        [::core::mem::offset_of!(client_state_s, view_underwater) - 2276256usize];
+};
+pub type client_state_t = client_state_s;
+unsafe extern "C" {
+    pub static mut cl: client_state_t;
+}
+pub type func_t = ::core::ffi::c_uint;
+#[repr(u32)]
+#[non_exhaustive]
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
+pub enum etype_e {
+    ev_void = 0,
+    ev_string = 1,
+    ev_float = 2,
+    ev_vector = 3,
+    ev_entity = 4,
+    ev_field = 5,
+    ev_function = 6,
+    ev_pointer = 7,
+}
+pub use self::etype_e as etype_t;
+#[repr(u32)]
+#[non_exhaustive]
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
+pub enum opcode_e {
+    OP_DONE = 0,
+    OP_MUL_F = 1,
+    OP_MUL_V = 2,
+    OP_MUL_FV = 3,
+    OP_MUL_VF = 4,
+    OP_DIV_F = 5,
+    OP_ADD_F = 6,
+    OP_ADD_V = 7,
+    OP_SUB_F = 8,
+    OP_SUB_V = 9,
+    OP_EQ_F = 10,
+    OP_EQ_V = 11,
+    OP_EQ_S = 12,
+    OP_EQ_E = 13,
+    OP_EQ_FNC = 14,
+    OP_NE_F = 15,
+    OP_NE_V = 16,
+    OP_NE_S = 17,
+    OP_NE_E = 18,
+    OP_NE_FNC = 19,
+    OP_LE_F = 20,
+    OP_GE_F = 21,
+    OP_LT_F = 22,
+    OP_GT_F = 23,
+    OP_LOAD_F = 24,
+    OP_LOAD_V = 25,
+    OP_LOAD_S = 26,
+    OP_LOAD_ENT = 27,
+    OP_LOAD_FLD = 28,
+    OP_LOAD_FNC = 29,
+    OP_ADDRESS = 30,
+    OP_STORE_F = 31,
+    OP_STORE_V = 32,
+    OP_STORE_S = 33,
+    OP_STORE_ENT = 34,
+    OP_STORE_FLD = 35,
+    OP_STORE_FNC = 36,
+    OP_STOREP_F = 37,
+    OP_STOREP_V = 38,
+    OP_STOREP_S = 39,
+    OP_STOREP_ENT = 40,
+    OP_STOREP_FLD = 41,
+    OP_STOREP_FNC = 42,
+    OP_RETURN = 43,
+    OP_NOT_F = 44,
+    OP_NOT_V = 45,
+    OP_NOT_S = 46,
+    OP_NOT_ENT = 47,
+    OP_NOT_FNC = 48,
+    OP_IF = 49,
+    OP_IFNOT = 50,
+    OP_CALL0 = 51,
+    OP_CALL1 = 52,
+    OP_CALL2 = 53,
+    OP_CALL3 = 54,
+    OP_CALL4 = 55,
+    OP_CALL5 = 56,
+    OP_CALL6 = 57,
+    OP_CALL7 = 58,
+    OP_CALL8 = 59,
+    OP_STATE = 60,
+    OP_GOTO = 61,
+    OP_AND_F = 62,
+    OP_OR_F = 63,
+    OP_BITAND_F = 64,
+    OP_BITOR_F = 65,
+    OP_STORE_I = 113,
+    OP_ADD_I = 116,
+    OP_ADD_FI = 117,
+    OP_ADD_IF = 118,
+    OP_SUB_I = 119,
+    OP_SUB_FI = 120,
+    OP_SUB_IF = 121,
+    OP_CONV_ITOF = 122,
+    OP_CONV_FTOI = 123,
+    OP_LOAD_I = 126,
+    OP_STOREP_I = 127,
+    OP_BITAND_I = 130,
+    OP_BITOR_I = 131,
+    OP_MUL_I = 132,
+    OP_DIV_I = 133,
+    OP_EQ_I = 134,
+    OP_NE_I = 135,
+    OP_NOT_I = 138,
+    OP_DIV_VF = 139,
+    OP_RSHIFT_I = 141,
+    OP_LSHIFT_I = 142,
+    OP_GLOBALADDRESS = 143,
+    OP_ADD_PIW = 144,
+    OP_LOADA_F = 145,
+    OP_LOADA_V = 146,
+    OP_LOADA_S = 147,
+    OP_LOADA_ENT = 148,
+    OP_LOADA_FLD = 149,
+    OP_LOADA_FNC = 150,
+    OP_LOADA_I = 151,
+    OP_STORE_P = 152,
+    OP_LOAD_P = 153,
+    OP_LOADP_F = 154,
+    OP_LOADP_V = 155,
+    OP_LOADP_S = 156,
+    OP_LOADP_ENT = 157,
+    OP_LOADP_FLD = 158,
+    OP_LOADP_FNC = 159,
+    OP_LOADP_I = 160,
+    OP_LE_I = 161,
+    OP_GE_I = 162,
+    OP_LT_I = 163,
+    OP_GT_I = 164,
+    OP_LE_IF = 165,
+    OP_GE_IF = 166,
+    OP_LT_IF = 167,
+    OP_GT_IF = 168,
+    OP_LE_FI = 169,
+    OP_GE_FI = 170,
+    OP_LT_FI = 171,
+    OP_GT_FI = 172,
+    OP_EQ_IF = 173,
+    OP_EQ_FI = 174,
+    OP_MUL_IF = 179,
+    OP_MUL_FI = 180,
+    OP_MUL_VI = 181,
+    OP_DIV_IF = 183,
+    OP_DIV_FI = 184,
+    OP_BITAND_IF = 185,
+    OP_BITOR_IF = 186,
+    OP_BITAND_FI = 187,
+    OP_BITOR_FI = 188,
+    OP_AND_I = 189,
+    OP_OR_I = 190,
+    OP_AND_IF = 191,
+    OP_OR_IF = 192,
+    OP_AND_FI = 193,
+    OP_OR_FI = 194,
+    OP_NE_IF = 195,
+    OP_NE_FI = 196,
+    OP_GSTOREP_I = 197,
+    OP_GSTOREP_F = 198,
+    OP_GSTOREP_ENT = 199,
+    OP_GSTOREP_FLD = 200,
+    OP_GSTOREP_S = 201,
+    OP_GSTOREP_FNC = 202,
+    OP_GSTOREP_V = 203,
+    OP_GLOAD_I = 205,
+    OP_GLOAD_F = 206,
+    OP_GLOAD_FLD = 207,
+    OP_GLOAD_ENT = 208,
+    OP_GLOAD_S = 209,
+    OP_GLOAD_FNC = 210,
+    OP_BOUNDCHECK = 211,
+    OP_GLOAD_V = 216,
+    OP_LE_U = 225,
+    OP_LT_U = 226,
+    OP_DIV_U = 227,
+    OP_RSHIFT_U = 228,
+    OP_NUMREALOPS = 282,
+}
+pub use self::opcode_e as opcode_t;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct ddef32_s {
+    pub type_: u32,
+    pub ofs: u32,
+    pub s_name: i32,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of ddef32_s"][::core::mem::size_of::<ddef32_s>() - 12usize];
+    ["Alignment of ddef32_s"][::core::mem::align_of::<ddef32_s>() - 4usize];
+    ["Offset of field: ddef32_s::type_"][::core::mem::offset_of!(ddef32_s, type_) - 0usize];
+    ["Offset of field: ddef32_s::ofs"][::core::mem::offset_of!(ddef32_s, ofs) - 4usize];
+    ["Offset of field: ddef32_s::s_name"][::core::mem::offset_of!(ddef32_s, s_name) - 8usize];
+};
+pub type mdef_t = ddef32_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct mfunction_s {
+    pub first_statement: i32,
+    pub parm_start: i32,
+    pub locals: i32,
+    pub tprofile: f64,
+    pub tbprofile: f64,
+    pub profile: f64,
+    pub builtinsprofile: f64,
+    pub callcount: f64,
+    pub totaltime: f64,
+    pub tprofile_total: f64,
+    pub profile_total: f64,
+    pub builtinsprofile_total: f64,
+    pub recursion: ::core::ffi::c_int,
+    pub s_name: i32,
+    pub s_file: i32,
+    pub numparms: i32,
+    pub parm_size: [u8; 8usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of mfunction_s"][::core::mem::size_of::<mfunction_s>() - 112usize];
+    ["Alignment of mfunction_s"][::core::mem::align_of::<mfunction_s>() - 8usize];
+    ["Offset of field: mfunction_s::first_statement"]
+        [::core::mem::offset_of!(mfunction_s, first_statement) - 0usize];
+    ["Offset of field: mfunction_s::parm_start"]
+        [::core::mem::offset_of!(mfunction_s, parm_start) - 4usize];
+    ["Offset of field: mfunction_s::locals"][::core::mem::offset_of!(mfunction_s, locals) - 8usize];
+    ["Offset of field: mfunction_s::tprofile"]
+        [::core::mem::offset_of!(mfunction_s, tprofile) - 16usize];
+    ["Offset of field: mfunction_s::tbprofile"]
+        [::core::mem::offset_of!(mfunction_s, tbprofile) - 24usize];
+    ["Offset of field: mfunction_s::profile"]
+        [::core::mem::offset_of!(mfunction_s, profile) - 32usize];
+    ["Offset of field: mfunction_s::builtinsprofile"]
+        [::core::mem::offset_of!(mfunction_s, builtinsprofile) - 40usize];
+    ["Offset of field: mfunction_s::callcount"]
+        [::core::mem::offset_of!(mfunction_s, callcount) - 48usize];
+    ["Offset of field: mfunction_s::totaltime"]
+        [::core::mem::offset_of!(mfunction_s, totaltime) - 56usize];
+    ["Offset of field: mfunction_s::tprofile_total"]
+        [::core::mem::offset_of!(mfunction_s, tprofile_total) - 64usize];
+    ["Offset of field: mfunction_s::profile_total"]
+        [::core::mem::offset_of!(mfunction_s, profile_total) - 72usize];
+    ["Offset of field: mfunction_s::builtinsprofile_total"]
+        [::core::mem::offset_of!(mfunction_s, builtinsprofile_total) - 80usize];
+    ["Offset of field: mfunction_s::recursion"]
+        [::core::mem::offset_of!(mfunction_s, recursion) - 88usize];
+    ["Offset of field: mfunction_s::s_name"]
+        [::core::mem::offset_of!(mfunction_s, s_name) - 92usize];
+    ["Offset of field: mfunction_s::s_file"]
+        [::core::mem::offset_of!(mfunction_s, s_file) - 96usize];
+    ["Offset of field: mfunction_s::numparms"]
+        [::core::mem::offset_of!(mfunction_s, numparms) - 100usize];
+    ["Offset of field: mfunction_s::parm_size"]
+        [::core::mem::offset_of!(mfunction_s, parm_size) - 104usize];
+};
+pub type mfunction_t = mfunction_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct mstatement_s {
+    pub op: opcode_t,
+    pub operand: [::core::ffi::c_int; 3usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of mstatement_s"][::core::mem::size_of::<mstatement_s>() - 16usize];
+    ["Alignment of mstatement_s"][::core::mem::align_of::<mstatement_s>() - 4usize];
+    ["Offset of field: mstatement_s::op"][::core::mem::offset_of!(mstatement_s, op) - 0usize];
+    ["Offset of field: mstatement_s::operand"]
+        [::core::mem::offset_of!(mstatement_s, operand) - 4usize];
+};
+pub type mstatement_t = mstatement_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct edict_engineprivate_s {
+    pub mark: ::core::ffi::c_int,
+    pub allocation_origin: *const ::core::ffi::c_char,
+    pub move_: qbool,
+    pub cullmins: vec3_t,
+    pub cullmaxs: vec3_t,
+    pub pvs_numclusters: ::core::ffi::c_int,
+    pub pvs_clusterlist: [::core::ffi::c_int; 16usize],
+    pub areagrid: [link_t; 16usize],
+    pub areagridmarknumber: ::core::ffi::c_int,
+    pub areamins: vec3_t,
+    pub areamaxs: vec3_t,
+    pub baseline: entity_state_t,
+    pub suspendedinairflag: ::core::ffi::c_int,
+    pub waterposition_forceupdate: qbool,
+    pub waterposition_origin: vec3_t,
+    pub moved_from: vec3_t,
+    pub moved_fromangles: vec3_t,
+    pub framegroupblend: [framegroupblend_t; 4usize],
+    pub frameblend: [frameblend_t; 8usize],
+    pub skeleton: skeleton_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of edict_engineprivate_s"][::core::mem::size_of::<edict_engineprivate_s>() - 904usize];
+    ["Alignment of edict_engineprivate_s"]
+        [::core::mem::align_of::<edict_engineprivate_s>() - 8usize];
+    ["Offset of field: edict_engineprivate_s::mark"]
+        [::core::mem::offset_of!(edict_engineprivate_s, mark) - 0usize];
+    ["Offset of field: edict_engineprivate_s::allocation_origin"]
+        [::core::mem::offset_of!(edict_engineprivate_s, allocation_origin) - 8usize];
+    ["Offset of field: edict_engineprivate_s::move_"]
+        [::core::mem::offset_of!(edict_engineprivate_s, move_) - 16usize];
+    ["Offset of field: edict_engineprivate_s::cullmins"]
+        [::core::mem::offset_of!(edict_engineprivate_s, cullmins) - 20usize];
+    ["Offset of field: edict_engineprivate_s::cullmaxs"]
+        [::core::mem::offset_of!(edict_engineprivate_s, cullmaxs) - 32usize];
+    ["Offset of field: edict_engineprivate_s::pvs_numclusters"]
+        [::core::mem::offset_of!(edict_engineprivate_s, pvs_numclusters) - 44usize];
+    ["Offset of field: edict_engineprivate_s::pvs_clusterlist"]
+        [::core::mem::offset_of!(edict_engineprivate_s, pvs_clusterlist) - 48usize];
+    ["Offset of field: edict_engineprivate_s::areagrid"]
+        [::core::mem::offset_of!(edict_engineprivate_s, areagrid) - 112usize];
+    ["Offset of field: edict_engineprivate_s::areagridmarknumber"]
+        [::core::mem::offset_of!(edict_engineprivate_s, areagridmarknumber) - 496usize];
+    ["Offset of field: edict_engineprivate_s::areamins"]
+        [::core::mem::offset_of!(edict_engineprivate_s, areamins) - 500usize];
+    ["Offset of field: edict_engineprivate_s::areamaxs"]
+        [::core::mem::offset_of!(edict_engineprivate_s, areamaxs) - 512usize];
+    ["Offset of field: edict_engineprivate_s::baseline"]
+        [::core::mem::offset_of!(edict_engineprivate_s, baseline) - 528usize];
+    ["Offset of field: edict_engineprivate_s::suspendedinairflag"]
+        [::core::mem::offset_of!(edict_engineprivate_s, suspendedinairflag) - 712usize];
+    ["Offset of field: edict_engineprivate_s::waterposition_forceupdate"]
+        [::core::mem::offset_of!(edict_engineprivate_s, waterposition_forceupdate) - 716usize];
+    ["Offset of field: edict_engineprivate_s::waterposition_origin"]
+        [::core::mem::offset_of!(edict_engineprivate_s, waterposition_origin) - 720usize];
+    ["Offset of field: edict_engineprivate_s::moved_from"]
+        [::core::mem::offset_of!(edict_engineprivate_s, moved_from) - 732usize];
+    ["Offset of field: edict_engineprivate_s::moved_fromangles"]
+        [::core::mem::offset_of!(edict_engineprivate_s, moved_fromangles) - 744usize];
+    ["Offset of field: edict_engineprivate_s::framegroupblend"]
+        [::core::mem::offset_of!(edict_engineprivate_s, framegroupblend) - 760usize];
+    ["Offset of field: edict_engineprivate_s::frameblend"]
+        [::core::mem::offset_of!(edict_engineprivate_s, frameblend) - 824usize];
+    ["Offset of field: edict_engineprivate_s::skeleton"]
+        [::core::mem::offset_of!(edict_engineprivate_s, skeleton) - 888usize];
+};
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct prvm_stack_s {
+    pub s: ::core::ffi::c_int,
+    pub f: *mut mfunction_t,
+    pub tprofile_acc: f64,
+    pub profile_acc: f64,
+    pub builtinsprofile_acc: f64,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_stack_s"][::core::mem::size_of::<prvm_stack_s>() - 40usize];
+    ["Alignment of prvm_stack_s"][::core::mem::align_of::<prvm_stack_s>() - 8usize];
+    ["Offset of field: prvm_stack_s::s"][::core::mem::offset_of!(prvm_stack_s, s) - 0usize];
+    ["Offset of field: prvm_stack_s::f"][::core::mem::offset_of!(prvm_stack_s, f) - 8usize];
+    ["Offset of field: prvm_stack_s::tprofile_acc"]
+        [::core::mem::offset_of!(prvm_stack_s, tprofile_acc) - 16usize];
+    ["Offset of field: prvm_stack_s::profile_acc"]
+        [::core::mem::offset_of!(prvm_stack_s, profile_acc) - 24usize];
+    ["Offset of field: prvm_stack_s::builtinsprofile_acc"]
+        [::core::mem::offset_of!(prvm_stack_s, builtinsprofile_acc) - 32usize];
+};
+pub type prvm_stack_t = prvm_stack_s;
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub union prvm_eval_s {
+    pub string: prvm_int_t,
+    pub _float: prvm_vec_t,
+    pub vector: [prvm_vec_t; 3usize],
+    pub function: prvm_int_t,
+    pub ivector: [prvm_int_t; 3usize],
+    pub _int: prvm_int_t,
+    pub _uint: prvm_uint_t,
+    pub edict: prvm_int_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_eval_s"][::core::mem::size_of::<prvm_eval_s>() - 12usize];
+    ["Alignment of prvm_eval_s"][::core::mem::align_of::<prvm_eval_s>() - 4usize];
+    ["Offset of field: prvm_eval_s::string"][::core::mem::offset_of!(prvm_eval_s, string) - 0usize];
+    ["Offset of field: prvm_eval_s::_float"][::core::mem::offset_of!(prvm_eval_s, _float) - 0usize];
+    ["Offset of field: prvm_eval_s::vector"][::core::mem::offset_of!(prvm_eval_s, vector) - 0usize];
+    ["Offset of field: prvm_eval_s::function"]
+        [::core::mem::offset_of!(prvm_eval_s, function) - 0usize];
+    ["Offset of field: prvm_eval_s::ivector"]
+        [::core::mem::offset_of!(prvm_eval_s, ivector) - 0usize];
+    ["Offset of field: prvm_eval_s::_int"][::core::mem::offset_of!(prvm_eval_s, _int) - 0usize];
+    ["Offset of field: prvm_eval_s::_uint"][::core::mem::offset_of!(prvm_eval_s, _uint) - 0usize];
+    ["Offset of field: prvm_eval_s::edict"][::core::mem::offset_of!(prvm_eval_s, edict) - 0usize];
+};
+pub type prvm_eval_t = prvm_eval_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct prvm_edict_private_s {
+    pub mark: ::core::ffi::c_int,
+    pub allocation_origin: *const ::core::ffi::c_char,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_edict_private_s"][::core::mem::size_of::<prvm_edict_private_s>() - 16usize];
+    ["Alignment of prvm_edict_private_s"][::core::mem::align_of::<prvm_edict_private_s>() - 8usize];
+    ["Offset of field: prvm_edict_private_s::mark"]
+        [::core::mem::offset_of!(prvm_edict_private_s, mark) - 0usize];
+    ["Offset of field: prvm_edict_private_s::allocation_origin"]
+        [::core::mem::offset_of!(prvm_edict_private_s, allocation_origin) - 8usize];
+};
+pub type prvm_edict_private_t = prvm_edict_private_s;
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct prvm_edict_s {
+    pub free: qbool,
+    pub freetime: f64,
+    pub priv_: prvm_edict_s__bindgen_ty_1,
+    pub fields: prvm_edict_s__bindgen_ty_2,
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub union prvm_edict_s__bindgen_ty_1 {
+    pub required: *mut prvm_edict_private_t,
+    pub fp: *mut prvm_vec_t,
+    pub ip: *mut prvm_int_t,
+    pub server: *mut edict_engineprivate_s,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_edict_s__bindgen_ty_1"]
+        [::core::mem::size_of::<prvm_edict_s__bindgen_ty_1>() - 8usize];
+    ["Alignment of prvm_edict_s__bindgen_ty_1"]
+        [::core::mem::align_of::<prvm_edict_s__bindgen_ty_1>() - 8usize];
+    ["Offset of field: prvm_edict_s__bindgen_ty_1::required"]
+        [::core::mem::offset_of!(prvm_edict_s__bindgen_ty_1, required) - 0usize];
+    ["Offset of field: prvm_edict_s__bindgen_ty_1::fp"]
+        [::core::mem::offset_of!(prvm_edict_s__bindgen_ty_1, fp) - 0usize];
+    ["Offset of field: prvm_edict_s__bindgen_ty_1::ip"]
+        [::core::mem::offset_of!(prvm_edict_s__bindgen_ty_1, ip) - 0usize];
+    ["Offset of field: prvm_edict_s__bindgen_ty_1::server"]
+        [::core::mem::offset_of!(prvm_edict_s__bindgen_ty_1, server) - 0usize];
+};
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub union prvm_edict_s__bindgen_ty_2 {
+    pub fp: *mut prvm_vec_t,
+    pub ip: *mut prvm_int_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_edict_s__bindgen_ty_2"]
+        [::core::mem::size_of::<prvm_edict_s__bindgen_ty_2>() - 8usize];
+    ["Alignment of prvm_edict_s__bindgen_ty_2"]
+        [::core::mem::align_of::<prvm_edict_s__bindgen_ty_2>() - 8usize];
+    ["Offset of field: prvm_edict_s__bindgen_ty_2::fp"]
+        [::core::mem::offset_of!(prvm_edict_s__bindgen_ty_2, fp) - 0usize];
+    ["Offset of field: prvm_edict_s__bindgen_ty_2::ip"]
+        [::core::mem::offset_of!(prvm_edict_s__bindgen_ty_2, ip) - 0usize];
+};
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_edict_s"][::core::mem::size_of::<prvm_edict_s>() - 32usize];
+    ["Alignment of prvm_edict_s"][::core::mem::align_of::<prvm_edict_s>() - 8usize];
+    ["Offset of field: prvm_edict_s::free"][::core::mem::offset_of!(prvm_edict_s, free) - 0usize];
+    ["Offset of field: prvm_edict_s::freetime"]
+        [::core::mem::offset_of!(prvm_edict_s, freetime) - 8usize];
+    ["Offset of field: prvm_edict_s::priv_"]
+        [::core::mem::offset_of!(prvm_edict_s, priv_) - 16usize];
+    ["Offset of field: prvm_edict_s::fields"]
+        [::core::mem::offset_of!(prvm_edict_s, fields) - 24usize];
+};
+pub type prvm_edict_t = prvm_edict_s;
+pub type prvm_builtin_t = ::core::option::Option<unsafe extern "C" fn(prog: *mut prvm_prog_s)>;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct prvm_prog_fieldoffsets_s {
+    pub SendEntity: ::core::ffi::c_int,
+    pub SendFlags: ::core::ffi::c_int,
+    pub Version: ::core::ffi::c_int,
+    pub absmax: ::core::ffi::c_int,
+    pub absmin: ::core::ffi::c_int,
+    pub aiment: ::core::ffi::c_int,
+    pub alpha: ::core::ffi::c_int,
+    pub ammo_cells: ::core::ffi::c_int,
+    pub ammo_cells1: ::core::ffi::c_int,
+    pub ammo_lava_nails: ::core::ffi::c_int,
+    pub ammo_multi_rockets: ::core::ffi::c_int,
+    pub ammo_nails: ::core::ffi::c_int,
+    pub ammo_nails1: ::core::ffi::c_int,
+    pub ammo_plasma: ::core::ffi::c_int,
+    pub ammo_rockets: ::core::ffi::c_int,
+    pub ammo_rockets1: ::core::ffi::c_int,
+    pub ammo_shells: ::core::ffi::c_int,
+    pub ammo_shells1: ::core::ffi::c_int,
+    pub angles: ::core::ffi::c_int,
+    pub armortype: ::core::ffi::c_int,
+    pub armorvalue: ::core::ffi::c_int,
+    pub avelocity: ::core::ffi::c_int,
+    pub blocked: ::core::ffi::c_int,
+    pub bouncefactor: ::core::ffi::c_int,
+    pub bouncestop: ::core::ffi::c_int,
+    pub button0: ::core::ffi::c_int,
+    pub button1: ::core::ffi::c_int,
+    pub button2: ::core::ffi::c_int,
+    pub button3: ::core::ffi::c_int,
+    pub button4: ::core::ffi::c_int,
+    pub button5: ::core::ffi::c_int,
+    pub button6: ::core::ffi::c_int,
+    pub button7: ::core::ffi::c_int,
+    pub button8: ::core::ffi::c_int,
+    pub button9: ::core::ffi::c_int,
+    pub button10: ::core::ffi::c_int,
+    pub button11: ::core::ffi::c_int,
+    pub button12: ::core::ffi::c_int,
+    pub button13: ::core::ffi::c_int,
+    pub button14: ::core::ffi::c_int,
+    pub button15: ::core::ffi::c_int,
+    pub button16: ::core::ffi::c_int,
+    pub buttonchat: ::core::ffi::c_int,
+    pub buttonuse: ::core::ffi::c_int,
+    pub camera_transform: ::core::ffi::c_int,
+    pub chain: ::core::ffi::c_int,
+    pub classname: ::core::ffi::c_int,
+    pub clientcamera: ::core::ffi::c_int,
+    pub clientcolors: ::core::ffi::c_int,
+    pub clientstatus: ::core::ffi::c_int,
+    pub clipgroup: ::core::ffi::c_int,
+    pub color: ::core::ffi::c_int,
+    pub colormap: ::core::ffi::c_int,
+    pub colormod: ::core::ffi::c_int,
+    pub contentstransition: ::core::ffi::c_int,
+    pub crypto_encryptmethod: ::core::ffi::c_int,
+    pub crypto_idfp: ::core::ffi::c_int,
+    pub crypto_idfp_signed: ::core::ffi::c_int,
+    pub crypto_keyfp: ::core::ffi::c_int,
+    pub crypto_mykeyfp: ::core::ffi::c_int,
+    pub crypto_signmethod: ::core::ffi::c_int,
+    pub currentammo: ::core::ffi::c_int,
+    pub cursor_active: ::core::ffi::c_int,
+    pub cursor_screen: ::core::ffi::c_int,
+    pub cursor_trace_endpos: ::core::ffi::c_int,
+    pub cursor_trace_ent: ::core::ffi::c_int,
+    pub cursor_trace_start: ::core::ffi::c_int,
+    pub customizeentityforclient: ::core::ffi::c_int,
+    pub deadflag: ::core::ffi::c_int,
+    pub disableclientprediction: ::core::ffi::c_int,
+    pub discardabledemo: ::core::ffi::c_int,
+    pub dmg_inflictor: ::core::ffi::c_int,
+    pub dmg_save: ::core::ffi::c_int,
+    pub dmg_take: ::core::ffi::c_int,
+    pub dphitcontentsmask: ::core::ffi::c_int,
+    pub drawmask: ::core::ffi::c_int,
+    pub drawonlytoclient: ::core::ffi::c_int,
+    pub effects: ::core::ffi::c_int,
+    pub enemy: ::core::ffi::c_int,
+    pub entnum: ::core::ffi::c_int,
+    pub exteriormodeltoclient: ::core::ffi::c_int,
+    pub fixangle: ::core::ffi::c_int,
+    pub flags: ::core::ffi::c_int,
+    pub frags: ::core::ffi::c_int,
+    pub frame: ::core::ffi::c_int,
+    pub frame1time: ::core::ffi::c_int,
+    pub frame2: ::core::ffi::c_int,
+    pub frame2time: ::core::ffi::c_int,
+    pub frame3: ::core::ffi::c_int,
+    pub frame3time: ::core::ffi::c_int,
+    pub frame4: ::core::ffi::c_int,
+    pub frame4time: ::core::ffi::c_int,
+    pub fullbright: ::core::ffi::c_int,
+    pub glow_color: ::core::ffi::c_int,
+    pub glow_size: ::core::ffi::c_int,
+    pub glow_trail: ::core::ffi::c_int,
+    pub glowmod: ::core::ffi::c_int,
+    pub goalentity: ::core::ffi::c_int,
+    pub gravity: ::core::ffi::c_int,
+    pub groundentity: ::core::ffi::c_int,
+    pub health: ::core::ffi::c_int,
+    pub ideal_yaw: ::core::ffi::c_int,
+    pub idealpitch: ::core::ffi::c_int,
+    pub impulse: ::core::ffi::c_int,
+    pub items: ::core::ffi::c_int,
+    pub items2: ::core::ffi::c_int,
+    pub geomtype: ::core::ffi::c_int,
+    pub jointtype: ::core::ffi::c_int,
+    pub forcetype: ::core::ffi::c_int,
+    pub lerpfrac: ::core::ffi::c_int,
+    pub lerpfrac3: ::core::ffi::c_int,
+    pub lerpfrac4: ::core::ffi::c_int,
+    pub light_lev: ::core::ffi::c_int,
+    pub ltime: ::core::ffi::c_int,
+    pub mass: ::core::ffi::c_int,
+    pub massofs: ::core::ffi::c_int,
+    pub friction: ::core::ffi::c_int,
+    pub maxcontacts: ::core::ffi::c_int,
+    pub erp: ::core::ffi::c_int,
+    pub max_health: ::core::ffi::c_int,
+    pub maxs: ::core::ffi::c_int,
+    pub message: ::core::ffi::c_int,
+    pub mins: ::core::ffi::c_int,
+    pub model: ::core::ffi::c_int,
+    pub modelflags: ::core::ffi::c_int,
+    pub modelindex: ::core::ffi::c_int,
+    pub movedir: ::core::ffi::c_int,
+    pub movement: ::core::ffi::c_int,
+    pub movetype: ::core::ffi::c_int,
+    pub movetypesteplandevent: ::core::ffi::c_int,
+    pub netaddress: ::core::ffi::c_int,
+    pub netname: ::core::ffi::c_int,
+    pub nextthink: ::core::ffi::c_int,
+    pub nodrawtoclient: ::core::ffi::c_int,
+    pub noise: ::core::ffi::c_int,
+    pub noise1: ::core::ffi::c_int,
+    pub noise2: ::core::ffi::c_int,
+    pub noise3: ::core::ffi::c_int,
+    pub oldorigin: ::core::ffi::c_int,
+    pub origin: ::core::ffi::c_int,
+    pub owner: ::core::ffi::c_int,
+    pub pflags: ::core::ffi::c_int,
+    pub ping: ::core::ffi::c_int,
+    pub ping_movementloss: ::core::ffi::c_int,
+    pub ping_packetloss: ::core::ffi::c_int,
+    pub pitch_speed: ::core::ffi::c_int,
+    pub playermodel: ::core::ffi::c_int,
+    pub playerskin: ::core::ffi::c_int,
+    pub pmodel: ::core::ffi::c_int,
+    pub pmove_flags: ::core::ffi::c_int,
+    pub predraw: ::core::ffi::c_int,
+    pub punchangle: ::core::ffi::c_int,
+    pub punchvector: ::core::ffi::c_int,
+    pub renderamt: ::core::ffi::c_int,
+    pub renderflags: ::core::ffi::c_int,
+    pub scale: ::core::ffi::c_int,
+    pub modelscale_vec: ::core::ffi::c_int,
+    pub sendcomplexanimation: ::core::ffi::c_int,
+    pub shadertime: ::core::ffi::c_int,
+    pub size: ::core::ffi::c_int,
+    pub skeletonindex: ::core::ffi::c_int,
+    pub skin: ::core::ffi::c_int,
+    pub solid: ::core::ffi::c_int,
+    pub sounds: ::core::ffi::c_int,
+    pub spawnflags: ::core::ffi::c_int,
+    pub style: ::core::ffi::c_int,
+    pub tag_entity: ::core::ffi::c_int,
+    pub tag_index: ::core::ffi::c_int,
+    pub takedamage: ::core::ffi::c_int,
+    pub target: ::core::ffi::c_int,
+    pub targetname: ::core::ffi::c_int,
+    pub team: ::core::ffi::c_int,
+    pub teleport_time: ::core::ffi::c_int,
+    pub think: ::core::ffi::c_int,
+    pub touch: ::core::ffi::c_int,
+    pub traileffectnum: ::core::ffi::c_int,
+    pub use_: ::core::ffi::c_int,
+    pub userwavefunc_param0: ::core::ffi::c_int,
+    pub userwavefunc_param1: ::core::ffi::c_int,
+    pub userwavefunc_param2: ::core::ffi::c_int,
+    pub userwavefunc_param3: ::core::ffi::c_int,
+    pub v_angle: ::core::ffi::c_int,
+    pub velocity: ::core::ffi::c_int,
+    pub modellight_ambient: ::core::ffi::c_int,
+    pub modellight_diffuse: ::core::ffi::c_int,
+    pub modellight_dir: ::core::ffi::c_int,
+    pub view_ofs: ::core::ffi::c_int,
+    pub viewmodelforclient: ::core::ffi::c_int,
+    pub viewzoom: ::core::ffi::c_int,
+    pub waterlevel: ::core::ffi::c_int,
+    pub watertype: ::core::ffi::c_int,
+    pub weapon: ::core::ffi::c_int,
+    pub weaponframe: ::core::ffi::c_int,
+    pub weaponmodel: ::core::ffi::c_int,
+    pub yaw_speed: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_prog_fieldoffsets_s"]
+        [::core::mem::size_of::<prvm_prog_fieldoffsets_s>() - 780usize];
+    ["Alignment of prvm_prog_fieldoffsets_s"]
+        [::core::mem::align_of::<prvm_prog_fieldoffsets_s>() - 4usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::SendEntity"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, SendEntity) - 0usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::SendFlags"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, SendFlags) - 4usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::Version"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, Version) - 8usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::absmax"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, absmax) - 12usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::absmin"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, absmin) - 16usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::aiment"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, aiment) - 20usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::alpha"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, alpha) - 24usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_cells"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_cells) - 28usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_cells1"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_cells1) - 32usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_lava_nails"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_lava_nails) - 36usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_multi_rockets"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_multi_rockets) - 40usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_nails"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_nails) - 44usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_nails1"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_nails1) - 48usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_plasma"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_plasma) - 52usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_rockets"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_rockets) - 56usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_rockets1"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_rockets1) - 60usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_shells"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_shells) - 64usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ammo_shells1"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ammo_shells1) - 68usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::angles"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, angles) - 72usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::armortype"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, armortype) - 76usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::armorvalue"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, armorvalue) - 80usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::avelocity"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, avelocity) - 84usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::blocked"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, blocked) - 88usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::bouncefactor"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, bouncefactor) - 92usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::bouncestop"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, bouncestop) - 96usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button0"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button0) - 100usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button1"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button1) - 104usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button2"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button2) - 108usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button3"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button3) - 112usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button4"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button4) - 116usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button5"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button5) - 120usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button6"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button6) - 124usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button7"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button7) - 128usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button8"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button8) - 132usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button9"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button9) - 136usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button10"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button10) - 140usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button11"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button11) - 144usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button12"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button12) - 148usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button13"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button13) - 152usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button14"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button14) - 156usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button15"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button15) - 160usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::button16"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, button16) - 164usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::buttonchat"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, buttonchat) - 168usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::buttonuse"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, buttonuse) - 172usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::camera_transform"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, camera_transform) - 176usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::chain"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, chain) - 180usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::classname"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, classname) - 184usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::clientcamera"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, clientcamera) - 188usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::clientcolors"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, clientcolors) - 192usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::clientstatus"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, clientstatus) - 196usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::clipgroup"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, clipgroup) - 200usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::color"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, color) - 204usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::colormap"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, colormap) - 208usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::colormod"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, colormod) - 212usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::contentstransition"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, contentstransition) - 216usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::crypto_encryptmethod"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, crypto_encryptmethod) - 220usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::crypto_idfp"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, crypto_idfp) - 224usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::crypto_idfp_signed"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, crypto_idfp_signed) - 228usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::crypto_keyfp"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, crypto_keyfp) - 232usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::crypto_mykeyfp"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, crypto_mykeyfp) - 236usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::crypto_signmethod"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, crypto_signmethod) - 240usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::currentammo"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, currentammo) - 244usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::cursor_active"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, cursor_active) - 248usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::cursor_screen"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, cursor_screen) - 252usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::cursor_trace_endpos"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, cursor_trace_endpos) - 256usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::cursor_trace_ent"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, cursor_trace_ent) - 260usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::cursor_trace_start"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, cursor_trace_start) - 264usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::customizeentityforclient"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, customizeentityforclient) - 268usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::deadflag"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, deadflag) - 272usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::disableclientprediction"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, disableclientprediction) - 276usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::discardabledemo"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, discardabledemo) - 280usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::dmg_inflictor"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, dmg_inflictor) - 284usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::dmg_save"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, dmg_save) - 288usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::dmg_take"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, dmg_take) - 292usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::dphitcontentsmask"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, dphitcontentsmask) - 296usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::drawmask"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, drawmask) - 300usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::drawonlytoclient"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, drawonlytoclient) - 304usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::effects"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, effects) - 308usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::enemy"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, enemy) - 312usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::entnum"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, entnum) - 316usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::exteriormodeltoclient"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, exteriormodeltoclient) - 320usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::fixangle"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, fixangle) - 324usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::flags"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, flags) - 328usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::frags"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, frags) - 332usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::frame"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, frame) - 336usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::frame1time"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, frame1time) - 340usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::frame2"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, frame2) - 344usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::frame2time"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, frame2time) - 348usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::frame3"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, frame3) - 352usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::frame3time"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, frame3time) - 356usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::frame4"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, frame4) - 360usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::frame4time"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, frame4time) - 364usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::fullbright"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, fullbright) - 368usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::glow_color"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, glow_color) - 372usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::glow_size"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, glow_size) - 376usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::glow_trail"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, glow_trail) - 380usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::glowmod"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, glowmod) - 384usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::goalentity"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, goalentity) - 388usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::gravity"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, gravity) - 392usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::groundentity"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, groundentity) - 396usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::health"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, health) - 400usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ideal_yaw"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ideal_yaw) - 404usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::idealpitch"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, idealpitch) - 408usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::impulse"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, impulse) - 412usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::items"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, items) - 416usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::items2"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, items2) - 420usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::geomtype"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, geomtype) - 424usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::jointtype"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, jointtype) - 428usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::forcetype"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, forcetype) - 432usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::lerpfrac"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, lerpfrac) - 436usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::lerpfrac3"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, lerpfrac3) - 440usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::lerpfrac4"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, lerpfrac4) - 444usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::light_lev"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, light_lev) - 448usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ltime"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ltime) - 452usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::mass"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, mass) - 456usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::massofs"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, massofs) - 460usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::friction"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, friction) - 464usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::maxcontacts"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, maxcontacts) - 468usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::erp"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, erp) - 472usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::max_health"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, max_health) - 476usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::maxs"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, maxs) - 480usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::message"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, message) - 484usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::mins"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, mins) - 488usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::model"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, model) - 492usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::modelflags"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, modelflags) - 496usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::modelindex"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, modelindex) - 500usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::movedir"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, movedir) - 504usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::movement"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, movement) - 508usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::movetype"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, movetype) - 512usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::movetypesteplandevent"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, movetypesteplandevent) - 516usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::netaddress"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, netaddress) - 520usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::netname"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, netname) - 524usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::nextthink"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, nextthink) - 528usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::nodrawtoclient"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, nodrawtoclient) - 532usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::noise"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, noise) - 536usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::noise1"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, noise1) - 540usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::noise2"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, noise2) - 544usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::noise3"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, noise3) - 548usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::oldorigin"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, oldorigin) - 552usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::origin"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, origin) - 556usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::owner"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, owner) - 560usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::pflags"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, pflags) - 564usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ping"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ping) - 568usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ping_movementloss"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ping_movementloss) - 572usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::ping_packetloss"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, ping_packetloss) - 576usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::pitch_speed"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, pitch_speed) - 580usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::playermodel"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, playermodel) - 584usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::playerskin"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, playerskin) - 588usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::pmodel"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, pmodel) - 592usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::pmove_flags"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, pmove_flags) - 596usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::predraw"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, predraw) - 600usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::punchangle"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, punchangle) - 604usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::punchvector"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, punchvector) - 608usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::renderamt"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, renderamt) - 612usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::renderflags"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, renderflags) - 616usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::scale"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, scale) - 620usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::modelscale_vec"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, modelscale_vec) - 624usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::sendcomplexanimation"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, sendcomplexanimation) - 628usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::shadertime"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, shadertime) - 632usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::size"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, size) - 636usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::skeletonindex"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, skeletonindex) - 640usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::skin"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, skin) - 644usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::solid"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, solid) - 648usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::sounds"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, sounds) - 652usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::spawnflags"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, spawnflags) - 656usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::style"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, style) - 660usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::tag_entity"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, tag_entity) - 664usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::tag_index"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, tag_index) - 668usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::takedamage"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, takedamage) - 672usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::target"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, target) - 676usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::targetname"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, targetname) - 680usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::team"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, team) - 684usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::teleport_time"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, teleport_time) - 688usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::think"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, think) - 692usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::touch"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, touch) - 696usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::traileffectnum"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, traileffectnum) - 700usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::use_"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, use_) - 704usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::userwavefunc_param0"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, userwavefunc_param0) - 708usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::userwavefunc_param1"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, userwavefunc_param1) - 712usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::userwavefunc_param2"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, userwavefunc_param2) - 716usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::userwavefunc_param3"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, userwavefunc_param3) - 720usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::v_angle"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, v_angle) - 724usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::velocity"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, velocity) - 728usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::modellight_ambient"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, modellight_ambient) - 732usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::modellight_diffuse"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, modellight_diffuse) - 736usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::modellight_dir"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, modellight_dir) - 740usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::view_ofs"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, view_ofs) - 744usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::viewmodelforclient"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, viewmodelforclient) - 748usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::viewzoom"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, viewzoom) - 752usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::waterlevel"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, waterlevel) - 756usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::watertype"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, watertype) - 760usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::weapon"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, weapon) - 764usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::weaponframe"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, weaponframe) - 768usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::weaponmodel"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, weaponmodel) - 772usize];
+    ["Offset of field: prvm_prog_fieldoffsets_s::yaw_speed"]
+        [::core::mem::offset_of!(prvm_prog_fieldoffsets_s, yaw_speed) - 776usize];
+};
+pub type prvm_prog_fieldoffsets_t = prvm_prog_fieldoffsets_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct prvm_prog_globaloffsets_s {
+    pub SV_InitCmd: ::core::ffi::c_int,
+    pub clientcommandframe: ::core::ffi::c_int,
+    pub cltime: ::core::ffi::c_int,
+    pub coop: ::core::ffi::c_int,
+    pub deathmatch: ::core::ffi::c_int,
+    pub dmg_origin: ::core::ffi::c_int,
+    pub dmg_save: ::core::ffi::c_int,
+    pub dmg_take: ::core::ffi::c_int,
+    pub drawfont: ::core::ffi::c_int,
+    pub drawfontscale: ::core::ffi::c_int,
+    pub force_retouch: ::core::ffi::c_int,
+    pub found_secrets: ::core::ffi::c_int,
+    pub frametime: ::core::ffi::c_int,
+    pub gettaginfo_forward: ::core::ffi::c_int,
+    pub gettaginfo_name: ::core::ffi::c_int,
+    pub gettaginfo_offset: ::core::ffi::c_int,
+    pub gettaginfo_parent: ::core::ffi::c_int,
+    pub gettaginfo_right: ::core::ffi::c_int,
+    pub gettaginfo_up: ::core::ffi::c_int,
+    pub getlight_ambient: ::core::ffi::c_int,
+    pub getlight_diffuse: ::core::ffi::c_int,
+    pub getlight_dir: ::core::ffi::c_int,
+    pub input_angles: ::core::ffi::c_int,
+    pub input_buttons: ::core::ffi::c_int,
+    pub input_movevalues: ::core::ffi::c_int,
+    pub input_timelength: ::core::ffi::c_int,
+    pub intermission: ::core::ffi::c_int,
+    pub intermission_running: ::core::ffi::c_int,
+    pub killed_monsters: ::core::ffi::c_int,
+    pub mapname: ::core::ffi::c_int,
+    pub maxclients: ::core::ffi::c_int,
+    pub movevar_accelerate: ::core::ffi::c_int,
+    pub movevar_airaccelerate: ::core::ffi::c_int,
+    pub movevar_entgravity: ::core::ffi::c_int,
+    pub movevar_friction: ::core::ffi::c_int,
+    pub movevar_gravity: ::core::ffi::c_int,
+    pub movevar_maxspeed: ::core::ffi::c_int,
+    pub movevar_spectatormaxspeed: ::core::ffi::c_int,
+    pub movevar_stopspeed: ::core::ffi::c_int,
+    pub movevar_wateraccelerate: ::core::ffi::c_int,
+    pub movevar_waterfriction: ::core::ffi::c_int,
+    pub msg_entity: ::core::ffi::c_int,
+    pub other: ::core::ffi::c_int,
+    pub parm1: ::core::ffi::c_int,
+    pub parm2: ::core::ffi::c_int,
+    pub parm3: ::core::ffi::c_int,
+    pub parm4: ::core::ffi::c_int,
+    pub parm5: ::core::ffi::c_int,
+    pub parm6: ::core::ffi::c_int,
+    pub parm7: ::core::ffi::c_int,
+    pub parm8: ::core::ffi::c_int,
+    pub parm9: ::core::ffi::c_int,
+    pub parm10: ::core::ffi::c_int,
+    pub parm11: ::core::ffi::c_int,
+    pub parm12: ::core::ffi::c_int,
+    pub parm13: ::core::ffi::c_int,
+    pub parm14: ::core::ffi::c_int,
+    pub parm15: ::core::ffi::c_int,
+    pub parm16: ::core::ffi::c_int,
+    pub particle_airfriction: ::core::ffi::c_int,
+    pub particle_alpha: ::core::ffi::c_int,
+    pub particle_alphafade: ::core::ffi::c_int,
+    pub particle_angle: ::core::ffi::c_int,
+    pub particle_blendmode: ::core::ffi::c_int,
+    pub particle_bounce: ::core::ffi::c_int,
+    pub particle_color1: ::core::ffi::c_int,
+    pub particle_color2: ::core::ffi::c_int,
+    pub particle_delaycollision: ::core::ffi::c_int,
+    pub particle_delayspawn: ::core::ffi::c_int,
+    pub particle_gravity: ::core::ffi::c_int,
+    pub particle_liquidfriction: ::core::ffi::c_int,
+    pub particle_orientation: ::core::ffi::c_int,
+    pub particle_originjitter: ::core::ffi::c_int,
+    pub particle_qualityreduction: ::core::ffi::c_int,
+    pub particle_size: ::core::ffi::c_int,
+    pub particle_sizeincrease: ::core::ffi::c_int,
+    pub particle_spin: ::core::ffi::c_int,
+    pub particle_stainalpha: ::core::ffi::c_int,
+    pub particle_staincolor1: ::core::ffi::c_int,
+    pub particle_staincolor2: ::core::ffi::c_int,
+    pub particle_stainsize: ::core::ffi::c_int,
+    pub particle_staintex: ::core::ffi::c_int,
+    pub particle_stretch: ::core::ffi::c_int,
+    pub particle_tex: ::core::ffi::c_int,
+    pub particle_time: ::core::ffi::c_int,
+    pub particle_type: ::core::ffi::c_int,
+    pub particle_velocityjitter: ::core::ffi::c_int,
+    pub particles_alphamax: ::core::ffi::c_int,
+    pub particles_alphamin: ::core::ffi::c_int,
+    pub particles_fade: ::core::ffi::c_int,
+    pub particles_colormax: ::core::ffi::c_int,
+    pub particles_colormin: ::core::ffi::c_int,
+    pub player_localentnum: ::core::ffi::c_int,
+    pub player_localnum: ::core::ffi::c_int,
+    pub pmove_inwater: ::core::ffi::c_int,
+    pub pmove_maxs: ::core::ffi::c_int,
+    pub pmove_mins: ::core::ffi::c_int,
+    pub pmove_onground: ::core::ffi::c_int,
+    pub pmove_waterjumptime: ::core::ffi::c_int,
+    pub pmove_jump_held: ::core::ffi::c_int,
+    pub pmove_org: ::core::ffi::c_int,
+    pub pmove_vel: ::core::ffi::c_int,
+    pub require_spawnfunc_prefix: ::core::ffi::c_int,
+    pub sb_showscores: ::core::ffi::c_int,
+    pub self_: ::core::ffi::c_int,
+    pub servercommandframe: ::core::ffi::c_int,
+    pub serverdeltatime: ::core::ffi::c_int,
+    pub serverflags: ::core::ffi::c_int,
+    pub serverprevtime: ::core::ffi::c_int,
+    pub servertime: ::core::ffi::c_int,
+    pub teamplay: ::core::ffi::c_int,
+    pub time: ::core::ffi::c_int,
+    pub total_monsters: ::core::ffi::c_int,
+    pub total_secrets: ::core::ffi::c_int,
+    pub trace_allsolid: ::core::ffi::c_int,
+    pub trace_dphitcontents: ::core::ffi::c_int,
+    pub trace_dphitq3surfaceflags: ::core::ffi::c_int,
+    pub trace_dphittexturename: ::core::ffi::c_int,
+    pub trace_dpstartcontents: ::core::ffi::c_int,
+    pub trace_endpos: ::core::ffi::c_int,
+    pub trace_ent: ::core::ffi::c_int,
+    pub trace_fraction: ::core::ffi::c_int,
+    pub trace_inopen: ::core::ffi::c_int,
+    pub trace_inwater: ::core::ffi::c_int,
+    pub trace_networkentity: ::core::ffi::c_int,
+    pub trace_plane_dist: ::core::ffi::c_int,
+    pub trace_plane_normal: ::core::ffi::c_int,
+    pub trace_startsolid: ::core::ffi::c_int,
+    pub transparent_offset: ::core::ffi::c_int,
+    pub v_forward: ::core::ffi::c_int,
+    pub v_right: ::core::ffi::c_int,
+    pub v_up: ::core::ffi::c_int,
+    pub view_angles: ::core::ffi::c_int,
+    pub view_punchangle: ::core::ffi::c_int,
+    pub view_punchvector: ::core::ffi::c_int,
+    pub world: ::core::ffi::c_int,
+    pub worldstatus: ::core::ffi::c_int,
+    pub sound_starttime: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_prog_globaloffsets_s"]
+        [::core::mem::size_of::<prvm_prog_globaloffsets_s>() - 552usize];
+    ["Alignment of prvm_prog_globaloffsets_s"]
+        [::core::mem::align_of::<prvm_prog_globaloffsets_s>() - 4usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::SV_InitCmd"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, SV_InitCmd) - 0usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::clientcommandframe"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, clientcommandframe) - 4usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::cltime"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, cltime) - 8usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::coop"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, coop) - 12usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::deathmatch"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, deathmatch) - 16usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::dmg_origin"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, dmg_origin) - 20usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::dmg_save"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, dmg_save) - 24usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::dmg_take"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, dmg_take) - 28usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::drawfont"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, drawfont) - 32usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::drawfontscale"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, drawfontscale) - 36usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::force_retouch"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, force_retouch) - 40usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::found_secrets"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, found_secrets) - 44usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::frametime"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, frametime) - 48usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::gettaginfo_forward"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, gettaginfo_forward) - 52usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::gettaginfo_name"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, gettaginfo_name) - 56usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::gettaginfo_offset"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, gettaginfo_offset) - 60usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::gettaginfo_parent"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, gettaginfo_parent) - 64usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::gettaginfo_right"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, gettaginfo_right) - 68usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::gettaginfo_up"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, gettaginfo_up) - 72usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::getlight_ambient"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, getlight_ambient) - 76usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::getlight_diffuse"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, getlight_diffuse) - 80usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::getlight_dir"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, getlight_dir) - 84usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::input_angles"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, input_angles) - 88usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::input_buttons"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, input_buttons) - 92usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::input_movevalues"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, input_movevalues) - 96usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::input_timelength"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, input_timelength) - 100usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::intermission"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, intermission) - 104usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::intermission_running"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, intermission_running) - 108usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::killed_monsters"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, killed_monsters) - 112usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::mapname"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, mapname) - 116usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::maxclients"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, maxclients) - 120usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_accelerate"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_accelerate) - 124usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_airaccelerate"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_airaccelerate) - 128usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_entgravity"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_entgravity) - 132usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_friction"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_friction) - 136usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_gravity"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_gravity) - 140usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_maxspeed"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_maxspeed) - 144usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_spectatormaxspeed"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_spectatormaxspeed) - 148usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_stopspeed"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_stopspeed) - 152usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_wateraccelerate"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_wateraccelerate) - 156usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::movevar_waterfriction"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, movevar_waterfriction) - 160usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::msg_entity"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, msg_entity) - 164usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::other"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, other) - 168usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm1"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm1) - 172usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm2"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm2) - 176usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm3"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm3) - 180usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm4"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm4) - 184usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm5"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm5) - 188usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm6"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm6) - 192usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm7"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm7) - 196usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm8"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm8) - 200usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm9"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm9) - 204usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm10"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm10) - 208usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm11"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm11) - 212usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm12"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm12) - 216usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm13"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm13) - 220usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm14"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm14) - 224usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm15"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm15) - 228usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::parm16"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, parm16) - 232usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_airfriction"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_airfriction) - 236usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_alpha"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_alpha) - 240usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_alphafade"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_alphafade) - 244usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_angle"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_angle) - 248usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_blendmode"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_blendmode) - 252usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_bounce"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_bounce) - 256usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_color1"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_color1) - 260usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_color2"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_color2) - 264usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_delaycollision"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_delaycollision) - 268usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_delayspawn"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_delayspawn) - 272usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_gravity"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_gravity) - 276usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_liquidfriction"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_liquidfriction) - 280usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_orientation"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_orientation) - 284usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_originjitter"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_originjitter) - 288usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_qualityreduction"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_qualityreduction) - 292usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_size"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_size) - 296usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_sizeincrease"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_sizeincrease) - 300usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_spin"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_spin) - 304usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_stainalpha"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_stainalpha) - 308usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_staincolor1"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_staincolor1) - 312usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_staincolor2"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_staincolor2) - 316usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_stainsize"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_stainsize) - 320usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_staintex"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_staintex) - 324usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_stretch"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_stretch) - 328usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_tex"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_tex) - 332usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_time"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_time) - 336usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_type"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_type) - 340usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particle_velocityjitter"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particle_velocityjitter) - 344usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particles_alphamax"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particles_alphamax) - 348usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particles_alphamin"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particles_alphamin) - 352usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particles_fade"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particles_fade) - 356usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particles_colormax"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particles_colormax) - 360usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::particles_colormin"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, particles_colormin) - 364usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::player_localentnum"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, player_localentnum) - 368usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::player_localnum"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, player_localnum) - 372usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::pmove_inwater"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, pmove_inwater) - 376usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::pmove_maxs"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, pmove_maxs) - 380usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::pmove_mins"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, pmove_mins) - 384usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::pmove_onground"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, pmove_onground) - 388usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::pmove_waterjumptime"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, pmove_waterjumptime) - 392usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::pmove_jump_held"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, pmove_jump_held) - 396usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::pmove_org"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, pmove_org) - 400usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::pmove_vel"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, pmove_vel) - 404usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::require_spawnfunc_prefix"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, require_spawnfunc_prefix) - 408usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::sb_showscores"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, sb_showscores) - 412usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::self_"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, self_) - 416usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::servercommandframe"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, servercommandframe) - 420usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::serverdeltatime"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, serverdeltatime) - 424usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::serverflags"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, serverflags) - 428usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::serverprevtime"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, serverprevtime) - 432usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::servertime"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, servertime) - 436usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::teamplay"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, teamplay) - 440usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::time"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, time) - 444usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::total_monsters"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, total_monsters) - 448usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::total_secrets"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, total_secrets) - 452usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_allsolid"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_allsolid) - 456usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_dphitcontents"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_dphitcontents) - 460usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_dphitq3surfaceflags"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_dphitq3surfaceflags) - 464usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_dphittexturename"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_dphittexturename) - 468usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_dpstartcontents"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_dpstartcontents) - 472usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_endpos"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_endpos) - 476usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_ent"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_ent) - 480usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_fraction"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_fraction) - 484usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_inopen"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_inopen) - 488usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_inwater"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_inwater) - 492usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_networkentity"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_networkentity) - 496usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_plane_dist"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_plane_dist) - 500usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_plane_normal"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_plane_normal) - 504usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::trace_startsolid"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, trace_startsolid) - 508usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::transparent_offset"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, transparent_offset) - 512usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::v_forward"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, v_forward) - 516usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::v_right"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, v_right) - 520usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::v_up"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, v_up) - 524usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::view_angles"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, view_angles) - 528usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::view_punchangle"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, view_punchangle) - 532usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::view_punchvector"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, view_punchvector) - 536usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::world"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, world) - 540usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::worldstatus"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, worldstatus) - 544usize];
+    ["Offset of field: prvm_prog_globaloffsets_s::sound_starttime"]
+        [::core::mem::offset_of!(prvm_prog_globaloffsets_s, sound_starttime) - 548usize];
+};
+pub type prvm_prog_globaloffsets_t = prvm_prog_globaloffsets_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct prvm_prog_funcoffsets_s {
+    pub CSQC_ConsoleCommand: ::core::ffi::c_int,
+    pub CSQC_Ent_Remove: ::core::ffi::c_int,
+    pub CSQC_Ent_Spawn: ::core::ffi::c_int,
+    pub CSQC_Ent_Update: ::core::ffi::c_int,
+    pub CSQC_Event: ::core::ffi::c_int,
+    pub CSQC_Event_Sound: ::core::ffi::c_int,
+    pub CSQC_Init: ::core::ffi::c_int,
+    pub CSQC_InputEvent: ::core::ffi::c_int,
+    pub CSQC_Parse_CenterPrint: ::core::ffi::c_int,
+    pub CSQC_Parse_Print: ::core::ffi::c_int,
+    pub CSQC_Parse_StuffCmd: ::core::ffi::c_int,
+    pub CSQC_Parse_TempEntity: ::core::ffi::c_int,
+    pub CSQC_Shutdown: ::core::ffi::c_int,
+    pub CSQC_UpdateView: ::core::ffi::c_int,
+    pub CSQC_DrawHud: ::core::ffi::c_int,
+    pub CSQC_DrawScores: ::core::ffi::c_int,
+    pub ClientConnect: ::core::ffi::c_int,
+    pub ClientDisconnect: ::core::ffi::c_int,
+    pub ClientKill: ::core::ffi::c_int,
+    pub ConsoleCmd: ::core::ffi::c_int,
+    pub EndFrame: ::core::ffi::c_int,
+    pub GameCommand: ::core::ffi::c_int,
+    pub PlayerPostThink: ::core::ffi::c_int,
+    pub PlayerPreThink: ::core::ffi::c_int,
+    pub PutClientInServer: ::core::ffi::c_int,
+    pub RestoreGame: ::core::ffi::c_int,
+    pub SV_ChangeTeam: ::core::ffi::c_int,
+    pub SV_OnEntityNoSpawnFunction: ::core::ffi::c_int,
+    pub SV_OnEntityPostSpawnFunction: ::core::ffi::c_int,
+    pub SV_OnEntityPreSpawnFunction: ::core::ffi::c_int,
+    pub SV_ParseClientCommand: ::core::ffi::c_int,
+    pub SV_PausedTic: ::core::ffi::c_int,
+    pub SV_PlayerPhysics: ::core::ffi::c_int,
+    pub SV_Shutdown: ::core::ffi::c_int,
+    pub SetChangeParms: ::core::ffi::c_int,
+    pub SetNewParms: ::core::ffi::c_int,
+    pub StartFrame: ::core::ffi::c_int,
+    pub URI_Get_Callback: ::core::ffi::c_int,
+    pub m_draw: ::core::ffi::c_int,
+    pub m_init: ::core::ffi::c_int,
+    pub m_keydown: ::core::ffi::c_int,
+    pub m_keyup: ::core::ffi::c_int,
+    pub m_newmap: ::core::ffi::c_int,
+    pub m_gethostcachecategory: ::core::ffi::c_int,
+    pub m_shutdown: ::core::ffi::c_int,
+    pub m_toggle: ::core::ffi::c_int,
+    pub main: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_prog_funcoffsets_s"]
+        [::core::mem::size_of::<prvm_prog_funcoffsets_s>() - 188usize];
+    ["Alignment of prvm_prog_funcoffsets_s"]
+        [::core::mem::align_of::<prvm_prog_funcoffsets_s>() - 4usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_ConsoleCommand"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_ConsoleCommand) - 0usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Ent_Remove"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Ent_Remove) - 4usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Ent_Spawn"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Ent_Spawn) - 8usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Ent_Update"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Ent_Update) - 12usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Event"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Event) - 16usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Event_Sound"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Event_Sound) - 20usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Init"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Init) - 24usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_InputEvent"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_InputEvent) - 28usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Parse_CenterPrint"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Parse_CenterPrint) - 32usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Parse_Print"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Parse_Print) - 36usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Parse_StuffCmd"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Parse_StuffCmd) - 40usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Parse_TempEntity"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Parse_TempEntity) - 44usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_Shutdown"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_Shutdown) - 48usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_UpdateView"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_UpdateView) - 52usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_DrawHud"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_DrawHud) - 56usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::CSQC_DrawScores"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, CSQC_DrawScores) - 60usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::ClientConnect"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, ClientConnect) - 64usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::ClientDisconnect"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, ClientDisconnect) - 68usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::ClientKill"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, ClientKill) - 72usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::ConsoleCmd"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, ConsoleCmd) - 76usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::EndFrame"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, EndFrame) - 80usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::GameCommand"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, GameCommand) - 84usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::PlayerPostThink"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, PlayerPostThink) - 88usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::PlayerPreThink"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, PlayerPreThink) - 92usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::PutClientInServer"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, PutClientInServer) - 96usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::RestoreGame"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, RestoreGame) - 100usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SV_ChangeTeam"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SV_ChangeTeam) - 104usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SV_OnEntityNoSpawnFunction"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SV_OnEntityNoSpawnFunction) - 108usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SV_OnEntityPostSpawnFunction"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SV_OnEntityPostSpawnFunction) - 112usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SV_OnEntityPreSpawnFunction"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SV_OnEntityPreSpawnFunction) - 116usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SV_ParseClientCommand"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SV_ParseClientCommand) - 120usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SV_PausedTic"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SV_PausedTic) - 124usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SV_PlayerPhysics"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SV_PlayerPhysics) - 128usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SV_Shutdown"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SV_Shutdown) - 132usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SetChangeParms"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SetChangeParms) - 136usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::SetNewParms"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, SetNewParms) - 140usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::StartFrame"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, StartFrame) - 144usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::URI_Get_Callback"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, URI_Get_Callback) - 148usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::m_draw"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, m_draw) - 152usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::m_init"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, m_init) - 156usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::m_keydown"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, m_keydown) - 160usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::m_keyup"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, m_keyup) - 164usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::m_newmap"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, m_newmap) - 168usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::m_gethostcachecategory"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, m_gethostcachecategory) - 172usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::m_shutdown"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, m_shutdown) - 176usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::m_toggle"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, m_toggle) - 180usize];
+    ["Offset of field: prvm_prog_funcoffsets_s::main"]
+        [::core::mem::offset_of!(prvm_prog_funcoffsets_s, main) - 184usize];
+};
+pub type prvm_prog_funcoffsets_t = prvm_prog_funcoffsets_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct prvm_prog_garbagecollection_state_s {
+    pub stage: ::core::ffi::c_int,
+    pub globals_mark_progress: ::core::ffi::c_int,
+    pub fields_mark_progress: ::core::ffi::c_int,
+    pub fields_mark_progress_entity: ::core::ffi::c_int,
+    pub knownstrings_sweep_progress: ::core::ffi::c_int,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_prog_garbagecollection_state_s"]
+        [::core::mem::size_of::<prvm_prog_garbagecollection_state_s>() - 20usize];
+    ["Alignment of prvm_prog_garbagecollection_state_s"]
+        [::core::mem::align_of::<prvm_prog_garbagecollection_state_s>() - 4usize];
+    ["Offset of field: prvm_prog_garbagecollection_state_s::stage"]
+        [::core::mem::offset_of!(prvm_prog_garbagecollection_state_s, stage) - 0usize];
+    ["Offset of field: prvm_prog_garbagecollection_state_s::globals_mark_progress"][::core::mem::offset_of!(
+        prvm_prog_garbagecollection_state_s,
+        globals_mark_progress
+    ) - 4usize];
+    ["Offset of field: prvm_prog_garbagecollection_state_s::fields_mark_progress"][::core::mem::offset_of!(
+        prvm_prog_garbagecollection_state_s,
+        fields_mark_progress
+    ) - 8usize];
+    ["Offset of field: prvm_prog_garbagecollection_state_s::fields_mark_progress_entity"][::core::mem::offset_of!(
+        prvm_prog_garbagecollection_state_s,
+        fields_mark_progress_entity
+    )
+        - 12usize];
+    ["Offset of field: prvm_prog_garbagecollection_state_s::knownstrings_sweep_progress"][::core::mem::offset_of!(
+        prvm_prog_garbagecollection_state_s,
+        knownstrings_sweep_progress
+    )
+        - 16usize];
+};
+pub type prvm_prog_garbagecollection_state_t = prvm_prog_garbagecollection_state_s;
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub struct prvm_prog_s {
+    pub starttime: f64,
+    pub inittime: f64,
+    pub profiletime: f64,
+    pub functions: *mut mfunction_t,
+    pub functions_covered: ::core::ffi::c_int,
+    pub strings: *mut ::core::ffi::c_char,
+    pub stringssize: ::core::ffi::c_int,
+    pub fielddefs: *mut mdef_t,
+    pub globaldefs: *mut mdef_t,
+    pub statements: *mut mstatement_t,
+    pub entityfields: ::core::ffi::c_int,
+    pub entityfieldsarea: ::core::ffi::c_int,
+    pub progs_version: ::core::ffi::c_int,
+    pub progs_crc: ::core::ffi::c_int,
+    pub progs_numstatements: ::core::ffi::c_int,
+    pub progs_numglobaldefs: ::core::ffi::c_int,
+    pub progs_numfielddefs: ::core::ffi::c_int,
+    pub progs_numfunctions: ::core::ffi::c_int,
+    pub progs_numstrings: ::core::ffi::c_int,
+    pub progs_numglobals: ::core::ffi::c_int,
+    pub progs_entityfields: ::core::ffi::c_int,
+    pub numstatements: ::core::ffi::c_int,
+    pub numglobaldefs: ::core::ffi::c_int,
+    pub numfielddefs: ::core::ffi::c_int,
+    pub numfunctions: ::core::ffi::c_int,
+    pub numstrings: ::core::ffi::c_int,
+    pub numglobals: ::core::ffi::c_int,
+    pub statement_linenums: *mut ::core::ffi::c_int,
+    pub statement_columnnums: *mut ::core::ffi::c_int,
+    pub statement_profile: *mut f64,
+    pub statements_covered: ::core::ffi::c_int,
+    pub explicit_profile: *mut f64,
+    pub explicit_covered: ::core::ffi::c_int,
+    pub numexplicitcoveragestatements: ::core::ffi::c_int,
+    pub globals: prvm_prog_s__bindgen_ty_1,
+    pub maxknownstrings: ::core::ffi::c_int,
+    pub numknownstrings: ::core::ffi::c_int,
+    pub firstfreeknownstring: ::core::ffi::c_int,
+    pub knownstrings: *mut *const ::core::ffi::c_char,
+    pub knownstrings_flags: *mut ::core::ffi::c_uchar,
+    pub knownstrings_origin: *mut *const ::core::ffi::c_char,
+    pub stringshash: *mut *mut *const ::core::ffi::c_char,
+    pub stringbuffersarray: memexpandablearray_t,
+    pub gc: prvm_prog_garbagecollection_state_t,
+    pub progs_mempool: *mut mempool_t,
+    pub native: *mut ::core::ffi::c_void,
+    pub fieldorder_map: *mut ::core::ffi::c_int,
+    pub fieldorder_inv: *mut ::core::ffi::c_int,
+    pub fieldorder_isref: *mut ::core::ffi::c_uchar,
+    pub builtins: *mut prvm_builtin_t,
+    pub numbuiltins: ::core::ffi::c_int,
+    pub argc: ::core::ffi::c_int,
+    pub trace: ::core::ffi::c_int,
+    pub break_statement: ::core::ffi::c_int,
+    pub break_stack_index: ::core::ffi::c_int,
+    pub watch_global: ::core::ffi::c_int,
+    pub watch_global_type: etype_t,
+    pub watch_global_value: prvm_eval_t,
+    pub watch_edict: ::core::ffi::c_int,
+    pub watch_field: ::core::ffi::c_int,
+    pub watch_field_type: etype_t,
+    pub watch_edictfield_value: prvm_eval_t,
+    pub xfunction: *mut mfunction_t,
+    pub xstatement: ::core::ffi::c_int,
+    pub stack: [prvm_stack_t; 1025usize],
+    pub depth: ::core::ffi::c_int,
+    pub localstack: [prvm_int_t; 16384usize],
+    pub localstack_used: ::core::ffi::c_int,
+    pub filecrc: ::core::ffi::c_ushort,
+    pub openfiles: [*mut qfile_s; 256usize],
+    pub openfiles_origin: [*const ::core::ffi::c_char; 256usize],
+    pub opensearches: [*mut fssearch_s; 128usize],
+    pub opensearches_origin: [*const ::core::ffi::c_char; 128usize],
+    pub skeletons: [*mut skeleton_s; 32768usize],
+    pub console_cmd: *mut cmd_state_s,
+    pub tempstringsbuf: sizebuf_t,
+    pub polygonbegin_model: *mut model_s,
+    pub polygonbegin_guess2d: qbool,
+    pub polygonbegin_texname: [::core::ffi::c_char; 128usize],
+    pub polygonbegin_drawflags: ::core::ffi::c_int,
+    pub polygonbegin_numvertices: ::core::ffi::c_int,
+    pub polygonbegin_maxvertices: ::core::ffi::c_int,
+    pub polygonbegin_vertexdata: *mut f32,
+    pub num_edicts: ::core::ffi::c_int,
+    pub max_edicts: ::core::ffi::c_int,
+    pub limit_edicts: ::core::ffi::c_int,
+    pub reserved_edicts: ::core::ffi::c_int,
+    pub edicts: *mut prvm_edict_t,
+    pub edictsfields: prvm_prog_s__bindgen_ty_2,
+    pub edictprivate: *mut ::core::ffi::c_void,
+    pub edictprivate_size: ::core::ffi::c_int,
+    pub fieldoffsets: prvm_prog_fieldoffsets_t,
+    pub globaloffsets: prvm_prog_globaloffsets_t,
+    pub funcoffsets: prvm_prog_funcoffsets_t,
+    pub allowworldwrites: qbool,
+    pub name: *const ::core::ffi::c_char,
+    pub flag: ::core::ffi::c_uint,
+    pub extensionstring: *mut *const ::core::ffi::c_char,
+    pub loadintoworld: qbool,
+    pub loaded: qbool,
+    pub leaktest_active: qbool,
+    pub po: *mut ::core::ffi::c_void,
+    pub statestring: *const ::core::ffi::c_char,
+    pub animatemodel_cache: *mut animatemodel_cache,
+    pub self_: *mut mdef_t,
+    pub begin_increase_edicts: ::core::option::Option<unsafe extern "C" fn(prog: *mut prvm_prog_s)>,
+    pub end_increase_edicts: ::core::option::Option<unsafe extern "C" fn(prog: *mut prvm_prog_s)>,
+    pub init_edict: ::core::option::Option<
+        unsafe extern "C" fn(prog: *mut prvm_prog_s, edict: *mut prvm_edict_t),
+    >,
+    pub free_edict:
+        ::core::option::Option<unsafe extern "C" fn(prog: *mut prvm_prog_s, ed: *mut prvm_edict_t)>,
+    pub count_edicts: ::core::option::Option<unsafe extern "C" fn(prog: *mut prvm_prog_s)>,
+    pub load_edict: ::core::option::Option<
+        unsafe extern "C" fn(prog: *mut prvm_prog_s, ent: *mut prvm_edict_t) -> qbool,
+    >,
+    pub init_cmd: ::core::option::Option<unsafe extern "C" fn(prog: *mut prvm_prog_s)>,
+    pub reset_cmd: ::core::option::Option<unsafe extern "C" fn(prog: *mut prvm_prog_s)>,
+    pub error_cmd:
+        ::core::option::Option<unsafe extern "C" fn(format: *const ::core::ffi::c_char, ...) -> !>,
+    pub ExecuteProgram: ::core::option::Option<
+        unsafe extern "C" fn(
+            prog: *mut prvm_prog_s,
+            fnum: func_t,
+            errormessage: *const ::core::ffi::c_char,
+        ),
+    >,
+}
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub union prvm_prog_s__bindgen_ty_1 {
+    pub fp: *mut prvm_vec_t,
+    pub ip: *mut prvm_int_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_prog_s__bindgen_ty_1"]
+        [::core::mem::size_of::<prvm_prog_s__bindgen_ty_1>() - 8usize];
+    ["Alignment of prvm_prog_s__bindgen_ty_1"]
+        [::core::mem::align_of::<prvm_prog_s__bindgen_ty_1>() - 8usize];
+    ["Offset of field: prvm_prog_s__bindgen_ty_1::fp"]
+        [::core::mem::offset_of!(prvm_prog_s__bindgen_ty_1, fp) - 0usize];
+    ["Offset of field: prvm_prog_s__bindgen_ty_1::ip"]
+        [::core::mem::offset_of!(prvm_prog_s__bindgen_ty_1, ip) - 0usize];
+};
+#[repr(C)]
+#[derive(Copy, Clone)]
+pub union prvm_prog_s__bindgen_ty_2 {
+    pub fp: *mut prvm_vec_t,
+    pub ip: *mut prvm_int_t,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_prog_s__bindgen_ty_2"]
+        [::core::mem::size_of::<prvm_prog_s__bindgen_ty_2>() - 8usize];
+    ["Alignment of prvm_prog_s__bindgen_ty_2"]
+        [::core::mem::align_of::<prvm_prog_s__bindgen_ty_2>() - 8usize];
+    ["Offset of field: prvm_prog_s__bindgen_ty_2::fp"]
+        [::core::mem::offset_of!(prvm_prog_s__bindgen_ty_2, fp) - 0usize];
+    ["Offset of field: prvm_prog_s__bindgen_ty_2::ip"]
+        [::core::mem::offset_of!(prvm_prog_s__bindgen_ty_2, ip) - 0usize];
+};
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of prvm_prog_s"][::core::mem::size_of::<prvm_prog_s>() - 377208usize];
+    ["Alignment of prvm_prog_s"][::core::mem::align_of::<prvm_prog_s>() - 8usize];
+    ["Offset of field: prvm_prog_s::starttime"]
+        [::core::mem::offset_of!(prvm_prog_s, starttime) - 0usize];
+    ["Offset of field: prvm_prog_s::inittime"]
+        [::core::mem::offset_of!(prvm_prog_s, inittime) - 8usize];
+    ["Offset of field: prvm_prog_s::profiletime"]
+        [::core::mem::offset_of!(prvm_prog_s, profiletime) - 16usize];
+    ["Offset of field: prvm_prog_s::functions"]
+        [::core::mem::offset_of!(prvm_prog_s, functions) - 24usize];
+    ["Offset of field: prvm_prog_s::functions_covered"]
+        [::core::mem::offset_of!(prvm_prog_s, functions_covered) - 32usize];
+    ["Offset of field: prvm_prog_s::strings"]
+        [::core::mem::offset_of!(prvm_prog_s, strings) - 40usize];
+    ["Offset of field: prvm_prog_s::stringssize"]
+        [::core::mem::offset_of!(prvm_prog_s, stringssize) - 48usize];
+    ["Offset of field: prvm_prog_s::fielddefs"]
+        [::core::mem::offset_of!(prvm_prog_s, fielddefs) - 56usize];
+    ["Offset of field: prvm_prog_s::globaldefs"]
+        [::core::mem::offset_of!(prvm_prog_s, globaldefs) - 64usize];
+    ["Offset of field: prvm_prog_s::statements"]
+        [::core::mem::offset_of!(prvm_prog_s, statements) - 72usize];
+    ["Offset of field: prvm_prog_s::entityfields"]
+        [::core::mem::offset_of!(prvm_prog_s, entityfields) - 80usize];
+    ["Offset of field: prvm_prog_s::entityfieldsarea"]
+        [::core::mem::offset_of!(prvm_prog_s, entityfieldsarea) - 84usize];
+    ["Offset of field: prvm_prog_s::progs_version"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_version) - 88usize];
+    ["Offset of field: prvm_prog_s::progs_crc"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_crc) - 92usize];
+    ["Offset of field: prvm_prog_s::progs_numstatements"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_numstatements) - 96usize];
+    ["Offset of field: prvm_prog_s::progs_numglobaldefs"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_numglobaldefs) - 100usize];
+    ["Offset of field: prvm_prog_s::progs_numfielddefs"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_numfielddefs) - 104usize];
+    ["Offset of field: prvm_prog_s::progs_numfunctions"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_numfunctions) - 108usize];
+    ["Offset of field: prvm_prog_s::progs_numstrings"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_numstrings) - 112usize];
+    ["Offset of field: prvm_prog_s::progs_numglobals"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_numglobals) - 116usize];
+    ["Offset of field: prvm_prog_s::progs_entityfields"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_entityfields) - 120usize];
+    ["Offset of field: prvm_prog_s::numstatements"]
+        [::core::mem::offset_of!(prvm_prog_s, numstatements) - 124usize];
+    ["Offset of field: prvm_prog_s::numglobaldefs"]
+        [::core::mem::offset_of!(prvm_prog_s, numglobaldefs) - 128usize];
+    ["Offset of field: prvm_prog_s::numfielddefs"]
+        [::core::mem::offset_of!(prvm_prog_s, numfielddefs) - 132usize];
+    ["Offset of field: prvm_prog_s::numfunctions"]
+        [::core::mem::offset_of!(prvm_prog_s, numfunctions) - 136usize];
+    ["Offset of field: prvm_prog_s::numstrings"]
+        [::core::mem::offset_of!(prvm_prog_s, numstrings) - 140usize];
+    ["Offset of field: prvm_prog_s::numglobals"]
+        [::core::mem::offset_of!(prvm_prog_s, numglobals) - 144usize];
+    ["Offset of field: prvm_prog_s::statement_linenums"]
+        [::core::mem::offset_of!(prvm_prog_s, statement_linenums) - 152usize];
+    ["Offset of field: prvm_prog_s::statement_columnnums"]
+        [::core::mem::offset_of!(prvm_prog_s, statement_columnnums) - 160usize];
+    ["Offset of field: prvm_prog_s::statement_profile"]
+        [::core::mem::offset_of!(prvm_prog_s, statement_profile) - 168usize];
+    ["Offset of field: prvm_prog_s::statements_covered"]
+        [::core::mem::offset_of!(prvm_prog_s, statements_covered) - 176usize];
+    ["Offset of field: prvm_prog_s::explicit_profile"]
+        [::core::mem::offset_of!(prvm_prog_s, explicit_profile) - 184usize];
+    ["Offset of field: prvm_prog_s::explicit_covered"]
+        [::core::mem::offset_of!(prvm_prog_s, explicit_covered) - 192usize];
+    ["Offset of field: prvm_prog_s::numexplicitcoveragestatements"]
+        [::core::mem::offset_of!(prvm_prog_s, numexplicitcoveragestatements) - 196usize];
+    ["Offset of field: prvm_prog_s::globals"]
+        [::core::mem::offset_of!(prvm_prog_s, globals) - 200usize];
+    ["Offset of field: prvm_prog_s::maxknownstrings"]
+        [::core::mem::offset_of!(prvm_prog_s, maxknownstrings) - 208usize];
+    ["Offset of field: prvm_prog_s::numknownstrings"]
+        [::core::mem::offset_of!(prvm_prog_s, numknownstrings) - 212usize];
+    ["Offset of field: prvm_prog_s::firstfreeknownstring"]
+        [::core::mem::offset_of!(prvm_prog_s, firstfreeknownstring) - 216usize];
+    ["Offset of field: prvm_prog_s::knownstrings"]
+        [::core::mem::offset_of!(prvm_prog_s, knownstrings) - 224usize];
+    ["Offset of field: prvm_prog_s::knownstrings_flags"]
+        [::core::mem::offset_of!(prvm_prog_s, knownstrings_flags) - 232usize];
+    ["Offset of field: prvm_prog_s::knownstrings_origin"]
+        [::core::mem::offset_of!(prvm_prog_s, knownstrings_origin) - 240usize];
+    ["Offset of field: prvm_prog_s::stringshash"]
+        [::core::mem::offset_of!(prvm_prog_s, stringshash) - 248usize];
+    ["Offset of field: prvm_prog_s::stringbuffersarray"]
+        [::core::mem::offset_of!(prvm_prog_s, stringbuffersarray) - 256usize];
+    ["Offset of field: prvm_prog_s::gc"][::core::mem::offset_of!(prvm_prog_s, gc) - 304usize];
+    ["Offset of field: prvm_prog_s::progs_mempool"]
+        [::core::mem::offset_of!(prvm_prog_s, progs_mempool) - 328usize];
+    ["Offset of field: prvm_prog_s::native"]
+        [::core::mem::offset_of!(prvm_prog_s, native) - 336usize];
+    ["Offset of field: prvm_prog_s::fieldorder_map"]
+        [::core::mem::offset_of!(prvm_prog_s, fieldorder_map) - 344usize];
+    ["Offset of field: prvm_prog_s::fieldorder_inv"]
+        [::core::mem::offset_of!(prvm_prog_s, fieldorder_inv) - 352usize];
+    ["Offset of field: prvm_prog_s::fieldorder_isref"]
+        [::core::mem::offset_of!(prvm_prog_s, fieldorder_isref) - 360usize];
+    ["Offset of field: prvm_prog_s::builtins"]
+        [::core::mem::offset_of!(prvm_prog_s, builtins) - 368usize];
+    ["Offset of field: prvm_prog_s::numbuiltins"]
+        [::core::mem::offset_of!(prvm_prog_s, numbuiltins) - 376usize];
+    ["Offset of field: prvm_prog_s::argc"][::core::mem::offset_of!(prvm_prog_s, argc) - 380usize];
+    ["Offset of field: prvm_prog_s::trace"][::core::mem::offset_of!(prvm_prog_s, trace) - 384usize];
+    ["Offset of field: prvm_prog_s::break_statement"]
+        [::core::mem::offset_of!(prvm_prog_s, break_statement) - 388usize];
+    ["Offset of field: prvm_prog_s::break_stack_index"]
+        [::core::mem::offset_of!(prvm_prog_s, break_stack_index) - 392usize];
+    ["Offset of field: prvm_prog_s::watch_global"]
+        [::core::mem::offset_of!(prvm_prog_s, watch_global) - 396usize];
+    ["Offset of field: prvm_prog_s::watch_global_type"]
+        [::core::mem::offset_of!(prvm_prog_s, watch_global_type) - 400usize];
+    ["Offset of field: prvm_prog_s::watch_global_value"]
+        [::core::mem::offset_of!(prvm_prog_s, watch_global_value) - 404usize];
+    ["Offset of field: prvm_prog_s::watch_edict"]
+        [::core::mem::offset_of!(prvm_prog_s, watch_edict) - 416usize];
+    ["Offset of field: prvm_prog_s::watch_field"]
+        [::core::mem::offset_of!(prvm_prog_s, watch_field) - 420usize];
+    ["Offset of field: prvm_prog_s::watch_field_type"]
+        [::core::mem::offset_of!(prvm_prog_s, watch_field_type) - 424usize];
+    ["Offset of field: prvm_prog_s::watch_edictfield_value"]
+        [::core::mem::offset_of!(prvm_prog_s, watch_edictfield_value) - 428usize];
+    ["Offset of field: prvm_prog_s::xfunction"]
+        [::core::mem::offset_of!(prvm_prog_s, xfunction) - 440usize];
+    ["Offset of field: prvm_prog_s::xstatement"]
+        [::core::mem::offset_of!(prvm_prog_s, xstatement) - 448usize];
+    ["Offset of field: prvm_prog_s::stack"][::core::mem::offset_of!(prvm_prog_s, stack) - 456usize];
+    ["Offset of field: prvm_prog_s::depth"]
+        [::core::mem::offset_of!(prvm_prog_s, depth) - 41456usize];
+    ["Offset of field: prvm_prog_s::localstack"]
+        [::core::mem::offset_of!(prvm_prog_s, localstack) - 41460usize];
+    ["Offset of field: prvm_prog_s::localstack_used"]
+        [::core::mem::offset_of!(prvm_prog_s, localstack_used) - 106996usize];
+    ["Offset of field: prvm_prog_s::filecrc"]
+        [::core::mem::offset_of!(prvm_prog_s, filecrc) - 107000usize];
+    ["Offset of field: prvm_prog_s::openfiles"]
+        [::core::mem::offset_of!(prvm_prog_s, openfiles) - 107008usize];
+    ["Offset of field: prvm_prog_s::openfiles_origin"]
+        [::core::mem::offset_of!(prvm_prog_s, openfiles_origin) - 109056usize];
+    ["Offset of field: prvm_prog_s::opensearches"]
+        [::core::mem::offset_of!(prvm_prog_s, opensearches) - 111104usize];
+    ["Offset of field: prvm_prog_s::opensearches_origin"]
+        [::core::mem::offset_of!(prvm_prog_s, opensearches_origin) - 112128usize];
+    ["Offset of field: prvm_prog_s::skeletons"]
+        [::core::mem::offset_of!(prvm_prog_s, skeletons) - 113152usize];
+    ["Offset of field: prvm_prog_s::console_cmd"]
+        [::core::mem::offset_of!(prvm_prog_s, console_cmd) - 375296usize];
+    ["Offset of field: prvm_prog_s::tempstringsbuf"]
+        [::core::mem::offset_of!(prvm_prog_s, tempstringsbuf) - 375304usize];
+    ["Offset of field: prvm_prog_s::polygonbegin_model"]
+        [::core::mem::offset_of!(prvm_prog_s, polygonbegin_model) - 375336usize];
+    ["Offset of field: prvm_prog_s::polygonbegin_guess2d"]
+        [::core::mem::offset_of!(prvm_prog_s, polygonbegin_guess2d) - 375344usize];
+    ["Offset of field: prvm_prog_s::polygonbegin_texname"]
+        [::core::mem::offset_of!(prvm_prog_s, polygonbegin_texname) - 375345usize];
+    ["Offset of field: prvm_prog_s::polygonbegin_drawflags"]
+        [::core::mem::offset_of!(prvm_prog_s, polygonbegin_drawflags) - 375476usize];
+    ["Offset of field: prvm_prog_s::polygonbegin_numvertices"]
+        [::core::mem::offset_of!(prvm_prog_s, polygonbegin_numvertices) - 375480usize];
+    ["Offset of field: prvm_prog_s::polygonbegin_maxvertices"]
+        [::core::mem::offset_of!(prvm_prog_s, polygonbegin_maxvertices) - 375484usize];
+    ["Offset of field: prvm_prog_s::polygonbegin_vertexdata"]
+        [::core::mem::offset_of!(prvm_prog_s, polygonbegin_vertexdata) - 375488usize];
+    ["Offset of field: prvm_prog_s::num_edicts"]
+        [::core::mem::offset_of!(prvm_prog_s, num_edicts) - 375496usize];
+    ["Offset of field: prvm_prog_s::max_edicts"]
+        [::core::mem::offset_of!(prvm_prog_s, max_edicts) - 375500usize];
+    ["Offset of field: prvm_prog_s::limit_edicts"]
+        [::core::mem::offset_of!(prvm_prog_s, limit_edicts) - 375504usize];
+    ["Offset of field: prvm_prog_s::reserved_edicts"]
+        [::core::mem::offset_of!(prvm_prog_s, reserved_edicts) - 375508usize];
+    ["Offset of field: prvm_prog_s::edicts"]
+        [::core::mem::offset_of!(prvm_prog_s, edicts) - 375512usize];
+    ["Offset of field: prvm_prog_s::edictsfields"]
+        [::core::mem::offset_of!(prvm_prog_s, edictsfields) - 375520usize];
+    ["Offset of field: prvm_prog_s::edictprivate"]
+        [::core::mem::offset_of!(prvm_prog_s, edictprivate) - 375528usize];
+    ["Offset of field: prvm_prog_s::edictprivate_size"]
+        [::core::mem::offset_of!(prvm_prog_s, edictprivate_size) - 375536usize];
+    ["Offset of field: prvm_prog_s::fieldoffsets"]
+        [::core::mem::offset_of!(prvm_prog_s, fieldoffsets) - 375540usize];
+    ["Offset of field: prvm_prog_s::globaloffsets"]
+        [::core::mem::offset_of!(prvm_prog_s, globaloffsets) - 376320usize];
+    ["Offset of field: prvm_prog_s::funcoffsets"]
+        [::core::mem::offset_of!(prvm_prog_s, funcoffsets) - 376872usize];
+    ["Offset of field: prvm_prog_s::allowworldwrites"]
+        [::core::mem::offset_of!(prvm_prog_s, allowworldwrites) - 377060usize];
+    ["Offset of field: prvm_prog_s::name"]
+        [::core::mem::offset_of!(prvm_prog_s, name) - 377064usize];
+    ["Offset of field: prvm_prog_s::flag"]
+        [::core::mem::offset_of!(prvm_prog_s, flag) - 377072usize];
+    ["Offset of field: prvm_prog_s::extensionstring"]
+        [::core::mem::offset_of!(prvm_prog_s, extensionstring) - 377080usize];
+    ["Offset of field: prvm_prog_s::loadintoworld"]
+        [::core::mem::offset_of!(prvm_prog_s, loadintoworld) - 377088usize];
+    ["Offset of field: prvm_prog_s::loaded"]
+        [::core::mem::offset_of!(prvm_prog_s, loaded) - 377089usize];
+    ["Offset of field: prvm_prog_s::leaktest_active"]
+        [::core::mem::offset_of!(prvm_prog_s, leaktest_active) - 377090usize];
+    ["Offset of field: prvm_prog_s::po"][::core::mem::offset_of!(prvm_prog_s, po) - 377096usize];
+    ["Offset of field: prvm_prog_s::statestring"]
+        [::core::mem::offset_of!(prvm_prog_s, statestring) - 377104usize];
+    ["Offset of field: prvm_prog_s::animatemodel_cache"]
+        [::core::mem::offset_of!(prvm_prog_s, animatemodel_cache) - 377112usize];
+    ["Offset of field: prvm_prog_s::self_"]
+        [::core::mem::offset_of!(prvm_prog_s, self_) - 377120usize];
+    ["Offset of field: prvm_prog_s::begin_increase_edicts"]
+        [::core::mem::offset_of!(prvm_prog_s, begin_increase_edicts) - 377128usize];
+    ["Offset of field: prvm_prog_s::end_increase_edicts"]
+        [::core::mem::offset_of!(prvm_prog_s, end_increase_edicts) - 377136usize];
+    ["Offset of field: prvm_prog_s::init_edict"]
+        [::core::mem::offset_of!(prvm_prog_s, init_edict) - 377144usize];
+    ["Offset of field: prvm_prog_s::free_edict"]
+        [::core::mem::offset_of!(prvm_prog_s, free_edict) - 377152usize];
+    ["Offset of field: prvm_prog_s::count_edicts"]
+        [::core::mem::offset_of!(prvm_prog_s, count_edicts) - 377160usize];
+    ["Offset of field: prvm_prog_s::load_edict"]
+        [::core::mem::offset_of!(prvm_prog_s, load_edict) - 377168usize];
+    ["Offset of field: prvm_prog_s::init_cmd"]
+        [::core::mem::offset_of!(prvm_prog_s, init_cmd) - 377176usize];
+    ["Offset of field: prvm_prog_s::reset_cmd"]
+        [::core::mem::offset_of!(prvm_prog_s, reset_cmd) - 377184usize];
+    ["Offset of field: prvm_prog_s::error_cmd"]
+        [::core::mem::offset_of!(prvm_prog_s, error_cmd) - 377192usize];
+    ["Offset of field: prvm_prog_s::ExecuteProgram"]
+        [::core::mem::offset_of!(prvm_prog_s, ExecuteProgram) - 377200usize];
+};
+pub type prvm_prog_t = prvm_prog_s;
+unsafe extern "C" {
+    pub static mut prvm_prog_list: [prvm_prog_t; 3usize];
+}
+unsafe extern "C" {
+    pub static mut sv_debugmove: cvar_t;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct animatemodel_cache {
+    pub _address: u8,
+}

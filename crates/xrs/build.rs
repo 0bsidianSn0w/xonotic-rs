@@ -19,7 +19,7 @@ mod difftest {
     pub fn build() {
         let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
-        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c"] {
+        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c"] {
             println!("cargo:rerun-if-changed={}", engine.join(f).display());
         }
         cc::Build::new()
@@ -122,19 +122,69 @@ mod difftest {
         // the trace cache: its block of collision.c, with stub traces that record their calls
         {
             let a = src.find("typedef struct collision_cachedtrace_parameters_s").unwrap();
-            let b = src.find("typedef struct extendtraceinfo_s").unwrap();
+            let b = src.find("#else\n// xonotic-rs: the trace cache").unwrap();
             c += "static struct { int stats[r_stat_count]; } xrs_test_refdef;\n#define r_refdef xrs_test_refdef\n\
                   cvar_t collision_cache = {.integer = 1};\ncvar_t collision_extendmovelength = {.value = 16};\n\
                   const matrix4x4_t identitymatrix = {{{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}}};\n\
                   void _Mem_Free(void *d, const char *f, int l) { free(d); }\n\
-                  int xrs_test_stats[2]; int xrs_test_traces;\n\
+                  int xrs_test_stats[2];\n\
                   void xrs_stat_photoncache(int cached) { xrs_test_stats[cached]++; }\n\
                   int xrs_test_refstat(int cached) { return xrs_test_refdef.stats[cached ? r_stat_photoncache_cached : r_stat_photoncache_traced]; }\n\
-                  static void xrs_test_fake(trace_t *t, void *model, const float *m, const float *s, const float *e, int h, float x) {\n\
-                    memset(t, 0, sizeof(*t)); xrs_test_traces++; t->fraction = s[0] * 0.5 + e[1] + h + x + (m ? m[3] : 7); t->endpos[2] = (double)(size_t)model; t->hitsupercontents = h; }\n\
-                  void Collision_ClipLineToGenericEntity(trace_t *trace, model_t *model, const frameblend_t *fb, const skeleton_t *sk, const vec3_t bmins, const vec3_t bmaxs, int bsc, matrix4x4_t *matrix, matrix4x4_t *im, const vec3_t start, const vec3_t end, int h, int s, int sm, float extend, qbool hs) { xrs_test_fake(trace, model, &matrix->m[0][0], start, end, h ^ s ^ sm, extend); }\n\
-                  void Collision_ClipLineToWorld(trace_t *trace, model_t *model, const vec3_t start, const vec3_t end, int h, int s, int sm, float extend, qbool hs) { xrs_test_fake(trace, model, NULL, start, end, h ^ s ^ sm, extend); }\n";
+                  int xrs_test_dummy_end;\n";
             c += &src[a..b].replace("Collision_Cache_", "C_Collision_Cache_");
+        }
+        // fakes for the clip functions: they log their arguments (contents, not stack addresses) and return a
+        // trace derived from them; the client traces of both sides run against these
+        c += "int xrs_test_traces;\n\
+              static unsigned long long xrs_log_buf[1 << 16]; static size_t xrs_log_n; static unsigned long long xrs_cur;\n\
+              static void xrs_log(unsigned long long v) { xrs_cur = (xrs_cur ^ v) * 1099511628211ULL; if (xrs_log_n < (1 << 16)) xrs_log_buf[xrs_log_n++] = v; }\n\
+              size_t xrs_test_log2_take(unsigned long long *out, size_t max) { size_t n = xrs_log_n < max ? xrs_log_n : max; memcpy(out, xrs_log_buf, n * 8); xrs_log_n = 0; return n; }\n\
+              static void xrs_logf(const float *v, int n) { for (int i = 0; i < n; i++) { unsigned u; memcpy(&u, &v[i], 4); xrs_log(u); } }\n\
+              static void xrs_logm(const matrix4x4_t *m) { if (!m) xrs_log(0); else xrs_logf(&m->m[0][0], 16); }\n\
+              static void xrs_fake(trace_t *t, int id, model_t *model, const void *fb, const void *sk, const float *bmins, const float *bmaxs, int bsc, const matrix4x4_t *m, const matrix4x4_t *im, const float *start, const float *mins, const float *maxs, const float *end, int h, int s, int sm, float extend, int hs)\n\
+              {\n\
+                xrs_cur = 1469598103934665603ULL;\n\
+                xrs_log(id); xrs_log((size_t)model); xrs_log((size_t)fb); xrs_log((size_t)sk);\n\
+                if (bmins) xrs_logf(bmins, 3); if (bmaxs) xrs_logf(bmaxs, 3); xrs_log(bsc); xrs_logm(m); xrs_logm(im);\n\
+                xrs_logf(start, 3); if (mins) xrs_logf(mins, 3); if (maxs) xrs_logf(maxs, 3); if (end) xrs_logf(end, 3);\n\
+                xrs_log(h); xrs_log(s); xrs_log(sm); xrs_logf(&extend, 1); xrs_log(hs);\n\
+                unsigned long long x = xrs_cur;\n\
+                memset(t, 0, sizeof(*t)); xrs_test_traces++;\n\
+                t->fraction = ((x >> 8) & 3) ? ((x >> 12) % 1001) / 1000.0 : 1;\n\
+                const float *e = end ? end : start;\n\
+                for (int k = 0; k < 3; k++) t->endpos[k] = start[k] + t->fraction * (e[k] - start[k]);\n\
+                t->startsolid = ((x >> 24) & 15) == 0; t->allsolid = t->startsolid && ((x >> 28) & 1);\n\
+                t->hitsupercontents = (x >> 32) & 0xff; t->plane.normal[2] = 1; t->plane.dist = (x >> 40) & 255;\n\
+              }\n\
+              void Collision_ClipToGenericEntity(trace_t *trace, model_t *model, const frameblend_t *fb, const skeleton_t *sk, const vec3_t bmins, const vec3_t bmaxs, int bsc, matrix4x4_t *matrix, matrix4x4_t *im, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int h, int s, int sm, float extend) { xrs_fake(trace, 1, model, fb, sk, bmins, bmaxs, bsc, matrix, im, start, mins, maxs, end, h, s, sm, extend, 0); }\n\
+              void Collision_ClipToWorld(trace_t *trace, model_t *model, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int h, int s, int sm, float extend) { xrs_fake(trace, 2, model, 0, 0, 0, 0, 0, 0, 0, start, mins, maxs, end, h, s, sm, extend, 0); }\n\
+              void Collision_ClipLineToGenericEntity(trace_t *trace, model_t *model, const frameblend_t *fb, const skeleton_t *sk, const vec3_t bmins, const vec3_t bmaxs, int bsc, matrix4x4_t *matrix, matrix4x4_t *im, const vec3_t start, const vec3_t end, int h, int s, int sm, float extend, qbool hs) { xrs_fake(trace, 3, model, fb, sk, bmins, bmaxs, bsc, matrix, im, start, 0, 0, end, h, s, sm, extend, hs); }\n\
+              void Collision_ClipLineToWorld(trace_t *trace, model_t *model, const vec3_t start, const vec3_t end, int h, int s, int sm, float extend, qbool hs) { xrs_fake(trace, 4, model, 0, 0, 0, 0, 0, 0, 0, start, 0, 0, end, h, s, sm, extend, hs); }\n\
+              void Collision_ClipPointToGenericEntity(trace_t *trace, model_t *model, const frameblend_t *fb, const skeleton_t *sk, const vec3_t bmins, const vec3_t bmaxs, int bsc, matrix4x4_t *matrix, matrix4x4_t *im, const vec3_t start, int h, int s, int sm) { xrs_fake(trace, 5, model, fb, sk, bmins, bmaxs, bsc, matrix, im, start, 0, 0, 0, h, s, sm, 0, 0); }\n\
+              void Collision_ClipPointToWorld(trace_t *trace, model_t *model, const vec3_t start, int h, int s, int sm) { xrs_fake(trace, 6, model, 0, 0, 0, 0, 0, 0, 0, start, 0, 0, 0, h, s, sm, 0, 0); }\n\
+              void Collision_CombineTraces(trace_t *cliptrace, const trace_t *trace, void *touch, qbool isbmodel) { xrs_log(7); xrs_log((size_t)touch); C_Collision_CombineTraces(cliptrace, trace, touch, isbmodel); }\n";
+        // the client traces: their globals, the real matrix code, stubs for the entity list and models
+        let ml = std::fs::read_to_string(engine.join("matrixlib.c")).unwrap();
+        for f in ["void Matrix4x4_Invert_Simple (", "void Matrix4x4_CreateTranslate (", "void Matrix4x4_CreateFromQuakeEntity(", "void Matrix4x4_OriginFromMatrix ("] {
+            c += &function(&ml, f);
+        }
+        c += "#include \"cl_collision.h\"\n\
+              client_state_t cl; prvm_prog_t prvm_prog_list[PRVM_PROG_MAX]; gamemode_t gamemode; cvar_t sv_debugmove; prvm_eval_t prvm_badvalue;\n\
+              void Con_Printf(const char *f, ...) { char b[4096]; va_list a; va_start(a, f); vsnprintf(b, sizeof(b), f, a); va_end(a); xrs_test_put(b); }\n\
+              unsigned int PRVM_EDICT_NUM_ERROR(prvm_prog_t *prog, unsigned int n, const char *file, int line) { xrs_log(8); xrs_log(n); return 0; }\n\
+              prvm_edict_t *xrs_test_touch[64]; int xrs_test_ntouch;\n\
+              int World_EntitiesInBox(world_t *world, const vec3_t mins, const vec3_t maxs, int maxlist, prvm_edict_t **list) { xrs_log(9); xrs_logf(mins, 3); xrs_logf(maxs, 3); xrs_log(maxlist); for (int i = 0; i < xrs_test_ntouch; i++) list[i] = xrs_test_touch[i]; return xrs_test_ntouch; }\n\
+              model_t *xrs_test_models[64];\n\
+              model_t *CL_GetModelFromEdict(prvm_edict_t *ed) { xrs_log(10); return xrs_test_models[ed - prvm_prog_list[PRVM_PROG_CLIENT].edicts]; }\n\
+              void xrs_test_hullround(model_t *m, const vec3_t a, const vec3_t b, vec3_t c, vec3_t d) { for (int i = 0; i < 3; i++) { c[i] = a[i] - 2.5f; d[i] = b[i] + 0.5f; } }\n";
+        let clc = std::fs::read_to_string(engine.join("cl_collision.c")).unwrap();
+        let ren = |t: String| t.replace("trace_t CL_TracePoint(", "trace_t C_CL_TracePoint(").replace("trace_t CL_TraceLine(", "trace_t C_CL_TraceLine(").replace("trace_t CL_TraceBox(", "trace_t C_CL_TraceBox(")
+            .replace("= CL_TracePoint(", "= C_CL_TracePoint(").replace("return CL_TracePoint(", "return C_CL_TracePoint(").replace("= CL_TraceLine(", "= C_CL_TraceLine(");
+        c += &function(&clc, "int CL_GenericHitSuperContentsMask(").replace("int CL_GenericHitSuperContentsMask(", "int C_CL_GenericHitSuperContentsMask(");
+        c += "trace_t C_CL_TracePoint(const vec3_t start, int type, prvm_edict_t *passedict, int hitsupercontentsmask, int skipsupercontentsmask, int skipmaterialflagsmask, qbool hitnetworkbrushmodels, qbool hitnetworkplayers, int *hitnetworkentity, qbool hitcsqcentities);\n";
+        c += "trace_t C_CL_TraceLine(const vec3_t start, const vec3_t end, int type, prvm_edict_t *passedict, int hitsupercontentsmask, int skipsupercontentsmask, int skipmaterialflagsmask, float extend, qbool hitnetworkbrushmodels, qbool hitnetworkplayers, int *hitnetworkentity, qbool hitcsqcentities, qbool hitsurfaces);\n";
+        for f in ["trace_t CL_TracePoint(", "trace_t CL_TraceLine(", "trace_t CL_TraceBox("] {
+            c += &ren(function(&clc, f));
         }
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();

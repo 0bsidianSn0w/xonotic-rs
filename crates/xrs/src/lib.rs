@@ -10,6 +10,7 @@ pub mod bih;
 pub mod bihtrace;
 pub mod brushbuild;
 pub mod clip;
+pub mod cltrace;
 pub mod collision;
 pub mod matrix;
 /// C types and functions of the engine (tools/bindgen.sh)
