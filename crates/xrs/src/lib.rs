@@ -14,6 +14,7 @@ pub mod collision;
 pub mod matrix;
 /// C types and functions of the engine (tools/bindgen.sh)
 pub mod sys;
+pub mod tracecache;
 
 // native QuakeC (its extern "C" API is part of this library)
 pub use qcjit;

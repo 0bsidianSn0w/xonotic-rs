@@ -119,6 +119,23 @@ mod difftest {
               void *_Mem_Alloc(mempool_t *pool, void *old, size_t size, size_t align, const char *file, int line) { return calloc(1, size + 64); }\n\
               void *xrs_mem_alloc(void *pool, size_t size) { return calloc(1, size + 64); }\n";
         c += &function(&src, "colbrushf_t *Collision_NewBrushFromPlanes(").replace("colbrushf_t *Collision_NewBrushFromPlanes(", "colbrushf_t *C_Collision_NewBrushFromPlanes(");
+        // the trace cache: its block of collision.c, with stub traces that record their calls
+        {
+            let a = src.find("typedef struct collision_cachedtrace_parameters_s").unwrap();
+            let b = src.find("typedef struct extendtraceinfo_s").unwrap();
+            c += "static struct { int stats[r_stat_count]; } xrs_test_refdef;\n#define r_refdef xrs_test_refdef\n\
+                  cvar_t collision_cache = {.integer = 1};\ncvar_t collision_extendmovelength = {.value = 16};\n\
+                  const matrix4x4_t identitymatrix = {{{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}}};\n\
+                  void _Mem_Free(void *d, const char *f, int l) { free(d); }\n\
+                  int xrs_test_stats[2]; int xrs_test_traces;\n\
+                  void xrs_stat_photoncache(int cached) { xrs_test_stats[cached]++; }\n\
+                  int xrs_test_refstat(int cached) { return xrs_test_refdef.stats[cached ? r_stat_photoncache_cached : r_stat_photoncache_traced]; }\n\
+                  static void xrs_test_fake(trace_t *t, void *model, const float *m, const float *s, const float *e, int h, float x) {\n\
+                    memset(t, 0, sizeof(*t)); xrs_test_traces++; t->fraction = s[0] * 0.5 + e[1] + h + x + (m ? m[3] : 7); t->endpos[2] = (double)(size_t)model; t->hitsupercontents = h; }\n\
+                  void Collision_ClipLineToGenericEntity(trace_t *trace, model_t *model, const frameblend_t *fb, const skeleton_t *sk, const vec3_t bmins, const vec3_t bmaxs, int bsc, matrix4x4_t *matrix, matrix4x4_t *im, const vec3_t start, const vec3_t end, int h, int s, int sm, float extend, qbool hs) { xrs_test_fake(trace, model, &matrix->m[0][0], start, end, h ^ s ^ sm, extend); }\n\
+                  void Collision_ClipLineToWorld(trace_t *trace, model_t *model, const vec3_t start, const vec3_t end, int h, int s, int sm, float extend, qbool hs) { xrs_test_fake(trace, model, NULL, start, end, h ^ s ^ sm, extend); }\n";
+            c += &src[a..b].replace("Collision_Cache_", "C_Collision_Cache_");
+        }
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
