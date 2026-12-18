@@ -1,0 +1,79 @@
+# Builds the engine (C + the Rust parts) on Linux, macOS (Apple Silicon and Intel) and Windows (MSYS2 MinGW),
+# and runs the Rust differential tests (the ports against the original C) on Linux.
+# Game data is not needed to build; to play, point the binary at an installed Xonotic (see README.md).
+name: build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential libsdl2-dev libjpeg-dev zlib1g-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: PORTABLE=1 engine/defrag/build.sh
+      - name: Differential tests (Rust ports against the engine's C)
+        run: cargo test --release -p xrs --features difftest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xonotic-rs-linux-x86_64
+          path: engine/bin/xonotic-defrag
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            name: macos-arm64
+          - runner: macos-13
+            name: macos-x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Dependencies
+        run: brew install sdl2 jpeg-turbo
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        run: PORTABLE=1 engine/defrag/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xonotic-rs-${{ matrix.name }}
+          path: engine/bin/xonotic-defrag
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          path-type: inherit
+          install: >-
+            make
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-SDL2
+            mingw-w64-x86_64-zlib
+            mingw-w64-x86_64-libjpeg-turbo
+      - name: Rust target for MinGW
+        run: rustup target add x86_64-pc-windows-gnu
+      - name: Build
+        run: PORTABLE=1 engine/defrag/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xonotic-rs-windows-x86_64
+          path: engine/bin/xonotic-defrag.exe

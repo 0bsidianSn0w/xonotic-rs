@@ -12,4 +12,6 @@ crate-type = ["staticlib", "rlib"]
 cranelift-codegen = { version = "0.138", default-features = false, features = ["std", "x86", "host-arch"] }
 cranelift-frontend = "0.138"
 sha2 = "0.11"
+
+[target.'cfg(unix)'.dependencies]
 libc = "0.2"

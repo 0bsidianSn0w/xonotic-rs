@@ -10,7 +10,14 @@ extern "C" {
     fn xrs_mem_realloc(pool: *mut c_void, data: *mut c_void, size: usize) -> *mut c_void;
 }
 
-/// `(unsigned int)f` as gcc compiles it on x86-64 (cvttss2siq, low 32 bits): out of range and NaN give 0
+/// `(unsigned int)f` as the engine's C compiles it on this CPU. x86-64 (cvttss2siq, low 32 bits): out of range
+/// and NaN give 0. Elsewhere (arm64 fcvtzu) it saturates, negatives and NaN give 0, which is Rust's `as`.
+#[cfg(not(target_arch = "x86_64"))]
+#[inline]
+pub fn c_uint(f: f32) -> u32 {
+    f as u32
+}
+#[cfg(target_arch = "x86_64")]
 #[inline]
 pub fn c_uint(f: f32) -> u32 {
     if f.is_nan() || f >= 9223372036854775808.0 || f < -9223372036854775808.0 {

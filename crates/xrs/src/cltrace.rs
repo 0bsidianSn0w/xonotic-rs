@@ -40,7 +40,14 @@ pub const MAX_EDICTS: usize = 32768;
 /// PRVM_PROG_CLIENT
 const PROG_CLIENT: usize = 1;
 
-/// C's (int) of a float as x86-64 does it (cvttss2si): out of range and NaN give INT_MIN
+/// C's (int) of a float as the engine's C compiles it on this CPU. x86 (cvttss2si): out of range and NaN give
+/// INT_MIN. Elsewhere (arm64 fcvtzs) it saturates and NaN gives 0, which is Rust's `as`.
+#[cfg(not(any(target_arch = "x86_64", target_arch = "x86")))]
+#[inline]
+pub fn c_int(f: f32) -> i32 {
+    f as i32
+}
+#[cfg(any(target_arch = "x86_64", target_arch = "x86"))]
 #[inline]
 pub fn c_int(f: f32) -> i32 {
     if f.is_nan() || f >= 2147483648.0 || f < -2147483648.0 {

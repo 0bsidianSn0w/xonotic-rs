@@ -11,6 +11,13 @@ unsafe impl Send for CodeMem {}
 unsafe impl Sync for CodeMem {}
 
 impl CodeMem {
+    /// Generated code is x86-64 System V: other targets (Windows, arm64) get an error, and the engine then
+    /// interprets QuakeC as before.
+    #[cfg(not(all(target_arch = "x86_64", unix)))]
+    pub fn new(_code: &[u8]) -> Result<CodeMem, String> {
+        Err("native QuakeC needs x86-64 Linux, BSD or macOS".into())
+    }
+    #[cfg(all(target_arch = "x86_64", unix))]
     pub fn new(code: &[u8]) -> Result<CodeMem, String> {
         let len = code.len().max(1);
         // SAFETY: anonymous private mapping, checked for failure; we copy within its bounds.
@@ -33,6 +40,11 @@ impl CodeMem {
 }
 
 impl Drop for CodeMem {
+    #[cfg(not(all(target_arch = "x86_64", unix)))]
+    fn drop(&mut self) {
+        let _ = (self.ptr, self.len);
+    }
+    #[cfg(all(target_arch = "x86_64", unix))]
     fn drop(&mut self) {
         // SAFETY: we own this mapping; nothing may run code from it after the handle is freed.
         unsafe {
