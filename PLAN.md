@@ -24,7 +24,7 @@ Already tried without gain (don't repeat): entity field stride padding; transpar
 -24% another); sending a packet on every strafe key change; reordering entity fields so the most-used ones
 share cache lines by QC access counts (3% slower: the counts missed the fields the C engine reads for every
 entity, think/nextthink/predraw/drawmask, and scattered them; grouping just those four is +8.4%, see below);
-hashing Mod_Mesh_GetTexture's name lookup (no gain: the 2D mesh holds few textures).
+hashing Mod_Mesh_GetTexture's name lookup (no gain, twice: profile share 1.4% before, 1.8% after).
 
 ## Method: Ship of Theseus
 
@@ -125,3 +125,6 @@ orphaning its buffer (Mesa freeing old storage), plus amdgpu GEM_CREATE up to 35
 - Tried without gain: Mod_Mesh_GetTexture hash, entity fields in one fixed 2 MB-aligned MADV_HUGEPAGE
   reservation (THP is already "always" here), field order by static read count (-6%).
 Remaining CPU hitches: glyph maps (FreeType) and JPEG decodes on first use of a HUD element.
+- World visibility by PVS cluster lists, world surface list from the visible flags: CPU only 1314 -> 1454,
+  real GPU 715 -> 753 fps (xdwc2026-5). tools/hotins.py: hottest instructions of a function (no debug info).
+- Gates from now on: 3 demos (xdwc2026-5, kool_longgrass, nood-4_den), after every 2-3 changes (user's call).
