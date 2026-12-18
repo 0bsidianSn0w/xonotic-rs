@@ -1,4 +1,5 @@
 // ftime.so (LD_PRELOAD): per-frame log, FTIME=<out file>
+// FTIME_NOGPU=1: no GPU timer queries (gpu_ms = -1), so the logger adds no GL work to the frames it measures
 // one line per presented frame: t_swap_start(s, CLOCK_MONOTONIC) swap_ms gpu_ms
 //   frame interval = difference of consecutive t_swap_start
 //   swap_ms  = time blocked inside SDL_GL_SwapWindow (driver throttling: GPU or driver thread is behind)
@@ -45,7 +46,7 @@ void SDL_GL_SwapWindow(void *w)
 		T = malloc(MAXF * 8); S = malloc(MAXF * 4); G = malloc(MAXF * 4); atexit(out);
 		genq = (genq_t)gpa("glGenQueries"); beginq = (q1_t)gpa("glBeginQuery"); endq = (q2_t)gpa("glEndQuery");
 		getu = (getu_t)gpa("glGetQueryObjectuiv"); get64 = (get64_t)gpa("glGetQueryObjectui64v");
-		if (genq && beginq && endq && getu && get64) genq(NQ, q); else genq = 0;
+		if (genq && beginq && endq && getu && get64 && !getenv("FTIME_NOGPU")) genq(NQ, q); else genq = 0; // FTIME_NOGPU: no GPU timer queries
 	}
 	if (genq && active) { endq(0x88BF /*TIME_ELAPSED*/); active = 0; collect(1); }
 	double a = now(); r(w); double b = now();
