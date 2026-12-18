@@ -124,7 +124,8 @@ impl Builder<'_> {
             longestaxis = 2;
         }
         // try each axis from the longest; when all fail every child has the same bounds: split the list in half
-        let (mut axis, mut front, mut back) = (0, 0, 0);
+        let (mut axis, mut front, mut back) = (0usize, 0usize, 0usize);
+        let _ = back;
         let mut j = 0;
         while j < 3 {
             axis = (longestaxis + j) % 3;

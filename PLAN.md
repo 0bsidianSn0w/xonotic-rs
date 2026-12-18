@@ -128,3 +128,25 @@ Remaining CPU hitches: glyph maps (FreeType) and JPEG decodes on first use of a 
 - World visibility by PVS cluster lists, world surface list from the visible flags: CPU only 1314 -> 1454,
   real GPU 715 -> 753 fps (xdwc2026-5). tools/hotins.py: hottest instructions of a function (no debug info).
 - Gates from now on: 3 demos (xdwc2026-5, kool_longgrass, nood-4_den), after every 2-3 changes (user's call).
+
+### 2026-12-18: the Rust port starts (crates/xrs)
+The engine links one Rust static library, crates/xrs (two Rust static libraries can't share one binary: each
+carries its own std). It contains qcjit and the ports. `-DXRS_RUST` compiles out the C each port replaces; the C
+stays as the pure-C fallback and as the reference: `cargo test -p xrs --features difftest` builds the original C
+(renamed C_*, cut out of its file by build.rs when the file needs the whole engine) and compares outputs byte for
+byte on random and degenerate inputs. Each test was checked to fail on a one-operation change to the port.
+C types come from tools/bindgen.sh (crates/xrs/src/sys.rs, generated; layout asserts on both sides).
+- bih.c: BIH_Build, BIH_GetTriangleListForBox. Identical trees, 400 leaf sets, 20000 box queries.
+- collision.c: Collision_TraceLineBrushFloat, Collision_TraceLineTriangleFloat (the BIH line trace's leaf
+  tests). Identical traces, 120000 brush and 400000 triangle traces. Float/double conversions kept exactly.
+
+Port order (game logic first: it is the hardest to keep exact and it has the best gates; then by profile):
+1. collision: the BIH trace walks (line, box, point), brush/brush and brush/triangle, Collision_ClipTo*,
+   then the trace cache. Gates: hash.sh, physics-test.sh, compare.sh.
+2. client-side prediction and the player physics it shares with the server (bit-exact, hash.sh).
+3. world visibility and surface lists, mesh building, text layout (profile: ~10% together). Gate: pixels.
+4. cvars and commands (a Rust registry the C looks up through), console, filesystem (pk3, zlib).
+5. network: message parsing and building, entity frames (protocol identical; live test with tools/net.sh).
+6. the QuakeC VM shell around qcjit (builtins, strings, entity storage), then sound and the renderer.
+The bar for every port: identical output, and no measurable slowdown (it should be faster when it can be:
+safe Rust without the C's aliasing and with simpler data structures, where that keeps the output identical).

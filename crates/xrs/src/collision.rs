@@ -1,0 +1,253 @@
+//! Line traces against convex brushes and triangles (replaces Collision_TraceLineBrushFloat and
+//! Collision_TraceLineTriangleFloat in engine/collision.c). Game logic: results must equal the C bit for bit, so
+//! every expression keeps the C's order and its float/double conversions (trace fractions and start depths are
+//! double, brush math is float).
+
+use crate::sys::{colbrushf_t, texture_t, trace_t};
+
+#[inline]
+fn dot(a: &[f32; 3], b: &[f32; 3]) -> f32 {
+    a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+}
+
+#[inline]
+fn cross(a: &[f32; 3], b: &[f32; 3]) -> [f32; 3] {
+    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+}
+
+#[inline]
+fn sub(a: &[f32; 3], b: &[f32; 3]) -> [f32; 3] {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+/// the C `bound(0, x, 1)` with int constants: a float result
+#[inline]
+fn bound01(x: f32) -> f32 {
+    if x >= 0.0 {
+        if x < 1.0 {
+            x
+        } else {
+            1.0
+        }
+    } else {
+        0.0
+    }
+}
+
+#[inline]
+unsafe fn material_flags(t: *const texture_t) -> i32 {
+    if t.is_null() {
+        0
+    } else {
+        (*t).currentmaterialflags
+    }
+}
+
+/// `Collision_TraceLineBrushFloat` without its collision_debug_tracelineasbox path (the C wrapper keeps that).
+///
+/// # Safety
+/// Valid trace, 3-float start/end, and brushes with `numplanes` planes each (other_end has at least as many as
+/// other_start).
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_traceline_brush(
+    trace: *mut trace_t,
+    linestart: *const f32,
+    lineend: *const f32,
+    other_start: *const colbrushf_t,
+    other_end: *const colbrushf_t,
+    impactnudge: f32,
+) {
+    let trace = &mut *trace;
+    let linestart = &*(linestart as *const [f32; 3]);
+    let lineend = &*(lineend as *const [f32; 3]);
+    let os = &*other_start;
+    let oe = &*other_end;
+    let numplanes = os.numplanes.max(0) as usize;
+    let splanes = std::slice::from_raw_parts(os.planes, numplanes);
+    let eplanes = std::slice::from_raw_parts(oe.planes, numplanes);
+
+    let mut hitq3surfaceflags = 0;
+    let (mut enterfrac, mut leavefrac, mut enterfrac2) = (-1f32, 1f32, -1f32);
+    let mut newimpactplane = [0f32; 4];
+    let mut hittexture: *const texture_t = std::ptr::null();
+    let mut startdepth = 1f32;
+    let mut startdepthnormal = [0f32; 3];
+    let mut starttexture: *const texture_t = std::ptr::null();
+
+    for nplane in 0..numplanes {
+        let sp = &splanes[nplane];
+        let ep = &eplanes[nplane];
+        let spn = sp.__bindgen_anon_1.normal_and_dist;
+        let epn = ep.__bindgen_anon_1.normal_and_dist;
+        let startplane = spn;
+        let endplane = epn;
+        let startdist = dot(linestart, &[startplane[0], startplane[1], startplane[2]]) - startplane[3];
+        let enddist = dot(lineend, &[endplane[0], endplane[1], endplane[2]]) - endplane[3];
+
+        // aside from collisions, this is also used for error correction
+        if startdist <= 0.0 && (startdepth < startdist || startdepth == 1.0) {
+            startdepth = startdist;
+            startdepthnormal = [startplane[0], startplane[1], startplane[2]];
+            starttexture = sp.texture;
+        }
+
+        if startdist > enddist {
+            // moving into brush
+            if enddist > 0.0 {
+                return;
+            }
+            if startdist > 0.0 {
+                // enter
+                let imove = 1.0f32 / (startdist - enddist);
+                let f = startdist * imove;
+                if enterfrac < f {
+                    enterfrac = f;
+                    if enterfrac > leavefrac {
+                        return;
+                    }
+                    enterfrac2 = (startdist - impactnudge) * imove;
+                    if enterfrac2 as f64 >= trace.fraction {
+                        return;
+                    }
+                    let ie = 1.0f32 - enterfrac;
+                    newimpactplane[0] = startplane[0] * ie + endplane[0] * enterfrac;
+                    newimpactplane[1] = startplane[1] * ie + endplane[1] * enterfrac;
+                    newimpactplane[2] = startplane[2] * ie + endplane[2] * enterfrac;
+                    newimpactplane[3] = startplane[3] * ie + endplane[3] * enterfrac;
+                    hitq3surfaceflags = sp.q3surfaceflags;
+                    hittexture = sp.texture;
+                }
+            }
+        } else {
+            // moving out of brush
+            if startdist > 0.0 {
+                return;
+            }
+            if enddist > 0.0 {
+                // leave
+                let f = startdist / (startdist - enddist);
+                if leavefrac > f {
+                    leavefrac = f;
+                    if enterfrac > leavefrac {
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    // the trace overlaps the brush: it was not rejected above
+    if enterfrac > -1.0 {
+        // started outside: a collision
+        if (trace.hitsupercontentsmask & os.supercontents) != 0
+            && (trace.skipsupercontentsmask & os.supercontents) == 0
+            && (trace.skipmaterialflagsmask & material_flags(hittexture)) == 0
+        {
+            trace.hitsupercontents = os.supercontents;
+            trace.hitq3surfaceflags = hitq3surfaceflags;
+            trace.hittexture = hittexture;
+            trace.fraction = bound01(enterfrac2) as f64;
+            trace.plane.normal_and_dist = newimpactplane;
+        }
+    } else {
+        // started inside
+        trace.startsupercontents |= os.supercontents;
+        if (trace.hitsupercontentsmask & os.supercontents) != 0
+            && (trace.skipsupercontentsmask & os.supercontents) == 0
+            && (trace.skipmaterialflagsmask & material_flags(starttexture)) == 0
+        {
+            trace.startsolid = true;
+            if leavefrac < 1.0 {
+                trace.allsolid = true;
+            }
+            trace.plane.normal_and_dist = newimpactplane;
+            if trace.startdepth > startdepth as f64 {
+                trace.startdepth = startdepth as f64;
+                trace.startdepthnormal = [startdepthnormal[0] as f64, startdepthnormal[1] as f64, startdepthnormal[2] as f64];
+                trace.starttexture = starttexture;
+            }
+        }
+    }
+}
+
+/// `Collision_TraceLineTriangleFloat` (clockwise triangles; callers swap point0 and point2 for the other winding).
+///
+/// # Safety
+/// Valid trace and texture, 3-float points.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_traceline_triangle(
+    trace: *mut trace_t,
+    linestart: *const f32,
+    lineend: *const f32,
+    point0: *const f32,
+    point1: *const f32,
+    point2: *const f32,
+    supercontents: i32,
+    q3surfaceflags: i32,
+    texture: *const texture_t,
+    impactnudge: f32,
+) {
+    let trace = &mut *trace;
+    let linestart = &*(linestart as *const [f32; 3]);
+    let lineend = &*(lineend as *const [f32; 3]);
+    let p0 = &*(point0 as *const [f32; 3]);
+    let p1 = &*(point1 as *const [f32; 3]);
+    let p2 = &*(point2 as *const [f32; 3]);
+
+    let edge01 = sub(p0, p1);
+    let edge21 = sub(p2, p1);
+    let faceplanenormal = cross(&edge01, &edge21);
+    // degenerate triangle
+    let faceplanenormallength2 = dot(&faceplanenormal, &faceplanenormal);
+    if faceplanenormallength2 < 0.0001f32 {
+        return;
+    }
+    let faceplanedist = dot(p0, &faceplanenormal);
+    // starts behind: no collision (traces only hit the front)
+    let d1 = dot(&faceplanenormal, linestart);
+    if d1 <= faceplanedist {
+        return;
+    }
+    let d2 = dot(&faceplanenormal, lineend);
+    if d2 >= faceplanedist {
+        return;
+    }
+    let d = 1.0f32 / (d1 - d2);
+    let f = (d1 - faceplanedist) * d;
+    let f2 = f - impactnudge * d;
+    if f2 as f64 >= trace.fraction {
+        return;
+    }
+    let impact = [
+        linestart[0] + f * (lineend[0] - linestart[0]),
+        linestart[1] + f * (lineend[1] - linestart[1]),
+        linestart[2] + f * (lineend[2] - linestart[2]),
+    ];
+    // outside an edge: no collision
+    let edgenormal = cross(&edge01, &faceplanenormal);
+    if dot(&impact, &edgenormal) > dot(p1, &edgenormal) {
+        return;
+    }
+    let edgenormal = cross(&faceplanenormal, &edge21);
+    if dot(&impact, &edgenormal) > dot(p2, &edgenormal) {
+        return;
+    }
+    let edge02 = sub(p0, p2);
+    let edgenormal = cross(&faceplanenormal, &edge02);
+    if dot(&impact, &edgenormal) > dot(p0, &edgenormal) {
+        return;
+    }
+    if (supercontents & trace.hitsupercontentsmask) == 0
+        || (supercontents & trace.skipsupercontentsmask) != 0
+        || ((*texture).currentmaterialflags & trace.skipmaterialflagsmask) != 0
+    {
+        return;
+    }
+    trace.fraction = f2 as f64;
+    // the C: d = 1.0 / sqrt(length2), double math stored into a float
+    let d = (1.0f64 / (faceplanenormallength2 as f64).sqrt()) as f32;
+    trace.plane.normal_and_dist = [faceplanenormal[0] * d, faceplanenormal[1] * d, faceplanenormal[2] * d, faceplanedist * d];
+    trace.hitsupercontents = supercontents;
+    trace.hitq3surfaceflags = q3surfaceflags;
+    trace.hittexture = texture;
+}

@@ -2,15 +2,56 @@
 // exported functions renamed C_*, so tests/ can run both on the same input. Never part of the engine build.
 fn main() {
     #[cfg(feature = "difftest")]
-    {
-        let engine = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
-        println!("cargo:rerun-if-changed={}", engine.join("bih.c").display());
+    difftest::build();
+}
+
+#[cfg(feature = "difftest")]
+mod difftest {
+    use std::path::Path;
+
+    /// the text of one top-level C function (from its signature to the closing brace in column 0)
+    fn function(src: &str, signature: &str) -> String {
+        let i = src.find(signature).unwrap_or_else(|| panic!("{signature} not found"));
+        let j = src[i..].find("\n}\n").expect("function end") + i + 3;
+        src[i..j].to_string()
+    }
+
+    pub fn build() {
+        let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
+        let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
+        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h"] {
+            println!("cargo:rerun-if-changed={}", engine.join(f).display());
+        }
         cc::Build::new()
             .file(engine.join("bih.c"))
             .define("BIH_Build", "C_BIH_Build")
             .define("BIH_GetTriangleListForBox", "C_BIH_GetTriangleListForBox")
             .flag("-ffp-contract=off")
             .opt_level(2)
-            .compile("xrs_c_reference");
+            .compile("xrs_c_bih");
+
+        // the line traces, cut out of collision.c (the whole file needs the rest of the engine), compiled against
+        // the engine's real headers with the same defines as the engine build minus XRS_RUST
+        let src = std::fs::read_to_string(engine.join("collision.c")).unwrap();
+        let mut c = String::from(
+            "#include \"quakedef.h\"\n#include \"collision.h\"\n\
+             cvar_t collision_impactnudge = {.name = \"collision_impactnudge\", .value = 0.03125f};\n\
+             cvar_t collision_debug_tracelineasbox = {0};\n\
+             void Collision_BrushForBox(colboxbrushf_t *b, const vec3_t mins, const vec3_t maxs, int s, int q, const texture_t *t) { abort(); }\n\
+             void Collision_TraceBrushBrushFloat(trace_t *t, const colbrushf_t *a, const colbrushf_t *b, const colbrushf_t *c, const colbrushf_t *d) { abort(); }\n",
+        );
+        c += &function(&src, "void Collision_TraceLineBrushFloat(").replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(");
+        c += &function(&src, "void Collision_TraceLineTriangleFloat(").replace("Collision_TraceLineTriangleFloat(", "C_Collision_TraceLineTriangleFloat(");
+        let file = out.join("collision_ref.c");
+        std::fs::write(&file, c).unwrap();
+        let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
+        let mut b = cc::Build::new();
+        b.file(&file).include(&engine).flag("-ffp-contract=off").flag("-w").opt_level(2);
+        for f in String::from_utf8_lossy(&sdl.stdout).split_whitespace() {
+            b.flag(f);
+        }
+        b.define("XRS_QC", None).define("CONFIG_MENU", None).define("_FILE_OFFSET_BITS", "64").define("__KERNEL_STRICT_NAMES", None);
+        b.compile("xrs_c_collision");
+        // collision_impactnudge is read through the cvar by the C and passed in by value to the Rust
     }
 }
