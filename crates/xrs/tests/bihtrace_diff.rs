@@ -3,15 +3,21 @@
 #![cfg(feature = "difftest")]
 
 use xrs::bih::{Bih, BihLeaf, BihNode, BIH_Build};
-use xrs::bihtrace::{xrs_bih_tracepoint, xrs_bih_traceline, XrsBihModel};
+use xrs::bihtrace::{xrs_bih_tracebrush, xrs_bih_tracepoint, xrs_bih_traceline, XrsBihModel};
 use xrs::sys::{colbrushf_t, colplanef_t, cvar_s, model_t, q3mbrush_s, texture_t, trace_t};
 
 extern "C" {
     fn C_Mod_CollisionBIH_TraceLineShared(m: *mut model_t, fb: *const u8, sk: *const u8, t: *mut trace_t, s: *const f32, e: *const f32, hit: i32, skip: i32, skipmat: i32, bih: *const Bih);
     fn C_Mod_CollisionBIH_TracePoint(m: *mut model_t, fb: *const u8, sk: *const u8, t: *mut trace_t, p: *const f32, hit: i32, skip: i32, skipmat: i32);
+    fn C_Mod_CollisionBIH_TraceBrush(m: *mut model_t, fb: *const u8, sk: *const u8, t: *mut trace_t, s: *const colbrushf_t, e: *const colbrushf_t, hit: i32, skip: i32, skipmat: i32);
+    static mut collision_triangle_bevelsides: cvar_s;
+    static mut collision_triangle_axialsides: cvar_s;
     static mut collision_bih_fullrecursion: cvar_s;
     static mut mod_q3bsp_curves_collisions: cvar_s;
 }
+
+/// the C reference reads cvars (globals) that the tests set: one test at a time
+static CVARS: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 struct Rng(u64);
 impl Rng {
@@ -134,6 +140,7 @@ fn scene(rng: &mut Rng, nbrush: usize, ntri: usize) -> Scene {
 
 #[test]
 fn bih_line_walk_matches() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
     let mut rng = Rng(99);
     let (mut traces, mut hits) = (0, 0);
     for round in 0..60 {
@@ -156,6 +163,8 @@ fn bih_line_walk_matches() {
             impactnudge: 0.03125,
             fullrecursion: full as i32,
             curvecollisions: curves as i32,
+            trianglebevelsides: 0,
+            triangleaxialsides: 1,
         };
         for q in 0..2000 {
             let s = [rng.c(5000.0), rng.c(5000.0), rng.c(1400.0)];
@@ -191,6 +200,7 @@ fn bih_line_walk_matches() {
 
 #[test]
 fn bih_point_walk_matches() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
     let mut rng = Rng(5);
     let (mut points, mut inside) = (0, 0);
     for round in 0..40 {
@@ -208,6 +218,8 @@ fn bih_point_walk_matches() {
             impactnudge: 0.0,
             fullrecursion: 0,
             curvecollisions: 0,
+            trianglebevelsides: 0,
+            triangleaxialsides: 1,
         };
         for q in 0..3000 {
             // points inside brushes, on their faces and edges, and anywhere
@@ -236,4 +248,102 @@ fn bih_point_walk_matches() {
         }
     }
     assert!(inside > points / 4, "{inside} inside of {points}");
+}
+
+/// an axis-aligned box brush as Collision_BrushForBox makes it (6 planes, 8 points, 3 edge directions, isaabb)
+struct BoxBrush {
+    _planes: Vec<colplanef_t>,
+    _points: Vec<xrs::sys::colpointf_t>,
+    _edges: Vec<xrs::sys::colpointf_t>,
+    brush: colbrushf_t,
+}
+
+fn aabb_brush(mins: [f32; 3], maxs: [f32; 3]) -> Box<BoxBrush> {
+    let mut planes = Vec::new();
+    for a in 0..3 {
+        for sgn in [1f32, -1.0] {
+            let mut n = [0f32; 3];
+            n[a] = sgn;
+            let mut pl: colplanef_t = unsafe { std::mem::zeroed() };
+            pl.__bindgen_anon_1.normal_and_dist = [n[0], n[1], n[2], if sgn > 0.0 { maxs[a] } else { -mins[a] }];
+            planes.push(pl);
+        }
+    }
+    let points: Vec<_> = (0..8)
+        .map(|i| xrs::sys::colpointf_t { v: [if i & 1 != 0 { maxs[0] } else { mins[0] }, if i & 2 != 0 { maxs[1] } else { mins[1] }, if i & 4 != 0 { maxs[2] } else { mins[2] }] })
+        .collect();
+    let edges = (0..3).map(|a| { let mut v = [0f32; 3]; v[a] = 1.0; xrs::sys::colpointf_t { v } }).collect();
+    let mut b = Box::new(BoxBrush { _planes: planes, _points: points, _edges: edges, brush: unsafe { std::mem::zeroed() } });
+    b.brush.numplanes = 6;
+    b.brush.planes = b._planes.as_mut_ptr();
+    b.brush.numpoints = 8;
+    b.brush.points = b._points.as_mut_ptr();
+    b.brush.numedgedirs = 3;
+    b.brush.edgedirs = b._edges.as_mut_ptr();
+    b.brush.isaabb = 1;
+    b.brush.mins = mins;
+    b.brush.maxs = maxs;
+    b
+}
+
+#[test]
+fn bih_box_walk_matches() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
+    let mut rng = Rng(1234);
+    let (mut traces, mut hits) = (0, 0);
+    for round in 0..40 {
+        let (nb, nt) = (1 + (rng.u() % 300) as usize, (rng.u() % 400) as usize);
+        let mut sc = scene(&mut rng, nb, nt);
+        sc.model.collision_bih = unsafe { std::mem::transmute_copy(&*sc.bih) };
+        let curves = round % 5 != 2;
+        let (bevel, axial) = [(0, 1), (1, 0), (0, 0)][round % 3];
+        unsafe {
+            mod_q3bsp_curves_collisions.integer = curves as i32;
+            collision_triangle_bevelsides.integer = bevel;
+            collision_triangle_axialsides.integer = axial;
+        }
+        let ctx = XrsBihModel {
+            bih: &*sc.bih,
+            brushes: sc.model.brush.data_brushes,
+            collisionvertex3f: sc.model.brush.data_collisionvertex3f,
+            collisionelement3i: sc.model.brush.data_collisionelement3i,
+            rendervertex3f: sc.model.surfmesh.data_vertex3f,
+            renderelement3i: sc.model.surfmesh.data_element3i,
+            textures: sc.model.data_textures,
+            impactnudge: 0.03125,
+            fullrecursion: 0,
+            curvecollisions: curves as i32,
+            trianglebevelsides: bevel,
+            triangleaxialsides: axial,
+        };
+        for q in 0..1500 {
+            // player-like boxes, and odd sizes
+            let (bmins, bmaxs) = if q % 2 == 0 { ([-16.0, -16.0, -24.0], [16.0, 16.0, 45.0]) } else {
+                let h = [rng.f(60.0).abs() + 0.25, rng.f(60.0).abs() + 0.25, rng.f(60.0).abs() + 0.25];
+                ([-h[0], -h[1], -h[2] * 0.5], [h[0], h[1], h[2]])
+            };
+            let s = [rng.c(5000.0), rng.c(5000.0), rng.c(1400.0)];
+            let e = match q % 3 {
+                0 => [s[0] + rng.c(100.0), s[1] + rng.c(100.0), s[2] - rng.f(300.0).abs()],
+                1 => [rng.c(5000.0), rng.c(5000.0), rng.c(1400.0)],
+                _ => [s[0], s[1], s[2] + rng.c(400.0)],
+            };
+            let bs = aabb_brush([s[0] + bmins[0], s[1] + bmins[1], s[2] + bmins[2]], [s[0] + bmaxs[0], s[1] + bmaxs[1], s[2] + bmaxs[2]]);
+            let be = aabb_brush([e[0] + bmins[0], e[1] + bmins[1], e[2] + bmins[2]], [e[0] + bmaxs[0], e[1] + bmaxs[1], e[2] + bmaxs[2]]);
+            let hit = if q % 13 == 0 { 2 } else { 1 | 4 };
+            let skipmat = if q % 17 == 0 { 2 } else { 0 };
+            let mut tc: trace_t = unsafe { std::mem::zeroed() };
+            let mut tr: trace_t = unsafe { std::mem::zeroed() };
+            unsafe {
+                C_Mod_CollisionBIH_TraceBrush(&mut *sc.model, std::ptr::null(), std::ptr::null(), &mut tc, &bs.brush, &be.brush, hit, 0, skipmat);
+                xrs_bih_tracebrush(&ctx, &mut tr, &bs.brush, &be.brush, hit, 0, skipmat);
+            }
+            assert_eq!(bytes(&tc), bytes(&tr), "box walk differs, round {round} query {q}: {s:?} -> {e:?}");
+            traces += 1;
+            if tc.fraction < 1.0 || tc.startsolid {
+                hits += 1;
+            }
+        }
+    }
+    assert!(hits > traces / 10, "{hits} hits of {traces}");
 }

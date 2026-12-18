@@ -65,6 +65,11 @@ mod difftest {
                 .replace("Collision_TracePointBrushFloat(", "C_Collision_TracePointBrushFloat(")
         };
         c += &rename(function(&mb, "void Mod_CollisionBIH_TracePoint("));
+        c += "cvar_t mod_q3bsp_optimizedtraceline = {0};\n\
+              void Mod_CollisionBIH_TraceLine(model_t *m, const frameblend_t *f, const skeleton_t *s, trace_t *t, const vec3_t a, const vec3_t b, int x, int y, int z) { abort(); }\n";
+        c += &rename(function(&mb, "void Mod_CollisionBIH_TraceBrush("))
+            .replace("void Mod_CollisionBIH_TraceBrush(", "void C_Mod_CollisionBIH_TraceBrush(")
+            .replace("Collision_TraceBrushTriangleFloat(", "C_Collision_TraceBrushTriangleFloat(");
         c += &rename(function(&mb, "static void Mod_CollisionBIH_TraceLineShared("))
             .replace("static void Mod_CollisionBIH_TraceLineShared(", "void C_Mod_CollisionBIH_TraceLineShared(")
             .replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(")

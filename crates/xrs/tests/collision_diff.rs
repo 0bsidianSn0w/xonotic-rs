@@ -12,6 +12,9 @@ extern "C" {
 
 const NUDGE: f32 = 0.03125;
 
+/// the C reference reads cvars (globals) that the tests set: one test at a time
+static CVARS: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 struct Rng(u64);
 impl Rng {
     fn u(&mut self) -> u32 {
@@ -96,6 +99,7 @@ fn brush(planes: &mut [colplanef_t], supercontents: i32) -> colbrushf_t {
 
 #[test]
 fn brush_traces_match() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
     let mut rng = Rng(777);
     let tex = textures(11);
     let mut hits = 0;
@@ -144,6 +148,7 @@ fn brush_traces_match() {
 
 #[test]
 fn triangle_traces_match() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
     let mut rng = Rng(4242);
     let tex = textures(7);
     let mut hits = 0;
@@ -233,6 +238,7 @@ fn box_brush(c: [f32; 3], x: [f32; 3], angle: f32, tex: &[texture_t], sc: i32, i
 
 #[test]
 fn brush_brush_traces_match() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
     let mut rng = Rng(31337);
     let tex = textures(9);
     let (mut n, mut hits) = (0, 0);
@@ -281,6 +287,7 @@ extern "C" {
 
 #[test]
 fn brush_triangle_traces_match() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
     let mut rng = Rng(2718);
     let tex = textures(6);
     let (mut n, mut hits) = (0, 0);
