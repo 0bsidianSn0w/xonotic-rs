@@ -3,7 +3,7 @@
 //! every expression keeps the C's order and its float/double conversions (trace fractions and start depths are
 //! double, brush math is float).
 
-use crate::sys::{colbrushf_t, texture_t, trace_t};
+use crate::sys::{colbrushf_t, colpointf_t, texture_t, trace_t};
 
 #[inline]
 fn dot(a: &[f32; 3], b: &[f32; 3]) -> f32 {
@@ -290,6 +290,228 @@ pub unsafe extern "C" fn xrs_collision_tracepoint_brush(trace: *mut trace_t, lin
             trace.startdepth = startdepth as f64;
             trace.startdepthnormal = [startdepthnormal[0] as f64, startdepthnormal[1] as f64, startdepthnormal[2] as f64];
             trace.starttexture = starttexture;
+        }
+    }
+}
+
+const EDGECROSS_MINLENGTH2: f32 = 1.0f32 / 4194304.0f32;
+
+/// `nearestplanedist_float`: the smallest distance of the points along the normal (0 without points)
+#[inline]
+fn nearest(n: &[f32; 3], pts: &[colpointf_t]) -> f32 {
+    let Some((first, rest)) = pts.split_first() else { return 0.0 };
+    let mut best = dot(&first.v, n);
+    for p in rest {
+        let d = dot(&p.v, n);
+        best = if best < d { best } else { d };
+    }
+    best
+}
+
+/// `furthestplanedist_float`
+#[inline]
+fn furthest(n: &[f32; 3], pts: &[colpointf_t]) -> f32 {
+    let Some((first, rest)) = pts.split_first() else { return 0.0 };
+    let mut best = dot(&first.v, n);
+    for p in rest {
+        let d = dot(&p.v, n);
+        best = if best > d { best } else { d };
+    }
+    best
+}
+
+/// the C `VectorNormalize` macro: float length², double 1/sqrt, stored back as float
+#[inline]
+fn normalize(v: &mut [f32; 3]) {
+    let mut il = dot(v, v);
+    if il != 0.0 {
+        il = (1.0f64 / (il as f64).sqrt()) as f32;
+    }
+    v[0] *= il;
+    v[1] *= il;
+    v[2] *= il;
+}
+
+#[inline]
+unsafe fn slice<'a, T>(p: *const T, n: i32) -> &'a [T] {
+    if n <= 0 || p.is_null() {
+        &[]
+    } else {
+        std::slice::from_raw_parts(p, n as usize)
+    }
+}
+
+/// `Collision_TraceBrushBrushFloat`: sweeps one convex brush (trace_start -> trace_end) against another (other,
+/// possibly moving). Start and end of each pair have the same plane, point and edge counts.
+///
+/// # Safety
+/// Valid trace and brushes.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_tracebrush_brush(
+    trace: *mut trace_t,
+    trace_start: *const colbrushf_t,
+    trace_end: *const colbrushf_t,
+    other_start: *const colbrushf_t,
+    other_end: *const colbrushf_t,
+    impactnudge: f32,
+) {
+    let trace = &mut *trace;
+    let (ts, te, os, oe) = (&*trace_start, &*trace_end, &*other_start, &*other_end);
+    let tracenumedgedirs = ts.numedgedirs;
+    let numplanes1 = os.numplanes;
+    let mut numplanes2 = numplanes1 + ts.numplanes;
+    let mut numplanes3 = numplanes2 + ts.numedgedirs * os.numedgedirs * 2;
+    // AABB against compiled brushes, which begin with the AABB planes and have the bevels for it
+    if ts.isaabb != 0 && os.hasaabbplanes != 0 {
+        numplanes2 = numplanes1;
+        numplanes3 = numplanes1;
+    }
+    let tsp = slice(ts.points, ts.numpoints);
+    let tep = slice(te.points, ts.numpoints);
+    let osp = slice(os.points, os.numpoints);
+    let oep = slice(oe.points, os.numpoints);
+
+    let mut hitq3surfaceflags = 0;
+    let (mut enterfrac, mut leavefrac, mut enterfrac2) = (-1f32, 1f32, -1f32);
+    let mut newimpactplane = [0f32; 4];
+    let mut hittexture: *const texture_t = std::ptr::null();
+    let mut startdepth = 1f32;
+    let mut startdepthnormal = [0f32; 3];
+    let mut starttexture: *const texture_t = std::ptr::null();
+
+    let mut nplane = 0;
+    while nplane < numplanes3 {
+        let (mut sp, mut ep): ([f32; 3], [f32; 3]);
+        let nplane2;
+        if nplane < numplanes1 {
+            nplane2 = nplane;
+            let a = (*os.planes.add(nplane2 as usize)).__bindgen_anon_1.normal_and_dist;
+            let b = (*oe.planes.add(nplane2 as usize)).__bindgen_anon_1.normal_and_dist;
+            sp = [a[0], a[1], a[2]];
+            ep = [b[0], b[1], b[2]];
+        } else if nplane < numplanes2 {
+            nplane2 = nplane - numplanes1;
+            let a = (*ts.planes.add(nplane2 as usize)).__bindgen_anon_1.normal_and_dist;
+            let b = (*te.planes.add(nplane2 as usize)).__bindgen_anon_1.normal_and_dist;
+            sp = [a[0], a[1], a[2]];
+            ep = [b[0], b[1], b[2]];
+        } else {
+            // an edge direction from each brush, crossed
+            nplane2 = nplane - numplanes2;
+            let mut nedge1 = nplane2 >> 1;
+            let nedge2 = nedge1 / tracenumedgedirs;
+            nedge1 -= nedge2 * tracenumedgedirs;
+            let tse = &(*ts.edgedirs.add(nedge1 as usize)).v;
+            let tee = &(*te.edgedirs.add(nedge1 as usize)).v;
+            let ose = &(*os.edgedirs.add(nedge2 as usize)).v;
+            let oee = &(*oe.edgedirs.add(nedge2 as usize)).v;
+            if nplane2 & 1 != 0 {
+                sp = cross(tse, ose);
+                ep = cross(tee, oee);
+            } else {
+                sp = cross(ose, tse);
+                ep = cross(oee, tee);
+            }
+            if dot(&sp, &sp) < EDGECROSS_MINLENGTH2 || dot(&ep, &ep) < EDGECROSS_MINLENGTH2 {
+                nplane += 1;
+                continue; // degenerate
+            }
+            normalize(&mut sp);
+            normalize(&mut ep);
+        }
+        let startplane = [sp[0], sp[1], sp[2], furthest(&sp, osp)];
+        let endplane = [ep[0], ep[1], ep[2], furthest(&ep, oep)];
+        let startdist = nearest(&sp, tsp) - startplane[3];
+        let enddist = nearest(&ep, tep) - endplane[3];
+
+        // aside from collisions, this is also used for error correction
+        if startdist <= 0.0 && nplane < numplanes1 && (startdepth < startdist || startdepth == 1.0) {
+            startdepth = startdist;
+            startdepthnormal = sp;
+            starttexture = (*os.planes.add(nplane2 as usize)).texture;
+        }
+
+        if startdist > enddist {
+            // moving into brush
+            if enddist > 0.0 {
+                return;
+            }
+            if startdist >= 0.0 {
+                let imove = 1.0f32 / (startdist - enddist);
+                let f = startdist * imove;
+                if enterfrac < f {
+                    enterfrac = f;
+                    if enterfrac > leavefrac {
+                        return;
+                    }
+                    enterfrac2 = (startdist - impactnudge) * imove;
+                    if enterfrac2 as f64 >= trace.fraction {
+                        return;
+                    }
+                    let ie = 1.0f32 - enterfrac;
+                    newimpactplane[0] = startplane[0] * ie + endplane[0] * enterfrac;
+                    newimpactplane[1] = startplane[1] * ie + endplane[1] * enterfrac;
+                    newimpactplane[2] = startplane[2] * ie + endplane[2] * enterfrac;
+                    newimpactplane[3] = startplane[3] * ie + endplane[3] * enterfrac;
+                    if nplane < numplanes1 {
+                        let p = &*os.planes.add(nplane as usize);
+                        hitq3surfaceflags = p.q3surfaceflags;
+                        hittexture = p.texture;
+                    } else if nplane < numplanes2 {
+                        let p = &*ts.planes.add((nplane - numplanes1) as usize);
+                        hitq3surfaceflags = p.q3surfaceflags;
+                        hittexture = p.texture;
+                    } else {
+                        hitq3surfaceflags = os.q3surfaceflags;
+                        hittexture = os.texture;
+                    }
+                }
+            }
+        } else {
+            // moving out of brush
+            if startdist >= 0.0 {
+                return;
+            }
+            if enddist > 0.0 {
+                let f = startdist / (startdist - enddist);
+                if leavefrac > f {
+                    leavefrac = f;
+                    if enterfrac > leavefrac {
+                        return;
+                    }
+                }
+            }
+        }
+        nplane += 1;
+    }
+
+    if enterfrac > -1.0 {
+        if (trace.hitsupercontentsmask & os.supercontents) != 0
+            && (trace.skipsupercontentsmask & os.supercontents) == 0
+            && (trace.skipmaterialflagsmask & material_flags(hittexture)) == 0
+        {
+            trace.hitsupercontents = os.supercontents;
+            trace.hitq3surfaceflags = hitq3surfaceflags;
+            trace.hittexture = hittexture;
+            trace.fraction = bound01(enterfrac2) as f64;
+            trace.plane.normal_and_dist = newimpactplane;
+        }
+    } else {
+        trace.startsupercontents |= os.supercontents;
+        if (trace.hitsupercontentsmask & os.supercontents) != 0
+            && (trace.skipsupercontentsmask & os.supercontents) == 0
+            && (trace.skipmaterialflagsmask & material_flags(starttexture)) == 0
+        {
+            trace.startsolid = true;
+            if leavefrac < 1.0 {
+                trace.allsolid = true;
+            }
+            trace.plane.normal_and_dist = newimpactplane;
+            if trace.startdepth > startdepth as f64 {
+                trace.startdepth = startdepth as f64;
+                trace.startdepthnormal = [startdepthnormal[0] as f64, startdepthnormal[1] as f64, startdepthnormal[2] as f64];
+                trace.starttexture = starttexture;
+            }
         }
     }
 }

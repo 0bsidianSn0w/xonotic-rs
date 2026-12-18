@@ -173,3 +173,102 @@ fn triangle_traces_match() {
     }
     assert!(hits > 500, "only {hits} hits");
 }
+
+extern "C" {
+    fn C_Collision_TraceBrushBrushFloat(t: *mut trace_t, ts: *const colbrushf_t, te: *const colbrushf_t, os: *const colbrushf_t, oe: *const colbrushf_t);
+}
+
+/// a box brush (planes, points, edge directions), rotated about z by `angle` (0 keeps it axis aligned)
+struct BoxBrush {
+    planes: Vec<colplanef_t>,
+    points: Vec<xrs::sys::colpointf_t>,
+    edges: Vec<xrs::sys::colpointf_t>,
+    brush: colbrushf_t,
+}
+
+fn box_brush(c: [f32; 3], x: [f32; 3], angle: f32, tex: &[texture_t], sc: i32, isaabb: bool, hasaabbplanes: bool) -> Box<BoxBrush> {
+    let (s, co) = angle.sin_cos();
+    let axes = [[co, s, 0.0], [-s, co, 0.0], [0.0, 0.0, 1.0f32]];
+    let mut planes = Vec::new();
+    for a in 0..3 {
+        for sgn in [1f32, -1.0] {
+            let n = [axes[a][0] * sgn, axes[a][1] * sgn, axes[a][2] * sgn];
+            let mut pl: colplanef_t = unsafe { std::mem::zeroed() };
+            pl.__bindgen_anon_1.normal_and_dist = [n[0], n[1], n[2], n[0] * c[0] + n[1] * c[1] + n[2] * c[2] + x[a]];
+            pl.texture = &tex[(a * 2 + (sgn < 0.0) as usize) % tex.len()];
+            pl.q3surfaceflags = (a * 2) as i32;
+            planes.push(pl);
+        }
+    }
+    let mut points = Vec::new();
+    for i in 0..8 {
+        let sg = [if i & 1 != 0 { 1f32 } else { -1.0 }, if i & 2 != 0 { 1f32 } else { -1.0 }, if i & 4 != 0 { 1f32 } else { -1.0 }];
+        let mut v = c;
+        for a in 0..3 {
+            for k in 0..3 {
+                v[k] += axes[a][k] * sg[a] * x[a];
+            }
+        }
+        points.push(xrs::sys::colpointf_t { v });
+    }
+    let edges = (0..3).map(|a| xrs::sys::colpointf_t { v: [axes[a][0] * 2.0 * x[a], axes[a][1] * 2.0 * x[a], axes[a][2] * 2.0 * x[a]] }).collect();
+    let mut b = Box::new(BoxBrush { planes, points, edges, brush: unsafe { std::mem::zeroed() } });
+    b.brush.numplanes = 6;
+    b.brush.planes = b.planes.as_mut_ptr();
+    b.brush.numpoints = 8;
+    b.brush.points = b.points.as_mut_ptr();
+    b.brush.numedgedirs = 3;
+    b.brush.edgedirs = b.edges.as_mut_ptr();
+    b.brush.supercontents = sc;
+    b.brush.texture = &tex[0];
+    b.brush.q3surfaceflags = 77;
+    b.brush.isaabb = isaabb as i32;
+    b.brush.hasaabbplanes = hasaabbplanes as i32;
+    for k in 0..3 {
+        b.brush.mins[k] = b.points.iter().map(|p| p.v[k]).fold(f32::MAX, f32::min);
+        b.brush.maxs[k] = b.points.iter().map(|p| p.v[k]).fold(f32::MIN, f32::max);
+    }
+    b
+}
+
+#[test]
+fn brush_brush_traces_match() {
+    let mut rng = Rng(31337);
+    let tex = textures(9);
+    let (mut n, mut hits) = (0, 0);
+    for i in 0..60_000 {
+        // the world brush: axis aligned with AABB planes (compiled), or rotated
+        let oc = rng.v(2048.0);
+        let ox = [rng.f(256.0).abs() + 1.0, rng.f(256.0).abs() + 1.0, rng.f(128.0).abs() + 1.0];
+        let rotated = i % 3 == 0;
+        let angle = if rotated { rng.f(6.28) } else { 0.0 };
+        let sc = [1, 1, 4, 2][i % 4];
+        let os = box_brush(oc, ox, angle, &tex, sc, !rotated, !rotated);
+        // sometimes a moving world brush (a mover)
+        let oe = if i % 11 == 0 { box_brush([oc[0] + rng.f(32.0), oc[1], oc[2] + rng.f(32.0)], ox, angle, &tex, sc, !rotated, !rotated) } else { box_brush(oc, ox, angle, &tex, sc, !rotated, !rotated) };
+        // the traced box: a player-sized AABB, or a rotated box
+        let tx = if i % 2 == 0 { [16.0, 16.0, 24.0 + (i % 3) as f32 * 12.0] } else { [rng.f(40.0).abs() + 0.5, rng.f(40.0).abs() + 0.5, rng.f(40.0).abs() + 0.5] };
+        let tangle = if i % 5 == 0 { rng.f(6.28) } else { 0.0 };
+        let s = [oc[0] + rng.coord(ox[0] * 4.0 + 100.0), oc[1] + rng.coord(ox[1] * 4.0 + 100.0), oc[2] + rng.coord(ox[2] * 4.0 + 100.0)];
+        let e = match i % 4 {
+            0 => [s[0] + rng.coord(64.0), s[1] + rng.coord(64.0), s[2]],
+            1 => [oc[0] + rng.coord(700.0), oc[1] + rng.coord(700.0), oc[2] + rng.coord(500.0)],
+            // through or into the brush
+            _ => [oc[0] + rng.f(ox[0] * 2.0), oc[1] + rng.f(ox[1] * 2.0), oc[2] + rng.f(ox[2] * 2.0)],
+        };
+        let ts = box_brush(s, tx, tangle, &tex, 0, tangle == 0.0, false);
+        let te = box_brush(e, tx, tangle, &tex, 0, tangle == 0.0, false);
+        let t0 = new_trace(&mut rng);
+        let (mut tc, mut tr) = (t0, t0);
+        unsafe {
+            C_Collision_TraceBrushBrushFloat(&mut tc, &ts.brush, &te.brush, &os.brush, &oe.brush);
+            xrs::collision::xrs_collision_tracebrush_brush(&mut tr, &ts.brush, &te.brush, &os.brush, &oe.brush, NUDGE);
+        }
+        assert_eq!(bytes(&tc), bytes(&tr), "brush/brush differs, case {i}");
+        n += 1;
+        if tc.fraction < t0.fraction || tc.startsolid {
+            hits += 1;
+        }
+    }
+    assert!(hits > n / 10, "{hits} hits of {n}");
+}

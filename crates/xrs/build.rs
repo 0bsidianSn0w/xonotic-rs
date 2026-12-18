@@ -38,9 +38,15 @@ mod difftest {
              cvar_t collision_impactnudge = {.name = \"collision_impactnudge\", .value = 0.03125f};\n\
              cvar_t collision_debug_tracelineasbox = {0};\n\
              void Collision_BrushForBox(colboxbrushf_t *b, const vec3_t mins, const vec3_t maxs, int s, int q, const texture_t *t) { abort(); }\n\
-             void Collision_TraceBrushBrushFloat(trace_t *t, const colbrushf_t *a, const colbrushf_t *b, const colbrushf_t *c, const colbrushf_t *d) { abort(); }\n",
+             void C_Collision_TraceBrushBrushFloat(trace_t *t, const colbrushf_t *a, const colbrushf_t *b, const colbrushf_t *c, const colbrushf_t *d);\n\
+             #define Collision_TraceBrushBrushFloat C_Collision_TraceBrushBrushFloat\n\
+             #define COLLISION_EDGECROSS_MINLENGTH2 (1.0f / 4194304.0f)\n",
         );
         c += &function(&src, "void Collision_TraceLineBrushFloat(").replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(");
+        // its static helpers first
+        c += &function(&src, "static float nearestplanedist_float(");
+        c += &function(&src, "static float furthestplanedist_float(");
+        c += &function(&src, "void Collision_TraceBrushBrushFloat(").replace("Collision_TraceBrushBrushFloat(", "C_Collision_TraceBrushBrushFloat(");
         c += &function(&src, "void Collision_TracePointBrushFloat(").replace("Collision_TracePointBrushFloat(", "C_Collision_TracePointBrushFloat(");
         c += &function(&src, "void Collision_TraceLineTriangleFloat(").replace("Collision_TraceLineTriangleFloat(", "C_Collision_TraceLineTriangleFloat(");
         // the BIH line walk, calling the C traces above
@@ -60,7 +66,11 @@ mod difftest {
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
         let mut b = cc::Build::new();
-        b.file(&file).include(&engine).flag("-ffp-contract=off").flag("-w").opt_level(2);
+        // the engine's own float flags (defrag/build.sh, makefile.inc), so the reference rounds as the engine does
+        b.file(&file).include(&engine).flag("-w").opt_level(3);
+        for f in ["-fno-math-errno", "-fno-trapping-math", "-mno-avx", "-ffp-contract=off", "-fno-strict-aliasing"] {
+            b.flag(f);
+        }
         for f in String::from_utf8_lossy(&sdl.stdout).split_whitespace() {
             b.flag(f);
         }
