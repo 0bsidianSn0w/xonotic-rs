@@ -552,6 +552,20 @@ unsafe fn getchar_macro(s: *const c_char, end: &mut *const c_char) -> u32 {
     }
 }
 
+/// the u8_getnchar macro of utf8lib.h, for the other ports (`maxlen` > 0)
+#[inline]
+pub(crate) unsafe fn getnchar_macro(s: *const c_char, end: &mut *const c_char, maxlen: usize) -> u32 {
+    if enabled() {
+        getnchar(s, end, maxlen)
+    } else if maxlen == 0 {
+        *end = s;
+        0
+    } else {
+        *end = s.add(1);
+        u8_quake2utf8map[*(s as *const u8) as usize]
+    }
+}
+
 /// # Safety
 /// `wcs` holds `maxlen` characters, `mb` NUL-terminated.
 #[no_mangle]

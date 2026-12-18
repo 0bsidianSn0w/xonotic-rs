@@ -858,6 +858,94 @@ const _: () = {
         [::core::mem::offset_of!(skinframe_s, qgenerateglow) - 276usize];
 };
 #[repr(C)]
+#[derive(Debug)]
+pub struct cachepic_s {
+    _unused: [u8; 0],
+}
+pub type cachepic_t = cachepic_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct ft2_settings_s {
+    pub scale: f32,
+    pub voffset: f32,
+    pub antialias: ::core::ffi::c_int,
+    pub hinting: ::core::ffi::c_int,
+    pub outline: f32,
+    pub blur: f32,
+    pub shadowx: f32,
+    pub shadowy: f32,
+    pub shadowz: f32,
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of ft2_settings_s"][::core::mem::size_of::<ft2_settings_s>() - 36usize];
+    ["Alignment of ft2_settings_s"][::core::mem::align_of::<ft2_settings_s>() - 4usize];
+    ["Offset of field: ft2_settings_s::scale"]
+        [::core::mem::offset_of!(ft2_settings_s, scale) - 0usize];
+    ["Offset of field: ft2_settings_s::voffset"]
+        [::core::mem::offset_of!(ft2_settings_s, voffset) - 4usize];
+    ["Offset of field: ft2_settings_s::antialias"]
+        [::core::mem::offset_of!(ft2_settings_s, antialias) - 8usize];
+    ["Offset of field: ft2_settings_s::hinting"]
+        [::core::mem::offset_of!(ft2_settings_s, hinting) - 12usize];
+    ["Offset of field: ft2_settings_s::outline"]
+        [::core::mem::offset_of!(ft2_settings_s, outline) - 16usize];
+    ["Offset of field: ft2_settings_s::blur"]
+        [::core::mem::offset_of!(ft2_settings_s, blur) - 20usize];
+    ["Offset of field: ft2_settings_s::shadowx"]
+        [::core::mem::offset_of!(ft2_settings_s, shadowx) - 24usize];
+    ["Offset of field: ft2_settings_s::shadowy"]
+        [::core::mem::offset_of!(ft2_settings_s, shadowy) - 28usize];
+    ["Offset of field: ft2_settings_s::shadowz"]
+        [::core::mem::offset_of!(ft2_settings_s, shadowz) - 32usize];
+};
+pub type ft2_settings_t = ft2_settings_s;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct dp_font_s {
+    pub pic: *mut cachepic_t,
+    pub width_of: [f32; 256usize],
+    pub width_of_ft2: [[f32; 256usize]; 16usize],
+    pub maxwidth: f32,
+    pub texpath: [::core::ffi::c_char; 128usize],
+    pub title: [::core::ffi::c_char; 128usize],
+    pub req_face: ::core::ffi::c_int,
+    pub req_sizes: [f32; 16usize],
+    pub fallbacks: [[::core::ffi::c_char; 128usize]; 3usize],
+    pub fallback_faces: [::core::ffi::c_int; 3usize],
+    pub ft2: *mut ft2_font_s,
+    pub settings: ft2_settings_t,
+    pub cmdline: [::core::ffi::c_char; 512usize],
+}
+#[allow(clippy::unnecessary_operation, clippy::identity_op)]
+const _: () = {
+    ["Size of dp_font_s"][::core::mem::size_of::<dp_font_s>() - 18704usize];
+    ["Alignment of dp_font_s"][::core::mem::align_of::<dp_font_s>() - 8usize];
+    ["Offset of field: dp_font_s::pic"][::core::mem::offset_of!(dp_font_s, pic) - 0usize];
+    ["Offset of field: dp_font_s::width_of"][::core::mem::offset_of!(dp_font_s, width_of) - 8usize];
+    ["Offset of field: dp_font_s::width_of_ft2"]
+        [::core::mem::offset_of!(dp_font_s, width_of_ft2) - 1032usize];
+    ["Offset of field: dp_font_s::maxwidth"]
+        [::core::mem::offset_of!(dp_font_s, maxwidth) - 17416usize];
+    ["Offset of field: dp_font_s::texpath"]
+        [::core::mem::offset_of!(dp_font_s, texpath) - 17420usize];
+    ["Offset of field: dp_font_s::title"][::core::mem::offset_of!(dp_font_s, title) - 17548usize];
+    ["Offset of field: dp_font_s::req_face"]
+        [::core::mem::offset_of!(dp_font_s, req_face) - 17676usize];
+    ["Offset of field: dp_font_s::req_sizes"]
+        [::core::mem::offset_of!(dp_font_s, req_sizes) - 17680usize];
+    ["Offset of field: dp_font_s::fallbacks"]
+        [::core::mem::offset_of!(dp_font_s, fallbacks) - 17744usize];
+    ["Offset of field: dp_font_s::fallback_faces"]
+        [::core::mem::offset_of!(dp_font_s, fallback_faces) - 18128usize];
+    ["Offset of field: dp_font_s::ft2"][::core::mem::offset_of!(dp_font_s, ft2) - 18144usize];
+    ["Offset of field: dp_font_s::settings"]
+        [::core::mem::offset_of!(dp_font_s, settings) - 18152usize];
+    ["Offset of field: dp_font_s::cmdline"]
+        [::core::mem::offset_of!(dp_font_s, cmdline) - 18188usize];
+};
+pub type dp_font_t = dp_font_s;
+#[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct usercmd_s {
     pub viewangles: vec3_t,
@@ -8234,6 +8322,11 @@ unsafe extern "C" {
 }
 unsafe extern "C" {
     pub static mut sv_debugmove: cvar_t;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct ft2_font_s {
+    pub _address: u8,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]

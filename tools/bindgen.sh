@@ -8,7 +8,7 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 bg=${BINDGEN:-bindgen}
 out=$root/crates/xrs/src/sys.rs
 # types and functions the Rust side may touch; keep this list as small as the ports need
-types='trace_t|model_t|texture_t|msurface_t|colbrushf_t|colplanef_t|colpointf_t|bih_t|bih_node_t|bih_leaf_t|frameblend_t|skeleton_t|cvar_t|client_state_t|prvm_prog_t|prvm_edict_t|entity_t|world_t'
+types='dp_font_t|trace_t|model_t|texture_t|msurface_t|colbrushf_t|colplanef_t|colpointf_t|bih_t|bih_node_t|bih_leaf_t|frameblend_t|skeleton_t|cvar_t|client_state_t|prvm_prog_t|prvm_edict_t|entity_t|world_t'
 funcs='Con_Printf|Con_DPrintf|Sys_Error|Collision_.*|Mod_CollisionBIH_.*|World_EntitiesInBox|CL_GetModelFromEdict|Matrix4x4_.*'
 vars='collision_.*|mod_q3bsp_.*|cl|prvm_prog_list|gamemode|sv_debugmove'
 "$bg" "$root/engine/quakedef.h" -o "$out.tmp" \

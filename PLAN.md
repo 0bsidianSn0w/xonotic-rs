@@ -178,6 +178,15 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   utf8_enable 0 and 1; 6 of 6 mutations caught. Xonotic turns utf8_enable on (config_update.cfg).
 - Batch 3 gate (rs17 = 1-4, against rs12 = batch 2): HASH OK, physics OK, state SAME 2488 frames, pixels SAME
   14 frames, speed CPU-only 6 rounds 1438 vs 1445 fps (noise).
+- Batch 4: 1. Text width (gl_draw.c DrawQ_TextWidth_UntilWidth_TrackColors_Scale, text.rs): the loop behind
+  every HUD, menu, console and CSQC text width; calls ft2.c for size, glyph maps and kerning as the C does.
+  Test: random fonts and stub FreeType maps hashing every call, random strings and color codes, every length
+  and cut width; 6 of 7 mutations caught, the 7th equivalent (after an old-style glyph prevch is 0).
+  Engine: state SAME 2488 frames, pixels SAME; speed (machine busy, fps spread 30%): user instructions 56.35 vs
+  56.33 G, cycles 36.54 vs 36.41 G (cyc.sh 5 rounds), neutral.
+  Found: Mod_Mesh_GetTexture scans every texture of the UI mesh with strcmp for every glyph and pic; the list
+  is never cleared (Mod_Mesh_Reset keeps it) and texture_t is KBs apart, so each step is a cache miss. Next:
+  measure that, then DrawQ_String_Scale and an exact texture lookup (names are unique in that list).
 - Live profile (net.sh, rs14): engine prediction (CL_ClientMovement_Replay) is 0.02%: Xonotic predicts in its
   own CSQC, so porting the engine's player physics gains nothing now; step 3 goes first. Top engine C costs:
   VM_CL_R_AddEntities 3.8% (memory-bound), Mod_Mesh_IndexForVertex ~1.7% (ported), R_View_WorldVisibility 1%.

@@ -31,6 +31,7 @@ pub mod mesh;
 pub mod sys;
 pub mod tracecache;
 pub mod utf8;
+pub mod text;
 pub mod vis;
 
 // native QuakeC (its extern "C" API is part of this library)

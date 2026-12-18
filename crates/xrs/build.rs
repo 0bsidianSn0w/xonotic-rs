@@ -32,7 +32,7 @@ mod difftest {
     pub fn build() {
         let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
-        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c", "model_shared.c", "gl_rsurf.c", "utf8lib.c", "common.c"] {
+        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c", "model_shared.c", "gl_rsurf.c", "utf8lib.c", "common.c", "gl_draw.c"] {
             println!("cargo:rerun-if-changed={}", engine.join(f).display());
         }
         cc::Build::new()
@@ -239,6 +239,35 @@ mod difftest {
             for n in names {
                 c += &format!("#undef {n}\n");
             }
+        }
+        // text width: gl_draw.c's loop with stub fonts (ft2.c) that hash every call, so the test sees that the
+        // Rust asks FreeType the same questions in the same order
+        {
+            let g = std::fs::read_to_string(engine.join("gl_draw.c")).unwrap();
+            c += "#include \"ft2.h\"\n#include \"ft2_fontdefs.h\"\n\
+                  unsigned long long xrs_font_log;\n\
+                  static void xrs_flog(unsigned long long v) { xrs_font_log = (xrs_font_log ^ v) * 0x100000001b3ULL + 1; }\n\
+                  static unsigned xrs_fbits(float f) { unsigned u; memcpy(&u, &f, 4); return u; }\n\
+                  ft2_font_map_t *xrs_test_fmaps[16];\n\
+                  int Font_IndexForSize(ft2_font_t *font, float size, float *outw, float *outh) {\n\
+                    xrs_flog(1); xrs_flog(xrs_fbits(size)); xrs_flog(outw ? xrs_fbits(*outw) : 7); xrs_flog(outh ? xrs_fbits(*outh) : 7);\n\
+                    if (outw && *outw > 4) *outw = floorf(*outw);\n\
+                    if (outh && *outh > 4) *outh = floorf(*outh) + 0.5f;\n\
+                    return ((int)(size * 3.0f)) % 18 - 1; }\n\
+                  ft2_font_map_t *Font_MapForIndex(ft2_font_t *font, int index) { return index < 0 || index >= MAX_FONT_SIZES ? NULL : xrs_test_fmaps[index]; }\n\
+                  qbool Font_GetMapForChar(ft2_font_t *font, int map_index, Uchar ch, ft2_font_map_t **outmap, int *outmapch) {\n\
+                    xrs_flog(2); xrs_flog(map_index); xrs_flog(ch);\n\
+                    if (ch % 61 == 17) { *outmap = NULL; return false; }\n\
+                    *outmap = xrs_test_fmaps[(ch >> 8) & 15] ? xrs_test_fmaps[(ch >> 8) & 15] : xrs_test_fmaps[map_index & 15]; *outmapch = ch & 255; return true; }\n\
+                  qbool Font_GetKerningForMap(ft2_font_t *font, int map_index, float w, float h, Uchar left, Uchar right, float *outx, float *outy) {\n\
+                    xrs_flog(3); xrs_flog(map_index); xrs_flog(xrs_fbits(w)); xrs_flog(xrs_fbits(h)); xrs_flog(left); xrs_flog(right);\n\
+                    if ((left + right) % 3) return false;\n\
+                    *outx = ((int)(left % 7) - 3) * 0.37f; return true; }\n\
+                  #define u8_getnchar_utf8_enabled C_u8_getnchar_utf8_enabled\n\
+                  #define DrawQ_TextWidth_UntilWidth_TrackColors_Scale C_DrawQ_TextWidth_UntilWidth_TrackColors_Scale\n";
+            c += &function(&g, "static int RGBstring_to_colorindex(");
+            c += &function(&g, "float DrawQ_TextWidth_UntilWidth_TrackColors_Scale(const char *text");
+            c += "#undef u8_getnchar_utf8_enabled\n#undef DrawQ_TextWidth_UntilWidth_TrackColors_Scale\n";
         }
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
