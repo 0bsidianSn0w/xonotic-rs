@@ -2,6 +2,8 @@
 # cyc.sh <rounds> <demo> "<engine A> [args]" "<engine B> [args]"  alternating CPU-only runs counted with tools/pstat:
 # user-mode instructions and cycles of the whole run (load + timedemo). Much less sensitive to other programs
 # on the machine than fps; compare the medians.
+# Caveat: it counts the whole run, and loading dominates (a CPU-only timedemo of mv-xdwc2026-5 is under 2 s of a
+# ~38 s run), so it shows load-time changes and hides frame-time ones. For frames use ab.sh on a quiet machine.
 source "$(dirname "$0")/common.sh"
 n=$1; d=$2; shift 2
 for i in $(seq 1 "$n"); do

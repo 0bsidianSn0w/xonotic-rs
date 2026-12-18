@@ -198,6 +198,9 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   real Mod_Mesh_GetTexture/AddSurface, compared texture by texture, surface by surface, vertex by vertex;
   8 of 8 mutations caught. Engine: state and pixels SAME with r_textshadow 0 and 1. String drawing 0.88% ->
   0.44% of the main thread; instructions 56.37 -> 56.22 G, cycles median 31.49 -> 31.16 G (ranges overlap).
+- Since the published benchmark (fb-xrs, a2f920d) to rs21 (batch 3 + batch 4 1-3), CPU-only demo, quiet machine,
+  ab.sh 8 rounds: 1498 -> 1548 fps (+3.4%, ranges barely overlap). cyc.sh can't see this: it counts the whole
+  run and loading dominates it (the timedemo is <2 s of ~38 s), so its numbers this batch mostly measured loading.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
