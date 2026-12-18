@@ -68,8 +68,13 @@ SHA-256 of the program), exact interpreter semantics. Gates: HASH OK, defrag/phy
   CSQC time is entity field loads missing the cache (2640 fields x 4 B = 10.5 KB per entity), not dispatch.
 - Real GPU, same demo: main thread ~76% busy; Mesa's two driver threads ~21%; gallium in the main thread ~5%.
 
+Gate 2 built: tools/compare.sh (prvm_statehash, deterministic clock in that mode), statediff.py names what
+differs. Native vs interpreter: identical on every frame of all 5 demos (dfwc2019-3 only its first 1029
+frames, Mesa noop crashes); a one-cvar change (cl_bob) differs from frame 0, so the check is sensitive.
+
 Frame-time hitches: each demo has one 18-20 ms frame ~0.4 s in, from lazy font glyph rendering (FreeType),
-JPEG decode and zlib inflate on first use. Fix planned: render/decode at load time.
+JPEG decode and zlib inflate on first use. Inside the hitch: FreeType ~25%, JPEG ~12%, driver texture upload
+~15%, rest spread out, so a glyph/image cache would shorten the frame but not remove it. Not done yet.
 
 Tools added: ftime.so/ftime.sh (per-frame swap and GPU times), frames.py (1%/0.1% lows, spikes),
 spikes.py, qchot.py, progs.py (progs.dat reader), ab.sh (alternating A/B with medians).
