@@ -1,0 +1,15 @@
+[package]
+name = "qcjit"
+version = "0.1.0"
+edition = "2021"
+description = "Compiles QuakeC progs to native code with Cranelift, bit-exact with the DarkPlaces interpreter"
+license = "GPL-2.0-or-later"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+cranelift-codegen = { version = "0.138", default-features = false, features = ["std", "x86", "host-arch"] }
+cranelift-frontend = "0.138"
+sha2 = "0.11"
+libc = "0.2"

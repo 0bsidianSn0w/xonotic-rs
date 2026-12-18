@@ -21,7 +21,8 @@ drawing ~5%, rest spread thin. Mesa's GL thread is the second busiest thread. Re
 CPU-only, so the GPU or the driver thread is a cap, which one is NOT known yet.
 
 Already tried without gain (don't repeat): entity field stride padding; transparent huge pages (+4% one map,
--24% another); sending a packet on every strafe key change.
+-24% another); sending a packet on every strafe key change; reordering entity fields so the most-used ones
+share cache lines (measured per field, 50% of CSQC field reads hit 13 slots, yet packing them was 3% slower).
 
 ## Method: Ship of Theseus
 
@@ -42,41 +43,6 @@ the C shell goes too and the binary is pure Rust.
 5. Performance: `tools/bench.sh` on all moving demos, CPU-only and real GPU, plus 1% lows and frame-time
    spikes from phase 0's tooling. A step that doesn't improve something measurable gets reverted.
 
-## Phases
-
-### Phase 0: measure the ceiling (first, a few hours)
-- GPU time per frame with GL timer queries (`tools/patches/latprobe.patch` has a working timer-query
-  skeleton). Decide: is on-screen fps capped by the GPU itself or by the driver thread (CPU)?
-- Per-frame time log (not one-second averages): real 1% and 0.1% lows, and attribute every spike > 2x median
-  to its cause (QC GC, texture upload, shader compile, HUD, network burst).
-- Output: a table in this file with the on-screen ceiling and the spike causes. It decides how much of the
-  later phases is worth doing. Report it to the user before starting phase 2.
-
-### Phase 1: harness (before any replacement)
-- Debug cvars in engine/: per-frame CSQC state hash, prediction error log, screenshot every N timedemo frames.
-- `tools/compare.sh old new`: runs gates 1-5 and prints one pass/fail table.
-
-### Phase 2: QuakeC compiler (biggest win, ~45% of CPU frame)
-- Rust crate `qcjit` using Cranelift: translates progs.dat functions to native code when a VM loads (menu, csqc,
-  server), keeping exact f32 semantics (no FMA, no reassociation, same order), same globals/edict memory, same
-  builtins called through the existing function table, runaway-loop and bounds checks kept.
-- Fallback to the C interpreter for anything not supported, per function.
-- Also replace local saving on calls (memcpy) with a cheaper frame scheme that is provably equivalent.
-- Expected: QC portion 3-5x faster, CPU-only fps about +40-50%.
-
-### Phase 3: frame-time spikes (1% lows)
-- From phase 0's list: preload/precompile every shader permutation and texture at map load, remove allocations
-  and garbage collection from the frame path, move uploads off the critical path.
-
-### Phase 4: renderer (only if phase 0 shows CPU/driver bound)
-- GPU-driven world rendering on GL 4.5 (persistent mapped buffers, multi-draw-indirect), batched HUD text and
-  polygons, culling over a flat SIMD-friendly layout. Same shaders' maths, pixel-equal output.
-- Optionally a Vulkan backend later (radeonsi vs RADV, measure first).
-
-### Phase 5: everything else, one subsystem at a time
-Network parsing and entity state, collision/BIH (bit-exact, same traversal order and epsilons), model and map
-loading, sound mixing, console/cvars/commands, filesystem/pk3, menu, input. Each behind the same gates.
-Finally replace the C main loop and drop the C code.
 
 ## Non-goals and hard rules
 - No movement automation, no physics changes, no protocol changes, nothing that would differ on a server.
@@ -92,4 +58,18 @@ Finally replace the C main loop and drop the C code.
 | On screen | ~815 | ~900-1050 | ~950-1150 | about the same, GPU-capped |
 | 1% lows | unknown | better | better | best (phase 3 + no C leftovers) |
 
-Time: phases 0-2 about a week; full replacement several weeks, mostly verification.
+## Progress log
+
+### 2026-12-18: native QuakeC (crates/qcjit, engine/prvm_native.c)
+Every QC function compiled to x86-64 by Cranelift at program load, cached on disk (userdir/qcache, keyed by
+SHA-256 of the program), exact interpreter semantics. Gates: HASH OK, defrag/physics-test.sh OK.
+- Server (progs.dat, 13477 functions, ~46 MB code, 6 s first compile then cached): about 1.6x faster QC.
+- Client CPU-only xdwc2026-5, medians of 3: C-only 1084 fps, interpreter 1086, native 1098 (+1.3%).
+  CSQC time is entity field loads missing the cache (2640 fields x 4 B = 10.5 KB per entity), not dispatch.
+- Real GPU, same demo: main thread ~76% busy; Mesa's two driver threads ~21%; gallium in the main thread ~5%.
+
+Frame-time hitches: each demo has one 18-20 ms frame ~0.4 s in, from lazy font glyph rendering (FreeType),
+JPEG decode and zlib inflate on first use. Fix planned: render/decode at load time.
+
+Tools added: ftime.so/ftime.sh (per-frame swap and GPU times), frames.py (1%/0.1% lows, spikes),
+spikes.py, qchot.py, progs.py (progs.dat reader), ab.sh (alternating A/B with medians).
