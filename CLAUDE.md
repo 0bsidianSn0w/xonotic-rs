@@ -11,4 +11,4 @@ until nothing of the old engine is left. Read PLAN.md before doing anything. PRO
 - Tests only through `tools/` (loopback-only namespace, throwaway user dirs in `work/`). Never use or write
   `~/.xonotic` except to symlink its pk3 maps, never contact public servers.
 - `demos/` holds local recordings (gitignored). If it's empty, make new ones with `tools/net.sh`.
-- Machine: Ryzen 5 PRO 4650U, Renoir iGPU (radeonsi), 1080p60 panel, one busy core and 11 idle.
+- Machine: Ryzen 5 PRO 4650U, Renoir iGPU (radeonsi), 1080p60hz panel.
