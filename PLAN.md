@@ -233,6 +233,11 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   stays in the C). Test: random words, spaces, newlines, NULs, cut lengths, widths from negative to huge, width
   callbacks that shorten words (to nothing too) or ignore the limit, every callback call logged; 7 of 7
   mutations caught. Engine: state and pixels SAME, ab.sh 8 1534 -> 1556 fps (noise).
+  2. Known-string lookup (engine prvm_edict.c): PRVM_SetEngineString scanned all known strings for the address
+  on every CSQC setmodel. A per-thread table remembers the index found; every store of an address into
+  knownstrings drops that address's entry, and each use checks the index still holds it. HASH OK, physics OK,
+  state and pixels SAME; PRVM_SetEngineString 0.58% -> below the list, ab.sh 10 1500 -> 1509 fps.
+  Looked at and left: Mod_Mesh_Finalize (0.56%, 28 samples split between the bounds loop and the surface sort).
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
