@@ -41,12 +41,18 @@ mod difftest {
              void Collision_TraceBrushBrushFloat(trace_t *t, const colbrushf_t *a, const colbrushf_t *b, const colbrushf_t *c, const colbrushf_t *d) { abort(); }\n",
         );
         c += &function(&src, "void Collision_TraceLineBrushFloat(").replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(");
+        c += &function(&src, "void Collision_TracePointBrushFloat(").replace("Collision_TracePointBrushFloat(", "C_Collision_TracePointBrushFloat(");
         c += &function(&src, "void Collision_TraceLineTriangleFloat(").replace("Collision_TraceLineTriangleFloat(", "C_Collision_TraceLineTriangleFloat(");
         // the BIH line walk, calling the C traces above
         let mb = std::fs::read_to_string(engine.join("model_brush.c")).unwrap();
         c += "cvar_t collision_bih_fullrecursion = {0};\ncvar_t mod_q3bsp_curves_collisions = {.integer = 1};\n\
-              void Mod_CollisionBIH_TracePoint(model_t *m, const frameblend_t *f, const skeleton_t *s, trace_t *t, const vec3_t p, int a, int b, int c) { abort(); }\n";
-        c += &function(&mb, "static void Mod_CollisionBIH_TraceLineShared(")
+";
+        let rename = |f: String| {
+            f.replace("Mod_CollisionBIH_TracePoint(", "C_Mod_CollisionBIH_TracePoint(")
+                .replace("Collision_TracePointBrushFloat(", "C_Collision_TracePointBrushFloat(")
+        };
+        c += &rename(function(&mb, "void Mod_CollisionBIH_TracePoint("));
+        c += &rename(function(&mb, "static void Mod_CollisionBIH_TraceLineShared("))
             .replace("static void Mod_CollisionBIH_TraceLineShared(", "void C_Mod_CollisionBIH_TraceLineShared(")
             .replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(")
             .replace("Collision_TraceLineTriangleFloat(", "C_Collision_TraceLineTriangleFloat(");

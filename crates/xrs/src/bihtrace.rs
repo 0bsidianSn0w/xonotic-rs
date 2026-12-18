@@ -2,7 +2,7 @@
 //! same node order, the same clipped segments (float math in the C's order) and the same leaf tests.
 
 use crate::bih::{Bih, BihLeaf, BihNode, BIH_SPLITX, BIH_UNORDERED};
-use crate::collision::{xrs_collision_traceline_brush, xrs_collision_traceline_triangle};
+use crate::collision::{xrs_collision_tracepoint_brush, xrs_collision_traceline_brush, xrs_collision_traceline_triangle};
 use crate::sys::{q3mbrush_s, texture_t, trace_t};
 use std::mem::MaybeUninit;
 
@@ -192,6 +192,70 @@ pub unsafe extern "C" fn xrs_bih_traceline(
                     );
                 }
                 _ => {}
+            }
+        }
+    }
+}
+
+/// `Mod_CollisionBIH_TracePoint` (on the collision BIH): only brushes have volume, triangles are skipped.
+///
+/// # Safety
+/// `m.bih` and `m.brushes` describe a loaded model; trace and start valid.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_bih_tracepoint(
+    m: *const XrsBihModel,
+    trace: *mut trace_t,
+    start: *const f32,
+    hitsupercontentsmask: i32,
+    skipsupercontentsmask: i32,
+    skipmaterialflagsmask: i32,
+) {
+    std::ptr::write_bytes(trace, 0, 1);
+    let t = &mut *trace;
+    t.fraction = 1.0;
+    t.hitsupercontentsmask = hitsupercontentsmask;
+    t.skipsupercontentsmask = skipsupercontentsmask;
+    t.skipmaterialflagsmask = skipmaterialflagsmask;
+    let m = &*m;
+    let bih = &*m.bih;
+    if bih.nodes.is_null() {
+        return;
+    }
+    let nodes = std::slice::from_raw_parts(bih.nodes as *const BihNode, bih.numnodes.max(0) as usize);
+    let leafs = std::slice::from_raw_parts(bih.leafs as *const BihLeaf, bih.numleafs.max(0) as usize);
+    let p = &*(start as *const [f32; 3]);
+    let mut stack = [0i32; STACK];
+    stack[0] = bih.rootnode;
+    let mut pos = 1usize;
+    while pos > 0 {
+        pos -= 1;
+        let node = &nodes[stack[pos] as usize];
+        if !overlap(p, p, &node.mins, &node.maxs) {
+            continue;
+        }
+        if node.kind != BIH_UNORDERED {
+            if pos > STACK - 2 {
+                continue; // out of stack
+            }
+            let axis = (node.kind - BIH_SPLITX) as usize;
+            if p[axis] >= f32::from_bits(node.u[2] as u32) {
+                stack[pos] = node.u[0];
+                pos += 1;
+            }
+            if p[axis] <= f32::from_bits(node.u[3] as u32) {
+                stack[pos] = node.u[1];
+                pos += 1;
+            }
+            continue;
+        }
+        for &child in node.u.iter() {
+            if child < 0 {
+                break;
+            }
+            let leaf = &leafs[child as usize];
+            if leaf.kind == BIH_BRUSH && overlap(p, p, &leaf.mins, &leaf.maxs) {
+                let brush = (*m.brushes.add(leaf.itemindex as usize)).colbrushf;
+                xrs_collision_tracepoint_brush(trace, start, brush);
             }
         }
     }

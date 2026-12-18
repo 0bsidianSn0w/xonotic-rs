@@ -3,11 +3,12 @@
 #![cfg(feature = "difftest")]
 
 use xrs::bih::{Bih, BihLeaf, BihNode, BIH_Build};
-use xrs::bihtrace::{xrs_bih_traceline, XrsBihModel};
+use xrs::bihtrace::{xrs_bih_tracepoint, xrs_bih_traceline, XrsBihModel};
 use xrs::sys::{colbrushf_t, colplanef_t, cvar_s, model_t, q3mbrush_s, texture_t, trace_t};
 
 extern "C" {
     fn C_Mod_CollisionBIH_TraceLineShared(m: *mut model_t, fb: *const u8, sk: *const u8, t: *mut trace_t, s: *const f32, e: *const f32, hit: i32, skip: i32, skipmat: i32, bih: *const Bih);
+    fn C_Mod_CollisionBIH_TracePoint(m: *mut model_t, fb: *const u8, sk: *const u8, t: *mut trace_t, p: *const f32, hit: i32, skip: i32, skipmat: i32);
     static mut collision_bih_fullrecursion: cvar_s;
     static mut mod_q3bsp_curves_collisions: cvar_s;
 }
@@ -186,4 +187,53 @@ fn bih_line_walk_matches() {
         }
     }
     assert!(hits > traces / 10, "{hits} hits of {traces}");
+}
+
+#[test]
+fn bih_point_walk_matches() {
+    let mut rng = Rng(5);
+    let (mut points, mut inside) = (0, 0);
+    for round in 0..40 {
+        let (nb, nt) = (1 + (rng.u() % 600) as usize, (rng.u() % 100) as usize);
+        let mut sc = scene(&mut rng, nb, nt);
+        sc.model.collision_bih = unsafe { std::mem::transmute_copy(&*sc.bih) };
+        let ctx = XrsBihModel {
+            bih: &*sc.bih,
+            brushes: sc.model.brush.data_brushes,
+            collisionvertex3f: std::ptr::null(),
+            collisionelement3i: std::ptr::null(),
+            rendervertex3f: std::ptr::null(),
+            renderelement3i: std::ptr::null(),
+            textures: std::ptr::null(),
+            impactnudge: 0.0,
+            fullrecursion: 0,
+            curvecollisions: 0,
+        };
+        for q in 0..3000 {
+            // points inside brushes, on their faces and edges, and anywhere
+            let p = if q % 3 == 0 {
+                let l = &sc._leafs[(rng.u() as usize) % nb];
+                [l.mins[0] + rng.f(1.0).abs() * (l.maxs[0] - l.mins[0]), l.mins[1], l.maxs[2] - (q % 2) as f32 * rng.f(8.0).abs()]
+            } else if q % 3 == 1 {
+                let l = &sc._leafs[(rng.u() as usize) % nb];
+                [(l.mins[0] + l.maxs[0]) * 0.5, (l.mins[1] + l.maxs[1]) * 0.5, (l.mins[2] + l.maxs[2]) * 0.5]
+            } else {
+                [rng.c(5000.0), rng.c(5000.0), rng.c(1400.0)]
+            };
+            let hit = if q % 13 == 0 { 2 } else { 1 | 4 };
+            let skipmat = if q % 17 == 0 { 2 } else { 0 };
+            let mut tc: trace_t = unsafe { std::mem::zeroed() };
+            let mut tr: trace_t = unsafe { std::mem::zeroed() };
+            unsafe {
+                C_Mod_CollisionBIH_TracePoint(&mut *sc.model, std::ptr::null(), std::ptr::null(), &mut tc, p.as_ptr(), hit, 0, skipmat);
+                xrs_bih_tracepoint(&ctx, &mut tr, p.as_ptr(), hit, 0, skipmat);
+            }
+            assert_eq!(bytes(&tc), bytes(&tr), "point differs, round {round} query {q}: {p:?}");
+            points += 1;
+            if tc.startsolid {
+                inside += 1;
+            }
+        }
+    }
+    assert!(inside > points / 4, "{inside} inside of {points}");
 }

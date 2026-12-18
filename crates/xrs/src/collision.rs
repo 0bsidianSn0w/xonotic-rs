@@ -251,3 +251,45 @@ pub unsafe extern "C" fn xrs_collision_traceline_triangle(
     trace.hitq3surfaceflags = q3surfaceflags;
     trace.hittexture = texture;
 }
+
+/// `Collision_TracePointBrushFloat`: is the point inside the brush (sets startsolid and the start depth).
+///
+/// # Safety
+/// Valid trace, 3-float point, brush with `numplanes` planes.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_tracepoint_brush(trace: *mut trace_t, linestart: *const f32, other_start: *const colbrushf_t) {
+    let trace = &mut *trace;
+    let p = &*(linestart as *const [f32; 3]);
+    let os = &*other_start;
+    let planes = std::slice::from_raw_parts(os.planes, os.numplanes.max(0) as usize);
+    let mut startdepth = 1f32;
+    let mut startdepthnormal = [0f32; 3];
+    let mut starttexture: *const texture_t = std::ptr::null();
+    for pl in planes {
+        let sp = pl.__bindgen_anon_1.normal_and_dist;
+        let startdist = dot(p, &[sp[0], sp[1], sp[2]]) - sp[3];
+        if startdist > 0.0 {
+            return;
+        }
+        if startdepth < startdist || startdepth == 1.0 {
+            startdepth = startdist;
+            startdepthnormal = [sp[0], sp[1], sp[2]];
+            starttexture = pl.texture;
+        }
+    }
+    // inside
+    trace.startsupercontents |= os.supercontents;
+    if (trace.hitsupercontentsmask & os.supercontents) != 0
+        && (trace.skipsupercontentsmask & os.supercontents) == 0
+        && (trace.skipmaterialflagsmask & material_flags(starttexture)) == 0
+    {
+        trace.startsolid = true;
+        trace.allsolid = true;
+        trace.plane.normal_and_dist = [0.0; 4];
+        if trace.startdepth > startdepth as f64 {
+            trace.startdepth = startdepth as f64;
+            trace.startdepthnormal = [startdepthnormal[0] as f64, startdepthnormal[1] as f64, startdepthnormal[2] as f64];
+            trace.starttexture = starttexture;
+        }
+    }
+}
