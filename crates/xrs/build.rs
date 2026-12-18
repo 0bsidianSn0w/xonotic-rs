@@ -47,6 +47,13 @@ mod difftest {
         c += &function(&src, "static float nearestplanedist_float(");
         c += &function(&src, "static float furthestplanedist_float(");
         c += &function(&src, "void Collision_TraceBrushBrushFloat(").replace("Collision_TraceBrushBrushFloat(", "C_Collision_TraceBrushBrushFloat(");
+        c += "#define COLLISION_SNAPSCALE (32.0f)\n#define COLLISION_SNAP (1.0f / COLLISION_SNAPSCALE)\n#define COLLISION_PLANE_DIST_EPSILON (2.0f / COLLISION_SNAPSCALE)\n\
+              cvar_t collision_triangle_bevelsides = {0};\ncvar_t collision_triangle_axialsides = {.integer = 1};\ncvar_t developer_extra = {0};\n\
+              static void Collision_ValidateBrush(colbrushf_t *b) { abort(); }\n";
+        c += &function(&src, "static void Collision_SnapCopyPoints(");
+        c += &function(&src, "static void Collision_CalcEdgeDirsForPolygonBrushFloat(");
+        c += &function(&src, "void Collision_CalcPlanesForTriangleBrushFloat(");
+        c += &function(&src, "void Collision_TraceBrushTriangleFloat(").replace("Collision_TraceBrushTriangleFloat(", "C_Collision_TraceBrushTriangleFloat(");
         c += &function(&src, "void Collision_TracePointBrushFloat(").replace("Collision_TracePointBrushFloat(", "C_Collision_TracePointBrushFloat(");
         c += &function(&src, "void Collision_TraceLineTriangleFloat(").replace("Collision_TraceLineTriangleFloat(", "C_Collision_TraceLineTriangleFloat(");
         // the BIH line walk, calling the C traces above

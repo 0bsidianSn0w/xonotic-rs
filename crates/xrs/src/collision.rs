@@ -3,7 +3,7 @@
 //! every expression keeps the C's order and its float/double conversions (trace fractions and start depths are
 //! double, brush math is float).
 
-use crate::sys::{colbrushf_t, colpointf_t, texture_t, trace_t};
+use crate::sys::{colbrushf_t, colplanef_t, colpointf_t, texture_t, trace_t};
 
 #[inline]
 fn dot(a: &[f32; 3], b: &[f32; 3]) -> f32 {
@@ -514,4 +514,143 @@ pub unsafe extern "C" fn xrs_collision_tracebrush_brush(
             }
         }
     }
+}
+
+/// `Collision_SnapCopyPoints` with COLLISION_SNAPSCALE 32: floor(v * 32 + 0.5) * (1/32), in the C's double math
+#[inline]
+fn snap(v: f32) -> f32 {
+    (((v * 32.0f32 + 0.5f32) as f64).floor() * (1.0f32 / 32.0f32) as f64) as f32
+}
+
+#[inline]
+fn add(a: &[f32; 3], b: &[f32; 3]) -> [f32; 3] {
+    [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+}
+
+/// Side-plane rule of `Collision_CalcPlanesForTriangleBrushFloat` (collision_triangle_bevelsides / _axialsides)
+#[derive(Clone, Copy, PartialEq)]
+pub enum TriangleSides {
+    Bevel,
+    Axial,
+    Perpendicular,
+}
+
+/// `Collision_CalcPlanesForTriangleBrushFloat` (without its developer_extra validation): the 5 planes and 3 edge
+/// directions of a triangle's brush; returns the plane count (0 for a degenerate triangle, which keeps `edges`).
+fn triangle_planes(p: &[[f32; 3]; 3], planes: &mut [[f32; 4]; 5], edges: &mut [[f32; 3]; 3], sides: TriangleSides) -> i32 {
+    let (a, b, c) = (&p[0], &p[1], &p[2]);
+    let mut n0 = [
+        (a[1] - b[1]) * (c[2] - b[2]) - (a[2] - b[2]) * (c[1] - b[1]),
+        (a[2] - b[2]) * (c[0] - b[0]) - (a[0] - b[0]) * (c[2] - b[2]),
+        (a[0] - b[0]) * (c[1] - b[1]) - (a[1] - b[1]) * (c[0] - b[0]),
+    ];
+    if dot(&n0, &n0) < 0.0001f32 {
+        planes[0][..3].copy_from_slice(&n0);
+        return 0;
+    }
+    normalize(&mut n0);
+    let d0 = dot(a, &n0);
+    planes[0] = [n0[0], n0[1], n0[2], d0];
+    planes[1] = [-n0[0], -n0[1], -n0[2], -d0];
+    let edge0 = sub(c, a);
+    let edge1 = sub(a, b);
+    let edge2 = sub(b, c);
+    *edges = [edge0, edge1, edge2];
+    let mut s = [[0f32; 3]; 3];
+    match sides {
+        TriangleSides::Bevel => {
+            for (k, e) in [edge0, edge1, edge2].iter().enumerate() {
+                s[k] = cross(e, &n0);
+                normalize(&mut s[k]);
+            }
+            for k in 0..3 {
+                s[k] = add(&s[k], &n0);
+                normalize(&mut s[k]);
+            }
+        }
+        TriangleSides::Axial => {
+            let mut bestdist = n0[0].abs();
+            let mut best = 0;
+            for i in 1..3 {
+                let dist = n0[i].abs();
+                if bestdist < dist {
+                    bestdist = dist;
+                    best = i;
+                }
+            }
+            let mut pn = [0f32; 3];
+            pn[best] = if n0[best] < 0.0 { -1.0 } else { 1.0 };
+            for (k, e) in [edge0, edge1, edge2].iter().enumerate() {
+                let mut pe = *e;
+                pe[best] = 0.0;
+                s[k] = cross(&pe, &pn);
+                normalize(&mut s[k]);
+            }
+        }
+        TriangleSides::Perpendicular => {
+            for (k, e) in [edge0, edge1, edge2].iter().enumerate() {
+                s[k] = cross(e, &n0);
+                normalize(&mut s[k]);
+            }
+        }
+    }
+    planes[2] = [s[0][0], s[0][1], s[0][2], dot(c, &s[0])];
+    planes[3] = [s[1][0], s[1][1], s[1][2], dot(a, &s[1])];
+    planes[4] = [s[2][0], s[2][1], s[2][2], dot(b, &s[2])];
+    5
+}
+
+/// `Collision_TraceBrushTriangleFloat`: sweeps a brush against one triangle (as a thin 5-plane brush).
+///
+/// # Safety
+/// Valid trace, brushes, 3-float vertices.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_tracebrush_triangle(
+    trace: *mut trace_t,
+    thisbrush_start: *const colbrushf_t,
+    thisbrush_end: *const colbrushf_t,
+    v0: *const f32,
+    v1: *const f32,
+    v2: *const f32,
+    supercontents: i32,
+    q3surfaceflags: i32,
+    texture: *const texture_t,
+    impactnudge: f32,
+    bevelsides: i32,
+    axialsides: i32,
+) {
+    let sides = if bevelsides != 0 {
+        TriangleSides::Bevel
+    } else if axialsides != 0 {
+        TriangleSides::Axial
+    } else {
+        TriangleSides::Perpendicular
+    };
+    let v = [&*(v0 as *const [f32; 3]), &*(v1 as *const [f32; 3]), &*(v2 as *const [f32; 3])];
+    let p: [[f32; 3]; 3] = std::array::from_fn(|i| [snap(v[i][0]), snap(v[i][1]), snap(v[i][2])]);
+    // Collision_CalcEdgeDirsForPolygonBrushFloat first: what a degenerate triangle keeps
+    let mut edges = [sub(&p[1], &p[0]), sub(&p[2], &p[1]), sub(&p[0], &p[2])];
+    let mut pl = [[0f32; 4]; 5];
+    let numplanes = triangle_planes(&p, &mut pl, &mut edges, sides);
+
+    let mut points: [colpointf_t; 3] = std::array::from_fn(|i| colpointf_t { v: p[i] });
+    let mut edgedirs: [colpointf_t; 3] = std::array::from_fn(|i| colpointf_t { v: edges[i] });
+    let mut planes: [colplanef_t; 5] = std::array::from_fn(|i| {
+        let mut x: colplanef_t = std::mem::zeroed();
+        x.__bindgen_anon_1.normal_and_dist = pl[i];
+        x.q3surfaceflags = q3surfaceflags;
+        x.texture = texture;
+        x
+    });
+    let mut brush: colbrushf_t = std::mem::zeroed();
+    brush.numpoints = 3;
+    brush.numedgedirs = 3;
+    brush.numplanes = numplanes;
+    brush.points = points.as_mut_ptr();
+    brush.edgedirs = edgedirs.as_mut_ptr();
+    brush.planes = planes.as_mut_ptr();
+    brush.supercontents = supercontents;
+    brush.q3surfaceflags = q3surfaceflags;
+    brush.texture = texture;
+    xrs_collision_tracebrush_brush(trace, thisbrush_start, thisbrush_end, &brush, &brush, impactnudge);
 }

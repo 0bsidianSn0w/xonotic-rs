@@ -272,3 +272,59 @@ fn brush_brush_traces_match() {
     }
     assert!(hits > n / 10, "{hits} hits of {n}");
 }
+
+extern "C" {
+    fn C_Collision_TraceBrushTriangleFloat(t: *mut trace_t, ts: *const colbrushf_t, te: *const colbrushf_t, v0: *const f32, v1: *const f32, v2: *const f32, sc: i32, q3: i32, tex: *const texture_t);
+    static mut collision_triangle_bevelsides: xrs::sys::cvar_s;
+    static mut collision_triangle_axialsides: xrs::sys::cvar_s;
+}
+
+#[test]
+fn brush_triangle_traces_match() {
+    let mut rng = Rng(2718);
+    let tex = textures(6);
+    let (mut n, mut hits) = (0, 0);
+    for mode in 0..3 {
+        let (bevel, axial) = [(0, 1), (1, 0), (0, 0)][mode];
+        unsafe {
+            collision_triangle_bevelsides.integer = bevel;
+            collision_triangle_axialsides.integer = axial;
+        }
+        for i in 0..40_000 {
+            let c = rng.v(2048.0);
+            let size = if i % 40 == 0 { 0.02 } else { 200.0 };
+            let v0 = [c[0] + rng.coord(size), c[1] + rng.coord(size), c[2] + rng.coord(size * 0.3)];
+            let v1 = [c[0] + rng.coord(size), c[1] + rng.coord(size), c[2] + rng.coord(size * 0.3)];
+            let mut v2 = if i % 53 == 0 { v0 } else { [c[0] + rng.coord(size), c[1] + rng.coord(size), c[2] + rng.coord(size * 0.3)] };
+            let (mut v0, mut v1) = (v0, v1);
+            if i % 5 == 1 {
+                // 45 degree slopes (x = z + k, or y = -z + k): normal components tie, as on real maps
+                let (a, b, d) = ((rng.f(16.0) * 16.0).round(), (rng.f(16.0) * 16.0).round(), (rng.f(16.0) * 16.0).round());
+                let flip = if i % 2 == 0 { 1.0 } else { -1.0 };
+                v0 = [c[0].round(), c[1].round(), c[0].round() * flip];
+                v1 = [v0[0] + a, v0[1] + b, v0[2] + a * flip];
+                v2 = [v0[0] + d, v0[1] - a, v0[2] + d * flip];
+            }
+            let tx = if i % 2 == 0 { [16.0, 16.0, 24.0] } else { [rng.f(30.0).abs() + 0.5, rng.f(30.0).abs() + 0.5, rng.f(30.0).abs() + 0.5] };
+            let tangle = if i % 7 == 0 { rng.f(6.28) } else { 0.0 };
+            let s = [c[0] + rng.coord(400.0), c[1] + rng.coord(400.0), c[2] + rng.coord(300.0)];
+            let e = if i % 3 == 0 { [s[0] + rng.coord(32.0), s[1] + rng.coord(32.0), s[2] - rng.f(200.0).abs()] } else { [c[0] + rng.f(60.0), c[1] + rng.f(60.0), c[2] + rng.f(60.0)] };
+            let ts = box_brush(s, tx, tangle, &tex, 0, tangle == 0.0, false);
+            let te = box_brush(e, tx, tangle, &tex, 0, tangle == 0.0, false);
+            let t0 = new_trace(&mut rng);
+            let (mut tc, mut tr) = (t0, t0);
+            let t = &tex[i % tex.len()];
+            let sc = [1, 4, 2][i % 3];
+            unsafe {
+                C_Collision_TraceBrushTriangleFloat(&mut tc, &ts.brush, &te.brush, v0.as_ptr(), v1.as_ptr(), v2.as_ptr(), sc, 3, t);
+                xrs::collision::xrs_collision_tracebrush_triangle(&mut tr, &ts.brush, &te.brush, v0.as_ptr(), v1.as_ptr(), v2.as_ptr(), sc, 3, t, NUDGE, bevel, axial);
+            }
+            assert_eq!(bytes(&tc), bytes(&tr), "brush/triangle differs, mode {mode} case {i}");
+            n += 1;
+            if tc.fraction < t0.fraction || tc.startsolid {
+                hits += 1;
+            }
+        }
+    }
+    assert!(hits > n / 20, "{hits} hits of {n}");
+}
