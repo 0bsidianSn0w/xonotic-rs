@@ -163,3 +163,15 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   bounce grid's photon threads). Only the bounce grid uses it, which the gates leave off: checked with
   r_shadow_bouncegrid 1, static 0, realtime world/dlight on: pixels SAME on 4 frames, 140 vs 139 fps.
 - Gates now after every 5 changes, pixels on one demo (user's call).
+- Batch 3: 2. the client traces (CL_TracePoint/Line/Box, CL_GenericHitSuperContentsMask; 30000 traces against a
+  random VM and scenes, call logs compared). Found and fixed on the way: the cache hash read the parameter
+  struct's uninitialised tail padding (only ever caused extra misses). 3. dynamic meshes (Mod_Mesh_IndexForVertex,
+  Mod_Mesh_AddTriangle; 400000 calls), float-to-unsigned conversion per CPU (x86 vs arm64).
+- Live profile (net.sh, rs14): engine prediction (CL_ClientMovement_Replay) is 0.02%: Xonotic predicts in its
+  own CSQC, so porting the engine's player physics gains nothing now; step 3 goes first. Top engine C costs:
+  VM_CL_R_AddEntities 3.8% (memory-bound), Mod_Mesh_IndexForVertex ~1.7% (ported), R_View_WorldVisibility 1%.
+- Builds for Linux, macOS (arm64) and Windows (MSYS2) in CI, rolling "latest" pre-release; native QuakeC only
+  on x86-64 Unix (elsewhere interpreted). BENCHMARKING.md: live play +28.5% over stock.
+- Open: in demo playback on the real GPU, native QuakeC was level with or slower than the interpreter on most
+  maps (1-2 runs each, BENCHMARKING.md). Measure properly (tools/fullbench.sh, c/noqc/xrs, 5 rounds) and find out
+  why before claiming a QuakeC speed-up there.
