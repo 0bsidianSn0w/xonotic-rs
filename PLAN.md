@@ -78,3 +78,19 @@ JPEG decode and zlib inflate on first use. Inside the hitch: FreeType ~25%, JPEG
 
 Tools added: ftime.so/ftime.sh (per-frame swap and GPU times), frames.py (1%/0.1% lows, spikes),
 spikes.py, qchot.py, progs.py (progs.dat reader), ab.sh (alternating A/B with medians).
+
+### 2026-12-18: defaults and marker
+- `sys_sleepspin 1` by default (even input sampling under cl_maxfps). `gl_maxframelatency` stays 0: 3 cost
+  14% fps uncapped on the real GPU (585 vs 679), each fence wait drains Mesa's GL thread. A cheaper latency
+  bound (no GL-thread sync) is an open idea.
+- "xonotic-rs" drawn small and dim in the main menu's bottom-left corner when not in a game. engineversion is
+  untouched because it is sent as the HTTP download User-Agent.
+- No cvar has become useless yet (the interpreter is still there for debugging), so no dummies so far.
+
+### Next
+1. Gate 3 (pixel compare): fixed-frame screenshots of demos under prvm_statehash timing, ImageMagick AE.
+2. Main-thread costs outside QC on the real GPU: R_View_WorldVisibility, Mod_Mesh_IndexForVertex,
+   R_DrawModelSurfaces, memcpy from builtins (~6%).
+3. Hitches: cache rendered glyph maps and decoded images.
+4. qcjit: code is ~46 MB for the server progs; most of it is not error paths, find out what (copy loops,
+   bounds checks per field access).
