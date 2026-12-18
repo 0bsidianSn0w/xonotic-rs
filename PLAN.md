@@ -201,6 +201,18 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
 - Since the published benchmark (fb-xrs, a2f920d) to rs21 (batch 3 + batch 4 1-3), CPU-only demo, quiet machine,
   ab.sh 8 rounds: 1498 -> 1548 fps (+3.4%, ranges barely overlap). cyc.sh can't see this: it counts the whole
   run and loading dominates it (the timedemo is <2 s of ~38 s), so its numbers this batch mostly measured loading.
+- Native QC vs interpreter (rs21, CPU-only demo, ab.sh 8): 1553 vs 1558 fps, no difference. Profiles: the
+  interpreter loop with enter/leave is ~39% of the main thread, the generated code ~34%. Hottest native
+  instructions are stores right after entity field loads (qchot.py): the load is
+  prog->edicts[e].fields then the field, two dependent loads that miss over ~3000 entities, so QC here is
+  memory-bound and compiling it can't win much. Array getters (gmqcc ##GET binary searches, up to 67 KB of code
+  each) are ~7% of native samples.
+- Batch 4: 4. qcjit cg5: checked field loads address prog->edictsfields + e*entityfields directly (as the
+  interpreter's cached_edictsfields), one dependent load fewer. HASH OK, physics OK, state SAME vs the
+  interpreter and vs rs21, but ab.sh 10 on a quiet machine: 1453.8 vs 1454.2 fps. No gain, so reverted: the
+  edicts array (32 bytes per entity, ~100 KB) evidently stays cached; the miss is the field record itself.
+  What would help is fewer field records touched per frame (prvm_fieldorder groups hot fields) or less QC run,
+  not cheaper addressing.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
