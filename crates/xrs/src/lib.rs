@@ -13,6 +13,7 @@ pub mod clip;
 pub mod cltrace;
 pub mod collision;
 pub mod matrix;
+pub mod mesh;
 /// C types and functions of the engine (tools/bindgen.sh)
 pub mod sys;
 pub mod tracecache;

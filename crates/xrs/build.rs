@@ -19,7 +19,7 @@ mod difftest {
     pub fn build() {
         let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
-        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c"] {
+        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c", "model_shared.c"] {
             println!("cargo:rerun-if-changed={}", engine.join(f).display());
         }
         cc::Build::new()
@@ -116,8 +116,12 @@ mod difftest {
               void Con_DPrint(const char *m) { xrs_test_put(m); }\n\
               void Con_DPrintf(const char *f, ...) { char b[4096]; va_list a; va_start(a, f); vsnprintf(b, sizeof(b), f, a); va_end(a); xrs_test_put(b); }\n\
               size_t xrs_test_log_take(char *out, size_t max) { size_t n = xrs_test_loglen < max ? xrs_test_loglen : max; memcpy(out, xrs_test_log, n); xrs_test_loglen = 0; return n; }\n\
-              void *_Mem_Alloc(mempool_t *pool, void *old, size_t size, size_t align, const char *file, int line) { return calloc(1, size + 64); }\n\
-              void *xrs_mem_alloc(void *pool, size_t size) { return calloc(1, size + 64); }\n";
+              void *_Mem_Alloc(mempool_t *pool, void *old, size_t size, size_t align, const char *file, int line) {\n\
+                char *b = calloc(1, size + 64 + 16); *(size_t *)b = size;\n\
+                if (old) { size_t o = *(size_t *)((char *)old - 16); memcpy(b + 16, old, o < size ? o : size); free((char *)old - 16); }\n\
+                return b + 16; }\n\
+              void *xrs_mem_alloc(void *pool, size_t size) { return _Mem_Alloc(pool, NULL, size, 16, 0, 0); }\n\
+              void *xrs_mem_realloc(void *pool, void *data, size_t size) { return _Mem_Alloc(pool, data, size, 16, 0, 0); }\n";
         c += &function(&src, "colbrushf_t *Collision_NewBrushFromPlanes(").replace("colbrushf_t *Collision_NewBrushFromPlanes(", "colbrushf_t *C_Collision_NewBrushFromPlanes(");
         // the trace cache: its block of collision.c, with stub traces that record their calls
         {
@@ -126,7 +130,7 @@ mod difftest {
             c += "static struct { int stats[r_stat_count]; } xrs_test_refdef;\n#define r_refdef xrs_test_refdef\n\
                   cvar_t collision_cache = {.integer = 1};\ncvar_t collision_extendmovelength = {.value = 16};\n\
                   const matrix4x4_t identitymatrix = {{{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}}};\n\
-                  void _Mem_Free(void *d, const char *f, int l) { free(d); }\n\
+                  void _Mem_Free(void *d, const char *f, int l) { if (d) free((char *)d - 16); }\n\
                   int xrs_test_stats[2];\n\
                   void xrs_stat_photoncache(int cached) { xrs_test_stats[cached]++; }\n\
                   int xrs_test_refstat(int cached) { return xrs_test_refdef.stats[cached ? r_stat_photoncache_cached : r_stat_photoncache_traced]; }\n\
@@ -186,6 +190,10 @@ mod difftest {
         for f in ["trace_t CL_TracePoint(", "trace_t CL_TraceLine(", "trace_t CL_TraceBox("] {
             c += &ren(function(&clc, f));
         }
+        // dynamic meshes
+        let ms = std::fs::read_to_string(engine.join("model_shared.c")).unwrap();
+        c += &function(&ms, "int Mod_Mesh_IndexForVertex(").replace("int Mod_Mesh_IndexForVertex(", "int C_Mod_Mesh_IndexForVertex(");
+        c += &function(&ms, "void Mod_Mesh_AddTriangle(").replace("void Mod_Mesh_AddTriangle(", "void C_Mod_Mesh_AddTriangle(");
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
