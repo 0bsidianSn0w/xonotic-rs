@@ -152,11 +152,7 @@ impl Cache {
             return Err((0, 0));
         }
         let sequence = self.sequence;
-        let words = std::slice::from_raw_parts(params as *const Params as *const u32, 28);
-        let mut fullhashindex = 0u32;
-        for (i, w) in words.iter().enumerate() {
-            fullhashindex = fullhashindex.wrapping_add(w.wrapping_mul(1 + i as u32));
-        }
+        let fullhashindex = hash(params);
         let hashindex = (fullhashindex % self.hashsize as u32) as usize;
         let mut index = *self.hash.add(hashindex) as usize;
         while index != 0 {
@@ -237,6 +233,33 @@ impl Cache {
             c.valid = true;
         }
     }
+}
+
+/// upstream's checksum over the parameter struct as 28 words, as C lays it out after its memset: the model
+/// pointer, end, start, the three masks, the matrix, then 4 bytes of zeroed tail padding
+fn hash(p: &Params) -> u32 {
+    let mut w = [0u32; 28];
+    let m = p.model as usize as u64;
+    w[0] = m as u32;
+    w[1] = (m >> 32) as u32;
+    for k in 0..3 {
+        w[2 + k] = p.end[k].to_bits();
+        w[5 + k] = p.start[k].to_bits();
+    }
+    w[8] = p.hitsupercontentsmask as u32;
+    w[9] = p.skipsupercontentsmask as u32;
+    w[10] = p.skipmaterialflagsmask as u32;
+    for r in 0..4 {
+        for c in 0..4 {
+            w[11 + r * 4 + c] = p.matrix[r][c].to_bits();
+        }
+    }
+    // w[27]: the padding, 0
+    let mut h = 0u32;
+    for (i, x) in w.iter().enumerate() {
+        h = h.wrapping_add(x.wrapping_mul(1 + i as u32));
+    }
+    h
 }
 
 fn params(model: *mut model_t, matrix: &matrix4x4_t, start: *const f32, end: *const f32, hit: i32, skip: i32, skipmat: i32) -> Params {

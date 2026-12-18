@@ -44,10 +44,10 @@ unsafe fn image(b: *mut colbrushf_t) -> Vec<u8> {
     let base = b as usize;
     // fix up the four self pointers by offset (planes, edgedirs, points, elements)
     let fix = |v: &mut Vec<u8>, at: usize, p: usize| v[at..at + 8].copy_from_slice(&((p - base) as u64).to_le_bytes());
-    fix(&mut v, (std::mem::offset_of!(colbrushf_t, planes)), br.planes as usize);
-    fix(&mut v, (std::mem::offset_of!(colbrushf_t, edgedirs)), br.edgedirs as usize);
-    fix(&mut v, (std::mem::offset_of!(colbrushf_t, points)), br.points as usize);
-    fix(&mut v, (std::mem::offset_of!(colbrushf_t, elements)), br.elements as usize);
+    fix(&mut v, std::mem::offset_of!(colbrushf_t, planes), br.planes as usize);
+    fix(&mut v, std::mem::offset_of!(colbrushf_t, edgedirs), br.edgedirs as usize);
+    fix(&mut v, std::mem::offset_of!(colbrushf_t, points), br.points as usize);
+    fix(&mut v, std::mem::offset_of!(colbrushf_t, elements), br.elements as usize);
     v
 }
 
