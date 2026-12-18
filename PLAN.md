@@ -104,6 +104,9 @@ the 10.5 KB record, plus a write to each entity's ~2 KB render struct. Fixes, bo
 - prvm_fieldorder.c: think/nextthink swapped into the 16-byte block with drawmask/predraw (all field
   references renumbered consistently; refuses on ambiguous constants): +8.4% CPU-only (1118 -> 1212).
   Gate: prvm_statehash hashes the upstream layout, so layout off vs on must hash the same every frame.
+- Also ordering all other fields by static read count was 6% slower (declaration order already groups
+  fields used together). Prefetch distance 32 instead of 8: no change.
+- Remaining native QC time is mostly entity field loads in HUD code missing the cache.
 Tools: gltime.so/gltime.sh (main-thread time per GL function, timedemo frames only), pixels.sh (gate 3).
 
 Real GPU findings (offscreen): fps is the same at 960x540 and 1920x1080, glthread on/off the same, and a fence
