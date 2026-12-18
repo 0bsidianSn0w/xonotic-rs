@@ -201,7 +201,11 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
-  per frame would help the GPU path too; not started.
+  per frame would help the GPU path too. Checked and dropped: with r_bufferdata_persistent (our default) the
+  real driver gets one copy into mapped memory, R_Stream_Store's ~120 KB/frame (mostly the UI mesh: every
+  array incl. tangents, normals and both index widths); the driver-side copies are GALLIUM_NOOP's and level
+  loading. Uploading only the arrays a UI batch reads would need RSurf changes (the direct path binds the model
+  buffers as they are) for a few % of the iGPU's bandwidth: not worth the risk to exactness now.
 - Live profile (net.sh, rs14): engine prediction (CL_ClientMovement_Replay) is 0.02%: Xonotic predicts in its
   own CSQC, so porting the engine's player physics gains nothing now; step 3 goes first. Top engine C costs:
   VM_CL_R_AddEntities 3.8% (memory-bound), Mod_Mesh_IndexForVertex ~1.7% (ported), R_View_WorldVisibility 1%.
