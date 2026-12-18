@@ -221,6 +221,10 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
 - Batch 4 gate (rs23 = text width, kerning mask, string drawing, notify scan; the field-addressing change
   reverted; against rs18 = batch 3): HASH OK, physics OK, state SAME 2488 frames, pixels SAME 14 frames, speed
   CPU-only ab.sh 10: 1424 -> 1469 fps (+3.2%, ranges overlap; machine fairly quiet, load ~1.5).
+- Tried and reverted after batch 4: a per-thread lookup cache in front of Cvar_FindVar (exact: only names with
+  one matching chain entry, flags checked per use, generation bumped on every hash change). HASH OK, state and
+  pixels SAME, but Cvar_FindVar only 0.52% -> 0.36% and fps +0.4% (noise): the CRC of the name and the miss on
+  the cvar, which the caller reads anyway, remain. Not worth 60 lines in cvar.c.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
