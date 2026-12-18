@@ -4,7 +4,7 @@
 // (full list: engine/CREDITS.md and the engine's git history)
 // Copyright (C) 2026 xonotic-rs contributors
 //
-// Ported to Rust from engine/gl_draw.c of DarkPlaces; the original
+// Ported to Rust from engine/gl_draw.c and engine/common.c (COM_Wordwrap) of DarkPlaces; the original
 // copyright and licence above carry over to this translation.
 //
 // This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
@@ -444,4 +444,85 @@ pub unsafe extern "C" fn xrs_draw_string(p: &DrawString) -> f32 {
         *p.outcolor = colorindex;
     }
     x
+}
+
+/// COM_WordWidthFunc_t: the width of the word at `w` (`*length` bytes, which it may shorten to what fits in
+/// `max_width`); called with `w` null to reset
+pub type WordWidthFunc = unsafe extern "C" fn(pass: *mut c_void, w: *const c_char, length: *mut usize, max_width: f32) -> f32;
+/// COM_LineProcessorFunc: handles one wrapped line, returns how many lines it counts as
+pub type LineProcessorFunc = unsafe extern "C" fn(pass: *mut c_void, line: *const c_char, length: usize, width: f32, is_continuation: bool) -> c_int;
+
+/// COM_Wordwrap (engine/common.c): splits `length` bytes of `string` into lines of at most `max_width`, words
+/// that don't fit start a continuation line (indented by `continuation_width`), and hands each line to
+/// `process_line`; returns the sum of what it returned. A newline ends a line; spaces always join the line.
+///
+/// # Safety
+/// `string` holds `length` bytes; the callbacks are valid for their passthrough pointers. Pointer steps use
+/// plain address arithmetic, so a width callback that reports more than it was given ends the loop as in the C.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn xrs_com_wordwrap(
+    string: *const c_char, length: usize, continuation_width: f32, max_width: f32, word_width: WordWidthFunc, pass_cw: *mut c_void,
+    process_line: LineProcessorFunc, pass_pl: *mut c_void,
+) -> c_int {
+    let mut is_continuation = false;
+    let mut start_of_line = string;
+    let mut cursor = string;
+    let end = string.wrapping_add(length);
+    let mut used: f32 = 0.0;
+    let mut result: c_int = 0;
+
+    let mut dummy: usize = 0;
+    word_width(pass_cw, core::ptr::null(), &mut dummy, -1.0);
+    dummy = 1;
+    let space_width = word_width(pass_cw, c" ".as_ptr(), &mut dummy, -1.0);
+
+    loop {
+        let ch = if cursor < end { *cursor as u8 } else { 0 };
+        match ch {
+            0 => {
+                // end of string
+                result = result.wrapping_add(process_line(pass_pl, start_of_line, (cursor as usize).wrapping_sub(start_of_line as usize), used, is_continuation));
+                return result;
+            }
+            b'\n' => {
+                result = result.wrapping_add(process_line(pass_pl, start_of_line, (cursor as usize).wrapping_sub(start_of_line as usize), used, is_continuation));
+                is_continuation = false;
+                cursor = cursor.wrapping_add(1);
+                start_of_line = cursor;
+            }
+            b' ' => {
+                // a space always joins the line
+                cursor = cursor.wrapping_add(1);
+                used += space_width;
+            }
+            _ => {
+                // a word: up to the next NUL, newline or space
+                let mut word_len: usize = 1;
+                while cursor.wrapping_add(word_len) < end {
+                    match *cursor.add(word_len) as u8 {
+                        0 | b'\n' | b' ' => break,
+                        _ => word_len += 1,
+                    }
+                }
+                // may shorten word_len to what fits
+                let mut word_used = word_width(pass_cw, cursor, &mut word_len, max_width - continuation_width);
+                if word_len < 1 {
+                    word_len = 1;
+                    word_used = max_width + 1.0; // forces it onto a line of its own
+                }
+                if used + word_used <= max_width || cursor == start_of_line {
+                    cursor = cursor.wrapping_add(word_len);
+                    used += word_used;
+                } else {
+                    // the line is full: output it, the word starts a continuation line
+                    result = result.wrapping_add(process_line(pass_pl, start_of_line, (cursor as usize).wrapping_sub(start_of_line as usize), used, is_continuation));
+                    is_continuation = true;
+                    start_of_line = cursor;
+                    cursor = cursor.wrapping_add(word_len);
+                    used = continuation_width + word_used;
+                }
+            }
+        }
+    }
 }

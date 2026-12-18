@@ -225,6 +225,14 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   one matching chain entry, flags checked per use, generation bumped on every hash change). HASH OK, state and
   pixels SAME, but Cvar_FindVar only 0.52% -> 0.36% and fps +0.4% (noise): the CRC of the name and the miss on
   the cvar, which the caller reads anyway, remain. Not worth 60 lines in cvar.c.
+- Vertex welding (xrs_mesh_index_for_vertex, 2.6%): 61 of its 136 samples are the first load from the vertex
+  hash table, which the frame's entity data evicts. Within a surface there is at most one identical vertex, so
+  the result doesn't depend on the table's size or hash: a smaller or better-placed table is allowed, but halving
+  it only halves the footprint (a fraction of 1%), and a locality-keeping hash lengthens probe chains. Not done.
+- Batch 5: 1. Word wrapping (common.c COM_Wordwrap, text.rs xrs_com_wordwrap; the commented-out old version
+  stays in the C). Test: random words, spaces, newlines, NULs, cut lengths, widths from negative to huge, width
+  callbacks that shorten words (to nothing too) or ignore the limit, every callback call logged; 7 of 7
+  mutations caught. Engine: state and pixels SAME, ab.sh 8 1534 -> 1556 fps (noise).
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes

@@ -308,6 +308,11 @@ mod difftest {
             c += &f.replace("float DrawQ_String_Scale(", "float R_DrawQ_String_Scale(").replace("#ifdef XRS_RUST", "#if 1");
             c += "#undef Mod_Mesh_IndexForVertex\n#undef Mod_Mesh_AddTriangle\n#undef DrawQ_TextWidth_UntilWidth_TrackColors_Scale\n";
         }
+        // word wrapping: COM_Wordwrap of common.c
+        {
+            let cm = std::fs::read_to_string(engine.join("common.c")).unwrap();
+            c += &function(&cm, "int COM_Wordwrap(").replace("int COM_Wordwrap(", "int C_COM_Wordwrap(");
+        }
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
