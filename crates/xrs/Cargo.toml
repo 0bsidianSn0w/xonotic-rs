@@ -1,0 +1,19 @@
+[package]
+name = "xrs"
+version = "0.1.0"
+edition = "2021"
+description = "Rust replacements for subsystems of the DarkPlaces engine (xonotic-rs); the one static library linked into the engine"
+license = "GPL-2.0-or-later"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+qcjit = { path = "../qcjit" }
+
+[features]
+# differential tests: compile the engine's original C (renamed C_*) next to the Rust port, see build.rs, tests/
+difftest = ["dep:cc"]
+
+[build-dependencies]
+cc = { version = "1", optional = true }
