@@ -17,6 +17,7 @@ pub mod mesh;
 /// C types and functions of the engine (tools/bindgen.sh)
 pub mod sys;
 pub mod tracecache;
+pub mod vis;
 
 // native QuakeC (its extern "C" API is part of this library)
 pub use qcjit;

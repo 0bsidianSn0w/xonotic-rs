@@ -167,6 +167,11 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   random VM and scenes, call logs compared). Found and fixed on the way: the cache hash read the parameter
   struct's uninitialised tail padding (only ever caused extra misses). 3. dynamic meshes (Mod_Mesh_IndexForVertex,
   Mod_Mesh_AddTriangle; 400000 calls), float-to-unsigned conversion per CPU (x86 vs arm64).
+- Batch 3: 4. world visibility (step 3 starts): the PVS leaf walk, surface frustum culling and cluster leaf
+  table of R_View_WorldVisibility, first split in the C into functions that take the frustum, PVS and flag arrays
+  as arguments (pixels SAME 14 frames against the C before the split), then ported (SSE frustum test on x86-64,
+  R_CullFrustum's corner test elsewhere). 3000 random worlds x 6 frustums, planes placed exactly on box corners;
+  5 of 5 mutations caught (sum order, < vs <=, skipped plane, cluster walk, table). Pixels SAME 14 frames.
 - Live profile (net.sh, rs14): engine prediction (CL_ClientMovement_Replay) is 0.02%: Xonotic predicts in its
   own CSQC, so porting the engine's player physics gains nothing now; step 3 goes first. Top engine C costs:
   VM_CL_R_AddEntities 3.8% (memory-bound), Mod_Mesh_IndexForVertex ~1.7% (ported), R_View_WorldVisibility 1%.

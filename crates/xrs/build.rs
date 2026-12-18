@@ -19,7 +19,7 @@ mod difftest {
     pub fn build() {
         let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
-        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c", "model_shared.c"] {
+        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c", "model_shared.c", "gl_rsurf.c"] {
             println!("cargo:rerun-if-changed={}", engine.join(f).display());
         }
         cc::Build::new()
@@ -194,6 +194,18 @@ mod difftest {
         let ms = std::fs::read_to_string(engine.join("model_shared.c")).unwrap();
         c += &function(&ms, "int Mod_Mesh_IndexForVertex(").replace("int Mod_Mesh_IndexForVertex(", "int C_Mod_Mesh_IndexForVertex(");
         c += &function(&ms, "void Mod_Mesh_AddTriangle(").replace("void Mod_Mesh_AddTriangle(", "void C_Mod_Mesh_AddTriangle(");
+        // world visibility: the frustum test and the three functions of gl_rsurf.c that vis.rs replaces
+        let rs = std::fs::read_to_string(engine.join("gl_rsurf.c")).unwrap();
+        {
+            let a = rs.find("#ifdef __SSE__\n#include <xmmintrin.h>").unwrap();
+            let b = rs.find("void R_View_WorldVisibility_CullSurfacesFrustum(model_t *model").unwrap();
+            c += "mempool_t *tempmempool;\n";
+            c += &rs[a..b];
+            let rest = &rs[rs.find("#ifdef XRS_RUST\n// xonotic-rs: the three functions").unwrap()..];
+            for f in ["void R_View_WorldVisibility_CullSurfacesFrustum(", "void R_View_WorldVisibility_MakeClusterLeafs(", "int R_View_WorldVisibility_PVSLeafs("] {
+                c += &function(rest, f).replace("R_View_WorldVisibility_", "C_R_View_WorldVisibility_");
+            }
+        }
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
