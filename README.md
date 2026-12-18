@@ -24,6 +24,11 @@ fork the Rust parts are linked into. `PLAN.md` has the plan, the port order and 
   through the world and entities.
 - Dynamic meshes (text, HUD): vertex welding and triangles.
 
+## Downloads
+
+Every push to `main` that builds is published as the
+[latest pre-release](https://github.com/0bsidianSn0w/xonotic-rs/releases/tag/latest) (Linux, macOS, Windows).
+
 ## Building
 
 You need git, a C compiler, make, Rust (stable, from [rustup](https://rustup.rs)), and SDL2, zlib and libjpeg

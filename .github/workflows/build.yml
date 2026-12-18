@@ -99,7 +99,52 @@ jobs:
             [ -f "$f" ] && echo "::error title=$f::$( (grep -E -B3 -A6 'error:|Error [0-9]|Undefined|undefined reference|ld: |fatal|No such file' "$f" | head -60; echo ...; tail -8 "$f") | awk '{ gsub(/%/, "%25"); printf "%s%%0A", $0 }')"
           done
           true
+      - name: Bundle the DLLs it needs
+        run: |
+          mkdir dist && cp engine/bin/xonotic-defrag.exe dist/
+          ldd dist/xonotic-defrag.exe | awk '/mingw64/ { print $3 }' | xargs -r -I{} cp {} dist/
+          ls dist
       - uses: actions/upload-artifact@v4
         with:
           name: xonotic-rs-windows-x86_64
-          path: engine/bin/xonotic-defrag.exe
+          path: dist/
+
+  # Every push to main updates the rolling "latest" pre-release with the builds that succeeded.
+  release:
+    needs: [linux, macos, windows]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Package
+        run: |
+          mkdir out
+          cd artifacts
+          for d in */; do
+            d=${d%/}
+            chmod +x "$d"/xonotic-defrag* 2>/dev/null || true
+            case "$d" in *windows*) (cd "$d" && zip -qr "../../out/$d.zip" .) ;; *) tar -czf "../out/$d.tar.gz" -C "$d" . ;; esac
+          done
+          ls -l ../out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          [ -n "$(ls out)" ] || { echo "no build succeeded"; exit 1; }
+          gh release delete latest --cleanup-tag --yes 2>/dev/null || true
+          cat > notes.md <<EOF
+          Automatic build of ${GITHUB_SHA::7}, from the newest commit on main. Only platforms whose build passed are included.
+
+          - **Linux x86-64**: needs SDL2, libjpeg and zlib from your distribution.
+          - **macOS**: needs \`brew install sdl2 jpeg-turbo\`. Unsigned: run \`xattr -d com.apple.quarantine xonotic-defrag\` once.
+          - **Windows x86-64**: DLLs included.
+
+          All of them use the game data of an installed Xonotic: \`xonotic-defrag -xonotic -basedir <your Xonotic folder>\`.
+          Only the Linux build is tested in play; Windows and Apple Silicon interpret QuakeC (no native compiler there yet).
+          EOF
+          gh release create latest out/* --prerelease --target "$GITHUB_SHA" --title "Latest build (${GITHUB_SHA::7})" --notes-file notes.md
