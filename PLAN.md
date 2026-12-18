@@ -23,7 +23,8 @@ CPU-only, so the GPU or the driver thread is a cap, which one is NOT known yet.
 Already tried without gain (don't repeat): entity field stride padding; transparent huge pages (+4% one map,
 -24% another); sending a packet on every strafe key change; reordering entity fields so the most-used ones
 share cache lines by QC access counts (3% slower: the counts missed the fields the C engine reads for every
-entity, think/nextthink/predraw/drawmask, and scattered them; grouping just those four is +8.4%, see below).
+entity, think/nextthink/predraw/drawmask, and scattered them; grouping just those four is +8.4%, see below);
+hashing Mod_Mesh_GetTexture's name lookup (no gain: the 2D mesh holds few textures).
 
 ## Method: Ship of Theseus
 
