@@ -7,3 +7,4 @@
 /tools/ftime.so
 /tools/gltime.so
 /tools/slowcall.so
+/tools/memcpyprof.so
