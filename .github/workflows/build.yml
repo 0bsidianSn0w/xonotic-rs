@@ -1,4 +1,4 @@
-# Builds the engine (C + the Rust parts) on Linux, macOS (Apple Silicon and Intel) and Windows (MSYS2 MinGW),
+# Builds the engine (C + the Rust parts) on Linux, macOS (Apple Silicon) and Windows (MSYS2 MinGW),
 # and runs the Rust differential tests (the ports against the original C) on Linux.
 # Game data is not needed to build; to play, point the binary at an installed Xonotic (see README.md).
 name: build
@@ -39,15 +39,7 @@ jobs:
           path: engine/bin/xonotic-defrag
 
   macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - runner: macos-15
-            name: macos-arm64
-          - runner: macos-15-intel
-            name: macos-x86_64
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -66,7 +58,7 @@ jobs:
           true
       - uses: actions/upload-artifact@v4
         with:
-          name: xonotic-rs-${{ matrix.name }}
+          name: xonotic-rs-macos-arm64
           path: engine/bin/xonotic-defrag
 
   windows:
@@ -112,7 +104,7 @@ jobs:
   # Every push to main updates the rolling "latest" pre-release with the builds that succeeded.
   release:
     needs: [linux, macos, windows]
-    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write

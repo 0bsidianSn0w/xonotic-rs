@@ -50,7 +50,7 @@ sudo pacman -S base-devel sdl2 libjpeg-turbo zlib                      # Arch
 engine/defrag/build.sh
 ```
 
-### macOS (Apple Silicon or Intel)
+### macOS (Apple Silicon; Intel builds from source the same way)
 
 ```sh
 xcode-select --install
