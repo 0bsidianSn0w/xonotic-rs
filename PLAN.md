@@ -172,6 +172,12 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   as arguments (pixels SAME 14 frames against the C before the split), then ported (SSE frustum test on x86-64,
   R_CullFrustum's corner test elsewhere). 3000 random worlds x 6 frustums, planes placed exactly on box corners;
   5 of 5 mutations caught (sum order, < vs <=, skipped plane, cluster walk, table). Pixels SAME 14 frames.
+- Batch 3: 5. UTF-8 strings (utf8lib.c: u8_analyze and every length, offset, decode and encode function, the
+  UTF-8 COM_StringLengthNoColors; the dpsnprintf padding and the case tables stay C). Quirks kept: reads past
+  maxlen inside a sequence, u8_wcstombs stepping back on a full buffer. 30000 random strings x every limit,
+  utf8_enable 0 and 1; 6 of 6 mutations caught. Xonotic turns utf8_enable on (config_update.cfg).
+- Batch 3 gate (rs17 = 1-4, against rs12 = batch 2): HASH OK, physics OK, state SAME 2488 frames, pixels SAME
+  14 frames, speed CPU-only 6 rounds 1438 vs 1445 fps (noise).
 - Live profile (net.sh, rs14): engine prediction (CL_ClientMovement_Replay) is 0.02%: Xonotic predicts in its
   own CSQC, so porting the engine's player physics gains nothing now; step 3 goes first. Top engine C costs:
   VM_CL_R_AddEntities 3.8% (memory-bound), Mod_Mesh_IndexForVertex ~1.7% (ported), R_View_WorldVisibility 1%.

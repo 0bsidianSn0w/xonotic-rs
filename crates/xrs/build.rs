@@ -19,7 +19,7 @@ mod difftest {
     pub fn build() {
         let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
-        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c", "model_shared.c", "gl_rsurf.c"] {
+        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c", "model_shared.c", "gl_rsurf.c", "utf8lib.c", "common.c"] {
             println!("cargo:rerun-if-changed={}", engine.join(f).display());
         }
         cc::Build::new()
@@ -204,6 +204,27 @@ mod difftest {
             let rest = &rs[rs.find("#ifdef XRS_RUST\n// xonotic-rs: the three functions").unwrap()..];
             for f in ["void R_View_WorldVisibility_CullSurfacesFrustum(", "void R_View_WorldVisibility_MakeClusterLeafs(", "int R_View_WorldVisibility_PVSLeafs("] {
                 c += &function(rest, f).replace("R_View_WorldVisibility_", "C_R_View_WorldVisibility_");
+            }
+        }
+        // UTF-8: utf8lib.c's ported region with its exported names renamed C_* (its tables keep their names: the
+        // Rust reads u8_quake2utf8map), utf8_enable switchable by the test, COM_StringLengthNoColors of common.c
+        {
+            let u = std::fs::read_to_string(engine.join("utf8lib.c")).unwrap();
+            let a = u.find("unsigned char utf8_lengths[256]").unwrap();
+            let b = u.find("/** Pads a utf-8 string").unwrap();
+            let cm = std::fs::read_to_string(engine.join("common.c")).unwrap();
+            c += "#include \"utf8lib.h\"\n#include \"draw.h\"\ncvar_t utf8_enable;\nvoid xrs_test_set_utf8(int on) { utf8_enable.integer = on; }\n";
+            c += &function(&cm, "size_t\nCOM_StringLengthNoColors(");
+            let names = ["u8_strlen", "u8_strnlen", "u8_bytelen", "u8_byteofs", "u8_charidx", "u8_prevbyte", "u8_getchar_utf8_enabled", "u8_getnchar_utf8_enabled", "u8_fromchar", "u8_encodech", "u8_mbstowcs", "u8_wcstombs", "u8_COM_StringLengthNoColors"];
+            for n in names {
+                c += &format!("#define {n} C_{n}\n");
+            }
+            c += &u[a..b];
+            c += "qbool C_u8_analyze(const char *s, size_t *st, size_t *ln, Uchar *ch, size_t maxlen) { return u8_analyze(s, st, ln, ch, maxlen); }\n\
+                  size_t C_xrs_u8_strnlen_colorcodes(const char *s, size_t n) { return u8_strnlen_colorcodes(s, n); }\n\
+                  size_t C_xrs_u8_bytelen_colorcodes(const char *s, size_t n) { return u8_bytelen_colorcodes(s, n); }\n";
+            for n in names {
+                c += &format!("#undef {n}\n");
             }
         }
         let file = out.join("collision_ref.c");
