@@ -19,7 +19,7 @@ mod difftest {
     pub fn build() {
         let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
-        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c"] {
+        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c"] {
             println!("cargo:rerun-if-changed={}", engine.join(f).display());
         }
         cc::Build::new()
@@ -51,7 +51,7 @@ mod difftest {
         c += &function(&src, "void Collision_TraceBrushBrushFloat(").replace("Collision_TraceBrushBrushFloat(", "C_Collision_TraceBrushBrushFloat(");
         c += "#define COLLISION_SNAPSCALE (32.0f)\n#define COLLISION_SNAP (1.0f / COLLISION_SNAPSCALE)\n#define COLLISION_PLANE_DIST_EPSILON (2.0f / COLLISION_SNAPSCALE)\n\
               cvar_t collision_triangle_bevelsides = {0};\ncvar_t collision_triangle_axialsides = {.integer = 1};\ncvar_t developer_extra = {0};\n\
-              static void Collision_ValidateBrush(colbrushf_t *b) { abort(); }\n";
+              static void Collision_ValidateBrush(colbrushf_t *b) { }\n";
         c += &function(&src, "static void Collision_SnapCopyPoints(");
         c += &function(&src, "static void Collision_CalcEdgeDirsForPolygonBrushFloat(");
         c += &function(&src, "void Collision_CalcPlanesForTriangleBrushFloat(");
@@ -105,6 +105,20 @@ mod difftest {
         for f in ["Collision_ClipToGenericEntity", "Collision_ClipToWorld", "Collision_ClipLineToGenericEntity", "Collision_ClipLineToWorld", "Collision_ClipPointToGenericEntity", "Collision_ClipPointToWorld", "Collision_CombineTraces"] {
             c += &front(f);
         }
+        // brush building: polygon helpers, a console that records, an allocator
+        let pg = std::fs::read_to_string(engine.join("polygon.c")).unwrap();
+        c += &function(&pg, "void PolygonD_QuadForPlane(");
+        c += &function(&pg, "void PolygonD_Divide(");
+        c += "#include <stdarg.h>\n#include <stdio.h>\n#undef vsnprintf\n\
+              #define COLLISION_SNAP2 (2.0f / COLLISION_SNAPSCALE)\n#define COLLISION_EDGEDIR_DOT_EPSILON (0.999f)\n\
+              static char xrs_test_log[65536]; static size_t xrs_test_loglen;\n\
+              static void xrs_test_put(const char *m) { size_t n = strlen(m); if (xrs_test_loglen + n < sizeof(xrs_test_log)) { memcpy(xrs_test_log + xrs_test_loglen, m, n); xrs_test_loglen += n; } }\n\
+              void Con_DPrint(const char *m) { xrs_test_put(m); }\n\
+              void Con_DPrintf(const char *f, ...) { char b[4096]; va_list a; va_start(a, f); vsnprintf(b, sizeof(b), f, a); va_end(a); xrs_test_put(b); }\n\
+              size_t xrs_test_log_take(char *out, size_t max) { size_t n = xrs_test_loglen < max ? xrs_test_loglen : max; memcpy(out, xrs_test_log, n); xrs_test_loglen = 0; return n; }\n\
+              void *_Mem_Alloc(mempool_t *pool, void *old, size_t size, size_t align, const char *file, int line) { return calloc(1, size + 64); }\n\
+              void *xrs_mem_alloc(void *pool, size_t size) { return calloc(1, size + 64); }\n";
+        c += &function(&src, "colbrushf_t *Collision_NewBrushFromPlanes(").replace("colbrushf_t *Collision_NewBrushFromPlanes(", "colbrushf_t *C_Collision_NewBrushFromPlanes(");
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();

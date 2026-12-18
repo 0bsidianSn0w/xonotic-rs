@@ -8,6 +8,7 @@
 
 pub mod bih;
 pub mod bihtrace;
+pub mod brushbuild;
 pub mod clip;
 pub mod collision;
 pub mod matrix;
