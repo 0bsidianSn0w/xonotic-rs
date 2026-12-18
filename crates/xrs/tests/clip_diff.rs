@@ -103,3 +103,53 @@ fn extend_steps_match() {
         assert_eq!(bytes(&tc), bytes(&tr), "finish differs, case {i}");
     }
 }
+
+extern "C" {
+    fn C_Collision_BrushForBox(b: *mut xrs::sys::colboxbrushf_s, mins: *const f32, maxs: *const f32, sc: i32, q3: i32, t: *const texture_t);
+    fn C_Collision_TranslateBrush(shift: *const f32, b: *mut xrs::sys::colbrushf_t);
+    fn C_Collision_TransformBrush(m: *const xrs::matrix::Matrix4x4, b: *mut xrs::sys::colbrushf_t);
+}
+
+/// a rotation (angles in radians), uniform scale and translation, as the engine's entity matrices
+fn matrix(rng: &mut Rng) -> xrs::matrix::Matrix4x4 {
+    let (p, y, r) = (rng.f(6.3), rng.f(6.3), rng.f(6.3));
+    let s = if rng.u() % 3 == 0 { 1.0 + rng.f(1.0) } else { 1.0 };
+    let (sp, cp, sy, cy, sr, cr) = (p.sin(), p.cos(), y.sin(), y.cos(), r.sin(), r.cos());
+    let t = rng.v(3000.0);
+    xrs::matrix::Matrix4x4 {
+        m: [
+            [cp * cy * s, (sr * sp * cy - cr * sy) * s, (cr * sp * cy + sr * sy) * s, t[0]],
+            [cp * sy * s, (sr * sp * sy + cr * cy) * s, (cr * sp * sy - sr * cy) * s, t[1]],
+            [-sp * s, sr * cp * s, cr * cp * s, t[2]],
+            [0.0, 0.0, 0.0, 1.0],
+        ],
+    }
+}
+
+#[test]
+fn brush_transforms_match() {
+    let mut rng = Rng(77);
+    for i in 0..50_000 {
+        let mins = rng.v(2000.0);
+        let maxs = if i % 10 == 0 { mins } else { [mins[0] + rng.c(64.0).abs(), mins[1] + rng.c(64.0).abs(), mins[2] + rng.c(64.0).abs()] };
+        let mut c: Box<xrs::sys::colboxbrushf_s> = Box::new(unsafe { std::mem::zeroed() });
+        let mut r: Box<xrs::sys::colboxbrushf_s> = Box::new(unsafe { std::mem::zeroed() });
+        let shift = rng.v(1000.0);
+        let m = matrix(&mut rng);
+        unsafe {
+            C_Collision_BrushForBox(&mut *c, mins.as_ptr(), maxs.as_ptr(), 1, 0, std::ptr::null());
+            C_Collision_BrushForBox(&mut *r, mins.as_ptr(), maxs.as_ptr(), 1, 0, std::ptr::null());
+            C_Collision_TranslateBrush(shift.as_ptr(), &mut c.brush);
+            xrs_collision_translatebrush(shift.as_ptr(), &mut r.brush);
+            C_Collision_TransformBrush(&m, &mut c.brush);
+            xrs_collision_transformbrush(&m, &mut r.brush);
+        }
+        for b in [&mut *c, &mut *r] {
+            let base = b as *mut _ as usize;
+            b.brush.points = (b.brush.points as usize - base) as *mut _;
+            b.brush.edgedirs = (b.brush.edgedirs as usize - base) as *mut _;
+            b.brush.planes = (b.brush.planes as usize - base) as *mut _;
+        }
+        assert_eq!(bytes(&*c), bytes(&*r), "transformed brush differs, case {i}");
+    }
+}

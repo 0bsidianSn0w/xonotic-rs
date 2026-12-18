@@ -879,3 +879,63 @@ pub unsafe extern "C" fn xrs_collision_clipextend_finish(info: *const ExtendTrac
         x.realstart[2] as f64 + f * x.realdelta[2] as f64,
     ];
 }
+
+/// `Collision_TranslateBrush` (static in collision.c)
+///
+/// # Safety
+/// A valid brush with its plane and point arrays; 3-float shift.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_translatebrush(shift: *const f32, brush: *mut colbrushf_t) {
+    let s = &*(shift as *const [f32; 3]);
+    let b = &mut *brush;
+    for i in 0..b.numplanes.max(0) as usize {
+        let p = &mut (*b.planes.add(i)).__bindgen_anon_1.normal_and_dist;
+        p[3] += dot(s, &[p[0], p[1], p[2]]);
+    }
+    for i in 0..b.numpoints.max(0) as usize {
+        let v = &mut (*b.points.add(i)).v;
+        *v = add(v, s);
+    }
+    b.mins = add(&b.mins, s);
+    b.maxs = add(&b.maxs, s);
+}
+
+/// `Collision_TransformBrush` (static in collision.c). Edge directions get the full transform, translation
+/// included, as in the C.
+///
+/// # Safety
+/// A valid brush with its plane, edge and point arrays (at least one point); a valid matrix.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_transformbrush(matrix: *const crate::matrix::Matrix4x4, brush: *mut colbrushf_t) {
+    let m = &*matrix;
+    let b = &mut *brush;
+    b.isaabb = 0;
+    b.hasaabbplanes = 0;
+    for i in 0..b.numplanes.max(0) as usize {
+        let p = &mut (*b.planes.add(i)).__bindgen_anon_1.normal_and_dist;
+        *p = m.transform_positive_plane(p[0], p[1], p[2], p[3]);
+    }
+    for i in 0..b.numedgedirs.max(0) as usize {
+        let v = &mut (*b.edgedirs.add(i)).v;
+        *v = m.transform(v);
+    }
+    for i in 0..b.numpoints.max(0) as usize {
+        let v = &mut (*b.points.add(i)).v;
+        *v = m.transform(v);
+    }
+    b.mins = (*b.points).v;
+    b.maxs = (*b.points).v;
+    for i in 1..b.numpoints.max(0) as usize {
+        let v = (*b.points.add(i)).v;
+        for k in 0..3 {
+            if v[k] < b.mins[k] {
+                b.mins[k] = v[k];
+            }
+        }
+        for k in 0..3 {
+            if v[k] > b.maxs[k] {
+                b.maxs[k] = v[k];
+            }
+        }
+    }
+}

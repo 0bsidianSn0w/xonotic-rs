@@ -19,7 +19,7 @@ mod difftest {
     pub fn build() {
         let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
-        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c"] {
+        for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c"] {
             println!("cargo:rerun-if-changed={}", engine.join(f).display());
         }
         cc::Build::new()
@@ -85,6 +85,11 @@ mod difftest {
         c += "\n";
         c += &function(&src, "static void Collision_ClipExtendPrepare(").replace("static void Collision_ClipExtendPrepare(", "void C_Collision_ClipExtendPrepare(");
         c += &function(&src, "static void Collision_ClipExtendFinish(").replace("static void Collision_ClipExtendFinish(", "void C_Collision_ClipExtendFinish(");
+        let ml = std::fs::read_to_string(engine.join("matrixlib.c")).unwrap();
+        c += &function(&ml, "void Matrix4x4_Transform (const matrix4x4_t *in, const float v[3], float out[3])");
+        c += &function(&ml, "void Matrix4x4_TransformPositivePlane(");
+        c += &function(&src, "static void Collision_TranslateBrush(").replace("static void Collision_TranslateBrush(", "void C_Collision_TranslateBrush(");
+        c += &function(&src, "static void Collision_TransformBrush(").replace("static void Collision_TransformBrush(", "void C_Collision_TransformBrush(");
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
