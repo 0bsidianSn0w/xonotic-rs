@@ -153,5 +153,13 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
 - 2026-12-18, batch 1 (BIH line walk, point trace, brush/brush, brush/triangle, BIH box walk): HASH OK, physics
   OK, client state and pixels identical (xdwc2026-5). Speed, 8 alternating rounds CPU-only: ds1 1482, builtin
   table 1505, + BIH and line traces 1496, + all five 1491 fps: no change beyond noise (the 4-round run said -6%,
-  noise). Batch 2 so far: box brushes, entity box/point clips, trace extension, brush translate/transform.
+  noise).
+- 2026-12-18, batch 2 (box brushes, entity box/point clips and trace extension, brush translate/transform, the
+  Collision_ClipTo* front-ends and CombineTraces, Collision_NewBrushFromPlanes with the PolygonD_ helpers):
+  HASH OK, physics OK, state SAME 2488 frames, pixels SAME 14 frames (xdwc2026-5, against batch 1). Speed, 6
+  rounds CPU-only: ds1 1489, rs12 1514 fps (+1.7%, within noise). The brush builder keeps upstream's aliasing
+  (triangle elements overwrite the edge directions): its test fails if that is "fixed".
+- Batch 3: 1. the trace cache (Collision_Cache_*; exact, plus a lock: upstream shares it unguarded between the
+  bounce grid's photon threads). Only the bounce grid uses it, which the gates leave off: checked with
+  r_shadow_bouncegrid 1, static 0, realtime world/dlight on: pixels SAME on 4 frames, 140 vs 139 fps.
 - Gates now after every 5 changes, pixels on one demo (user's call).
