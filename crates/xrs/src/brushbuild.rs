@@ -1,3 +1,19 @@
+// Copyright (C) 2002-2026 DarkPlaces contributors,
+// mainly Ashley Rose Hale (LadyHavoc), Rudolf Polzer (divVerent), David Knapp (Cloudwalk) and Mathieu Olivier (Elric)
+// (full list: engine/CREDITS.md and the engine's git history)
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// Ported to Rust from engine/collision.c and polygon.c of DarkPlaces; the original
+// copyright and licence above carry over to this translation.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation; either version 2 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+// (LICENSE) for more details.
+
 //! Building collision brushes from planes at map load (replaces Collision_NewBrushFromPlanes in engine/collision.c
 //! and the PolygonD_ helpers of engine/polygon.c it uses). Exact, including its quirks: `elements` shares its memory
 //! with `edgedirs` (the triangle indices overwrite the edge directions), as upstream does, and the same console

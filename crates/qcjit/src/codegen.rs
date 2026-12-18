@@ -1,3 +1,20 @@
+// Copyright (C) 1996-1997 Id Software, Inc.
+// Copyright (C) 2002-2026 DarkPlaces contributors,
+// mainly Ashley Rose Hale (LadyHavoc), Rudolf Polzer (divVerent), David Knapp (Cloudwalk) and Andreas Kirsch (BlackHC)
+// (full list: engine/CREDITS.md and the engine's git history)
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// Ported to Rust from engine/prvm_exec.c and prvm_execprogram.h (the QuakeC interpreter, which this compiles to machine code with the same semantics) of DarkPlaces; the original
+// copyright and licence above carry over to this translation.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation; either version 2 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+// (LICENSE) for more details.
+
 //! Translates one QuakeC function to Cranelift IR and machine code.
 //!
 //! The rule for every opcode: do exactly what `engine/prvm_execprogram.h` does, in the same order of loads and

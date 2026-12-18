@@ -1,3 +1,19 @@
+// Copyright (C) 2002-2026 DarkPlaces contributors,
+// mainly Ashley Rose Hale (LadyHavoc), Rudolf Polzer (divVerent) and David Knapp (Cloudwalk)
+// (full list: engine/CREDITS.md and the engine's git history)
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// Ported to Rust from engine/collision.c of DarkPlaces; the original
+// copyright and licence above carry over to this translation.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation; either version 2 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+// (LICENSE) for more details.
+
 //! Line traces against convex brushes and triangles (replaces Collision_TraceLineBrushFloat and
 //! Collision_TraceLineTriangleFloat in engine/collision.c). Game logic: results must equal the C bit for bit, so
 //! every expression keeps the C's order and its float/double conversions (trace fractions and start depths are

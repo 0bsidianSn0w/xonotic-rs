@@ -100,6 +100,15 @@ Linux x86-64 is where this is developed and where every gate runs. The macOS and
 by CI on every push but not yet tested in play. On Windows and Apple Silicon QuakeC is interpreted (its native
 compiler emits x86-64 System V code only so far), so those builds run the Rust ports with the stock interpreter.
 
-## Licence
+## Licence and credits
 
-GPL version 2 or later, as DarkPlaces (`LICENSE`).
+GPL version 2 or (at your option) any later version, as DarkPlaces (`LICENSE`).
+
+xonotic-rs is a translation and derivative of **DarkPlaces** (Ashley Rose Hale (LadyHavoc), David Knapp
+(Cloudwalk), Rudolf Polzer (divVerent) and the many contributors listed in
+[engine/CREDITS.md](https://github.com/0bsidianSn0w/xonotic-defrag/blob/main/CREDITS.md)), which is in turn based
+on the **Quake** engine by id Software (Copyright (C) 1996-1997 Id Software, Inc.). Translating that code to Rust
+does not change who wrote it: every Rust file ported from the engine's C keeps the copyright notices of the C
+files it was translated from, names those files, and is under the same licence. The engine's full history is in
+its git log. The game itself, its QuakeC and its data are the work of the
+[Xonotic](https://xonotic.org) team and are not part of this repository.

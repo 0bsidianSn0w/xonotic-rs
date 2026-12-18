@@ -1,3 +1,19 @@
+// Copyright (C) 2002-2026 DarkPlaces contributors,
+// mainly Ashley Rose Hale (LadyHavoc), Rudolf Polzer (divVerent) and eihrul
+// (full list: engine/CREDITS.md and the engine's git history)
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// Ported to Rust from engine/matrixlib.c of DarkPlaces; the original
+// copyright and licence above carry over to this translation.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation; either version 2 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+// (LICENSE) for more details.
+
 //! The parts of engine/matrixlib.c the Rust ports use, exact (row-major `m[row][col]`, translation in column 3,
 //! as the engine's default, non-OpenGL orientation). The C keeps its own copies for C callers (inlined by LTO).
 

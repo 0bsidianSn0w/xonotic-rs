@@ -1,3 +1,16 @@
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// The ported modules of this crate carry the copyright notices of the DarkPlaces and Quake code they
+// translate; see each file.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation; either version 2 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+// (LICENSE) for more details.
+
 //! xonotic-rs: Rust replacements for subsystems of the DarkPlaces engine, linked into the engine as one static
 //! library (two Rust static libraries can't be linked into one binary: each carries its own std).
 //!

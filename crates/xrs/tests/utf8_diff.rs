@@ -1,3 +1,13 @@
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation; either version 2 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+// (LICENSE) for more details.
+
 //! UTF-8 strings: the Rust utf8.rs against utf8lib.c on random byte strings built from ASCII, valid 2-4 byte
 //! characters, stray continuation bytes, invalid starts (C0/C1, F5-FF), truncated and overlong sequences, the
 //! surrogate and U+10FFFF edges, color codes (^1, ^x1aF, ^^, unfinished ^ and ^x12) and NULs; every function with

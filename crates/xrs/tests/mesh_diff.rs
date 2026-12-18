@@ -1,3 +1,13 @@
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation; either version 2 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+// (LICENSE) for more details.
+
 //! Dynamic meshes: the Rust vertex welding and triangle adding against the engine's C, on the same stream of
 //! calls into two meshes (text-like quads on a grid with many repeats, random vertices, huge, negative and NaN
 //! coordinates that hit the float to unsigned conversion's edges, several surfaces, growth past each power of two).

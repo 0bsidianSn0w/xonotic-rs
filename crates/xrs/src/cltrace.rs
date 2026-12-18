@@ -1,3 +1,19 @@
+// Copyright (C) 2002-2026 DarkPlaces contributors,
+// mainly Ashley Rose Hale (LadyHavoc), Rudolf Polzer (divVerent), David Knapp (Cloudwalk), bones_was_here and Andreas Kirsch (BlackHC)
+// (full list: engine/CREDITS.md and the engine's git history)
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// Ported to Rust from engine/cl_collision.c of DarkPlaces; the original
+// copyright and licence above carry over to this translation.
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation; either version 2 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+// (LICENSE) for more details.
+
 //! The client's traces through the world, the network entities and the CSQC entities (replaces CL_TracePoint,
 //! CL_TraceLine and CL_TraceBox in engine/cl_collision.c). One function does all three, as the C's three copies
 //! differ only in their clip calls and the move box; each mode follows its C copy exactly, quirks included (the

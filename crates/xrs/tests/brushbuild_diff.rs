@@ -1,3 +1,13 @@
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
+// Public License as published by the Free Software Foundation; either version 2 of the License, or (at your
+// option) any later version.
+//
+// This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
+// implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+// (LICENSE) for more details.
+
 //! Brushes built from planes: the Rust port against the engine's C, on q3map-style brushes (6 axial planes first,
 //! then bevels and slanted cuts), redundant planes, open plane sets and overfull ones; console output compared too.
 #![cfg(feature = "difftest")]

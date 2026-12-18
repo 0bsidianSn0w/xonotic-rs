@@ -18,5 +18,17 @@ vars='collision_.*|mod_q3bsp_.*|cl|prvm_prog_list|gamemode|sv_debugmove'
 	--raw-line '#![allow(non_upper_case_globals, non_camel_case_types, non_snake_case, dead_code, clippy::all)]' \
 	-- -I"$root/engine" $(pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags) \
 	-DXRS_RUST -DXRS_QC -D_FILE_OFFSET_BITS=64 -D__KERNEL_STRICT_NAMES -DCONFIG_MENU -DCONFIG_VIDEO_CAPTURE
-mv "$out.tmp" "$out"
+# the types it mirrors come from the engine headers: their notice carries over
+{ cat <<'H'
+// Copyright (C) 1996-1997 Id Software, Inc.
+// Copyright (C) 2000-2026 DarkPlaces contributors (engine/CREDITS.md and the engine's git history)
+// Copyright (C) 2026 xonotic-rs contributors
+//
+// Generated from the engine's C headers (engine/quakedef.h and the headers it includes); the copyright and
+// licence of those headers carry over. GNU General Public License, version 2 or (at your option) any later
+// version, WITHOUT ANY WARRANTY; see LICENSE.
+
+H
+cat "$out.tmp"; } > "$out"
+rm "$out.tmp"
 wc -l "$out"
