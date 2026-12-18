@@ -25,7 +25,7 @@ jobs:
         if: failure()
         run: |
           for f in engine/build-rust.log engine/build.log; do
-            [ -f "$f" ] && echo "::error title=$f::$(tail -40 "$f" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+            [ -f "$f" ] && echo "::error title=$f::$(tail -40 "$f" | awk '{ gsub(/%/, "%25"); printf "%s%%0A", $0 }')"
           done
           true
       - uses: actions/upload-artifact@v4
@@ -56,7 +56,7 @@ jobs:
         if: failure()
         run: |
           for f in engine/build-rust.log engine/build.log; do
-            [ -f "$f" ] && echo "::error title=$f::$(tail -40 "$f" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+            [ -f "$f" ] && echo "::error title=$f::$(tail -40 "$f" | awk '{ gsub(/%/, "%25"); printf "%s%%0A", $0 }')"
           done
           true
       - uses: actions/upload-artifact@v4
@@ -91,7 +91,7 @@ jobs:
         if: failure()
         run: |
           for f in engine/build-rust.log engine/build.log; do
-            [ -f "$f" ] && echo "::error title=$f::$(tail -40 "$f" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+            [ -f "$f" ] && echo "::error title=$f::$(tail -40 "$f" | awk '{ gsub(/%/, "%25"); printf "%s%%0A", $0 }')"
           done
           true
       - uses: actions/upload-artifact@v4
