@@ -191,6 +191,13 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   core's L2, read per glyph pair in text order; an 8 KB bit mask of the pairs that aren't +0.0 answers the rest
   with the same values. Font_GetKerningForMap 0.78% -> 0.42% of the main thread (profile.sh); cycles median
   -0.3% and -1.1% in two cyc.sh runs (ranges overlap); state and pixels SAME.
+- Batch 4: 3. String drawing (gl_draw.c DrawQ_String_Scale's glyph loop, text.rs xrs_draw_string; the C keeps
+  the sizes and snapping and hands over a record). Calls the Rust mesh functions directly; looks each picture's
+  texture up once per string instead of per glyph (exact: a lookup that finds its texture changes nothing, and
+  UI mesh textures are unique and never removed). Test: each implementation draws into its own UI mesh with the
+  real Mod_Mesh_GetTexture/AddSurface, compared texture by texture, surface by surface, vertex by vertex;
+  8 of 8 mutations caught. Engine: state and pixels SAME with r_textshadow 0 and 1. String drawing 0.88% ->
+  0.44% of the main thread; instructions 56.37 -> 56.22 G, cycles median 31.49 -> 31.16 G (ranges overlap).
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes

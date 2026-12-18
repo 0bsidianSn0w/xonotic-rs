@@ -27,6 +27,9 @@ extern "C" {
     fn C_DrawQ_TextWidth_UntilWidth_TrackColors_Scale(text: *const c_char, maxlen: *mut usize, w: f32, h: f32, sw: f32, sh: f32, outcolor: *mut c_int, ignorecolorcodes: bool, fnt: *const dp_font_t, maxwidth: f32) -> f32;
 }
 
+/// the tests share the C side's globals (font maps, utf8_enable, the call log): one at a time
+static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 struct Rng(u64);
 impl Rng {
     fn u(&mut self) -> u32 {
@@ -92,6 +95,7 @@ unsafe fn font(r: &mut Rng, maps: &mut [Box<FontMap>]) -> Box<dp_font_t> {
 
 #[test]
 fn textwidth_matches() {
+    let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let mut r = Rng(11);
     let mut maps: Vec<Box<FontMap>> = (0..16).map(|_| unsafe { Box::new(std::mem::zeroed()) }).collect();
     let (mut cut, mut ft2calls, mut colors) = (0u64, 0u64, 0u64);
@@ -133,4 +137,98 @@ fn textwidth_matches() {
         }
     }
     assert!(cut > 50_000 && ft2calls > 100_000 && colors > 20_000, "cut {cut} ft2 {ft2calls} colors {colors}");
+}
+
+extern "C" {
+    fn xrs_test_set_draw(shadow: f32, nearest: i32, contrast: f32, brightness: f32, vw: i32, vh: i32, cw: f32, ch: f32);
+    fn xrs_test_pic(k: i32) -> *mut std::ffi::c_void;
+    static mut xrs_test_uimesh: *mut xrs::sys::model_t;
+    static mut DrawQ_Color: [f32; 4];
+    fn C_DrawQ_String_Scale(x: f32, y: f32, text: *const c_char, maxlen: usize, w: f32, h: f32, sw: f32, sh: f32, r: f32, g: f32, b: f32, a: f32, flags: c_int, outcolor: *mut c_int, ign: bool, fnt: *const dp_font_t) -> f32;
+    fn R_DrawQ_String_Scale(x: f32, y: f32, text: *const c_char, maxlen: usize, w: f32, h: f32, sw: f32, sh: f32, r: f32, g: f32, b: f32, a: f32, flags: c_int, outcolor: *mut c_int, ign: bool, fnt: *const dp_font_t) -> f32;
+}
+
+unsafe fn arr<T: Copy>(p: *const T, n: usize) -> Vec<T> {
+    if p.is_null() || n == 0 { vec![] } else { std::slice::from_raw_parts(p, n).to_vec() }
+}
+
+/// everything a draw leaves in the UI mesh: textures (name and lookup keys), surfaces, vertices, triangles
+unsafe fn mesh_state(m: &xrs::sys::model_t) -> Vec<u64> {
+    let mut o = vec![m.num_textures as u64, m.num_surfaces as u64];
+    for t in arr(m.data_textures, m.num_textures as usize) {
+        o.extend(t.name.iter().map(|&c| c as u8 as u64));
+        o.extend([t.mesh_drawflag as u64, t.mesh_defaulttexflags as u64, t.mesh_defaultmaterialflags as u64, t.basematerialflags as u64]);
+    }
+    for s in arr(m.data_surfaces, m.num_surfaces as usize) {
+        o.push(s.texture.offset_from(m.data_textures) as u64);
+        o.extend([s.num_firsttriangle, s.num_triangles, s.num_firstvertex, s.num_vertices].map(|v| v as u64));
+        o.extend(s.mins.iter().chain(s.maxs.iter()).map(|f| f.to_bits() as u64));
+    }
+    let sm = &m.surfmesh;
+    let nv = sm.num_vertices as usize;
+    o.extend([sm.num_vertices, sm.num_triangles].map(|v| v as u64));
+    for (p, n) in [(sm.data_vertex3f, 3), (sm.data_normal3f, 3), (sm.data_texcoordtexture2f, 2), (sm.data_lightmapcolor4f, 4)] {
+        o.extend(arr(p, nv * n).iter().map(|f| f.to_bits() as u64));
+    }
+    o.extend(arr(sm.data_element3i, sm.num_triangles as usize * 3).iter().map(|&e| e as u64));
+    o
+}
+
+#[test]
+fn drawstring_matches() {
+    let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
+    let mut r = Rng(17);
+    let mut maps: Vec<Box<FontMap>> = (0..16).map(|_| unsafe { Box::new(std::mem::zeroed()) }).collect();
+    let (mut quads, mut ftglyphs, mut shadows, mut calls) = (0u64, 0u64, 0u64, 0u64);
+    unsafe {
+        for round in 0..1500 {
+            let mut fnt = font(&mut r, &mut maps);
+            fnt.pic = xrs_test_pic(r.n(8) as i32) as *mut _;
+            for m in maps.iter_mut() {
+                m.pic = xrs_test_pic(r.n(8) as i32);
+                for g in m.glyphs.iter_mut() {
+                    for c in g.coords.iter_mut() {
+                        *c = r.f() * 2.0 - 0.5;
+                    }
+                }
+            }
+            xrs_test_set_utf8((round % 4 != 0) as i32);
+            let shadow = [0.0, 0.0, 1.0, 1.5, -2.0][r.n(5) as usize];
+            let (vw, vh) = [(1920, 1080), (1280, 720), (1366, 768), (800, 600)][r.n(4) as usize];
+            let (cw, ch) = [(800.0, 600.0), (1024.0, 576.0), (vw as f32, vh as f32), (640.0, 480.0)][r.n(4) as usize];
+            xrs_test_set_draw(shadow, r.n(2) as i32, [1.0, 0.8, 1.3][r.n(3) as usize], [0.0, 0.1][r.n(2) as usize], vw, vh, cw, ch);
+            let mut mc: Box<xrs::sys::model_t> = Box::new(std::mem::zeroed());
+            let mut mr: Box<xrs::sys::model_t> = Box::new(std::mem::zeroed());
+            for _ in 0..30 {
+                let v = string(&mut r);
+                let s = v.as_ptr() as *const c_char;
+                let len = v.len() - 8;
+                let maxlen = [0, len, len + 3, r.n(len as u32 + 1) as usize][r.n(4) as usize];
+                let wh = [0.0, 8.0, 12.0, 4.5, 16.0, 3.0 + r.f() * 20.0];
+                let (w, h) = (wh[r.n(6) as usize], wh[r.n(6) as usize]);
+                let (sw, sh) = ([1.0, 0.5, 2.0, r.f() * 3.0][r.n(4) as usize], [1.0, 0.75][r.n(2) as usize]);
+                let (x, y) = (r.f() * 700.0 - 20.0, r.f() * 500.0 - 20.0);
+                let col = [r.f(), r.f(), r.f(), [1.0, 0.5, 0.0, r.f()][r.n(4) as usize]];
+                let flags = r.n(5) as c_int;
+                let ign = r.n(3) == 0;
+                let oc = [-1, 0, 3, 0x1abcf][r.n(4) as usize];
+                let nullc = r.n(4) == 0;
+                let (mut ca, mut cb) = (oc, oc);
+                xrs_test_uimesh = &mut *mc;
+                let qa = mc.surfmesh.num_triangles;
+                let xa = C_DrawQ_String_Scale(x, y, s, maxlen, w, h, sw, sh, col[0], col[1], col[2], col[3], flags, if nullc { std::ptr::null_mut() } else { &mut ca }, ign, &*fnt);
+                let da = DrawQ_Color;
+                xrs_test_uimesh = &mut *mr;
+                let xb = R_DrawQ_String_Scale(x, y, s, maxlen, w, h, sw, sh, col[0], col[1], col[2], col[3], flags, if nullc { std::ptr::null_mut() } else { &mut cb }, ign, &*fnt);
+                let db = DrawQ_Color;
+                assert_eq!((xa.to_bits(), ca, da.map(f32::to_bits)), (xb.to_bits(), cb, db.map(f32::to_bits)), "round {round} {v:?}");
+                quads += (mc.surfmesh.num_triangles - qa) as u64 / 2;
+                ftglyphs += (!fnt.ft2.is_null()) as u64;
+                shadows += (shadow != 0.0 && col[3] > 0.0) as u64;
+                calls += 1;
+            }
+            assert!(mesh_state(&mc) == mesh_state(&mr), "mesh differs, round {round}");
+        }
+    }
+    assert!(quads > 200_000 && ftglyphs > 20_000 && shadows > 10_000, "quads {quads} ft {ftglyphs} shadows {shadows} calls {calls}");
 }

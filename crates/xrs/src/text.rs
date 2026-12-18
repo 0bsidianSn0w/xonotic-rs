@@ -15,13 +15,19 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Text layout: the width of a string in a font, how much of it fits in a width, and the color it ends in
-//! (replaces DrawQ_TextWidth_UntilWidth_TrackColors_Scale in engine/gl_draw.c, behind every text width the
-//! HUD, menu, console and CSQC ask for). Exact: the same float sums in the same order, the same calls into the
-//! FreeType side (ft2.c) with the same arguments, and the C's quirks (the length it reports after an
-//! unrecognized color code, U+E000 not mapped to 0).
+//! Text layout and drawing (replaces DrawQ_TextWidth_UntilWidth_TrackColors_Scale and the glyph loop of
+//! DrawQ_String_Scale in engine/gl_draw.c, behind every text width and every string the HUD, menu, console and
+//! CSQC draw). Exact: the same float math in the same order (the shadow offset in double, as the C), the same
+//! calls into the FreeType side (ft2.c) with the same arguments, the same mesh, and the C's quirks (the length
+//! the width reports after an unrecognized color code, U+E000 not mapped to 0 there).
+//!
+//! Drawing differs from the C in one way that can't be seen: the C looks the font texture up in the UI mesh for
+//! every glyph (a strcmp over all its textures, which are kilobytes apart). Here each picture is looked up once
+//! per string; a lookup that finds its texture changes nothing, and textures in that list are unique and never
+//! removed, so the result is the same texture. The surface is batched as Mod_Mesh_AddSurface does.
 
-use crate::sys::{dp_font_t, ft2_font_s};
+use crate::mesh::{xrs_mesh_add_triangle, xrs_mesh_index_for_vertex};
+use crate::sys::{dp_font_t, ft2_font_s, model_t, msurface_t, texture_t};
 use crate::utf8::getnchar_macro;
 use core::ffi::{c_char, c_int, c_void};
 use core::ptr::null_mut;
@@ -60,6 +66,10 @@ extern "C" {
     fn Font_IndexForSize(font: *mut ft2_font_s, size: f32, outw: *mut f32, outh: *mut f32) -> c_int;
     fn Font_MapForIndex(font: *mut ft2_font_s, index: c_int) -> *mut FontMap;
     fn Font_GetMapForChar(font: *mut ft2_font_s, map_index: c_int, ch: u32, outmap: *mut *mut FontMap, outmapch: *mut c_int) -> bool;
+    fn Mod_Mesh_AddSurface(mod_: *mut model_t, tex: *mut texture_t, batchwithprevioussurface: bool) -> *mut msurface_t;
+    fn xrs_draw_textcolor(color: *mut f32, colorindex: c_int, r: f32, g: f32, b: f32, a: f32, shadow: bool);
+    fn xrs_draw_pictexture(mod_: *mut model_t, pic: *mut c_void, flags: c_int) -> *mut texture_t;
+    static mut DrawQ_Color: [f32; 4];
     fn Font_GetKerningForMap(font: *mut ft2_font_s, map_index: c_int, w: f32, h: f32, left: u32, right: u32, outx: *mut f32, outy: *mut f32) -> bool;
 }
 
@@ -217,6 +227,221 @@ pub unsafe extern "C" fn xrs_draw_textwidth(text: *const c_char, maxlen: *mut us
     *maxlen = i;
     if !outcolor.is_null() {
         *outcolor = colorindex;
+    }
+    x
+}
+
+/// xrs_drawstring_t of gl_draw.c: DrawQ_String_Scale's state after its sizes and snapping
+#[repr(C)]
+pub struct DrawString {
+    pub mod_: *mut model_t,
+    pub fnt: *const dp_font_t,
+    pub fontmap: *mut FontMap,
+    pub width_of: *const f32,
+    pub text: *const c_char,
+    pub maxlen: usize,
+    pub outcolor: *mut c_int,
+    pub startx: f32,
+    pub starty: f32,
+    pub w: f32,
+    pub h: f32,
+    pub dw: f32,
+    pub dh: f32,
+    pub ftbase_y: f32,
+    pub pix_x: f32,
+    pub pix_y: f32,
+    pub textshadow: f32,
+    pub basered: f32,
+    pub basegreen: f32,
+    pub baseblue: f32,
+    pub basealpha: f32,
+    pub map_index: c_int,
+    pub flags: c_int,
+    pub nearest_conchars: c_int,
+    pub tw: c_int,
+    pub th: c_int,
+    pub ignorecolorcodes: bool,
+}
+#[cfg(target_pointer_width = "64")]
+const _: () = assert!(core::mem::size_of::<DrawString>() == 136);
+
+/// The mesh textures of the pictures used by one string: picture -> index in mod->data_textures (indices stay
+/// valid when the array grows; textures are only appended)
+struct Textures {
+    pic: [*mut c_void; 4],
+    idx: [isize; 4],
+    next: usize,
+}
+
+impl Textures {
+    #[inline]
+    unsafe fn surface(&mut self, m: *mut model_t, pic: *mut c_void, flags: c_int) -> *mut msurface_t {
+        let mut tex: *mut texture_t = null_mut();
+        for k in 0..4 {
+            if self.pic[k] == pic && !pic.is_null() {
+                tex = (*m).data_textures.offset(self.idx[k]);
+                break;
+            }
+        }
+        if tex.is_null() {
+            tex = xrs_draw_pictexture(m, pic, flags);
+            let k = self.next & 3;
+            self.next += 1;
+            self.pic[k] = pic;
+            self.idx[k] = tex.offset_from((*m).data_textures);
+        }
+        // Mod_Mesh_AddSurface's batching, without the call
+        let n = (*m).num_surfaces;
+        if n > 0 && (*(*m).data_surfaces.add(n as usize - 1)).texture == tex {
+            return (*m).data_surfaces.add(n as usize - 1);
+        }
+        Mod_Mesh_AddSurface(m, tex, true)
+    }
+}
+
+/// one quad: corners (x0,y0) (x1,y0) (x1,y1) (x0,y1) with texture coordinates (s0,t0)..(s1,t1), current color
+#[inline]
+#[allow(clippy::too_many_arguments)]
+unsafe fn quad(m: *mut model_t, surf: *mut msurface_t, x0: f32, y0: f32, x1: f32, y1: f32, s0: f32, t0: f32, s1: f32, t1: f32) {
+    let c = core::ptr::addr_of!(DrawQ_Color) as *const f32;
+    let (r, g, b, a) = (*c, *c.add(1), *c.add(2), *c.add(3));
+    let e0 = xrs_mesh_index_for_vertex(m, surf, x0, y0, 10.0, 0.0, 0.0, -1.0, s0, t0, 0.0, 0.0, r, g, b, a);
+    let e1 = xrs_mesh_index_for_vertex(m, surf, x1, y0, 10.0, 0.0, 0.0, -1.0, s1, t0, 0.0, 0.0, r, g, b, a);
+    let e2 = xrs_mesh_index_for_vertex(m, surf, x1, y1, 10.0, 0.0, 0.0, -1.0, s1, t1, 0.0, 0.0, r, g, b, a);
+    let e3 = xrs_mesh_index_for_vertex(m, surf, x0, y1, 10.0, 0.0, 0.0, -1.0, s0, t1, 0.0, 0.0, r, g, b, a);
+    xrs_mesh_add_triangle(m, surf, e0, e1, e2);
+    xrs_mesh_add_triangle(m, surf, e0, e2, e3);
+}
+
+/// The glyph loop of DrawQ_String_Scale: draws the string (and its shadow first, if any) into the UI mesh and
+/// returns the x after it.
+///
+/// # Safety
+/// `p` as DrawQ_String_Scale fills it: valid model, font, text (`maxlen` bytes or NUL-terminated) and tables.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_draw_string(p: &DrawString) -> f32 {
+    let fnt = p.fnt;
+    let ft2 = (*fnt).ft2;
+    let m = p.mod_;
+    let fontmap = p.fontmap;
+    let width_of = p.width_of;
+    let start = p.text;
+    let (dw, dh) = (p.dw, p.dh);
+    let color = core::ptr::addr_of_mut!(DrawQ_Color) as *mut f32;
+    let textcolor = |ci: c_int, shadow: bool| xrs_draw_textcolor(color, ci, p.basered, p.basegreen, p.baseblue, p.basealpha, shadow);
+    // the shadow offset, in double as the C (1.0/pix_x * r_textshadow.value)
+    let (offx, offy) = (1.0 / p.pix_x as f64 * p.textshadow as f64, 1.0 / p.pix_y as f64 * p.textshadow as f64);
+    let mut textures = Textures { pic: [null_mut(); 4], idx: [0; 4], next: 0 };
+    let mut colorindex = STRING_COLOR_DEFAULT;
+    let mut x = p.startx;
+    let mut map: *mut FontMap = null_mut();
+    let mut mapch: c_int = 0;
+    let mut shadow: c_int = (p.textshadow != 0.0 && p.basealpha > 0.0) as c_int;
+
+    'shadows: while shadow >= 0 {
+        let mut prevch: u32 = 0;
+        let mut text = start;
+        colorindex = if p.outcolor.is_null() || *p.outcolor == -1 { STRING_COLOR_DEFAULT } else { *p.outcolor };
+        textcolor(colorindex, shadow != 0);
+        x = p.startx;
+        let mut y = p.starty;
+        loop {
+            let bytes_left = p.maxlen.wrapping_sub(text.offset_from(start) as usize);
+            if bytes_left == 0 || *text == 0 {
+                break;
+            }
+            let nextch = getnchar_macro(text, &mut text, bytes_left);
+            let mut ch = nextch;
+            let i = text.offset_from(start) as usize;
+            if ch == 0 {
+                break;
+            }
+            if ch == b' ' as u32 && fontmap.is_null() {
+                x += *width_of.add(b' ' as usize) * dw;
+                continue;
+            }
+            if ch == b'^' as u32 && !p.ignorecolorcodes && i < p.maxlen {
+                // color codes are ASCII
+                let c = *(text as *const u8);
+                if c.is_ascii_digit() {
+                    colorindex = (c - b'0') as c_int;
+                    textcolor(colorindex, shadow != 0);
+                    text = text.add(1);
+                    continue;
+                } else if c == b'x' && i.wrapping_add(3) < p.maxlen {
+                    let t = rgb_colorindex((text as *const u8).add(1));
+                    if t != 0 {
+                        colorindex = t;
+                        textcolor(colorindex, shadow != 0);
+                        text = text.add(4);
+                        continue;
+                    }
+                } else if c == b'^' {
+                    text = text.add(1);
+                }
+            }
+            ch = nextch;
+            if shadow != 0 {
+                x = (x as f64 + offx) as f32;
+                y = (y as f64 + offy) as f32;
+            }
+            if fontmap.is_null() || (ch <= 0xff && (*fontmap).glyphs[ch as usize].image) || (0xe000..=0xe0ff).contains(&ch) {
+                if ch >= 0xe000 {
+                    ch -= 0xe000;
+                }
+                if ch <= 0xff {
+                    if !fontmap.is_null() {
+                        map = OLDSTYLE;
+                    }
+                    prevch = 0;
+                    let thisw = (*fnt).width_of[ch as usize];
+                    let (s, t, u, v) = if p.nearest_conchars != 0 {
+                        ((ch & 15) as f32 * 0.0625, (ch >> 4) as f32 * 0.0625, 0.0625 * thisw, 0.0625f32)
+                    } else {
+                        (
+                            (ch & 15) as f32 * 0.0625 + 0.5 / p.tw as f32,
+                            (ch >> 4) as f32 * 0.0625 + 0.5 / p.th as f32,
+                            0.0625 * thisw - 1.0 / p.tw as f32,
+                            0.0625 - 1.0 / p.th as f32,
+                        )
+                    };
+                    let surf = textures.surface(m, (*fnt).pic as *mut c_void, p.flags);
+                    quad(m, surf, x, y, x + dw * thisw, y + dh, s, t, s + u, t + v);
+                    x += *width_of.add(ch as usize) * dw;
+                }
+            } else {
+                if map.is_null() || map == OLDSTYLE || ch != prevch {
+                    Font_GetMapForChar(ft2, p.map_index, ch, &mut map, &mut mapch);
+                    if map.is_null() {
+                        break 'shadows;
+                    }
+                }
+                let g = &*(*map).glyphs.as_ptr().add(mapch as u32 as usize);
+                let thisw = g.advance_x;
+                y += p.ftbase_y;
+                let (mut kx, mut ky) = (0.0f32, 0.0f32);
+                if prevch != 0 && Font_GetKerningForMap(ft2, p.map_index, p.w, p.h, prevch, ch, &mut kx, &mut ky) {
+                    x += kx * dw;
+                    y += ky * dh;
+                }
+                let surf = textures.surface(m, (*map).pic, p.flags);
+                // glyph_slot_t: txmin txmax tymin tymax vxmin vxmax vymin vymax
+                let k = &g.coords;
+                quad(m, surf, x + dw * k[4], y + dh * k[6], x + dw * k[5], y + dh * k[7], k[0], k[2], k[1], k[3]);
+                y -= p.ftbase_y;
+                x += thisw * dw;
+                prevch = ch;
+            }
+            if shadow != 0 {
+                x = (x as f64 - offx) as f32;
+                y = (y as f64 - offy) as f32;
+            }
+        }
+        shadow -= 1;
+    }
+
+    if !p.outcolor.is_null() {
+        *p.outcolor = colorindex;
     }
     x
 }

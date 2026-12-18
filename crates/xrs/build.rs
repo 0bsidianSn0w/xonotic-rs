@@ -262,12 +262,51 @@ mod difftest {
                   qbool Font_GetKerningForMap(ft2_font_t *font, int map_index, float w, float h, Uchar left, Uchar right, float *outx, float *outy) {\n\
                     xrs_flog(3); xrs_flog(map_index); xrs_flog(xrs_fbits(w)); xrs_flog(xrs_fbits(h)); xrs_flog(left); xrs_flog(right);\n\
                     if ((left + right) % 3) return false;\n\
-                    *outx = ((int)(left % 7) - 3) * 0.37f; return true; }\n\
+                    *outx = ((int)(left % 7) - 3) * 0.37f; if (outy) *outy = ((int)(right % 5) - 2) * 0.21f; return true; }\n\
                   #define u8_getnchar_utf8_enabled C_u8_getnchar_utf8_enabled\n\
                   #define DrawQ_TextWidth_UntilWidth_TrackColors_Scale C_DrawQ_TextWidth_UntilWidth_TrackColors_Scale\n";
             c += &function(&g, "static int RGBstring_to_colorindex(");
             c += &function(&g, "float DrawQ_TextWidth_UntilWidth_TrackColors_Scale(const char *text");
             c += "#undef u8_getnchar_utf8_enabled\n#undef DrawQ_TextWidth_UntilWidth_TrackColors_Scale\n";
+        }
+        // string drawing: DrawQ_String_Scale twice, the original loop (C_) and the one handing over to text.rs (R_),
+        // each into its own UI mesh, with the real Mod_Mesh_GetTexture/AddSurface (stub shaders), the text color
+        // and pixel snapping of gl_draw.c, and test pictures
+        {
+            let g = std::fs::read_to_string(engine.join("gl_draw.c")).unwrap();
+            let ms = std::fs::read_to_string(engine.join("model_shared.c")).unwrap();
+            let span = |a: &str, b: &str| -> String {
+                let i = g.find(a).unwrap_or_else(|| panic!("{a}"));
+                let j = g[i..].find(b).unwrap_or_else(|| panic!("{b}")) + i + b.len();
+                g[i..j].to_string()
+            };
+            c += &span("struct cachepic_s\n{", "\n};\n");
+            c += &span("const vec4_t string_colors[] =", "};\n");
+            c += "viddef_t vid; cvar_t vid_conwidth, vid_conheight, r_draw2d, r_textshadow, r_nearest_conchars, r_textcontrast, r_textbrightness;\n\
+                  qbool r_draw2d_force;\n\
+                  void xrs_test_set_draw(float shadow, int nearest, float contrast, float brightness, int vw, int vh, float cw, float ch) {\n\
+                    r_textshadow.value = shadow; r_nearest_conchars.integer = nearest; r_textcontrast.value = contrast; r_textbrightness.value = brightness;\n\
+                    vid.mode.width = vw; vid.mode.height = vh; vid_conwidth.value = cw; vid_conheight.value = ch; r_draw2d.integer = 1; }\n\
+                  model_t *xrs_test_uimesh;\n#undef CL_Mesh_UI\n#define CL_Mesh_UI() xrs_test_uimesh\n\
+                  cachepic_t xrs_test_pics[8];\n\
+                  cachepic_t *xrs_test_pic(int k) { cachepic_t *p = &xrs_test_pics[k]; memcpy(p->name, \"gfx/font\", 8); p->name[8] = (char)('0' + (k == 7 ? 1 : k)); p->name[9] = 0; p->width = 64 << (k % 3); p->height = 128 >> (k % 2); return p; }\n\
+                  void R_Mod_DrawSky(struct entity_render_s *ent) {}\n void R_Mod_DrawAddWaterPlanes(struct entity_render_s *ent) {}\n\
+                  qbool Mod_LoadTextureFromQ3Shader(struct mempool_s *mempool, const char *modelname, texture_t *texture, const char *name, qbool warnmissing, qbool fallback, int defaulttexflags, int defaultmaterialflags) {\n\
+                    memset(texture, 0, sizeof(*texture)); { size_t n = strlen(name); if (n >= sizeof(texture->name)) n = sizeof(texture->name) - 1; memcpy(texture->name, name, n); texture->name[n] = 0; } texture->basematerialflags = defaultmaterialflags; texture->currentmaterialflags = defaultmaterialflags; return true; }\n";
+            c += &function(&ms, "texture_t *Mod_Mesh_GetTexture(");
+            c += &function(&ms, "msurface_t *Mod_Mesh_AddSurface(");
+            c += &function(&g, "static float snap_to_pixel_x(float x, float roundUpAt)\n{");
+            c += &function(&g, "static float snap_to_pixel_y(float y, float roundUpAt)\n{");
+            c += &function(&g, "static void DrawQ_GetTextColor(float color[4], int colorindex, float r, float g, float b, float a, qbool shadow)\n{");
+            c += &function(&g, "int Draw_GetPicWidth(");
+            c += &function(&g, "int Draw_GetPicHeight(");
+            c += &span("float DrawQ_Color[4];\n#ifdef XRS_RUST", "#endif\n").replace("#ifdef XRS_RUST", "#if 1");
+            let f = function(&g, "float DrawQ_String_Scale(");
+            c += "#define Mod_Mesh_IndexForVertex C_Mod_Mesh_IndexForVertex\n#define Mod_Mesh_AddTriangle C_Mod_Mesh_AddTriangle\n\
+                  #define DrawQ_TextWidth_UntilWidth_TrackColors_Scale C_DrawQ_TextWidth_UntilWidth_TrackColors_Scale\n";
+            c += &f.replace("float DrawQ_String_Scale(", "float C_DrawQ_String_Scale(");
+            c += &f.replace("float DrawQ_String_Scale(", "float R_DrawQ_String_Scale(").replace("#ifdef XRS_RUST", "#if 1");
+            c += "#undef Mod_Mesh_IndexForVertex\n#undef Mod_Mesh_AddTriangle\n#undef DrawQ_TextWidth_UntilWidth_TrackColors_Scale\n";
         }
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
