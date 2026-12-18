@@ -213,6 +213,11 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   edicts array (32 bytes per entity, ~100 KB) evidently stays cached; the miss is the field record itself.
   What would help is fewer field records touched per frame (prvm_fieldorder groups hot fields) or less QC run,
   not cheaper addressing.
+- Batch 4: 5. Notify/chat drawing (console.c Con_DrawNotifyRect, C): it walked the whole console history
+  backwards twice a frame to find the few recent lines. addtime never decreases along the buffer (set to cl.time
+  after ConBuffer_FixTimes, which shifts all lines alike), so the walk now stops at the first line too old; same
+  lines. State and pixels SAME; 1.08% of the main thread -> below the profile's list; ab.sh 10: 1564 -> 1579
+  fps. The old cost grew with the history, so long sessions gain more than this demo.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
