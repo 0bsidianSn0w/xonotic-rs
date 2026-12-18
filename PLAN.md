@@ -22,7 +22,8 @@ CPU-only, so the GPU or the driver thread is a cap, which one is NOT known yet.
 
 Already tried without gain (don't repeat): entity field stride padding; transparent huge pages (+4% one map,
 -24% another); sending a packet on every strafe key change; reordering entity fields so the most-used ones
-share cache lines (measured per field, 50% of CSQC field reads hit 13 slots, yet packing them was 3% slower).
+share cache lines by QC access counts (3% slower: the counts missed the fields the C engine reads for every
+entity, think/nextthink/predraw/drawmask, and scattered them; grouping just those four is +8.4%, see below).
 
 ## Method: Ship of Theseus
 
@@ -94,3 +95,17 @@ spikes.py, qchot.py, progs.py (progs.dat reader), ab.sh (alternating A/B with me
 3. Hitches: cache rendered glyph maps and decoded images.
 4. qcjit: code is ~46 MB for the server progs; most of it is not error paths, find out what (copy loops,
    bounds checks per field access).
+
+### 2026-12-18: per-entity cache misses in VM_CL_R_AddEntities
+3127 of 3152 CSQC edicts are live on xdwc2026-5 but only ~40 are drawn, 2 have predraw, 1 a pending think.
+The per-frame loop still touched every entity: drawmask/predraw (fields 8-9) and think (43) in two lines of
+the 10.5 KB record, plus a write to each entity's ~2 KB render struct. Fixes, both behaviour-identical:
+- render entity markers cleared only where set (byte array): +1.9% CPU-only.
+- prvm_fieldorder.c: think/nextthink swapped into the 16-byte block with drawmask/predraw (all field
+  references renumbered consistently; refuses on ambiguous constants): +8.4% CPU-only (1118 -> 1212).
+  Gate: prvm_statehash hashes the upstream layout, so layout off vs on must hash the same every frame.
+Tools: gltime.so/gltime.sh (main-thread time per GL function, timedemo frames only), pixels.sh (gate 3).
+
+Real GPU findings (offscreen): fps is the same at 960x540 and 1920x1080, glthread on/off the same, and a fence
+from 4 frames ago is not yet signalled, so the GPU/driver front end is the limit, not fill or the main thread.
+glBufferSubData is 131 us/frame of main-thread time (22 calls of ~5.5 KB, 6 us each: driver staging, not copy).
