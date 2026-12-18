@@ -21,6 +21,13 @@ jobs:
         run: PORTABLE=1 engine/defrag/build.sh
       - name: Differential tests (Rust ports against the engine's C)
         run: cargo test --release -p xrs --features difftest
+      - name: Show the build logs (as a public annotation)
+        if: failure()
+        run: |
+          for f in engine/build-rust.log engine/build.log; do
+            [ -f "$f" ] && echo "::error title=$f::$(tail -40 "$f" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+          done
+          true
       - uses: actions/upload-artifact@v4
         with:
           name: xonotic-rs-linux-x86_64
@@ -31,9 +38,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14
+          - runner: macos-15
             name: macos-arm64
-          - runner: macos-13
+          - runner: macos-15-intel
             name: macos-x86_64
     runs-on: ${{ matrix.runner }}
     steps:
@@ -45,6 +52,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Build
         run: PORTABLE=1 engine/defrag/build.sh
+      - name: Show the build logs (as a public annotation)
+        if: failure()
+        run: |
+          for f in engine/build-rust.log engine/build.log; do
+            [ -f "$f" ] && echo "::error title=$f::$(tail -40 "$f" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+          done
+          true
       - uses: actions/upload-artifact@v4
         with:
           name: xonotic-rs-${{ matrix.name }}
@@ -73,6 +87,13 @@ jobs:
         run: rustup target add x86_64-pc-windows-gnu
       - name: Build
         run: PORTABLE=1 engine/defrag/build.sh
+      - name: Show the build logs (as a public annotation)
+        if: failure()
+        run: |
+          for f in engine/build-rust.log engine/build.log; do
+            [ -f "$f" ] && echo "::error title=$f::$(tail -40 "$f" | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+          done
+          true
       - uses: actions/upload-artifact@v4
         with:
           name: xonotic-rs-windows-x86_64
