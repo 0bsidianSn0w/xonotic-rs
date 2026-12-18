@@ -113,3 +113,15 @@ Tools: gltime.so/gltime.sh (main-thread time per GL function, timedemo frames on
 Real GPU findings (offscreen): fps is the same at 960x540 and 1920x1080, glthread on/off the same, and a fence
 from 4 frames ago is not yet signalled, so the GPU/driver front end is the limit, not fill or the main thread.
 glBufferSubData is 131 us/frame of main-thread time (22 calls of ~5.5 KB, 6 us each: driver staging, not copy).
+
+### 2026-12-18: hitches from GPU buffer churn
+On the real GPU the main thread is the limit (100% busy) but every function is ~1.6x slower per frame than
+CPU-only: about 1.5% more instructions, 23% more cycles, i.e. memory stalls with the iGPU sharing the RAM.
+tools/slowcall.so (LD_PRELOAD, logs blocking calls over a threshold with callers; XPRELOAD for ftime.sh)
+found the 20-35 ms frames: DRM_IOCTL_GEM_CLOSE, 4-7 ms each, several in a row, from R_BufferData_Store
+orphaning its buffer (Mesa freeing old storage), plus amdgpu GEM_CREATE up to 35 ms on the driver thread.
+- r_bufferdata_persistent (GL_ARB_buffer_storage, fenced, never waits): pixels identical on all demos;
+  real GPU xdwc 701 -> 753, kool 595 -> 663 fps; CPU only 1208 -> 1356; kool p99.9 24 -> 3.8 ms.
+- Tried without gain: Mod_Mesh_GetTexture hash, entity fields in one fixed 2 MB-aligned MADV_HUGEPAGE
+  reservation (THP is already "always" here), field order by static read count (-6%).
+Remaining CPU hitches: glyph maps (FreeType) and JPEG decodes on first use of a HUD element.
