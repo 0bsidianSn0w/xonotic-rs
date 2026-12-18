@@ -335,3 +335,36 @@ fn brush_triangle_traces_match() {
     }
     assert!(hits > n / 20, "{hits} hits of {n}");
 }
+
+extern "C" {
+    fn C_Collision_BrushForBox(b: *mut xrs::sys::colboxbrushf_s, mins: *const f32, maxs: *const f32, sc: i32, q3: i32, t: *const texture_t);
+}
+
+#[test]
+fn brush_for_box_matches() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
+    let mut rng = Rng(8);
+    let tex = textures(2);
+    for i in 0..20_000 {
+        let mins = rng.v(4096.0);
+        let maxs = if i % 9 == 0 { mins } else { [mins[0] + rng.coord(64.0).abs(), mins[1] + rng.coord(64.0).abs(), mins[2] + rng.coord(64.0).abs()] };
+        let t: *const texture_t = if i % 2 == 0 { &tex[0] } else { std::ptr::null() };
+        let mut c: Box<xrs::sys::colboxbrushf_s> = Box::new(unsafe { std::mem::zeroed() });
+        let mut r: Box<xrs::sys::colboxbrushf_s> = Box::new(unsafe { std::mem::zeroed() });
+        // garbage the functions must overwrite
+        unsafe {
+            std::ptr::write_bytes(&mut *c, 0xa5, 1);
+            std::ptr::write_bytes(&mut *r, 0xa5, 1);
+            C_Collision_BrushForBox(&mut *c, mins.as_ptr(), maxs.as_ptr(), i as i32 % 7, 3, t);
+            xrs::collision::xrs_collision_brushforbox(&mut *r, mins.as_ptr(), maxs.as_ptr(), i as i32 % 7, 3, t);
+        }
+        // the brush points into its own box: compare those pointers as offsets
+        for b in [&mut *c, &mut *r] {
+            let base = b as *mut _ as usize;
+            b.brush.points = (b.brush.points as usize - base) as *mut _;
+            b.brush.edgedirs = (b.brush.edgedirs as usize - base) as *mut _;
+            b.brush.planes = (b.brush.planes as usize - base) as *mut _;
+        }
+        assert_eq!(bytes(&*c), bytes(&*r), "box brush differs, case {i}");
+    }
+}

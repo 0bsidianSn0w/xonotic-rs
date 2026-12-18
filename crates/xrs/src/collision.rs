@@ -654,3 +654,228 @@ pub unsafe extern "C" fn xrs_collision_tracebrush_triangle(
     brush.texture = texture;
     xrs_collision_tracebrush_brush(trace, thisbrush_start, thisbrush_end, &brush, &brush, impactnudge);
 }
+
+/// `Collision_BrushForBox`: a box (or, when mins == maxs, a point) as a brush with its own storage; the brush's
+/// bounds are the box grown by 1.
+///
+/// # Safety
+/// Valid output box brush and 3-float mins/maxs.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_brushforbox(
+    boxbrush: *mut crate::sys::colboxbrushf_s,
+    mins: *const f32,
+    maxs: *const f32,
+    supercontents: i32,
+    q3surfaceflags: i32,
+    texture: *const texture_t,
+) {
+    std::ptr::write_bytes(boxbrush, 0, 1);
+    let bb = &mut *boxbrush;
+    let mins = *(mins as *const [f32; 3]);
+    let maxs = *(maxs as *const [f32; 3]);
+    let b = &mut bb.brush;
+    b.isaabb = 1;
+    b.hasaabbplanes = 1;
+    b.points = bb.points.as_mut_ptr();
+    b.edgedirs = bb.edgedirs.as_mut_ptr();
+    b.planes = bb.planes.as_mut_ptr();
+    if mins == maxs {
+        // point brush (== on floats, as VectorCompare)
+        b.numpoints = 1;
+        bb.points[0].v = mins;
+    } else {
+        b.numpoints = 8;
+        b.numedgedirs = 3;
+        b.numplanes = 6;
+        for i in 0..8 {
+            bb.points[i].v = [
+                if i & 1 != 0 { maxs[0] } else { mins[0] },
+                if i & 2 != 0 { maxs[1] } else { mins[1] },
+                if i & 4 != 0 { maxs[2] } else { mins[2] },
+            ];
+        }
+        bb.edgedirs[0].v = [1.0, 0.0, 0.0];
+        bb.edgedirs[1].v = [0.0, 1.0, 0.0];
+        bb.edgedirs[2].v = [0.0, 0.0, 1.0];
+        for a in 0..3 {
+            let mut n = [0f32; 3];
+            n[a] = -1.0;
+            bb.planes[a * 2].__bindgen_anon_1.normal_and_dist = [n[0], n[1], n[2], -mins[a]];
+            n[a] = 1.0;
+            bb.planes[a * 2 + 1].__bindgen_anon_1.normal_and_dist = [n[0], n[1], n[2], maxs[a]];
+        }
+        for p in bb.planes.iter_mut() {
+            p.q3surfaceflags = q3surfaceflags;
+            p.texture = texture;
+        }
+    }
+    let b = &mut bb.brush;
+    b.supercontents = supercontents;
+    b.q3surfaceflags = q3surfaceflags;
+    b.texture = texture;
+    b.mins = [mins[0] - 1.0, mins[1] - 1.0, mins[2] - 1.0];
+    b.maxs = [maxs[0] + 1.0, maxs[1] + 1.0, maxs[2] + 1.0];
+}
+
+/// `Collision_ClipTrace_Box` (model_brush.c): a line from start to end against the box cmins..cmaxs grown by the
+/// moving box mins..maxs (as a 6-plane brush).
+///
+/// # Safety
+/// Valid trace, 3-float vectors.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_cliptrace_box(
+    trace: *mut trace_t,
+    cmins: *const f32,
+    cmaxs: *const f32,
+    start: *const f32,
+    mins: *const f32,
+    maxs: *const f32,
+    end: *const f32,
+    hitsupercontentsmask: i32,
+    skipsupercontentsmask: i32,
+    skipmaterialflagsmask: i32,
+    boxsupercontents: i32,
+    boxq3surfaceflags: i32,
+    boxtexture: *const texture_t,
+    impactnudge: f32,
+) {
+    let (cmins, cmaxs) = (&*(cmins as *const [f32; 3]), &*(cmaxs as *const [f32; 3]));
+    let (mins, maxs) = (&*(mins as *const [f32; 3]), &*(maxs as *const [f32; 3]));
+    let mut planes: [colplanef_t; 6] = std::array::from_fn(|i| {
+        let a = i / 2;
+        let mut n = [0f32; 3];
+        let d = if i % 2 == 0 {
+            n[a] = 1.0;
+            cmaxs[a] - mins[a]
+        } else {
+            n[a] = -1.0;
+            maxs[a] - cmins[a]
+        };
+        let mut p: colplanef_t = std::mem::zeroed();
+        p.__bindgen_anon_1.normal_and_dist = [n[0], n[1], n[2], d];
+        p.q3surfaceflags = boxq3surfaceflags;
+        p.texture = boxtexture;
+        p
+    });
+    let mut cbox: colbrushf_t = std::mem::zeroed();
+    cbox.isaabb = 1;
+    cbox.hasaabbplanes = 1;
+    cbox.supercontents = boxsupercontents;
+    cbox.numplanes = 6;
+    cbox.planes = planes.as_mut_ptr();
+    std::ptr::write_bytes(trace, 0, 1);
+    let t = &mut *trace;
+    t.hitsupercontentsmask = hitsupercontentsmask;
+    t.skipsupercontentsmask = skipsupercontentsmask;
+    t.skipmaterialflagsmask = skipmaterialflagsmask;
+    t.fraction = 1.0;
+    xrs_collision_traceline_brush(trace, start, end, &cbox, &cbox, impactnudge);
+}
+
+/// `Collision_ClipTrace_Point` (model_brush.c): is the point in the box.
+///
+/// # Safety
+/// Valid trace, 3-float vectors.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_cliptrace_point(
+    trace: *mut trace_t,
+    cmins: *const f32,
+    cmaxs: *const f32,
+    start: *const f32,
+    hitsupercontentsmask: i32,
+    skipsupercontentsmask: i32,
+    skipmaterialflagsmask: i32,
+    boxsupercontents: i32,
+) {
+    let (mn, mx, p) = (&*(cmins as *const [f32; 3]), &*(cmaxs as *const [f32; 3]), &*(start as *const [f32; 3]));
+    std::ptr::write_bytes(trace, 0, 1);
+    let t = &mut *trace;
+    t.fraction = 1.0;
+    t.hitsupercontentsmask = hitsupercontentsmask;
+    t.skipsupercontentsmask = skipsupercontentsmask;
+    t.skipmaterialflagsmask = skipmaterialflagsmask;
+    if p[0] <= mx[0] && p[0] >= mn[0] && p[1] <= mx[1] && p[1] >= mn[1] && p[2] <= mx[2] && p[2] >= mn[2] {
+        t.startsupercontents |= boxsupercontents;
+        if (hitsupercontentsmask & boxsupercontents) != 0 && (skipsupercontentsmask & boxsupercontents) == 0 {
+            t.startsolid = true;
+            t.allsolid = true;
+        }
+    }
+}
+
+/// `extendtraceinfo_t` (collision.c): a trace made longer by `extend`, and how to undo that afterwards.
+#[repr(C)]
+pub struct ExtendTraceInfo {
+    pub trace: *mut trace_t,
+    pub realstart: [f32; 3],
+    pub realend: [f32; 3],
+    pub realdelta: [f32; 3],
+    pub extendstart: [f32; 3],
+    pub extendend: [f32; 3],
+    pub extenddelta: [f32; 3],
+    pub reallength: f32,
+    pub extendlength: f32,
+    pub scaletoextend: f32,
+    pub extend: f32,
+}
+const _: () = assert!(std::mem::size_of::<ExtendTraceInfo>() == 96);
+
+/// `Collision_ClipExtendPrepare`
+///
+/// # Safety
+/// Valid info and trace, 3-float start/end.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_clipextend_prepare(info: *mut ExtendTraceInfo, trace: *mut trace_t, tstart: *const f32, tend: *const f32, textend: f32) {
+    std::ptr::write_bytes(trace, 0, 1);
+    (*trace).fraction = 1.0;
+    let x = &mut *info;
+    x.trace = trace;
+    x.realstart = *(tstart as *const [f32; 3]);
+    x.realend = *(tend as *const [f32; 3]);
+    x.realdelta = sub(&x.realend, &x.realstart);
+    x.extendstart = x.realstart;
+    x.extendend = x.realend;
+    x.extenddelta = x.realdelta;
+    // VectorLength: sqrt in double of the float dot product, stored as float
+    x.reallength = (dot(&x.realdelta, &x.realdelta) as f64).sqrt() as f32;
+    x.extendlength = x.reallength;
+    x.scaletoextend = 1.0;
+    x.extend = textend;
+    if x.reallength != 0.0 && x.extend != 0.0 {
+        x.extendlength = x.reallength + x.extend;
+        x.scaletoextend = x.extendlength / x.reallength;
+        let s = x.scaletoextend;
+        x.extendend = [x.realstart[0] + s * x.realdelta[0], x.realstart[1] + s * x.realdelta[1], x.realstart[2] + s * x.realdelta[2]];
+        x.extenddelta = sub(&x.extendend, &x.extendstart);
+    }
+}
+
+/// `Collision_ClipExtendFinish`
+///
+/// # Safety
+/// An info prepared by xrs_collision_clipextend_prepare whose trace is still valid.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_clipextend_finish(info: *const ExtendTraceInfo) {
+    let x = &*info;
+    let t = &mut *x.trace;
+    if t.fraction != 1.0 {
+        // undo the extended length
+        t.fraction *= x.scaletoextend as f64;
+        // hit beyond the real end: that hit is not the trace's
+        if t.fraction > 1.0 {
+            t.ent = std::ptr::null_mut();
+            t.hitq3surfaceflags = 0;
+            t.hitsupercontents = 0;
+            t.hittexture = std::ptr::null();
+            t.plane.normal_and_dist = [0.0; 4];
+        }
+    }
+    // bound(0, fraction, 1)
+    t.fraction = if t.fraction >= 0.0 { if t.fraction < 1.0 { t.fraction } else { 1.0 } } else { 0.0 };
+    let f = t.fraction;
+    t.endpos = [
+        x.realstart[0] as f64 + f * x.realdelta[0] as f64,
+        x.realstart[1] as f64 + f * x.realdelta[1] as f64,
+        x.realstart[2] as f64 + f * x.realdelta[2] as f64,
+    ];
+}

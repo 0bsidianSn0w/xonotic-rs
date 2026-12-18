@@ -37,11 +37,13 @@ mod difftest {
             "#include \"quakedef.h\"\n#include \"collision.h\"\n\
              cvar_t collision_impactnudge = {.name = \"collision_impactnudge\", .value = 0.03125f};\n\
              cvar_t collision_debug_tracelineasbox = {0};\n\
-             void Collision_BrushForBox(colboxbrushf_t *b, const vec3_t mins, const vec3_t maxs, int s, int q, const texture_t *t) { abort(); }\n\
+             void C_Collision_BrushForBox(colboxbrushf_t *b, const vec3_t mins, const vec3_t maxs, int s, int q, const texture_t *t);\n\
+             #define Collision_BrushForBox C_Collision_BrushForBox\n\
              void C_Collision_TraceBrushBrushFloat(trace_t *t, const colbrushf_t *a, const colbrushf_t *b, const colbrushf_t *c, const colbrushf_t *d);\n\
              #define Collision_TraceBrushBrushFloat C_Collision_TraceBrushBrushFloat\n\
              #define COLLISION_EDGECROSS_MINLENGTH2 (1.0f / 4194304.0f)\n",
         );
+        c += &function(&src, "void Collision_BrushForBox(").replace("void Collision_BrushForBox(", "void C_Collision_BrushForBox(");
         c += &function(&src, "void Collision_TraceLineBrushFloat(").replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(");
         // its static helpers first
         c += &function(&src, "static float nearestplanedist_float(");
@@ -74,6 +76,15 @@ mod difftest {
             .replace("static void Mod_CollisionBIH_TraceLineShared(", "void C_Mod_CollisionBIH_TraceLineShared(")
             .replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(")
             .replace("Collision_TraceLineTriangleFloat(", "C_Collision_TraceLineTriangleFloat(");
+        // clip helpers: entity boxes (model_brush.c) and the extend steps (collision.c, made callable)
+        c += &rename(function(&mb, "void Collision_ClipTrace_Box(")).replace("void Collision_ClipTrace_Box(", "void C_Collision_ClipTrace_Box(").replace("Collision_TraceLineBrushFloat(", "C_Collision_TraceLineBrushFloat(");
+        c += &rename(function(&mb, "void Collision_ClipTrace_Point(")).replace("void Collision_ClipTrace_Point(", "void C_Collision_ClipTrace_Point(");
+        let i = src.find("typedef struct extendtraceinfo_s").unwrap();
+        let j = src[i..].find("extendtraceinfo_t;").unwrap() + i + 18;
+        c += &src[i..j];
+        c += "\n";
+        c += &function(&src, "static void Collision_ClipExtendPrepare(").replace("static void Collision_ClipExtendPrepare(", "void C_Collision_ClipExtendPrepare(");
+        c += &function(&src, "static void Collision_ClipExtendFinish(").replace("static void Collision_ClipExtendFinish(", "void C_Collision_ClipExtendFinish(");
         let file = out.join("collision_ref.c");
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
