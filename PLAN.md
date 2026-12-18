@@ -187,6 +187,14 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   Found: Mod_Mesh_GetTexture scans every texture of the UI mesh with strcmp for every glyph and pic; the list
   is never cleared (Mod_Mesh_Reset keeps it) and texture_t is KBs apart, so each step is a cache miss. Next:
   measure that, then DrawQ_String_Scale and an exact texture lookup (names are unique in that list).
+- Batch 4: 2. Kerning mask (ft2.c, C): each size's kerning table is 256x256 float pairs = 512 KB, as big as a
+  core's L2, read per glyph pair in text order; an 8 KB bit mask of the pairs that aren't +0.0 answers the rest
+  with the same values. Font_GetKerningForMap 0.78% -> 0.42% of the main thread (profile.sh); cycles median
+  -0.3% and -1.1% in two cyc.sh runs (ranges overlap); state and pixels SAME.
+- memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
+  caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
+  ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
+  per frame would help the GPU path too; not started.
 - Live profile (net.sh, rs14): engine prediction (CL_ClientMovement_Replay) is 0.02%: Xonotic predicts in its
   own CSQC, so porting the engine's player physics gains nothing now; step 3 goes first. Top engine C costs:
   VM_CL_R_AddEntities 3.8% (memory-bound), Mod_Mesh_IndexForVertex ~1.7% (ported), R_View_WorldVisibility 1%.

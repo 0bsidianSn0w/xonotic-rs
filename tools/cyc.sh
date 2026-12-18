@@ -14,7 +14,7 @@ for i in $(seq 1 "$n"); do
 done
 k=0
 for e in "$@"; do
-	cat "$W"/cyc-$k-*.txt | awk -v e="$e" '{i[NR]=$1; c[NR]=$3} END {n=asort(i); asort(c); printf "median %.3f Ginstr %.3f Gcyc  %s\n", i[int((n+1)/2)], c[int((n+1)/2)], e}'
+	cat "$W"/cyc-$k-*.txt | awk -v e="$e" '{i[NR]=$1; c[NR]=$3} END {n=asort(i); asort(c); printf "median %.3f Ginstr %.3f Gcyc (min %.3f max %.3f)  %s\n", i[int((n+1)/2)], c[int((n+1)/2)], c[1], c[n], e}'
 	rm -f "$W"/cyc-$k-*.txt
 	k=$((k + 1))
 done
