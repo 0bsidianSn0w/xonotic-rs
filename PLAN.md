@@ -238,6 +238,17 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   knownstrings drops that address's entry, and each use checks the index still holds it. HASH OK, physics OK,
   state and pixels SAME; PRVM_SetEngineString 0.58% -> below the list, ab.sh 10 1500 -> 1509 fps.
   Looked at and left: Mod_Mesh_Finalize (0.56%, 28 samples split between the bounds loop and the surface sort).
+- Batch 6 (22 December 2026): seven ports made in parallel, each on its own branch with its own difftest file
+  (crates/xrs/difftest/<name>.rs, tests/<name>_diff.rs) and planted-bug check. Lines of engine C replaced: 0.9% -> 3.6%
+  (4881 of 136.4k, comments and blanks not counted).
+  anim (skeletal, MD3, MDL animation), image (pixel routines; TGA, PCX, WAL, LMP decoders), msg (network
+  strings, vectors, angles; CRC; tokenisers), sndmix (mix loops, limiter, conversion), particles (simulation and
+  vertices), meshbuild (curves.c, normals, tangents, element checks, mesh finalize), light (light grid, BSP lightmap,
+  R_CompleteLightPoint) with skelbuild (skel_build for client and server).
+  Difference from the C only where it read or wrote out of bounds; listed in the modules.
+  Gate rs27 vs rs26: 65 difftests, HASH OK, physics OK, state SAME 2488 frames, pixels SAME 14 frames,
+  ab.sh 8 1498 -> 1494 fps (noise). Loading time not measured. The build without XRS_RUST not re-checked.
+  Known C bug kept for exactness: Image_Resample32Lerp leaves the bottom output rows unwritten when enlarging.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes

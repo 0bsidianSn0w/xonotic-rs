@@ -15,19 +15,31 @@
 use std::path::Path;
 
 pub mod anim;
+pub mod clents;
+pub mod fsys;
 pub mod image;
 pub mod light;
 pub mod meshbuild;
 pub mod msg;
 pub mod particles;
+pub mod q3load;
+pub mod rsurf;
+pub mod shadow;
 pub mod sndmix;
+pub mod vmstr;
 
 pub fn build_all(engine: &Path, out: &Path) {
     anim::build(engine, out);
+    clents::build(engine, out);
+    fsys::build(engine, out);
     image::build(engine, out);
     light::build(engine, out);
     meshbuild::build(engine, out);
     msg::build(engine, out);
     particles::build(engine, out);
+    q3load::build(engine, out);
+    rsurf::build(engine, out);
+    shadow::build(engine, out);
     sndmix::build(engine, out);
+    vmstr::build(engine, out);
 }

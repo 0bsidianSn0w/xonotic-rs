@@ -23,9 +23,11 @@ pub mod anim;
 pub mod bih;
 pub mod bihtrace;
 pub mod brushbuild;
+pub mod clents;
 pub mod clip;
 pub mod cltrace;
 pub mod collision;
+pub mod fsys;
 pub mod image;
 pub mod light;
 pub mod matrix;
@@ -33,14 +35,18 @@ pub mod mesh;
 pub mod meshbuild;
 pub mod msg;
 pub mod particles;
+pub mod q3load;
+pub mod rsurf;
+pub mod shadow;
 pub mod skelbuild;
 pub mod sndmix;
 /// C types and functions of the engine (tools/bindgen.sh)
 pub mod sys;
+pub mod text;
 pub mod tracecache;
 pub mod utf8;
-pub mod text;
 pub mod vis;
+pub mod vmstr;
 
 // native QuakeC (its extern "C" API is part of this library)
 pub use qcjit;
