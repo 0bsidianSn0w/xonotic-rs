@@ -78,10 +78,10 @@ unsafe fn put_beam(v3f: *mut f32, view: V4, org1: V4, org2: V4, width: f32) {
 fn vector_vectors(forward: [f32; 3]) -> (V4, V4) {
     let [x, y, z] = forward;
     if x == 0.0 && y == 0.0 {
-        return (V4::new(0.0, -1.0, 0.0, 0.0), V4::new(if z > 0.0 { -1.0 } else { 1.0 }, 0.0, 0.0, 0.0));
+        return (V4::new([0.0, -1.0, 0.0, 0.0]), V4::new([if z > 0.0 { -1.0 } else { 1.0 }, 0.0, 0.0, 0.0]));
     }
-    let right = V4::new(y, -x, 0.0, 0.0);
-    let up = V4::new(-z * x, -z * y, x * x + y * y, 0.0);
+    let right = V4::new([y, -x, 0.0, 0.0]);
+    let up = V4::new([-z * x, -z * y, x * x + y * y, 0.0]);
     let (i, j) = ilength2(right.dot(right), up.dot(up));
     (right.scale(i), up.scale(j))
 }
@@ -89,7 +89,7 @@ fn vector_vectors(forward: [f32; 3]) -> (V4, V4) {
 /// color of a particle, premultiplied by its alpha; None for an unknown blend mode (the C leaves the old color)
 #[inline(always)]
 unsafe fn color(v: &ParticleVerts, p: &particle_t, colormultiplier: V4, mut alpha: f32) -> Option<V4> {
-    let c = V4::from_bytes([p.color[0], p.color[1], p.color[2], 0]);
+    let c = V4::from_u8([p.color[0], p.color[1], p.color[2], 0]);
     match p.blendmode {
         PBLEND_ADD => {
             // additive and modulate can just fade out in fog (this is correct)

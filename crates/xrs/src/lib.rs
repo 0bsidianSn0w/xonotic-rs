@@ -45,6 +45,7 @@ pub mod sys;
 pub mod text;
 pub mod tracecache;
 pub mod utf8;
+pub(crate) mod v4;
 pub mod vis;
 pub mod vmstr;
 

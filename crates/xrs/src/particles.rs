@@ -31,7 +31,7 @@ use crate::sys::{model_t, particle_t, trace_t};
 use core::ffi::{c_int, c_void};
 
 mod sim;
-mod v4;
+pub(crate) use crate::v4;
 mod verts;
 pub use sim::xrs_particle_sim;
 pub use verts::xrs_particle_verts;

@@ -210,7 +210,7 @@ unsafe fn step(s: &ParticleSim, p: &mut particle_t, time: f32) -> bool {
                 fall = 0.0; // x - 0 is x, whatever x is
             }
         }
-        let mut vel = V4::load3(p.vel.as_ptr()) - V4::new(0.0, 0.0, fall, 0.0);
+        let mut vel = V4::load3(p.vel.as_ptr()) - V4::new([0.0, 0.0, fall, 0.0]);
         if friction != 0.0 {
             vel = vel.scale(slowdown(friction, frametime));
         }

@@ -28,7 +28,7 @@
 
 mod morph;
 mod skeletal;
-mod v4;
+pub(crate) use crate::v4;
 
 pub use morph::{xrs_anim_md3_vertices, xrs_anim_mdl_vertices};
 pub use skeletal::{xrs_anim_build_transforms, xrs_anim_skeletal_vertices};
