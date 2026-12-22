@@ -19,14 +19,18 @@
 //! Every port is exact: same results bit for bit, same order of floating point operations (SSE, no FMA), checked
 //! by differential tests against the original C (tests/) and by the engine gates (tools/).
 
+pub mod anim;
 pub mod bih;
 pub mod bihtrace;
 pub mod brushbuild;
 pub mod clip;
 pub mod cltrace;
 pub mod collision;
+pub mod image;
 pub mod matrix;
 pub mod mesh;
+pub mod msg;
+pub mod sndmix;
 /// C types and functions of the engine (tools/bindgen.sh)
 pub mod sys;
 pub mod tracecache;

@@ -15,15 +15,25 @@
 // exported functions renamed C_*, so tests/ can run both on the same input. Never part of the engine build.
 fn main() {
     #[cfg(feature = "difftest")]
-    difftest::build();
+    {
+        difftest::build();
+        let engine = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
+        let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
+        parts::build_all(&engine, &out);
+    }
 }
+
+// one file per ported subsystem in difftest/: each compiles its own slice of the engine's C as a reference
+#[cfg(feature = "difftest")]
+#[path = "difftest/mod.rs"]
+mod parts;
 
 #[cfg(feature = "difftest")]
 mod difftest {
     use std::path::Path;
 
     /// the text of one top-level C function (from its signature to the closing brace in column 0)
-    fn function(src: &str, signature: &str) -> String {
+    pub fn function(src: &str, signature: &str) -> String {
         let i = src.find(signature).unwrap_or_else(|| panic!("{signature} not found"));
         let j = src[i..].find("\n}\n").expect("function end") + i + 3;
         src[i..j].to_string()
@@ -313,7 +323,21 @@ mod difftest {
             let cm = std::fs::read_to_string(engine.join("common.c")).unwrap();
             c += &function(&cm, "int COM_Wordwrap(").replace("int COM_Wordwrap(", "int C_COM_Wordwrap(");
         }
-        let file = out.join("collision_ref.c");
+        compile_engine_c(&engine, &out, "xrs_c_collision", &c);
+        // collision_impactnudge is read through the cvar by the C and passed in by value to the Rust
+    }
+
+    /// the text from `a` up to and including the first `b` after it
+    pub fn span(src: &str, a: &str, b: &str) -> String {
+        let i = src.find(a).unwrap_or_else(|| panic!("{a} not found"));
+        let j = src[i..].find(b).unwrap_or_else(|| panic!("{b} not found")) + i + b.len();
+        src[i..j].to_string()
+    }
+
+    /// compiles C code (normally slices of engine sources with the exported names renamed C_*) against the
+    /// engine's headers with the engine's float flags and defines, minus XRS_RUST, into the static library `name`
+    pub fn compile_engine_c(engine: &Path, out: &Path, name: &str, c: &str) {
+        let file = out.join(format!("{name}.c"));
         std::fs::write(&file, c).unwrap();
         let sdl = std::process::Command::new("sh").arg("-c").arg("pkg-config --cflags sdl3 2>/dev/null || sdl2-config --cflags").output().unwrap();
         let mut b = cc::Build::new();
@@ -326,7 +350,6 @@ mod difftest {
             b.flag(f);
         }
         b.define("XRS_QC", None).define("CONFIG_MENU", None).define("CONFIG_VIDEO_CAPTURE", None).define("_FILE_OFFSET_BITS", "64").define("__KERNEL_STRICT_NAMES", None);
-        b.compile("xrs_c_collision");
-        // collision_impactnudge is read through the cvar by the C and passed in by value to the Rust
+        b.compile(name);
     }
 }
