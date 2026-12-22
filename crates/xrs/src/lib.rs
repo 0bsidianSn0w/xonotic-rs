@@ -33,6 +33,7 @@ pub mod mesh;
 pub mod meshbuild;
 pub mod msg;
 pub mod particles;
+pub mod skelbuild;
 pub mod sndmix;
 /// C types and functions of the engine (tools/bindgen.sh)
 pub mod sys;
