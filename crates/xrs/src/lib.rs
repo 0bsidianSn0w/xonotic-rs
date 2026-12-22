@@ -27,9 +27,12 @@ pub mod clip;
 pub mod cltrace;
 pub mod collision;
 pub mod image;
+pub mod light;
 pub mod matrix;
 pub mod mesh;
+pub mod meshbuild;
 pub mod msg;
+pub mod particles;
 pub mod sndmix;
 /// C types and functions of the engine (tools/bindgen.sh)
 pub mod sys;

@@ -16,12 +16,18 @@ use std::path::Path;
 
 pub mod anim;
 pub mod image;
+pub mod light;
+pub mod meshbuild;
 pub mod msg;
+pub mod particles;
 pub mod sndmix;
 
 pub fn build_all(engine: &Path, out: &Path) {
     anim::build(engine, out);
     image::build(engine, out);
+    light::build(engine, out);
+    meshbuild::build(engine, out);
     msg::build(engine, out);
+    particles::build(engine, out);
     sndmix::build(engine, out);
 }
