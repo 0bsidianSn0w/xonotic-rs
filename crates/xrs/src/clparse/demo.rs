@@ -151,12 +151,14 @@ pub unsafe extern "C" fn xrs_demo_read(d: *const Env) {
             return;
         }
         (*cl).mviewangles[1] = (*cl).mviewangles[0];
+        if got >= 4 {
+            (*message).cursize = size as c_int;
+        }
         // The end. The C went on with the size of the last message, and never stopped if that was 0 or had been from
         // the client to the server.
         if got < 16 {
             return CL_Disconnect();
         }
-        (*message).cursize = size as c_int;
         (*cl).mviewangles[0] = [1, 2, 3].map(|i| f32::from_le_bytes(word(i)));
         if FS_Read(*d.file, (*message).data as *mut c_void, size as usize) != size as i64 {
             return CL_Disconnect();

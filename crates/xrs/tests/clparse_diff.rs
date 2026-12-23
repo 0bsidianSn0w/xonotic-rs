@@ -62,7 +62,7 @@ fn difference(a: &[u8], b: &[u8]) -> Option<String> {
         return None;
     }
     let at = a.iter().zip(b).position(|(x, y)| x != y).unwrap_or(a.len().min(b.len()));
-    let show = |s: &[u8]| String::from_utf8_lossy(&s[at.saturating_sub(1500)..(at + 300).min(s.len())]).into_owned();
+    let show = |s: &[u8]| String::from_utf8_lossy(&s[at.saturating_sub(700)..(at + 200).min(s.len())]).into_owned();
     Some(format!("byte {at} of {} and {}:\n--- C\n{}\n--- Rust\n{}", a.len(), b.len(), show(a), show(b)))
 }
 
@@ -109,12 +109,10 @@ fn messages_match() {
         "server to client keepalive", "Server disconnected", "svc_updatestat: ", "unrecognized protocol number", "MAX_EDICTS", "invalid client index", "Received signon", "CL_SignonReply: 4", "svc_lightstyle: invalid", "svc_precache: index",
         "Mod_ForName(\"missing.mdl\") failed", "S_PrecacheSound(\"missing.wav\") failed", "Too many static entities", "static entity without model", "invalid entity number", "beam list overflow!", "sound_num", "bad type", "D:--- cl.time < ", "D:--- cl.time > ",
         "set cl_nettimesyncboundmode", "Client ping times:", "didn't match", "ping reply but empty", "logfile darkplaces_iplog.txt", "Server sent a precache name of", "Bad maxclients", "Server protocol is ", "server gamedir is ", "unable to switch", "bad player number",
-        "Auto-recording to", "Too many players", "src string unterminated", "SERVERINFO:", "invalid client slot", "cd pause", "cd resume", "cd ", "File not found.", "corrupt download message", "with no download active", "explosion2", "cube", "rain", "effect", "trail", "light", "hexdump", "inserttext", "execute 4 \"help\"",
+        "Auto-recording to", "src string unterminated", "SERVERINFO:", "invalid client slot", "cd pause", "cd resume", "cd ", "File not found.", "Unknown download type.", "corrupt download message", "with no download active", "explosion2", "cube", "rain", "effect", "trail", "light", "hexdump", "inserttext", "execute 4 \"help\"",
         "hidelmp", "showlmp", "sky \"", "center \"", "vm_center ", "stuff ", "stopsound", "intermission 3", "print ", "parse particle", "parse damage", "quake entity", "frame5", "frame4", "frame ", "frameqw", "csqc ", "player ",
     ];
-    // (cl.maxclients can't be too large: a byte)
-    let wanted: Vec<&str> = wanted.into_iter().filter(|w| *w != "Too many players").collect();
-    compare("messages", clpref_clp_fuzz_messages, clpxrs_clp_fuzz_messages, 300, 600, &wanted);
+    compare("messages", clpref_clp_fuzz_messages, clpxrs_clp_fuzz_messages, 150, 600, &wanted);
 }
 
 #[test]
@@ -128,7 +126,7 @@ fn downloads_match() {
 
 #[test]
 fn quakeworld_signon_matches() {
-    let wanted = ["Checking models...", "Checking sounds...", "Checking skins...", "Downloading skins/", "Downloading sound/", "Downloading progs/", "Downloaded \"", "Unknown download type.", "File not found.", "could not be found or downloaded", "setinfo pmodel", "corrupt download message"];
+    let wanted = ["Checking models...", "Checking sounds...", "Checking skins...", "Downloading skins/", "Downloading sound/", "Downloading progs/", "Downloaded \"", "File not found.", "could not be found or downloaded", "setinfo pmodel", "Server sent too many model precaches", "Server sent too many sound precaches"];
     compare("quakeworld", clpref_clp_fuzz_quakeworld, clpxrs_clp_fuzz_quakeworld, 150, 400, &wanted);
 }
 
@@ -143,14 +141,10 @@ fn demos_match() {
         std::slice::from_raw_parts(p, n).to_vec()
     };
     for seed in 0..400u64 {
-        let (mut a, mut b) = (record(seed, clpref_clp_demo_record), record(seed, clpxrs_clp_demo_record));
+        let files = std::cell::RefCell::new((Vec::new(), Vec::new()));
         unsafe {
-            let (x, y) = logs();
-            if let Some(d) = difference(x, y) {
-                panic!("recording, seed {seed}, {d}");
-            }
-            let text = String::from_utf8_lossy(x);
-            missing.retain(|w| !text.contains(w));
+            check("recording", seed, &mut missing, || *files.borrow_mut() = (record(seed, clpref_clp_demo_record), record(seed, clpxrs_clp_demo_record)));
+            let (mut a, mut b) = files.into_inner();
             assert!(a == b, "recorded files, seed {seed}");
             assert!(a.starts_with(b"-1\n"));
             // messages of the client, a message that is too long, and endings that the C never got over

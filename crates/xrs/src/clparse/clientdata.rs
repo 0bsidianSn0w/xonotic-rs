@@ -136,8 +136,13 @@ pub unsafe fn parse(e: &Env) {
         }
         let weapon = e.byte();
         const BY_NUMBER: [c_int; 5] = [GAME_HIPNOTIC as c_int, GAME_ROGUE as c_int, GAME_QUOTH as c_int, GAME_NEXUIZ as c_int, GAME_VORETOURNAMENT as c_int];
-        // (a number from 32 on is undefined in the C: x86 takes its low bits, as this does)
-        cl.stats[ACTIVEWEAPON] = if BY_NUMBER.contains(&*e.gamemode) { 1i32.wrapping_shl(weapon as u32) } else { weapon };
+        // (Other shifts are undefined in the C. As built by gcc for x86: the low bits of a number from 32 on, and 0 at the
+        // end of the message.)
+        cl.stats[ACTIVEWEAPON] = match weapon {
+            0.. if BY_NUMBER.contains(&*e.gamemode) => 1i32.wrapping_shl(weapon as u32),
+            -1 if BY_NUMBER.contains(&*e.gamemode) => 0,
+            _ => weapon,
+        };
     }
 
     if has(SU_VIEWZOOM) {

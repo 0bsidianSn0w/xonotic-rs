@@ -18,10 +18,12 @@
 static char logbuf[1 << 26];
 static size_t loglen;
 static int quiet; // for the benchmarks
+int clp_verbose; // after a difference the test runs again with this: every 64 bytes of the state that aren't zero
 size_t clp_log_take(const char **p) { size_t n = loglen; *p = logbuf; loglen = 0; return n; }
 static void putlog(const char *s, size_t n)
 {
 	if (quiet) return;
+	if (loglen + n > sizeof(logbuf) && clp_verbose) return;
 	if (loglen + n > sizeof(logbuf)) { fprintf(stderr, "log full\n"); abort(); }
 	memcpy(logbuf + loglen, s, n);
 	loglen += n;
@@ -34,6 +36,8 @@ static void vlog(const char *f, va_list a)
 	n = n < (int)sizeof(b) ? n : (int)sizeof(b) - 1;
 	// the source line of a warning
 	if ((w = strstr(b, ": src string unterminated"))) { char *c = w; while (c > b && c[-1] >= '0' && c[-1] <= '9') c--; memmove(c, w, strlen(w) + 1); n = strlen(b); }
+	// 0 / 0: the sign is up to the compiler
+	for (w = b; (w = strstr(w, " -nan")); w++) { memmove(w + 1, w + 2, b + n - (w + 2) + 1); n--; }
 	// the prefix in __func__
 	for (w = b; (w = strstr(w, "clp")); w++)
 		if (!strncmp(w, "clpref_", 7) || !strncmp(w, "clpxrs_", 7)) { memmove(w, w + 7, b + n - (w + 7) + 1); n -= 7; }
@@ -44,25 +48,39 @@ static void L(const char *f, ...) { va_list a; va_start(a, f); vlog(f, a); va_en
 // ---- memory: two pools in one arena, always handed out in the same order, so a pointer is the same number in both
 // copies once the arena's start is taken away
 
-#define LEVELSIZE (24 << 20)
+#define LEVELSIZE (192 << 20)
 #define ARENASIZE (LEVELSIZE + (24 << 20))
 static unsigned char arena[ARENASIZE] __attribute__((aligned(64)));
 static size_t levelused, permused = LEVELSIZE, permstart;
+static netconn_t connection;
+struct qfile_s { char name[MAX_OSPATH]; unsigned char *data; size_t size, room, at; };
+static struct qfile_s files[8], nofile;
 static size_t normal(size_t v)
 {
+	if (v - (size_t)&connection < sizeof(connection)) return 0x3000000000ULL;
+	if (v - (size_t)files < sizeof(files)) return v - (size_t)files + 0x4000000000ULL;
+	if (v == (size_t)&nofile) return 0x5000000000ULL;
 	if (v - (size_t)arena < ARENASIZE) return v - (size_t)arena + 0x1000000000ULL;
 	if (v - (size_t)&cl < sizeof(cl)) return v - (size_t)&cl + 0x2000000000ULL;
 	return v;
 }
 static unsigned long long hashof(const void *p, size_t n)
 {
-	const unsigned char *b = p; unsigned long long h = 1469598103934665603ULL; size_t v;
+	const unsigned char *b = p; unsigned long long h = 1469598103934665603ULL; size_t v, zeros = 0;
+	// (most of the state is zero)
+	static const unsigned char zero[64];
+	for (; n >= 64; n -= 64, b += 64)
+	{
+		int i;
+		if (!memcmp(b, zero, 64)) { zeros++; continue; }
+		h = (h ^ zeros) * 0x9E3779B97F4A7C15ULL; h ^= h >> 29;
+		for (i = 0; i < 64; i += 8) { memcpy(&v, b + i, 8); h = (h ^ normal(v)) * 0x9E3779B97F4A7C15ULL; h ^= h >> 29; }
+	}
+	h = (h ^ zeros) * 0x9E3779B97F4A7C15ULL; h ^= h >> 29;
 	for (; n >= 8; n -= 8, b += 8) { memcpy(&v, b, 8); h = (h ^ normal(v)) * 0x9E3779B97F4A7C15ULL; h ^= h >> 29; }
 	for (; n; n--, b++) h = (h ^ *b) * 1099511628211ULL;
 	return h;
 }
-// after a difference the test runs again with this: every 64 bytes that aren't zero
-int clp_verbose;
 static void S(const char *what, const void *data, size_t n)
 {
 	if (quiet) return;
@@ -112,9 +130,9 @@ sizebuf_t cl_message; char cl_readstring[MAX_INPUTLINE];
 static unsigned char messagedata[NET_MAXMESSAGE], replydata[1 << 20];
 entity_state_t defaultstate; unsigned char palette_rgb[256][3];
 prvm_prog_t prvm_prog_list[PRVM_PROG_MAX];
-static netconn_t connection;
 static cmd_state_t commands; cmd_state_t *cmd_local = &commands;
-void (*MR_ToggleMenu) (int mode); void (*MR_NewMap) (void);
+static void toggle(int mode) { } static void newmap(void) { }
+void (*MR_ToggleMenu) (int mode) = toggle; void (*MR_NewMap) (void) = newmap;
 
 static cvar_t *cvarlist[256]; static int cvarcount;
 static void set(cvar_t *v, const char *s) { v->string = strdup(s); v->value = atof(s); v->integer = (int)v->value; }
@@ -174,8 +192,6 @@ void CL_ForwardToServer(const char *s) { L("forward %s", s); if (cls.netcon) { M
 void CL_SetInfo(const char *key, const char *value, qbool a, qbool b, qbool c, qbool d) { L("setinfo %s %s %i%i%i%i", key, value, a, b, c, d); }
 
 // files. Those that weren't written exist or not at random, except the ones the driver put there.
-struct qfile_s { char name[MAX_OSPATH]; unsigned char *data; size_t size, room, at; };
-static struct qfile_s files[8], nofile;
 static struct qfile_s *file(const char *name) { int i; for (i = 0; i < 8; i++) if (!strcmp(files[i].name, name)) return files + i; return NULL; }
 qfile_t *FS_OpenVirtualFile(const char *name, qbool q)
 {
@@ -194,7 +210,7 @@ qfile_t *FS_OpenRealFile(const char *name, const char *mode, qbool q)
 	f->size = f->at = 0;
 	return f;
 }
-int FS_Close(qfile_t *f) { L("close %s %zu", f->name, f->at); return 0; }
+int FS_Close(qfile_t *f) { L("close %s", f->name); return 0; }
 static void fwritten(struct qfile_s *f, const void *p, size_t n)
 {
 	if (f->at + n > f->room) { f->room = (f->at + n) * 2; f->data = realloc(f->data, f->room); }
@@ -367,6 +383,8 @@ void CL_DisconnectEx(qbool kicked, const char *f, ...)
 }
 void CL_Disconnect(void) { CL_DisconnectEx(false, NULL); }
 
+static void message(const unsigned char *data, int n);
+
 // ---- the state
 
 static int steps;
@@ -409,6 +427,8 @@ static void frame(void (*f)(void))
 		logstate();
 		CL_Parse_DumpPacket();
 		CL_Parse_ErrorCleanUp();
+		// (the engine always disconnects here; that would leave few messages for a level that is only half set up)
+		if (!cl.scores) CL_Disconnect();
 	}
 	logstate();
 }
@@ -424,7 +444,7 @@ static float number(void) { return R(4) ? (R(16384) - 8192) * 0.25f : R(8) ? R(1
 static void c(int n) { while (n--) MSG_WriteCoord(&gen, number(), cls.protocol); }
 static void v(int n) { c(3 * n); }
 static void a(int n) { while (n--) MSG_WriteAngle(&gen, R(720) - 360, cls.protocol); }
-static int entity(void) { return R(8) ? R(30) : R(8) ? R(3000) : R(65536); }
+static int entity(void) { return R(8) ? R(30) : R(8) ? R(1000) : R(8) ? 32768 + R(32768) : R(32768); }
 static int client(void) { return cl.maxclients > 0 && R(60) ? R(cl.maxclients) : byte(); }
 static const char *word(void)
 {
@@ -492,7 +512,8 @@ static void gen_te(int qw)
 static void gen_names(int max)
 {
 	int i, n = R(200) ? R(max) : 300;
-	for (i = 0; i < n; i++) { const char *w = word(); z(*w ? w : "x"); }
+	if (R(1500) == 0) for (n = R(2) ? 9000 : MAX_SOUNDS - 1, i = 0; i < n; i++) z("x");
+	else for (i = 0; i < n; i++) { const char *w = word(); z(*w ? w : "x"); }
 	b(0);
 }
 static void gen_serverinfo(void)
@@ -706,7 +727,7 @@ static void begin(unsigned long long seed)
 	quiet = 0;
 	for (i = 0; i < 8; i++) files[i].name[0] = 0, files[i].size = 0;
 	memset(&cls, 0, sizeof(cls)); memset(&host, 0, sizeof(host)); memset(&sv, 0, sizeof(sv)); memset(&connection, 0, sizeof(connection));
-	memset(cl_readstring, 0, sizeof(cl_readstring));
+	memset(cl_readstring, 0, sizeof(cl_readstring)); message(gendata, 0);
 	cls.levelmempool = (mempool_t *)24; cls.permanentmempool = (mempool_t *)32;
 	permused = LEVELSIZE;
 	models = Mem_Alloc(temppool, 32 * sizeof(*models)); sounds = Mem_Alloc(temppool, 32 * sizeof(*sounds));
@@ -763,7 +784,7 @@ void clp_fuzz_messages(unsigned long long seed, int rounds)
 	begin(seed);
 	while (rounds--)
 	{
-		if (cls.state != ca_connected || cls.protocol != p || R(150) == 0) { settings(); level(p); }
+		if (cls.state != ca_connected || cls.protocol != p || levelused > 64 << 20 || R(150) == 0) { settings(); level(p); }
 		if (R(10) == 0) settings();
 		step();
 		generate();
@@ -817,7 +838,7 @@ void clp_fuzz_quakeworld(unsigned long long seed, int rounds)
 	cls.demoplayback = false; cls.netcon = &connection;
 	while (rounds--)
 	{
-		if (cls.state != ca_connected || !cls.netcon || cls.protocol != PROTOCOL_QUAKEWORLD || R(300) == 0) { settings(); level(PROTOCOL_QUAKEWORLD); cls.demoplayback = false; cls.netcon = &connection; stage = 0; }
+		if (cls.state != ca_connected || !cls.netcon || cls.protocol != PROTOCOL_QUAKEWORLD || levelused > 64 << 20 || R(300) == 0) { settings(); level(PROTOCOL_QUAKEWORLD); cls.demoplayback = false; cls.netcon = &connection; stage = 0; }
 		step();
 		gen.data = gendata; gen.maxsize = sizeof(gendata); SZ_Clear(&gen);
 		if (cls.qw_downloadname[0])
@@ -850,7 +871,7 @@ void clp_demo_record(unsigned long long seed, int messages, const unsigned char 
 	command("record", 2, "rec", "", "");
 	cls.state = ca_connected;
 	cls.demorecording = cls.demofile != NULL;
-	while (messages--)
+	while (messages-- && levelused < 64 << 20)
 	{
 		step(); generate();
 		cl.viewangles[0] = number(); cl.viewangles[1] = number();
@@ -858,7 +879,7 @@ void clp_demo_record(unsigned long long seed, int messages, const unsigned char 
 		if (R(20) == 0) CL_WriteDemoMessage(&cl_message);
 		else if (cls.demorecording) frame(CL_ParseServerMessage);
 		if (R(20) == 0 && cls.demorecording) cutpaste();
-		if (!cls.demorecording) break;
+		if (!cls.demorecording || cls.state != ca_connected) break;
 	}
 	if (cls.demorecording) command("stop", 1, "", "", "");
 	*out = file("rec.dem")->data; *size = file("rec.dem")->size;
@@ -895,6 +916,7 @@ void clp_fuzz_benchmark(unsigned long long seed, int rounds)
 	{
 		int i;
 		parm_skipfirst = R(2); argv[2] = (char *[]){"1", "2", "3", "4", "5"}[parm_skipfirst + R(4)];
+		benchmark_runs = 0;
 		for (i = 0; i < atoi(argv[2]); i++)
 		{
 			parm_benchmark = 1; cls.timedemo = true; cls.demoplayback = true; cls.demofile = &nofile;

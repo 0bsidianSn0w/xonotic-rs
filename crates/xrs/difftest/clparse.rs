@@ -19,7 +19,7 @@ const MACROS: [&str; 7] = ["MSG_ReadChar", "MSG_ReadByte", "MSG_ReadByte_opt", "
 
 /// The reference, where the C's behaviour isn't defined or it never ends, made to do what the port does. Each of these
 /// is a difference between the port and the original.
-const PATCHES: [(&str, &str); 14] = [
+const PATCHES: [(&str, &str); 15] = [
     // QuakeWorld downloads: a size below 0, a buffer that doubles from 0 or beyond an int for ever
     ("	if (cl_message.readcount + (unsigned short)size > cl_message.cursize)\n", "	if (size < 0 || cl_message.readcount + size > cl_message.cursize)\n"),
     ("		unsigned char *old;\n		while (cls.qw", "		unsigned char *old;\n		long long needed = (long long)cls.qw_downloadmemorycursize + size;\n		if (needed > 1 << 30 || (needed > 0 && cls.qw_downloadmemorymaxsize <= 0)) Host_Error(\"corrupt download message\\n\");\n		while (cls.qw"),
@@ -41,6 +41,8 @@ const PATCHES: [(&str, &str); 14] = [
     ("CL_DisconnectEx(true, cls.protocol == PROTOCOL_DARKPLACES8 ?", "CL_DisconnectEx(true, \"%s\", cls.protocol == PROTOCOL_DARKPLACES8 ?"),
     // chat that doesn't fit: -1 as its length
     ("						CSQC_AddPrintText(vabuf, cl_readstring_len);", "						CSQC_AddPrintText(vabuf, strlen(vabuf));"),
+    // a name and a ping report that are the same up to their ends
+    ("name[charindex] == t[charindex];charindex++)", "name[charindex] == t[charindex] && t[charindex];charindex++)"),
     // a ping report for a player behind the last one
     ("didn't match\\n\", cl.scores[cl.parsingtextplayerindex].name, t);", "didn't match\\n\", cl.parsingtextplayerindex < cl.maxclients ? cl.scores[cl.parsingtextplayerindex].name : \"\", t);"),
 ];
@@ -72,6 +74,9 @@ pub fn build(engine: &Path, out: &Path) {
     let demo = DEMO_PATCHES.iter().fold(read("cl_demo.c"), once);
     let demo = once(demo, &("	int i;\n	float f;\n\n	if (!cls.demoplayback)\n", "	int i;\n	int header; float angles[3];\n\n	if (!cls.demoplayback)\n"));
     let demo = once(demo, &("	while ((c = FS_Getc (cls.demofile)) != '\\n')\n", "	while ((c = FS_Getc (cls.demofile)) != '\\n' && c != EOF)\n"));
+    // (the engine quits after the last run of a benchmark, the driver starts another one)
+    let demo = once(demo, &("static void CL_FinishTimeDemo (void);\n", "static void CL_FinishTimeDemo (void);\nstatic int benchmark_runs;\n"));
+    let demo = once(demo, &("	static int benchmark_runs = 0;\n", ""));
 
     // the engine's own code around it, the same for both
     let (common, info, crc, cl_main, protocol) = (read("common.c"), read("com_infostring.c"), read("com_crc16.c"), read("cl_main.c"), read("protocol.c"));
