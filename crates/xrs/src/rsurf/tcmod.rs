@@ -37,7 +37,7 @@ const PAGE: c_int = 8;
 
 /// Matrix4x4_Concat
 #[inline]
-fn concat(a: &Matrix4x4, b: &Matrix4x4) -> Matrix4x4 {
+pub(crate) fn concat(a: &Matrix4x4, b: &Matrix4x4) -> Matrix4x4 {
     let mut out = Matrix4x4 { m: [[0.0; 4]; 4] };
     // each row of the C is a sum of b's rows, scaled by the elements of a's row
     unsafe {

@@ -161,7 +161,7 @@ impl Arrays {
             to.add(i).write(from.add(i).read());
         }
     }
-    pub(super) const EMPTY: Arrays = {
+    pub(crate) const EMPTY: Arrays = {
         const fn none<T>() -> Buf<T> {
             Buf { data: null_mut(), buffer: null(), offset: 0 }
         }

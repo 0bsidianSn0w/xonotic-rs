@@ -39,4 +39,4 @@ mod skeletal;
 pub mod state;
 pub mod tcmod;
 mod texcoord;
-mod wave;
+pub(crate) mod wave;
