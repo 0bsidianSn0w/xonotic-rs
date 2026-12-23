@@ -32,7 +32,7 @@ use core::ffi::{c_int, c_void};
 
 mod sim;
 pub(crate) use crate::v4;
-mod verts;
+pub(crate) mod verts;
 pub use sim::xrs_particle_sim;
 pub use verts::xrs_particle_verts;
 

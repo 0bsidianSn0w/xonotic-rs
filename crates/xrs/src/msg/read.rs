@@ -29,7 +29,7 @@ extern "C" {
 
 /// MSG_ReadLittleShort: -1 past the end
 #[inline(always)]
-unsafe fn short(sb: &mut sizebuf_t) -> i16 {
+pub(crate) unsafe fn short(sb: &mut sizebuf_t) -> i16 {
     take(sb).map_or(-1, i16::from_le_bytes)
 }
 
