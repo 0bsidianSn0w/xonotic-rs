@@ -16,8 +16,9 @@
 // (LICENSE) for more details.
 
 //! WAV files. They come from servers, so every offset and size is checked against the file: where the C reads
-//! outside of it (or divides by zero), the file is refused, see `Wav::parse`. Anything the C can play gives the same
-//! samples, however odd the header.
+//! outside of it (or divides by zero), the file is refused, see `Wav::parse`; except for bytes that make no difference
+//! (less than a chunk header at the end of the file, a LIST chunk too short for the marker looked for). Anything the
+//! C can play gives the same samples, however odd the header.
 
 use super::{Channel, Printf, Sfx};
 use core::ffi::{c_char, c_int, c_uint};
