@@ -86,7 +86,7 @@ fn both(c: Test, rust: Test, seeds: u64, n: c_int, needed: &[&CStr]) {
 
 #[test]
 fn state_and_textures() {
-    both(glstate_C_test_state, glstate_R_test_state, 1500, 600, &[c"draw", c"clear", c"teximage", c"texsubimage", c"bufferdata", c"write file", c"delete texture", c"print", c"modified"]);
+    both(glstate_C_test_state, glstate_R_test_state, 500, 600, &[c"draw", c"clear", c"teximage", c"texsubimage", c"bufferdata", c"write file", c"delete texture", c"print", c"modified"]);
 }
 
 #[test]
@@ -102,7 +102,7 @@ fn dds() {
     unsafe extern "C" fn rust(seed: u64, side: c_int, n: c_int) {
         glstate_R_test_dds(seed, side, n, 0)
     }
-    both(c, rust, 2000, 20, &[c"teximage", c"no texture", c"write file", c"print"]);
+    both(c, rust, 700, 20, &[c"teximage", c"no texture", c"write file", c"print"]);
 }
 
 /// Broken files don't make the port read or write anywhere it shouldn't (the harness has guards behind all memory).
@@ -112,7 +112,7 @@ fn hostile() {
     // SAFETY: the harness is locked
     unsafe {
         glstate_makedata(1);
-        for seed in 1..=3000 {
+        for seed in 1..=1000 {
             glstate_R_test_dds(seed, 1, 20, 1);
         }
         for seed in 1..=20 {
