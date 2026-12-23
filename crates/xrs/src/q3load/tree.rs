@@ -172,7 +172,7 @@ pub unsafe fn walk(root: *mut mnode_s, limit: usize, mut visit: impl FnMut(*mut 
 
 /// The part of Mod_BSP_LoadNodes_RecursiveSetParent for a leaf: the supercontents of all brushes and curved surfaces
 /// in it, and whether it has such surfaces.
-unsafe fn leaf_contents(l: &Loader, leaf: &mut mleaf_s) {
+pub(crate) unsafe fn leaf_contents(l: &Loader, leaf: &mut mleaf_s) {
     let brush = &raw const (*l.model).brush;
     let mut contents = 0;
     for &b in slice(leaf.firstleafbrush, leaf.numleafbrushes) {
