@@ -30,7 +30,7 @@ const AHEAD: usize = 6;
 
 /// sin and cos of the same angle. gcc turns the C's sin(a), cos(a) pair into this call too.
 #[inline(always)]
-fn sin_cos(a: f64) -> (f64, f64) {
+pub(crate) fn sin_cos(a: f64) -> (f64, f64) {
     #[cfg(target_os = "linux")]
     {
         extern "C" {

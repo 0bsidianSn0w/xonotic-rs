@@ -26,7 +26,7 @@ use core::ptr::copy_nonoverlapping;
 /// C's (int) of a double as the engine's C compiles it on this CPU. x86 (cvttsd2si): out of range and NaN give
 /// INT_MIN. Elsewhere (arm64 fcvtzs) it saturates and NaN gives 0, which is Rust's `as`.
 #[inline(always)]
-fn c_int_f64(x: f64) -> i32 {
+pub(crate) fn c_int_f64(x: f64) -> i32 {
     #[cfg(target_arch = "x86_64")]
     // SAFETY: SSE2 is part of x86-64
     unsafe {
@@ -43,13 +43,13 @@ fn c_int_f64(x: f64) -> i32 {
 
 /// Q_rint of mathlib.h: to nearest, halves away from zero (computed in double)
 #[inline(always)]
-fn q_rint(x: f64) -> i32 {
+pub(crate) fn q_rint(x: f64) -> i32 {
     c_int_f64(if x > 0.0 { x + 0.5 } else { x - 0.5 })
 }
 
 /// MSG_WriteShort: the low 16 bits
 #[inline(always)]
-unsafe fn short(sb: &mut sizebuf_t, v: i32) {
+pub(crate) unsafe fn short(sb: &mut sizebuf_t, v: i32) {
     put(sb, (v as u16).to_le_bytes());
 }
 
