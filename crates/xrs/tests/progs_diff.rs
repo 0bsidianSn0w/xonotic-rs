@@ -1220,6 +1220,7 @@ fn bench() {
     race("PRVM_GetString zone", 1000, |s| nums[..1000].iter().for_each(|&n| unsafe { black_box((s.getstring)(1, n)); }));
     race("PRVM_SetEngineString, known", 1500, |s| engine.iter().for_each(|e| unsafe { black_box((s.setenginestring)(1, e.as_ptr())); }));
     race("PRVM_SetEngineString, one known", 1500, |s| engine.iter().for_each(|_| unsafe { black_box((s.setenginestring)(1, engine[700].as_ptr())); }));
+    race("PRVM_SetEngineString, 30 known", 1500, |s| engine.iter().enumerate().for_each(|(i, _)| unsafe { black_box((s.setenginestring)(1, engine[i % 30].as_ptr())); }));
     for len in [8, 40, 400] {
         let t = c(&vec![b'x'; len]);
         race(&format!("PRVM_SetTempString {len}"), 1000, |s| unsafe {

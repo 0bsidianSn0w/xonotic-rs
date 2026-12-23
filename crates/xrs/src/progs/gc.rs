@@ -183,7 +183,7 @@ unsafe fn sweep(prog: *mut Prog, limit: i32, notify: bool) {
         let flags = (*prog).knownstrings_flags;
         let mut w = from / 64;
         while w * 64 < end {
-            // maxknownstrings is a multiple of 64
+            // maxknownstrings is a power of two, at least 128
             let mut m = unmarked(flags.add(w * 64)) & *used.add(w);
             if w * 64 < from {
                 m &= !0u64 << (from % 64);

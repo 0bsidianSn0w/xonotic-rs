@@ -58,8 +58,10 @@ pub struct Env {
     pub stringdebug: *const Cvar,
     pub noescapes: *const Cvar,
     pub realtime: *const f64,
-    pub alloc: unsafe extern "C" fn(*mut c_void, usize) -> *mut c_void,
-    pub free: unsafe extern "C" fn(*mut c_void),
+    /// _Mem_Alloc: pool, data to resize, size, alignment, file, line
+    pub alloc: unsafe extern "C" fn(*mut c_void, *mut c_void, usize, usize, *const c_char, c_int) -> *mut c_void,
+    /// _Mem_Free: data, file, line
+    pub free: unsafe extern "C" fn(*mut c_void, *const c_char, c_int),
     pub snprintf: unsafe extern "C" fn(*mut c_char, usize, *const c_char, ...) -> c_int,
     pub warning: unsafe extern "C" fn(*mut Prog, *const c_char, ...),
     pub write: unsafe extern "C" fn(*mut c_void, *const c_void, usize) -> i64,
@@ -83,7 +85,13 @@ pub unsafe fn env() -> &'static Env {
 
 /// memory of the program's pool, zeroed
 pub unsafe fn alloc(prog: *mut Prog, size: usize) -> *mut u8 {
-    (env().alloc)((*prog).progs_mempool as *mut c_void, size) as *mut u8
+    (env().alloc)((*prog).progs_mempool as *mut c_void, core::ptr::null_mut(), size, 16, c"progs.rs".as_ptr(), line!() as c_int) as *mut u8
+}
+
+/// Mem_Free
+#[inline(always)]
+pub unsafe fn free<T>(data: *const T) {
+    (env().free)(data as *mut c_void, c"progs.rs".as_ptr(), line!() as c_int)
 }
 
 /// prvm_type_size, and 1 for types the engine doesn't know (the C reads past its table)

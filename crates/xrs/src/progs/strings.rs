@@ -27,9 +27,9 @@
 //! here an index sits behind it, in the same allocation:
 //! - a bit per slot in use, so the search for a free one tests 64 slots at a time;
 //! - a hash of the addresses. An address can be in several slots (the engine freed a string that is still known and
-//!   the memory came back as a new one), so a lookup takes the lowest slot of its chain.
+//!   the memory came back as a new one), so the chains ascend and a lookup finds the lowest slot first.
 //!
-//! Everything that writes knownstrings is in this file. When the array is full it grows by half instead of 128
+//! Everything that writes knownstrings is in this file. When the array is full it doubles instead of growing by 128
 //! slots, and the old one is freed (the C leaves it to the pool).
 
 use super::types::*;
@@ -39,8 +39,9 @@ use core::ptr::null;
 
 /// VM_TEMPSTRING_MAXSIZE
 const TEMPSTRING_MAX: usize = LINE;
-/// slots are added in steps of this, a multiple of 64 (the sweep reads flags in blocks of 64)
-const GROW: usize = 128;
+/// The least number of slots. maxknownstrings is a power of two: the index has as many hash heads, and the sweep
+/// reads flags in blocks of 64.
+const MIN_SLOTS: usize = 128;
 
 /// the index behind knownstrings
 pub(crate) struct Index {
@@ -48,22 +49,22 @@ pub(crate) struct Index {
     pub used: *mut u64,
     /// per slot: the next slot of the chain + 1
     next: *mut u32,
-    /// per hash: the first slot + 1
+    /// per hash: the first slot + 1; chains ascend, so the first match of a lookup is the lowest
     head: *mut u32,
     shift: u32,
 }
 
 impl Index {
     fn bytes(max: usize) -> usize {
-        max * 8 + max / 64 * 8 + (max + max.next_power_of_two()) * 4
+        max * 8 + max / 64 * 8 + max * 2 * 4
     }
 
-    /// `max` is maxknownstrings, a multiple of 64 and not 0
+    /// `max` is maxknownstrings, not 0
     #[inline(always)]
     pub unsafe fn of(strings: *mut *const c_char, max: usize) -> Index {
         let used = strings.add(max) as *mut u64;
         let next = used.add(max / 64) as *mut u32;
-        Index { used, next, head: next.add(max), shift: 64 - max.next_power_of_two().trailing_zeros() }
+        Index { used, next, head: next.add(max), shift: 64 - max.trailing_zeros() }
     }
 
     #[inline(always)]
@@ -78,9 +79,12 @@ impl Index {
             return;
         }
         *self.used.add(i / 64) |= 1 << (i % 64);
-        let head = self.chain(s);
-        *self.next.add(i) = *head;
-        *head = i as u32 + 1;
+        let mut link = self.chain(s);
+        while *link != 0 && *link <= i as u32 {
+            link = self.next.add(*link as usize - 1);
+        }
+        *self.next.add(i) = *link;
+        *link = i as u32 + 1;
     }
 
     /// slot `i` no longer holds `s`
@@ -101,19 +105,18 @@ impl Index {
         }
     }
 
-    /// the lowest slot below `num` that holds `s`
+    /// the lowest slot that holds `s`
     #[inline(always)]
-    unsafe fn find(&self, strings: *mut *const c_char, num: usize, s: *const c_char) -> Option<usize> {
-        let mut best = num;
+    unsafe fn find(&self, strings: *mut *const c_char, s: *const c_char) -> Option<usize> {
         let mut at = *self.chain(s);
         while at != 0 {
             let i = at as usize - 1;
-            if *strings.add(i) == s && i < best {
-                best = i;
+            if *strings.add(i) == s {
+                return Some(i);
             }
             at = *self.next.add(i);
         }
-        (best < num).then_some(best)
+        None
     }
 
     /// the first free slot from `from` on, `num` if there is none below it
@@ -140,50 +143,26 @@ pub(crate) unsafe fn index(prog: *mut Prog) -> Index {
     Index::of((*prog).knownstrings, (*prog).maxknownstrings as usize)
 }
 
-/// everything that isn't a constant string
-unsafe fn get_other(prog: *mut Prog, num: i32) -> *const c_char {
-    let empty = c"".as_ptr();
-    let debug = (*env().stringdebug).integer != 0;
-    let warn = env().warning;
-    if num < 0 {
-        if debug {
+/// the answer for a number of no string
+#[cold]
+#[inline(never)]
+unsafe fn invalid(prog: *mut Prog, num: i32) -> *const c_char {
+    if (*env().stringdebug).integer != 0 {
+        let warn = env().warning;
+        let (size, temp) = ((*prog).stringssize, &(*prog).tempstringsbuf);
+        if num < 0 {
             warn(prog, c"PRVM_GetString: Invalid string offset (%i < 0)\n".as_ptr(), num);
+        } else if num as i64 <= size as i64 + temp.maxsize as i64 {
+            warn(prog, c"PRVM_GetString: Invalid temp-string offset (%i >= %i prog->tempstringsbuf.cursize)\n".as_ptr(), num - size, temp.cursize);
+        } else if num & KNOWNBASE == 0 {
+            warn(prog, c"PRVM_GetString: Invalid constant-string offset (%i >= %i prog->stringssize)\n".as_ptr(), num, size);
+        } else if num - KNOWNBASE >= (*prog).numknownstrings {
+            warn(prog, c"PRVM_GetString: Invalid zone-string offset (%i >= %i)\n".as_ptr(), num - KNOWNBASE, (*prog).numknownstrings);
+        } else {
+            warn(prog, c"PRVM_GetString: Invalid zone-string offset (%i has been freed)\n".as_ptr(), num - KNOWNBASE);
         }
-        return empty;
     }
-    let temp = &(*prog).tempstringsbuf;
-    if num as i64 <= (*prog).stringssize as i64 + temp.maxsize as i64 {
-        let num = num - (*prog).stringssize;
-        if num < temp.cursize {
-            return temp.data.add(num as usize) as *const c_char;
-        }
-        if debug {
-            warn(prog, c"PRVM_GetString: Invalid temp-string offset (%i >= %i prog->tempstringsbuf.cursize)\n".as_ptr(), num, temp.cursize);
-        }
-        return empty;
-    }
-    if num & KNOWNBASE == 0 {
-        if debug {
-            warn(prog, c"PRVM_GetString: Invalid constant-string offset (%i >= %i prog->stringssize)\n".as_ptr(), num, (*prog).stringssize);
-        }
-        return empty;
-    }
-    let num = num - KNOWNBASE;
-    if num >= (*prog).numknownstrings {
-        if debug {
-            warn(prog, c"PRVM_GetString: Invalid zone-string offset (%i >= %i)\n".as_ptr(), num, (*prog).numknownstrings);
-        }
-        return empty;
-    }
-    let s = *(*prog).knownstrings.add(num as usize);
-    if s.is_null() {
-        if debug {
-            warn(prog, c"PRVM_GetString: Invalid zone-string offset (%i has been freed)\n".as_ptr(), num);
-        }
-        return empty;
-    }
-    mark(prog, num as usize);
-    s
+    c"".as_ptr()
 }
 
 /// The string is in use: the collector spares it. The flags are nearly always set already, then the line stays
@@ -196,22 +175,29 @@ pub(crate) unsafe fn mark(prog: *mut Prog, num: usize) {
     }
 }
 
+/// PRVM_GetString, for the Rust; the engine and the builtins have it in C (prvm_edict.c), where a call to here would
+/// cost as much as the function
 #[inline(always)]
 pub(crate) unsafe fn get_string(prog: *mut Prog, num: i32) -> *const c_char {
     // negative numbers are large ones here
     if (num as u32) < (*prog).stringssize as u32 {
         return (*prog).strings.add(num as usize);
     }
-    get_other(prog, num)
-}
-
-/// PRVM_GetString
-///
-/// # Safety
-/// `prog` is a program of xrs_progs_load, or one with only known and temp strings.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_progs_getstring(prog: *mut Prog, num: c_int) -> *const c_char {
-    get_string(prog, num)
+    // in the C's order: a huge program could have tempstrings with numbers over KNOWNBASE
+    let temp = &(*prog).tempstringsbuf;
+    let at = (num as u32).wrapping_sub((*prog).stringssize as u32);
+    if num >= 0 && at <= temp.maxsize as u32 {
+        return if (at as i32) < temp.cursize { temp.data.add(at as usize) as *const c_char } else { invalid(prog, num) };
+    }
+    let known = (num as u32).wrapping_sub(KNOWNBASE as u32);
+    if known < (*prog).numknownstrings as u32 {
+        let s = *(*prog).knownstrings.add(known as usize);
+        if !s.is_null() {
+            mark(prog, known as usize);
+            return s;
+        }
+    }
+    invalid(prog, num)
 }
 
 #[cold]
@@ -219,7 +205,7 @@ unsafe fn grow(prog: *mut Prog, needed: usize) {
     let p = &mut *(&raw mut (*prog).knownstrings);
     let old = (*prog).maxknownstrings as usize;
     let num = (*prog).numknownstrings as usize;
-    let max = (old + (old / 2).max(GROW)).max(needed + 1).next_multiple_of(GROW);
+    let max = (old * 2).max(MIN_SLOTS).max(needed + 1).next_power_of_two();
     let (old_strings, old_flags, old_origin) = (*p, (*prog).knownstrings_flags, (*prog).knownstrings_origin);
     let strings = alloc(prog, Index::bytes(max)) as *mut *const c_char;
     let flags = alloc(prog, max);
@@ -237,10 +223,10 @@ unsafe fn grow(prog: *mut Prog, needed: usize) {
         }
     }
     if !old_strings.is_null() {
-        (env().free)(old_strings as _);
-        (env().free)(old_flags as _);
+        free(old_strings);
+        free(old_flags);
         if leaktest && !old_origin.is_null() {
-            (env().free)(old_origin as _);
+            free(old_origin);
         }
     }
     *p = strings;
@@ -252,7 +238,8 @@ unsafe fn grow(prog: *mut Prog, needed: usize) {
 #[inline(always)]
 unsafe fn free_slot(prog: *mut Prog) -> usize {
     let (first, num) = ((*prog).firstfreeknownstring.max(0) as usize, (*prog).numknownstrings as usize);
-    if first >= num {
+    // the common cases: nothing was freed, or the slot freed last is the lowest
+    if first >= num || (*(*prog).knownstrings.add(first)).is_null() {
         first
     } else {
         index(prog).free_slot(first, num)
@@ -282,7 +269,7 @@ unsafe fn new_known_string(prog: *mut Prog, i: usize, flags: u8, s: *const c_cha
 pub(crate) unsafe fn free_slot_of(prog: *mut Prog, i: usize) {
     let s = *(*prog).knownstrings.add(i);
     index(prog).remove(i, s);
-    (env().free)(s as _);
+    free(s);
     *(*prog).knownstrings.add(i) = null();
     *(*prog).knownstrings_flags.add(i) = 0;
     (*prog).firstfreeknownstring = (*prog).firstfreeknownstring.min(i as c_int);
@@ -303,7 +290,7 @@ pub(crate) unsafe fn set_engine_string(prog: *mut Prog, s: *const c_char) -> c_i
         return (*prog).stringssize + (at - temp.data as usize) as c_int;
     }
     if (*prog).numknownstrings > 0 {
-        if let Some(i) = index(prog).find((*prog).knownstrings, (*prog).numknownstrings as usize, s) {
+        if let Some(i) = index(prog).find((*prog).knownstrings, s) {
             return KNOWNBASE + i as c_int;
         }
     }
@@ -316,7 +303,8 @@ pub(crate) unsafe fn set_engine_string(prog: *mut Prog, s: *const c_char) -> c_i
 }
 
 /// # Safety
-/// As `xrs_progs_getstring`; `s` is NULL or a string that stays where it is.
+/// `prog` is a program of xrs_progs_load, or one with only known and temp strings; `s` is NULL or a string that stays
+/// where it is.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_progs_setenginestring(prog: *mut Prog, s: *const c_char) -> c_int {
     set_engine_string(prog, s)
@@ -347,29 +335,35 @@ pub unsafe extern "C" fn xrs_progs_changeenginestring(prog: *mut Prog, num: c_in
     0
 }
 
-/// Makes room for `size` more bytes; false: the buffer would be over 256 MB. The text to be added may be in the old
-/// buffer, which is therefore returned to be freed after the copy.
+/// xrs_progs_settempstring when the buffer is full (or doesn't exist yet)
 #[cold]
-unsafe fn grow_temp(prog: *mut Prog, size: usize, old_data: &mut *mut u8) -> bool {
+#[inline(never)]
+unsafe fn set_growing(prog: *mut Prog, s: *const c_char, size: usize) -> c_int {
     let temp = &mut *(&raw mut (*prog).tempstringsbuf);
-    let needed = temp.cursize as usize + size;
+    let at = temp.cursize;
+    let needed = at as usize + size;
     if needed >= 1 << 28 {
-        return false;
+        return -1;
     }
     let old = temp.maxsize;
+    let old_data = temp.data;
     temp.maxsize = temp.maxsize.max(65536);
     while (temp.maxsize as usize) < needed {
         temp.maxsize *= 2;
     }
-    if temp.maxsize != old || temp.data.is_null() {
-        sys::Con_DPrintf(c"PRVM_SetTempString %s: enlarging tempstrings buffer (%iKB -> %iKB)\n".as_ptr(), (*prog).name, old / 1024, temp.maxsize / 1024);
-        *old_data = temp.data;
-        temp.data = alloc(prog, temp.maxsize as usize);
-        if !old_data.is_null() {
-            core::ptr::copy_nonoverlapping(*old_data, temp.data, temp.cursize as usize);
-        }
+    // (maxsize has grown: it was less than needed)
+    sys::Con_DPrintf(c"PRVM_SetTempString %s: enlarging tempstrings buffer (%iKB -> %iKB)\n".as_ptr(), (*prog).name, old / 1024, temp.maxsize / 1024);
+    temp.data = alloc(prog, temp.maxsize as usize);
+    if !old_data.is_null() {
+        core::ptr::copy_nonoverlapping(old_data, temp.data, at as usize);
     }
-    true
+    core::ptr::copy_nonoverlapping(s as *const u8, temp.data.add(at as usize), size);
+    temp.cursize = needed as c_int;
+    if !old_data.is_null() {
+        // only now: `s` may be in it
+        free(old_data);
+    }
+    (*prog).stringssize + at
 }
 
 /// PRVM_SetTempString; -1: out of tempstring memory (an error)
@@ -387,17 +381,14 @@ pub unsafe extern "C" fn xrs_progs_settempstring(prog: *mut Prog, s: *const c_ch
     }
     let temp = &raw mut (*prog).tempstringsbuf;
     let at = (*temp).cursize;
-    let mut old = core::ptr::null_mut();
-    if ((*temp).maxsize as usize) < at as usize + size && !grow_temp(prog, size, &mut old) {
-        return -1;
+    if ((*temp).maxsize as usize) < at as usize + size {
+        return set_growing(prog, s, size);
     }
-    core::ptr::copy_nonoverlapping(s as *const u8, (*temp).data.add(at as usize), size);
     (*temp).cursize = at + size as c_int;
-    if !old.is_null() {
-        (env().free)(old as _);
-    }
     // the C asks PRVM_SetEngineString, which answers this for an address in the buffer
-    (*prog).stringssize + at
+    let num = (*prog).stringssize + at;
+    core::ptr::copy_nonoverlapping(s as *const u8, (*temp).data.add(at as usize), size);
+    num
 }
 
 #[inline(always)]
@@ -423,7 +414,7 @@ pub(crate) unsafe fn alloc_string(prog: *mut Prog, size: usize, pointer: *mut *m
 /// PRVM_AllocString
 ///
 /// # Safety
-/// As `xrs_progs_getstring`; `pointer` is NULL or writable.
+/// As `xrs_progs_setenginestring`; `pointer` is NULL or writable.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_progs_allocstring(prog: *mut Prog, size: usize, pointer: *mut *mut c_char) -> c_int {
     alloc_string(prog, size, pointer)
@@ -432,7 +423,7 @@ pub unsafe extern "C" fn xrs_progs_allocstring(prog: *mut Prog, size: usize, poi
 /// PRVM_FreeString: 0, or 1: the NULL string, 2: a constant, 3: already freed, 4: no flags, 5: no such string
 ///
 /// # Safety
-/// As `xrs_progs_getstring`.
+/// As `xrs_progs_setenginestring`.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_progs_freestring(prog: *mut Prog, num: c_int) -> c_int {
     if num == 0 {
@@ -456,7 +447,7 @@ pub unsafe extern "C" fn xrs_progs_freestring(prog: *mut Prog, num: c_int) -> c_
         let origin = *(*prog).knownstrings_origin.add(i);
         if !origin.is_null() {
             // the C leaves the dangling pointer too; the slot's next string overwrites it
-            (env().free)(origin as _);
+            free(origin);
         }
     }
     0
