@@ -892,7 +892,7 @@ fn random_value(r: &mut Rng) -> String {
         0 => format!("{}", r.n(50)),
         1 => format!("{} {} {}", r.n(100), r.n(100) as f32 / 3.0, -(r.n(9) as i32)),
         2 => "1e3 0x10 nan".into(),
-        3 => r.pick(&["", " ", "  7", "-1", "1 2", "1\t2  3 4", "inf", "99999999999", "abc", "60", "99"]).into(),
+        3 => r.pick(&["", " ", "  7", "-1", "1 2", "1\t2  3 4", "inf", "99999999999", "abc", "60", "99", "100", "100", "101"]).into(),
         4 => format!(".{}", r.pick(NAMES)),
         5 => r.pick(NAMES).into(),
         6 => r.pick(&["a\\nb", "\\\\", "c:\\maps\\x", "end\\", "\\r\\t\\q", "\\\\n"]).into(),
