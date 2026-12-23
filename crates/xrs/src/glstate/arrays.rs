@@ -83,12 +83,13 @@ pub struct GlState {
 }
 
 impl GlState {
-    #[inline]
+    #[inline(always)]
     unsafe fn set_array(&mut self, i: usize, a: GlArray) {
-        if self.arrays[i] == a {
+        let old = &mut self.arrays[i];
+        if *old == a {
             return;
         }
-        self.arrays[i] = a;
+        *old = a;
         if self.vertexbufferobject != a.bufferobject {
             self.vertexbufferobject = a.bufferobject;
             (self.bind_buffer)(GL_ARRAY_BUFFER, a.bufferobject as u32);
@@ -117,39 +118,47 @@ impl GlState {
             }
         }
     }
-
-    /// Streams the float arrays that are not NULL, in this order, and makes them the enabled ones (with the
-    /// position, which always is).
-    #[inline(always)]
-    unsafe fn stream_arrays<const N: usize>(&mut self, numvertices: c_int, list: [(usize, c_int, *const f32); N]) {
-        // storing may bind buffers and even free old ones, so do all of that before looking at the arrays
-        let mut stored = [(core::ptr::null::<r_meshbuffer_s>(), 0); N];
-        for (s, (_, components, data)) in stored.iter_mut().zip(list) {
-            if !data.is_null() {
-                let mut offset = 0;
-                let size = (numvertices as usize).wrapping_mul(components as usize * 4);
-                let buffer = (self.store)(size, data as *const c_void, BUFFERDATA_VERTEX, &mut offset);
-                *s = (buffer, offset);
-            }
-        }
-        let mut enabled = 1 << POSITION;
-        for ((buffer, offset), (i, components, data)) in stored.into_iter().zip(list) {
-            if data.is_null() && i != POSITION {
-                continue;
-            }
-            enabled |= 1 << i;
-            self.set_array(i, float_array(components, data, buffer, offset));
-        }
-        self.enable_arrays(enabled);
-    }
 }
 
-/// A tightly packed array of floats.
+/// Puts a float array in a stream buffer.
 #[inline(always)]
-unsafe fn float_array(components: c_int, data: *const f32, buffer: *const r_meshbuffer_s, offset: c_int) -> GlArray {
+unsafe fn store(gl: *mut GlState, numvertices: c_int, components: c_int, data: *const f32) -> (*const c_void, c_int) {
+    if data.is_null() {
+        return (core::ptr::null(), 0);
+    }
+    let mut offset = 0;
+    let size = (numvertices as usize).wrapping_mul(components as usize * 4);
+    let buffer = ((*gl).store)(size, data as *const c_void, BUFFERDATA_VERTEX, &mut offset);
+    location(data, buffer, offset)
+}
+
+/// Streams the float arrays that are not NULL, in this order, and makes them the enabled ones (with the position,
+/// which always is). A macro, as LLVM doesn't unroll the loops this would need.
+macro_rules! stream_arrays {
+    ($gl:ident, $numvertices:ident, $($data:ident: $i:expr, $components:literal;)*) => {
+        // storing may bind buffers, so do all of that before looking at the arrays (and before there is a reference
+        // to the state, which it changes)
+        let ($($data,)*) = ($(($data.is_null(), store($gl, $numvertices, $components, $data)),)*);
+        let gl = &mut *$gl;
+        let mut enabled = 1 << POSITION;
+        $(
+            let (absent, (pointer, bufferobject)) = $data;
+            if !absent || $i == POSITION {
+                enabled |= 1 << $i;
+                gl.set_array($i, GlArray { pointer, bufferobject, gltype: GL_FLOAT, stride: $components * 4, components: $components });
+            }
+        )*
+        if gl.arraysenabled != enabled {
+            gl.enable_arrays(enabled);
+        }
+    };
+}
+
+/// The pointer and buffer object that GL gets for data that was put in a buffer (if there is one).
+#[inline(always)]
+unsafe fn location(data: *const f32, buffer: *const r_meshbuffer_s, offset: c_int) -> (*const c_void, c_int) {
     let bufferobject = if buffer.is_null() { 0 } else { (*buffer).bufferobject };
-    let pointer = if bufferobject != 0 { offset as isize as *const c_void } else { data as *const c_void };
-    GlArray { pointer, bufferobject, gltype: GL_FLOAT, stride: components * 4, components }
+    (if bufferobject != 0 { offset as isize as *const c_void } else { data as *const c_void }, bufferobject)
 }
 
 /// The part of R_Mesh_VertexPointer, R_Mesh_ColorPointer and R_Mesh_TexCoordPointer behind the C's early return:
@@ -168,12 +177,13 @@ pub unsafe extern "C" fn xrs_gl_setarray(gl: *mut GlState, i: u32, components: c
 /// The backend is started; the arrays hold `numvertices` vertices.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_gl_preparevertices_vertex3f(gl: *mut GlState, numvertices: c_int, vertex3f: *const f32, buffer: *const r_meshbuffer_s, bufferoffset: c_int) {
-    let gl = &mut *gl;
     let (mut buffer, mut offset) = (buffer, bufferoffset);
     if buffer.is_null() {
-        buffer = (gl.store)((numvertices as usize).wrapping_mul(12), vertex3f as *const c_void, BUFFERDATA_VERTEX, &mut offset);
+        buffer = ((*gl).store)((numvertices as usize).wrapping_mul(12), vertex3f as *const c_void, BUFFERDATA_VERTEX, &mut offset);
     }
-    gl.set_array(POSITION, float_array(3, vertex3f, buffer, offset));
+    let gl = &mut *gl;
+    let (pointer, bufferobject) = location(vertex3f, buffer, offset);
+    gl.set_array(POSITION, GlArray { pointer, bufferobject, gltype: GL_FLOAT, stride: 12, components: 3 });
     gl.enable_arrays(1 << POSITION);
 }
 
@@ -183,7 +193,11 @@ pub unsafe extern "C" fn xrs_gl_preparevertices_vertex3f(gl: *mut GlState, numve
 /// The backend is started; the arrays that are not NULL hold `numvertices` vertices.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_gl_preparevertices_generic(gl: *mut GlState, numvertices: c_int, vertex3f: *const f32, color4f: *const f32, texcoord2f: *const f32) {
-    (*gl).stream_arrays(numvertices, [(COLOR, 4, color4f), (POSITION, 3, vertex3f), (TEXCOORD0, 2, texcoord2f)]);
+    stream_arrays! { gl, numvertices,
+        color4f: COLOR, 4;
+        vertex3f: POSITION, 3;
+        texcoord2f: TEXCOORD0, 2;
+    }
 }
 
 /// R_Mesh_PrepareVertices_Mesh_Arrays
@@ -193,16 +207,15 @@ pub unsafe extern "C" fn xrs_gl_preparevertices_generic(gl: *mut GlState, numver
 #[no_mangle]
 #[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn xrs_gl_preparevertices_mesh(gl: *mut GlState, numvertices: c_int, vertex3f: *const f32, svector3f: *const f32, tvector3f: *const f32, normal3f: *const f32, color4f: *const f32, texcoordtexture2f: *const f32, texcoordlightmap2f: *const f32) {
-    let list = [
-        (COLOR, 4, color4f),
-        (POSITION, 3, vertex3f),
-        (TEXCOORD0 + 1, 3, svector3f),
-        (TEXCOORD0 + 2, 3, tvector3f),
-        (TEXCOORD0 + 3, 3, normal3f),
-        (TEXCOORD0, 2, texcoordtexture2f),
-        (TEXCOORD0 + 4, 2, texcoordlightmap2f),
-    ];
-    (*gl).stream_arrays(numvertices, list);
+    stream_arrays! { gl, numvertices,
+        color4f: COLOR, 4;
+        vertex3f: POSITION, 3;
+        svector3f: TEXCOORD0 + 1, 3;
+        tvector3f: TEXCOORD0 + 2, 3;
+        normal3f: TEXCOORD0 + 3, 3;
+        texcoordtexture2f: TEXCOORD0, 2;
+        texcoordlightmap2f: TEXCOORD0 + 4, 2;
+    }
 }
 
 /// A buffer object is about to be deleted: GL detaches the arrays that use it, so they have to be set again even if

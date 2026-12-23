@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 /// Names defined at file scope in a piece of engine source (functions and variables, not types and statics).
-fn defined(src: &str, names: &mut BTreeSet<String>) {
+pub(crate) fn defined(src: &str, names: &mut BTreeSet<String>) {
     for line in src.lines() {
         if !line.starts_with(|c: char| c.is_ascii_alphabetic()) || ["typedef", "extern", "static", "struct", "enum", "union", "return"].iter().any(|k| line.starts_with(k)) {
             continue;
