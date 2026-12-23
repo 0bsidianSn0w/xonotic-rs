@@ -123,7 +123,7 @@ static uint64_t scene_seed;
 static struct { int blend[2], a2c, depthmask, depthtest, cull; float range[2], offset[2]; rtexture_t *textures[32]; int program, ubo[4]; } gls;
 static r_glsl_permutation_t programs[PROGRAMS];
 static float uniforms[PROGRAMS][64][16];
-static int numprograms;
+static int numprograms, relinks;
 static int sizes[PROGRAMS][64];
 static void uniform(int location, int n, const float *v)
 {
@@ -173,11 +173,12 @@ static r_glsl_permutation_t *R_GLSL_FindPermutation(unsigned int mode, uint64_t 
 static void R_GLSL_CompilePermutation(r_glsl_permutation_t *p, unsigned int mode, uint64_t permutation)
 {
 	int i, location = 0, sampler = 0;
-	uint64_t h = mix(mix(scene_seed, mode), permutation);
+	uint64_t h = mix(mix(scene_seed + relinks, mode), permutation);
 	int percent = (h & 7) == 0 ? 100 : (h & 7) == 1 ? 20 : 60;
 	int *units = &p->tex_Texture_First, *locations = &p->loc_Texture_First;
 	if (p->compiled) return;
 	p->compiled = true;
+	p->program = 0;
 	if (!fast && h % 23 == 0) return; // failed
 	p->program = (int)(p - programs) + 1;
 	memset(uniforms[p->program - 1], 0, sizeof(uniforms[0]));
@@ -568,8 +569,19 @@ static void make_entity(entity_render_t *e, model_t *m, int number)
 	e->render_modellight_forced = CHANCE(10); e->render_rtlight_disabled = CHANCE(20); e->render_lightgrid = CHANCE(20);
 	rndv(e->userwavefunc_param, 4);
 }
+/// The programs are linked again when they are next used, with other uniforms, and what the records say is out of date.
+/// (r_glsl_restart also clears the records.)
+static void relink_programs(void)
+{
+	int i;
+	for (i = 0;i < numprograms;i++) { programs[i].compiled = false; programs[i].program = 0; }
+	relinks++;
+	r_glsl_permutation = NULL;
+	gls.program = 0;
+}
 static void forget_programs(void)
 {
+	relinks = 0;
 	memset(programs, 0, sizeof(programs));
 	numprograms = 0;
 	r_glsl_permutation = NULL;
@@ -697,6 +709,7 @@ static void anything(void)
 	msurface_t *surface = m->data_surfaces + rnd(m->num_surfaces);
 	const msurface_t *list = surface;
 	int i;
+	if (CHANCE(5)) relink_programs();
 	switch (rnd(12))
 	{
 	default:
