@@ -25,6 +25,7 @@ pub mod clmain;
 pub mod clinput;
 pub mod console;
 pub mod draw2d;
+pub mod glstate;
 pub mod fsys;
 pub mod image;
 pub mod light;
@@ -54,6 +55,7 @@ pub fn build_all(engine: &Path, out: &Path) {
     clinput::build(engine, out);
     console::build(engine, out);
     draw2d::build(engine, out);
+    glstate::build(engine, out);
     fsys::build(engine, out);
     image::build(engine, out);
     light::build(engine, out);
