@@ -145,20 +145,6 @@ pub unsafe extern "C" fn xrs_vm_str2chr(s: *const c_char, index: c_int) -> f32 {
     }
 }
 
-/// u8_fromchar for a character number that comes from QuakeC, with the C's signed compare: a negative one is "less
-/// than 0x80" and gives its low byte. (utf8.rs takes the number as unsigned and gives nothing.)
-///
-/// # Safety
-/// `to` holds `size` bytes.
-pub(crate) unsafe fn fromchar(w: i32, to: *mut c_char, size: usize) -> c_int {
-    if w < 0 && size >= 2 {
-        *to = w as c_char;
-        *to.add(1) = 0;
-        return 1;
-    }
-    u8_fromchar(w as u32, to, size)
-}
-
 /// chr2str and chr: the string of the characters `chars`, which are `stride` floats apart. Returns its length.
 ///
 /// # Safety
@@ -167,7 +153,7 @@ pub(crate) unsafe fn fromchar(w: i32, to: *mut c_char, size: usize) -> c_int {
 pub unsafe extern "C" fn xrs_vm_chr2str(chars: *const f32, n: c_int, stride: usize, out: *mut c_char) -> usize {
     let mut len = 0;
     for i in 0..n as usize {
-        len += fromchar(float_to_int(*chars.add(i * stride)), out.add(len), 5) as usize;
+        len += u8_fromchar(float_to_int(*chars.add(i * stride)) as u32, out.add(len), 5) as usize;
     }
     *out.add(len) = 0;
     len

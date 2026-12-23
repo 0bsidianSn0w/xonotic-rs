@@ -76,7 +76,8 @@ pub fn build(engine: &Path, out: &Path) {
     support += "int vsnprintf(char *s, size_t n, const char *f, va_list a);\nint snprintf(char *s, size_t n, const char *f, ...);\n";
     for f in ["void SZ_Clear (", "unsigned char *SZ_GetSpace (", "void SZ_Write (", "char *va(", "int dpsnprintf (", "int dpvsnprintf (", "char *dp_ustr2stp(", "size_t dp__strlcpy(", "size_t COM_StringDecolorize(", "qbool COM_ParseToken_Console(", "size_t base64_encode("] {
         if f.starts_with("size_t base64") {
-            let i = common.find("static const char base64[]").unwrap();
+            // (its helpers end with the #endif of a block for the original only)
+            let i = common.find("#ifndef XRS_RUST\nstatic const char base64[]").unwrap();
             support += &common[i..common.find(f).unwrap()];
         }
         support += &function(&common, f);

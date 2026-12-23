@@ -149,8 +149,10 @@ fn utf8_matches() {
             assert_eq!(ea, eb);
             // characters to bytes
             let mut w: Vec<u32> = (0..r.n(10))
-                .map(|_| match r.n(5) {
+                .map(|_| match r.n(6) {
                     0 => r.n(0x80),
+                    // negative: Uchar is signed
+                    4 => (1 + r.n(0x200)).wrapping_neg(),
                     1 => r.n(0x800),
                     2 => 0xe000 + r.n(0x200),
                     3 => r.n(0x110010),

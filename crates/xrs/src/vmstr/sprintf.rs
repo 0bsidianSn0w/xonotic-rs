@@ -29,10 +29,10 @@
 //! does not notice a format that ends inside a directive and reads on behind it.
 
 use super::number::{integer, strpad, strpad_colorcodes};
-use super::slice::fromchar;
 use super::{bytes, dpsnprintf, find_either};
 use crate::cltrace::c_int as float_to_int;
 use crate::mesh::c_uint as float_to_uint;
+use crate::utf8::u8_fromchar;
 use core::ffi::{c_char, c_int, c_long, c_void};
 
 extern "C" {
@@ -327,7 +327,7 @@ unsafe fn directive(d: &Directive, args: &Args, out: *mut c_char, size: usize) -
                 print!(c)
             } else {
                 let mut buf: [c_char; 16] = [0; 16];
-                fromchar(c as i32, buf.as_mut_ptr(), 16);
+                u8_fromchar(c, buf.as_mut_ptr(), 16);
                 strpad(out, size, buf.as_ptr(), left, d.width as usize, max)
             }
         }

@@ -493,10 +493,11 @@ pub unsafe extern "C" fn u8_fromchar(mut w: u32, to: *mut c_char, maxlen: usize)
         return 0;
     }
     let en = enabled();
-    if w >= 0xe000 && !en {
+    // Uchar is signed in the C, so a negative number counts as less than 0x80 and gives its low byte
+    if w as i32 >= 0xe000 && !en {
         w -= 0xe000;
     }
-    if w < 0x80 || !en {
+    if (w as i32) < 0x80 || !en {
         *to = w as u8;
         if maxlen < 2 {
             return -1;
