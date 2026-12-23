@@ -106,6 +106,10 @@ pub fn build(engine: &Path, out: &Path) {
         c += "#include \"quakedef.h\"\n#include \"thread.h\"\n#include \"lhnet.h\"\n#include \"hmac.h\"\n#include \"mdfour.h\"\n#include \"menu.h\"\n#include \"cl_parse.h\"\n";
         c += "extern long fake_time_get(void);\nextern int fake_rand(void);\n#define time(x) fake_time_get()\n#define rand() fake_rand()\n";
         c += "extern cvar_t net_fakelag;\nextern char com_token[MAX_INPUTLINE];\n";
+        // in other files of the engine: inlined here, the C would look faster than it is
+        for f in ["Crypto_EncryptPacket", "Crypto_DecryptPacket", "LHNET_Write", "SZ_Clear", "SZ_Write", "MSG_BeginReading"] {
+            c += &format!("extern __typeof__({f}) {f} __attribute__((noinline));\n");
+        }
         c += &all;
         // Rust calls rand() under this name
         c += &format!("\nint {prefix}rand(void) {{ return fake_rand(); }}\n");

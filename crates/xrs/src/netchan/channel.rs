@@ -34,6 +34,9 @@ pub const FRAGMENT: usize = 1024;
 pub const HEADER: usize = 8;
 /// CRYPTO_HEADERSIZE
 const CRYPTO_HEADER: usize = 31;
+/// The size of the C's buffers, which crypto.c is told: it prints it when a packet is malformed. Ours can be smaller, but
+/// always have room for what a packet of that length becomes.
+pub const CRYPTED: usize = HEADER + MAX_MESSAGE + CRYPTO_HEADER;
 /// what a packet costs on the wire besides its data (IP and UDP headers)
 pub const OVERHEAD: c_int = 28;
 /// largest QuakeWorld packet
@@ -147,36 +150,48 @@ pub struct NetConn {
     pub reliable_messages_received: c_int,
 }
 
-/// xrs_netenv_t of netconn.c: the engine state a packet depends on, gathered anew for every call
+/// xrs_netenv_t of netconn.c: where the engine keeps what a packet depends on
 #[repr(C)]
 pub struct Env {
     /// host.realtime
-    pub realtime: f64,
+    realtime: *const f64,
     /// cls.netcon: the connection to the server, all others are clients of our own
-    pub client: *mut NetConn,
+    client: *const *mut NetConn,
     /// cls.qw_outgoing_sequence, cls.qw_incoming_sequence
     pub qw_outgoing_sequence: *mut u32,
     pub qw_incoming_sequence: *mut u32,
     pub cl_message: *mut sizebuf_t,
     pub sv_message: *mut sizebuf_t,
-    pub qw_qport: c_int,
-    pub net_test: c_int,
-    pub cl_rate: c_int,
-    pub cl_rate_burstsize: c_int,
-    pub developer_networking: c_int,
+    qw_qport: *const c_int,
+    net_test: *const c_int,
+    cl_rate: *const c_int,
+    cl_rate_burstsize: *const c_int,
+    developer_networking: *const c_int,
+}
+
+macro_rules! getters {
+    ($($name:ident: $t:ty),*) => {
+        $(#[inline(always)]
+        pub fn $name(&self) -> $t {
+            // SAFETY: the address of a global of the engine
+            unsafe { *self.$name }
+        })*
+    };
 }
 
 impl Env {
+    getters!(realtime: f64, client: *mut NetConn, qw_qport: c_int, net_test: c_int, cl_rate: c_int, cl_rate_burstsize: c_int, developer_networking: c_int);
+
     /// NetConn_UpdateCleartime: the time from which the next packet fits into the rate
     pub fn update_cleartime(&self, cleartime: &mut f64, rate: c_int, burstsize: c_int, len: c_int) {
         let bursttime = burstsize as f64 / rate as f64;
-        if *cleartime < self.realtime - bursttime {
-            *cleartime = self.realtime - bursttime;
+        if *cleartime < self.realtime() - bursttime {
+            *cleartime = self.realtime() - bursttime;
         }
         *cleartime += len as f64 / rate as f64;
         // no bursts at all
-        if self.net_test != 0 && *cleartime < self.realtime {
-            *cleartime = self.realtime;
+        if self.net_test() != 0 && *cleartime < self.realtime() {
+            *cleartime = self.realtime();
         }
     }
 }
@@ -192,11 +207,21 @@ fn crypto_flag(crypto: &Crypto) -> u32 {
     (r as u32 & 7) * FLAG_CRYPTO0
 }
 
+/// Packets up to this size are built in small buffers. Rust touches every page of a frame that is larger than one, which
+/// for buffers of the largest size takes several times as long as the rest of the work.
+pub const SMALL: usize = 1536;
+
+/// a header and a message of at most N bytes, and room for it when encrypted
+#[repr(C, align(64))]
+struct Buffers<const N: usize> {
+    header: [u8; HEADER],
+    payload: [u8; N],
+    crypted_header: [u8; HEADER + CRYPTO_HEADER],
+    crypted_payload: [u8; N],
+}
+
 /// Encrypts and sends NetQuake style packets.
 pub struct Sender {
-    /// a header and a message
-    plain: MaybeUninit<[u8; HEADER + MAX_MESSAGE]>,
-    crypted: MaybeUninit<[u8; HEADER + MAX_MESSAGE + CRYPTO_HEADER]>,
     /// length of the last packet as sent; the C leaves it unset if the first encryption fails, here it is 0
     pub sent: usize,
 }
@@ -204,23 +229,40 @@ pub struct Sender {
 impl Sender {
     #[inline(always)]
     pub fn new() -> Self {
-        Sender { plain: MaybeUninit::uninit(), crypted: MaybeUninit::uninit(), sent: 0 }
+        Sender { sent: 0 }
     }
 
     /// Sends a packet with these flags (random ones are added), true if the socket took all of it. The length of
     /// `payload` is checked by the callers: at most MAX_MESSAGE.
     pub fn send(&mut self, crypto: &mut Crypto, socket: *mut c_void, peer: &Address, flags: u32, sequence: u32, payload: &[u8]) -> bool {
-        assert!(payload.len() <= MAX_MESSAGE);
+        if payload.len() <= SMALL {
+            self.send_in::<SMALL>(crypto, socket, peer, flags, sequence, payload)
+        } else {
+            self.send_large(crypto, socket, peer, flags, sequence, payload)
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn send_large(&mut self, crypto: &mut Crypto, socket: *mut c_void, peer: &Address, flags: u32, sequence: u32, payload: &[u8]) -> bool {
+        self.send_in::<MAX_MESSAGE>(crypto, socket, peer, flags, sequence, payload)
+    }
+
+    #[inline(always)]
+    fn send_in<const N: usize>(&mut self, crypto: &mut Crypto, socket: *mut c_void, peer: &Address, flags: u32, sequence: u32, payload: &[u8]) -> bool {
+        assert!(payload.len() <= N);
+        let mut buffers = MaybeUninit::<Buffers<N>>::uninit();
         let len = HEADER + payload.len();
         let flags = len as u32 | flags | crypto_flag(crypto);
-        // SAFETY: the header and the payload fit into `plain`; both functions only read `len` (or `sent`) bytes and
-        // write at most the size of `crypted`, a connection's crypto and socket are valid
+        // SAFETY: the header and the payload fit into the first half; both functions only read `len` (or `sent`) bytes and
+        // write at most CRYPTO_HEADER more, a connection's crypto and socket are valid
         unsafe {
-            let plain = self.plain.as_mut_ptr() as *mut u8;
+            let plain = buffers.as_mut_ptr() as *mut u8;
+            let crypted = plain.add(HEADER + N);
             (plain as *mut [u8; 4]).write(flags.to_be_bytes());
             (plain.add(4) as *mut [u8; 4]).write(sequence.to_be_bytes());
             core::ptr::copy_nonoverlapping(payload.as_ptr(), plain.add(HEADER), payload.len());
-            let data = Crypto_EncryptPacket(crypto, plain as *const c_void, len, self.crypted.as_mut_ptr() as *mut c_void, &mut self.sent, size_of_val(&self.crypted));
+            let data = Crypto_EncryptPacket(crypto, plain as *const c_void, len, crypted as *mut c_void, &mut self.sent, CRYPTED);
             !data.is_null() && NetConn_Write(socket, data, self.sent as c_int, peer) == self.sent as c_int
         }
     }
@@ -277,8 +319,8 @@ impl NetConn {
         packet[4..8].copy_from_slice(&(self.qw.incoming_sequence | (self.qw.incoming_reliable_sequence as u32) << 31).to_le_bytes());
         let mut len = 8;
         self.outgoing_unreliable_sequence = self.outgoing_unreliable_sequence.wrapping_add(1);
-        if core::ptr::eq(self, env.client) {
-            packet[8..10].copy_from_slice(&(env.qw_qport as u16).to_le_bytes());
+        if core::ptr::eq(self, env.client()) {
+            packet[8..10].copy_from_slice(&(env.qw_qport() as u16).to_le_bytes());
             len = 10;
             *env.qw_outgoing_sequence = self.outgoing_unreliable_sequence;
         }
@@ -318,11 +360,11 @@ impl NetConn {
         let mut sender = Sender::new();
 
         // no acknowledgement for a second: send the fragment again
-        if self.send_message_length != 0 && env.realtime - self.last_send_time > 1.0 {
+        if self.send_message_length != 0 && env.realtime() - self.last_send_time > 1.0 {
             let (n, eom) = fragment(self.send_message_length);
             self.graph().reliablebytes += (HEADER + n) as c_int + OVERHEAD;
             if sender.send(&mut self.crypto, self.mysocket, &self.peeraddress, FLAG_DATA | eom, self.nq.send_sequence.wrapping_sub(1), &self.send_message[..n]) {
-                self.last_send_time = env.realtime;
+                self.last_send_time = env.realtime();
                 self.packets_resent = self.packets_resent.wrapping_add(1);
             }
             total += sender.cost();
@@ -335,7 +377,7 @@ impl NetConn {
                 self.message.overflowed = true;
                 return None;
             }
-            if env.developer_networking != 0 && core::ptr::eq(self, env.client) {
+            if env.developer_networking() != 0 && core::ptr::eq(self, env.client()) {
                 Con_Print(c"client sending reliable message to server:\n".as_ptr());
                 SZ_HexDumpToConsole(&self.message);
             }
@@ -345,7 +387,7 @@ impl NetConn {
             let sequence = self.nq.send_sequence;
             self.nq.send_sequence = sequence.wrapping_add(1);
             sender.send(&mut self.crypto, self.mysocket, &self.peeraddress, FLAG_DATA | eom, sequence, &self.send_message[..n]);
-            self.last_send_time = env.realtime;
+            self.last_send_time = env.realtime();
             self.packets_sent = self.packets_sent.wrapping_add(1);
             self.reliable_messages_sent = self.reliable_messages_sent.wrapping_add(1);
             total += sender.cost();

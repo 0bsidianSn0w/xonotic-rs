@@ -153,7 +153,7 @@ qbool Crypto_RetrieveHostKey(lhnetaddress_t *p, int *k, char *fp, size_t fn, cha
 const void *Crypto_EncryptPacket(crypto_t *c, const void *src, size_t n, void *dst, size_t *len, size_t max)
 {
 	size_t i; unsigned char *d = dst;
-	logdata("encrypt", src, n);
+	logdata("encrypt", src, n); L("room %zu", max);
 	*len = n;
 	if (!c->authenticated) return src;
 	if (crypto_fail && nextb() % 8 == 0) return NULL;
@@ -166,7 +166,7 @@ const void *Crypto_EncryptPacket(crypto_t *c, const void *src, size_t n, void *d
 const void *Crypto_DecryptPacket(crypto_t *c, const void *src, size_t n, void *dst, size_t *len, size_t max)
 {
 	size_t i; const unsigned char *s = src;
-	logdata("decrypt", src, n);
+	logdata("decrypt", src, n); L("room %zu", max);
 	*len = n;
 	if (!c->authenticated) return src;
 	if (n < 16 || n - 16 > max) return NULL;

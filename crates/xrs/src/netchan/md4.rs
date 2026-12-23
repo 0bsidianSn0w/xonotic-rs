@@ -33,13 +33,14 @@ fn block(state: &mut State, data: &[u8; 64]) {
         *x = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
     }
     let [mut a, mut b, mut c, mut d] = *state;
-    // four steps, each on the next of the four words
+    // Four steps, each on the next of the four words. x of the functions is the result of the step before, so the less
+    // is done with it, the better.
     macro_rules! four {
         ($f:expr, $k:expr, [$x0:expr, $x1:expr, $x2:expr, $x3:expr], [$s0:expr, $s1:expr, $s2:expr, $s3:expr]) => {
-            a = a.wrapping_add($f(b, c, d)).wrapping_add(x[$x0]).wrapping_add($k).rotate_left($s0);
-            d = d.wrapping_add($f(a, b, c)).wrapping_add(x[$x1]).wrapping_add($k).rotate_left($s1);
-            c = c.wrapping_add($f(d, a, b)).wrapping_add(x[$x2]).wrapping_add($k).rotate_left($s2);
-            b = b.wrapping_add($f(c, d, a)).wrapping_add(x[$x3]).wrapping_add($k).rotate_left($s3);
+            a = a.wrapping_add(x[$x0]).wrapping_add($k).wrapping_add($f(b, c, d)).rotate_left($s0);
+            d = d.wrapping_add(x[$x1]).wrapping_add($k).wrapping_add($f(a, b, c)).rotate_left($s1);
+            c = c.wrapping_add(x[$x2]).wrapping_add($k).wrapping_add($f(d, a, b)).rotate_left($s2);
+            b = b.wrapping_add(x[$x3]).wrapping_add($k).wrapping_add($f(c, d, a)).rotate_left($s3);
         };
     }
     let f = |x: u32, y: u32, z: u32| z ^ (x & (y ^ z));
@@ -47,7 +48,7 @@ fn block(state: &mut State, data: &[u8; 64]) {
     four!(f, 0, [4, 5, 6, 7], [3, 7, 11, 19]);
     four!(f, 0, [8, 9, 10, 11], [3, 7, 11, 19]);
     four!(f, 0, [12, 13, 14, 15], [3, 7, 11, 19]);
-    let g = |x: u32, y: u32, z: u32| (x & y) | (z & (x | y));
+    let g = |x: u32, y: u32, z: u32| (x & (y ^ z)).wrapping_add(y & z);
     four!(g, 0x5a827999, [0, 4, 8, 12], [3, 5, 9, 13]);
     four!(g, 0x5a827999, [1, 5, 9, 13], [3, 5, 9, 13]);
     four!(g, 0x5a827999, [2, 6, 10, 14], [3, 5, 9, 13]);

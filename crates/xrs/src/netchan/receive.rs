@@ -42,9 +42,9 @@ impl NetConn {
     fn graph_received(&mut self, lost: u32, bytes: c_int, env: &Env) {
         let cleartime = self.incoming_cleartime;
         for _ in 0..lost.min(NETGRAPH_PACKETS as u32) {
-            self.next_received().set(env.realtime, cleartime, LOSTPACKET);
+            self.next_received().set(env.realtime(), cleartime, LOSTPACKET);
         }
-        self.next_received().set(env.realtime, cleartime, bytes + OVERHEAD);
+        self.next_received().set(env.realtime(), cleartime, bytes + OVERHEAD);
         self.count_received(bytes, env);
     }
 
@@ -58,16 +58,16 @@ impl NetConn {
     }
 
     fn count_received(&mut self, bytes: c_int, env: &Env) {
-        env.update_cleartime(&mut self.incoming_cleartime, env.cl_rate, env.cl_rate_burstsize, bytes + OVERHEAD);
+        env.update_cleartime(&mut self.incoming_cleartime, env.cl_rate(), env.cl_rate_burstsize(), bytes + OVERHEAD);
     }
 
     fn alive(&mut self, newtimeout: f64, env: &Env) {
-        self.last_message_time = env.realtime;
-        self.timeout = env.realtime + newtimeout;
+        self.last_message_time = env.realtime();
+        self.timeout = env.realtime() + newtimeout;
     }
 
     unsafe fn deliver(&self, data: &[u8], env: &Env) -> c_int {
-        let buf = if core::ptr::eq(self, env.client) { env.cl_message } else { env.sv_message };
+        let buf = if core::ptr::eq(self, env.client()) { env.cl_message } else { env.sv_message };
         SZ_Clear(buf);
         SZ_Write(buf, data.as_ptr(), data.len() as c_int);
         MSG_BeginReading(buf);
@@ -75,7 +75,7 @@ impl NetConn {
     }
 
     unsafe fn receive_quakeworld(&mut self, data: &[u8], newtimeout: f64, env: &Env) -> c_int {
-        let is_client = core::ptr::eq(self, env.client);
+        let is_client = core::ptr::eq(self, env.client());
         let (sequence, ack) = header(data);
         let (sequence, ack) = (u32::from_le_bytes(sequence), u32::from_le_bytes(ack));
         let mut rest = &data[8..];
@@ -96,8 +96,8 @@ impl NetConn {
         let lost = sequence - (self.qw.incoming_sequence + 1);
         self.dropped_datagrams = self.dropped_datagrams.wrapping_add(lost as c_int);
         self.graph_received(lost, data.len() as c_int, env);
-        if env.net_test != 0 && self.cleartime < env.realtime {
-            self.cleartime = env.realtime;
+        if env.net_test() != 0 && self.cleartime < env.realtime() {
+            self.cleartime = env.realtime();
         }
 
         if reliable_ack == self.qw.reliable_sequence {
@@ -185,7 +185,7 @@ impl NetConn {
         let sequence = self.nq.send_sequence;
         self.nq.send_sequence = sequence.wrapping_add(1);
         if Sender::new().send(&mut self.crypto, self.mysocket, &self.peeraddress, FLAG_DATA | eom, sequence, &self.send_message[..n]) {
-            self.last_send_time = env.realtime;
+            self.last_send_time = env.realtime();
             self.packets_sent = self.packets_sent.wrapping_add(1);
         }
     }
@@ -223,13 +223,31 @@ pub unsafe extern "C" fn xrs_net_receive(conn: &mut NetConn, data: *const u8, le
     if protocol == PROTOCOL_QUAKEWORLD {
         return conn.receive_quakeworld(core::slice::from_raw_parts(data, length), newtimeout, env);
     }
-    let mut plain = MaybeUninit::<[u8; HEADER + MAX_MESSAGE + 31]>::uninit();
-    let mut plain_length = length;
-    let p = Crypto_DecryptPacket(&mut conn.crypto, data as *const c_void, length, plain.as_mut_ptr() as *mut c_void, &mut plain_length, size_of_val(&plain));
-    if p.is_null() {
-        return IGNORED;
-    }
-    // either the packet itself or `plain`
-    conn.receive_netquake(core::slice::from_raw_parts(p as *const u8, plain_length), length as c_int, newtimeout, env)
+    // (see SMALL)
+    if length <= SMALL { conn.receive_decrypted::<SMALL>(data, length, newtimeout, env) } else { conn.receive_large(data, length, newtimeout, env) }
 }
 
+impl NetConn {
+    #[cold]
+    #[inline(never)]
+    unsafe fn receive_large(&mut self, data: *const u8, length: usize, newtimeout: f64, env: &Env) -> c_int {
+        self.receive_decrypted::<CRYPTED>(data, length, newtimeout, env)
+    }
+
+    /// N: at least `length`. A decrypted packet is 16 bytes shorter (crypto.c checks that).
+    #[inline(always)]
+    unsafe fn receive_decrypted<const N: usize>(&mut self, data: *const u8, length: usize, newtimeout: f64, env: &Env) -> c_int {
+        // (a UDP packet is always shorter than CRYPTED)
+        if length > N {
+            return IGNORED;
+        }
+        let mut plain = MaybeUninit::<[u8; N]>::uninit();
+        let mut plain_length = length;
+        let p = Crypto_DecryptPacket(&mut self.crypto, data as *const c_void, length, plain.as_mut_ptr() as *mut c_void, &mut plain_length, CRYPTED);
+        if p.is_null() {
+            return IGNORED;
+        }
+        // either the packet itself or `plain`
+        self.receive_netquake(core::slice::from_raw_parts(p as *const u8, plain_length), length as c_int, newtimeout, env)
+    }
+}
