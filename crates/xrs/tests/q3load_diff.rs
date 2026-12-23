@@ -792,7 +792,7 @@ fn bench() {
     only("vertices, triangles, faces", &[TEXTURES, EFFECTS, VERTICES, TRIANGLES, FACES], 0);
     only("lightmaps", &[LIGHTMAPS], 0);
     only("light grid", &[LIGHTGRID], 0);
-    let tree = [TEXTURES, EFFECTS, PLANES, SIDES, BRUSHES, VERTICES, TRIANGLES, FACES, LEAFFACES, LEAFBRUSHES, LEAFS, NODES];
+    let tree = [TEXTURES, EFFECTS, PLANES, SIDES, BRUSHES, VERTICES, TRIANGLES, FACES, LEAFFACES, LEAFBRUSHES, LEAFS, NODES, PVS];
     only("tree and the above", &tree, 0);
     only("tree and portals", &tree, 1);
 }
