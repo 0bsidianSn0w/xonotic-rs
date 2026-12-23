@@ -32,7 +32,7 @@ pub fn build(engine: &Path, out: &Path) {
         println!("cargo:rerun-if-changed={}", engine.join(f).display());
         std::fs::read_to_string(engine.join(f)).unwrap()
     };
-    let harness = Path::new(env!("CARGO_MANIFEST_DIR")).join("difftest/netchan_harness.c");
+    let harness = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("difftest/netchan_harness.c");
     println!("cargo:rerun-if-changed={}", harness.display());
     let harness = std::fs::read_to_string(harness).unwrap();
     let (netconn, lhnet, common, info) = (read("netconn.c"), read("lhnet.c"), read("common.c"), read("com_infostring.c"));

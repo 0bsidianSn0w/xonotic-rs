@@ -32,9 +32,56 @@ mod parts;
 mod difftest {
     use std::path::Path;
 
-    /// the text of one top-level C function (from its signature to the closing brace in column 0)
+    /// `src` without what only an engine built with XRS_RUST has, so that nothing takes a wrapper around the port for
+    /// the original. Those lines become spaces, so everything stays at the same place.
+    fn original(src: &str) -> String {
+        /// a conditional that is open: about XRS_RUST or not, and whether its lines are kept now
+        struct Open {
+            ours: bool,
+            keep: bool,
+        }
+        let mut open: Vec<Open> = Vec::new();
+        let mut out = String::with_capacity(src.len());
+        for line in src.split_inclusive('\n') {
+            let mut words = line.trim_start().strip_prefix('#').unwrap_or("").split_whitespace();
+            let (directive, name) = (words.next().unwrap_or(""), words.next().unwrap_or(""));
+            let ours = match directive {
+                "ifdef" | "ifndef" | "if" => {
+                    let ours = directive != "if" && name == "XRS_RUST";
+                    open.push(Open { ours, keep: !ours || directive == "ifndef" });
+                    ours
+                }
+                "else" => open.last_mut().is_some_and(|o| {
+                    o.keep ^= o.ours;
+                    o.ours
+                }),
+                "endif" => open.pop().is_some_and(|o| o.ours),
+                _ => false,
+            };
+            if ours || open.iter().any(|o| !o.keep) {
+                out.extend(line.bytes().map(|b| if b == b'\n' { '\n' } else { ' ' }));
+            } else {
+                out.push_str(line);
+            }
+        }
+        out
+    }
+
+    /// the text of one top-level C function (from its signature to the closing brace in column 0), the original one if
+    /// there is also a wrapper around the port
     pub fn function(src: &str, signature: &str) -> String {
-        let i = src.find(signature).unwrap_or_else(|| panic!("{signature} not found"));
+        text_at(src, original(src).find(signature).or_else(|| src.find(signature)), signature)
+    }
+
+    /// The wrapper around the port of a function that has one; not for reference code. It must come before the original.
+    pub fn wrapper(src: &str, signature: &str) -> String {
+        let (first, reference) = (src.find(signature), original(src).find(signature));
+        assert!(first < reference, "{signature} has no wrapper in front of the original");
+        text_at(src, first, signature)
+    }
+
+    fn text_at(src: &str, start: Option<usize>, signature: &str) -> String {
+        let i = start.unwrap_or_else(|| panic!("{signature} not found"));
         let j = src[i..].find("\n}\n").expect("function end") + i + 3;
         src[i..j].to_string()
     }

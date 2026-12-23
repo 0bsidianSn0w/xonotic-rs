@@ -84,7 +84,7 @@ pub fn build(engine: &Path, out: &Path) {
     for h in ["client.h", "render.h", "r_shadow.h", "model_brush.h", "model_shared.h", "mathlib.h", "matrixlib.h", "zone.h", "taskqueue.h", "xrs_shadow.h"] {
         println!("cargo:rerun-if-changed={}", engine.join(h).display());
     }
-    let here = Path::new(env!("CARGO_MANIFEST_DIR")).join("difftest/shadow.c");
+    let here = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("difftest/shadow.c");
     println!("cargo:rerun-if-changed={}", here.display());
     let harness = std::fs::read_to_string(here).unwrap();
     let (stubs, tests) = harness.split_once("// ---- tests ----\n").unwrap();

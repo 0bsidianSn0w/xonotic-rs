@@ -4,7 +4,7 @@
 // side, calling sndmix.rs), so whole S_MixToBuffer calls can be compared. Around it: test sounds, stubs for the
 // functions the mixer calls (they log their arguments), and in place of the video capture a copy of the paint
 // buffer as it is before conversion.
-use crate::difftest::{compile_engine_c, function, span};
+use crate::difftest::{compile_engine_c, function, wrapper};
 use std::path::Path;
 
 const HARNESS: &str = r#"
@@ -79,7 +79,7 @@ pub fn build(engine: &Path, out: &Path) {
     let mut c = String::from(HARNESS);
     for (v, rust) in [("C", 0), ("R", 1)] {
         // the limiter's level is a static inside the function: moved out so the test can read it
-        let clip = if rust == 1 { function(&src, "static void S_SoftClipPaintBuffer(") } else { function(&span(&src, "#else\nstatic void S_SoftClipPaintBuffer(", "#undef SOFTCLIP\n\t}\n}\n"), "static void S_SoftClipPaintBuffer(") };
+        let clip = if rust == 1 { wrapper(&src, "static void S_SoftClipPaintBuffer(") } else { function(&src, "static void S_SoftClipPaintBuffer(") };
         let clip_out = clip.replace("static float maxvol = 0;", "").replace("maxvol", &format!("{v}_softclip_maxvol"));
         assert!(clip.contains("static float maxvol = 0;"));
         let body = src[start..].replace(&clip, &clip_out).replace("#ifdef XRS_RUST", &format!("#if {rust}")).replace("#ifndef XRS_RUST", &format!("#if !{rust}"));

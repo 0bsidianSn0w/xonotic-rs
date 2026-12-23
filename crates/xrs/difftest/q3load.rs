@@ -14,7 +14,7 @@ pub fn build(engine: &Path, out: &Path) {
     for f in ["curves.h", "mathlib.h", "image.h", "model_brush.h", "model_shared.h", "model_q3bsp.h", "collision.h", "bih.h"] {
         println!("cargo:rerun-if-changed={}", engine.join(f).display());
     }
-    let harness_file = Path::new(env!("CARGO_MANIFEST_DIR")).join("difftest/q3load.c");
+    let harness_file = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("difftest/q3load.c");
     println!("cargo:rerun-if-changed={}", harness_file.display());
     let harness = std::fs::read_to_string(harness_file).unwrap();
     let (mb, ms, collision, polygon, zone, image, matrix, common) =
