@@ -668,11 +668,12 @@ void NAME(slack)(size_t n) { sndm_slack = n; }
 int NAME(file)(const unsigned char *data, size_t size, const char *name, int open, int streaming, unsigned seed, int reallib) { sndm_reallib = reallib; return loadfile(data, size, name, open, streaming, seed); }
 
 /// what to measure: 0 S_Update as in a game with default cvars, 1 S_FindName of 400 known sounds, 2 starting sounds,
-/// 3 samples of a WAV file. Prepares it when n is 0.
+/// 3 samples of a WAV file, 4 the same with 8 bits. Prepares it when n is 0.
 void NAME(bench)(int which, int n)
 {
-	static float out[4096];
-	static short samples[65536];
+	// at the same place within a page for both versions
+	static float out[4096] __attribute__((aligned(4096)));
+	static short samples[65536] __attribute__((aligned(4096)));
 	static sfx_t wav;
 	matrix4x4_t m;
 	char name[64];
@@ -695,7 +696,7 @@ void NAME(bench)(int which, int n)
 		for (int i = 0; i < 24; i++) { for (int k = 0; k < 3; k++) o[k] = rf(-1000, 1000); S_StartSound(2 + i, 1 + i % 4, &sfxs[5 + i % 10], o, 1, 0.5f); }
 		if (which == 1) for (int i = 0; i < 400; i++) { snprintf(name, sizeof(name), "sound/weapons/%i.wav", i); S_FindName(name); }
 		for (int i = 0; i < 65536; i++) samples[i] = i * 40503;
-		wav.format.width = 2; wav.format.channels = 1; wav.fetcher_data = samples; wav.total_length = 65536;
+		wav.format.width = which == 4 ? 1 : 2; wav.format.channels = 1; wav.fetcher_data = samples; wav.total_length = 65536;
 		return;
 	}
 	Matrix4x4_CreateFromQuakeEntity(&m, 10, 20, 30, 5, 40, 0, 1);

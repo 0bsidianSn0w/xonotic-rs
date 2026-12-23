@@ -328,7 +328,7 @@ fn installed_sounds() {
 #[ignore]
 fn bench() {
     let _l = lock();
-    for (which, what, n) in [(0, "S_Update, 24 entity and 150 static sounds", 3000), (1, "S_FindName, 400 sounds", 30000), (2, "S_StartSound", 20000), (3, "512 samples of a WAV file", 100000)] {
+    for (which, what, n) in [(0, "S_Update, 24 entity and 150 static sounds", 3000), (1, "S_FindName, 400 sounds", 30000), (2, "S_StartSound", 20000), (3, "512 samples of a WAV file", 100000), (4, "512 samples of an 8-bit WAV file", 100000)] {
         let mut best = [f64::MAX; 2];
         unsafe {
             C_sndm_bench(which, 0);

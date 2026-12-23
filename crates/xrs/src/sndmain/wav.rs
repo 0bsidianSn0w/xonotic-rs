@@ -217,8 +217,58 @@ pub unsafe extern "C" fn xrs_wav_convert(out: *mut u8, src: *const u8, size: c_u
 /// 16-bit samples to floats
 #[inline]
 pub(super) fn floats16(out: &mut [f32], samples: &[[u8; 2]]) {
-    for (o, s) in out.iter_mut().zip(samples) {
+    let n = out.len().min(samples.len());
+    let (out, samples) = (&mut out[..n], &samples[..n]);
+    #[allow(unused_mut)]
+    let mut done = 0;
+    #[cfg(target_arch = "x86_64")]
+    // SAFETY: SSE2 is always there; reads and writes 16 values from `done`, which are in both slices
+    unsafe {
+        use core::arch::x86_64::*;
+        let scale = _mm_set1_ps(1.0 / 32768.0);
+        while done + 16 <= n {
+            let (from, to) = (samples.as_ptr().add(done), out.as_mut_ptr().add(done));
+            for half in 0..2 {
+                let x = _mm_loadu_si128(from.add(half * 8) as *const __m128i);
+                // sign extension: the sample goes in the upper half of each number and is shifted down
+                let low = _mm_srai_epi32::<16>(_mm_unpacklo_epi16(x, x));
+                let high = _mm_srai_epi32::<16>(_mm_unpackhi_epi16(x, x));
+                _mm_storeu_ps(to.add(half * 8), _mm_mul_ps(_mm_cvtepi32_ps(low), scale));
+                _mm_storeu_ps(to.add(half * 8 + 4), _mm_mul_ps(_mm_cvtepi32_ps(high), scale));
+            }
+            done += 16;
+        }
+    }
+    for (o, s) in out[done..].iter_mut().zip(&samples[done..]) {
         *o = i16::from_ne_bytes(*s) as f32 * (1.0 / 32768.0);
+    }
+}
+
+/// 8-bit samples to floats
+#[inline]
+fn floats8(out: &mut [f32], samples: &[i8]) {
+    let n = out.len().min(samples.len());
+    let (out, samples) = (&mut out[..n], &samples[..n]);
+    #[allow(unused_mut)]
+    let mut done = 0;
+    #[cfg(target_arch = "x86_64")]
+    // SAFETY: as in floats16
+    unsafe {
+        use core::arch::x86_64::*;
+        let scale = _mm_set1_ps(1.0 / 128.0);
+        while done + 16 <= n {
+            let to = out.as_mut_ptr().add(done);
+            let x = _mm_loadu_si128(samples.as_ptr().add(done) as *const __m128i);
+            let (low, high) = (_mm_unpacklo_epi8(x, x), _mm_unpackhi_epi8(x, x));
+            let quarters = [_mm_unpacklo_epi16(low, low), _mm_unpackhi_epi16(low, low), _mm_unpacklo_epi16(high, high), _mm_unpackhi_epi16(high, high)];
+            for (i, q) in quarters.into_iter().enumerate() {
+                _mm_storeu_ps(to.add(i * 4), _mm_mul_ps(_mm_cvtepi32_ps(_mm_srai_epi32::<24>(q)), scale));
+            }
+            done += 16;
+        }
+    }
+    for (o, s) in out[done..].iter_mut().zip(&samples[done..]) {
+        *o = *s as f32 * (1.0 / 128.0);
     }
 }
 
@@ -239,8 +289,6 @@ pub unsafe extern "C" fn xrs_wav_samples(_ch: *mut Channel, sfx: *mut Sfx, first
     if (*format).width == 2 {
         floats16(out, core::slice::from_raw_parts((data as *const [u8; 2]).offset(start), len));
     } else {
-        for (o, s) in out.iter_mut().zip(core::slice::from_raw_parts((data as *const i8).offset(start), len)) {
-            *o = *s as f32 * (1.0 / 128.0);
-        }
+        floats8(out, core::slice::from_raw_parts((data as *const i8).offset(start), len));
     }
 }
