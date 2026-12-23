@@ -337,7 +337,8 @@ mod difftest {
                 let j = g[i..].find(b).unwrap_or_else(|| panic!("{b}")) + i + b.len();
                 g[i..j].to_string()
             };
-            c += &span("struct cachepic_s\n{", "\n};\n");
+            // with the field for the port, which the C ignores
+            c += &span("struct cachepic_s\n{", "\n};\n").replace("#ifdef XRS_RUST", "#if 1");
             c += &span("const vec4_t string_colors[] =", "};\n");
             c += "viddef_t vid; cvar_t vid_conwidth, vid_conheight, r_draw2d, r_textshadow, r_nearest_conchars, r_textcontrast, r_textbrightness;\n\
                   qbool r_draw2d_force;\n\
@@ -362,7 +363,7 @@ mod difftest {
             c += "#define Mod_Mesh_IndexForVertex C_Mod_Mesh_IndexForVertex\n#define Mod_Mesh_AddTriangle C_Mod_Mesh_AddTriangle\n\
                   #define DrawQ_TextWidth_UntilWidth_TrackColors_Scale C_DrawQ_TextWidth_UntilWidth_TrackColors_Scale\n";
             c += &f.replace("float DrawQ_String_Scale(", "float C_DrawQ_String_Scale(");
-            c += &f.replace("float DrawQ_String_Scale(", "float R_DrawQ_String_Scale(").replace("#ifdef XRS_RUST", "#if 1");
+            c += &f.replace("float DrawQ_String_Scale(", "float R_DrawQ_String_Scale(").replace("#ifdef XRS_RUST", "#if 1").replace("#ifndef XRS_RUST", "#if 0");
             c += "#undef Mod_Mesh_IndexForVertex\n#undef Mod_Mesh_AddTriangle\n#undef DrawQ_TextWidth_UntilWidth_TrackColors_Scale\n";
         }
         // word wrapping: COM_Wordwrap of common.c

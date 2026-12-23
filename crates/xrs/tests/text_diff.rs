@@ -185,7 +185,7 @@ fn drawstring_matches() {
             let mut fnt = font(&mut r, &mut maps);
             fnt.pic = xrs_test_pic(r.n(8) as i32) as *mut _;
             for m in maps.iter_mut() {
-                m.pic = xrs_test_pic(r.n(8) as i32);
+                m.pic = xrs_test_pic(r.n(8) as i32) as *mut _;
                 for g in m.glyphs.iter_mut() {
                     for c in g.coords.iter_mut() {
                         *c = r.f() * 2.0 - 0.5;
