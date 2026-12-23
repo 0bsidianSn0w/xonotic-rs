@@ -21,12 +21,12 @@
 
 use crate::sys::{frameblend_t, matrix4x4_t};
 
-type Row = [f32; 4];
+pub(crate) type Row = [f32; 4];
 
 /// Matrix4x4_FromBonePose7s, its first three rows (the fourth is always 0 0 0 1). The quaternion's products are
 /// done in double, as the arguments of Matrix4x4_FromOriginQuat are.
 #[inline(always)]
-fn from_pose7s(scale: f32, p: &[i16; 7]) -> [Row; 3] {
+pub(crate) fn from_pose7s(scale: f32, p: &[i16; 7]) -> [Row; 3] {
     let qs = if p[6] > 0 { -1.0f32 / 32767.0 } else { 1.0f32 / 32767.0 };
     let o = [p[0] as f32 * scale, p[1] as f32 * scale, p[2] as f32 * scale];
     let q = [(p[3] as f32 * qs) as f64, (p[4] as f32 * qs) as f64, (p[5] as f32 * qs) as f64, (p[6] as f32 * qs) as f64];
