@@ -71,7 +71,7 @@ struct Segment {
 }
 const CONTINUED: u32 = 1 << 31;
 /// lines that wrap into more than this are measured each time they are drawn
-const SEGMENTS: usize = 4;
+const SEGMENTS: usize = 10;
 
 #[derive(Clone, Copy)]
 #[repr(align(64))]
