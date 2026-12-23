@@ -2,7 +2,31 @@
 
 How xonotic-rs is benchmarked against the stock Xonotic client, and the latest results.
 
-## Latest results (18 December 2026)
+## Latest results (23 December 2026)
+
+**With heavy graphics settings both our builds ran about 28% faster than the stock client, in demos and in live play,
+and without its frequent stutters. The eleven ports of batches 7 and 8 made no measurable difference to fps.**
+
+The player config now has reflective water, bloom, realtime world lighting, relief mapping and `gl_picmip -2`, so
+fps are far below those of 18 December and the two sets can't be compared directly.
+**main** is batch 6 (`02c709a`), **new** the same plus eleven ports (before `cmdcvar`). Tools as below,
+engine order rotating.
+
+| Test, heavy settings, 1080p | Stock | main | new | new vs stock |
+|---|---:|---:|---:|---:|
+| Demo mv-kool_longgrass (4 runs) | 371 | 484 | 474 | +28% (p 0.03) |
+| Demo mv-xdwc2026-5 (4 runs) | 212 | 270 | 271 | +28% (p 0.11, stock varied 208-260) |
+| Live play xdwc2026-5 (3 runs) | 205 | 261 | 261 | +28% (p 0.10, the smallest possible) |
+| Live play, 1% low | 31 | 165 | 168 | |
+| Live play, frames over 10 ms per run | 42-205 | 0-1 | 0 | |
+
+With light settings (`tools/ab.sh`, 4 runs, median): mv-xdwc2026-5 570 stock, 795 main, 810 new (+42%);
+mv-kool_longgrass 446 stock, 738 main, 737 new (+65%).
+
+Limits: one live map; the laptop got very hot (highest sensor 102.5 C), which probably lowers all fps; the cause of
+stock's stutters is not known.
+
+## Results of 18 December 2026
 
 **In live play xonotic-rs ran 28.5% faster than the stock client, with 24% higher 1% lows and 17% shorter p99
 frames.** It was faster in every run, and in demo playback on every map.

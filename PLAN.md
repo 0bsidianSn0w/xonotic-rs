@@ -263,6 +263,17 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   Gate rs28d vs rs27: 105 difftests, HASH OK. State comparison incomplete: rs28d hit bench.sh's 300 s limit on a loaded
   machine after 2477 of 2488 frames, all SAME up to there. Pixels and maps not run with vmstr. Without vmstr (rs28c):
   HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME.
+- Batch 8 (23 December 2026): progs (loading QuakeC, edict and string garbage collection), q3shader (shader scripts),
+  modload (alias and skeletal model loaders), material (GLSL uniforms and render setup), clents (entity updates),
+  cmdcvar (console commands and settings).
+  Micro-benchmarks, C time / Rust time: loading csprogs 1.85, garbage collection 2-4, shader scripts 3.1, models 1.3-2
+  (IQM 5, PSK 13), entity updates mostly 1.04-1.3, finding a cvar 1.4-2.8. Slower: drawing the same entity again
+  (0.96), two QuakeC string cases (0.87). In the game: no measurable fps change over batch 6 (BENCHMARKING.md).
+  Gate rs29b (batches 7 and 8 without cmdcvar) vs rs27: HASH OK, state SAME 2488 frames, pixels SAME 14 frames.
+  The full test suite was not finished on the merged tree (64 passed, 0 failed when it was stopped), and the 42 maps
+  were not run.
+  Model tests that sometimes took over 9 minutes: the test's scratch memory was cleared as a whole on every call
+  after one huge model. Not a fault of the port; fixed, 15 s now.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
