@@ -97,9 +97,14 @@ fn compare(file: &[u8], settings: &Settings, what: &str) -> Loaded {
     c
 }
 
-/// `n` seeds, or more with Q3LOAD_TIMES=2 and up
-fn seeds(n: u64) -> std::ops::Range<u64> {
-    0..n * std::env::var("Q3LOAD_TIMES").map_or(1, |t| t.parse().unwrap())
+/// `n` seeds, or more with Q3LOAD_TIMES=2 and up. Q3LOAD_SEED=5 runs only that one, Q3LOAD_SEED=all names each on the
+/// way (for when one of them crashes).
+fn seeds(n: u64) -> impl Iterator<Item = u64> {
+    let times = std::env::var("Q3LOAD_TIMES").map_or(1, |t| t.parse().unwrap());
+    let which = std::env::var("Q3LOAD_SEED").unwrap_or_default();
+    let one: Option<u64> = which.parse().ok();
+    let range = one.map_or(0..n * times, |i| i..i + 1);
+    range.inspect(move |i| if which == "all" { eprintln!("seed {i}") })
 }
 
 struct Rng(u64);
@@ -592,7 +597,7 @@ fn corrupted() {
                     m.lumps[lump].clear();
                 }
                 35 => cut = Some(rng.unit()),
-                36 if !m.lumps[PVS].is_empty() => {
+                36 if m.lumps[PVS].len() >= 8 => {
                     let v = i32::from_le_bytes(m.lumps[PVS][..4].try_into().unwrap());
                     let bytes = i32::from_le_bytes(m.lumps[PVS][4..8].try_into().unwrap());
                     if rng.chance(2) {

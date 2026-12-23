@@ -474,6 +474,11 @@ static void q3l_dumpmodel(model_t *m)
 			n.plane = INDEX(n.plane, m->brush.data_planes, m->brush.num_planes);
 			n.parent = q3l_node(m, n.parent);
 			n.portals = INDEX(n.portals, m->brush.data_portals, m->brush.num_portals);
+			// (a negative count is let through by both, with any start; everything that uses these loops up to the count)
+			if (n.numleafsurfaces < 0)
+				n.firstleafsurface = NULL;
+			if (n.numleafbrushes < 0)
+				n.firstleafbrush = NULL;
 			n.firstleafsurface = INDEX(n.firstleafsurface, m->brush.data_leafsurfaces, m->brush.num_leafsurfaces);
 			n.firstleafbrush = INDEX(n.firstleafbrush, m->brush.data_leafbrushes, m->brush.num_leafbrushes);
 			PUT(n);
@@ -510,6 +515,8 @@ static void q3l_dumpmodel(model_t *m)
 			colbrushf_t *f = m->brush.data_brushes[i].colbrushf, g;
 			memcpy(&b, m->brush.data_brushes + i, sizeof(b));
 			b.colbrushf = NULL;
+			if (b.numbrushsides < 0)
+				b.firstbrushside = NULL;
 			b.firstbrushside = INDEX(b.firstbrushside, m->brush.data_brushsides, m->brush.num_brushsides);
 			b.texture = INDEX(b.texture, m->data_textures, m->num_textures);
 			PUT(b);
