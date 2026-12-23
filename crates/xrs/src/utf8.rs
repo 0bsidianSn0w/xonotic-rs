@@ -53,7 +53,7 @@ static LENGTHS: [u8; 256] = {
 static RANGE: [u32; 5] = [1, 1, 0x80, 0x800, 0x10000];
 
 #[inline]
-fn enabled() -> bool {
+pub(crate) fn enabled() -> bool {
     unsafe { utf8_enable.integer != 0 }
 }
 
@@ -544,7 +544,7 @@ pub unsafe extern "C" fn u8_encodech(ch: u32, l: *mut usize, buf16: *mut c_char)
 
 /// the u8_getchar macro of utf8lib.h
 #[inline]
-unsafe fn getchar_macro(s: *const c_char, end: &mut *const c_char) -> u32 {
+pub(crate) unsafe fn getchar_macro(s: *const c_char, end: &mut *const c_char) -> u32 {
     if enabled() {
         u8_getchar_utf8_enabled(s, end)
     } else {
