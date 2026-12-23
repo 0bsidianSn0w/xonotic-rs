@@ -17,7 +17,7 @@ fn main() {
     #[cfg(feature = "difftest")]
     {
         difftest::build();
-        let engine = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
+        let engine = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
         parts::build_all(&engine, &out);
     }
@@ -40,7 +40,7 @@ mod difftest {
     }
 
     pub fn build() {
-        let engine = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../engine");
+        let engine = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());
         for f in ["bih.c", "collision.c", "collision.h", "model_shared.h", "model_brush.c", "matrixlib.c", "polygon.c", "cl_collision.c", "model_shared.c", "gl_rsurf.c", "utf8lib.c", "common.c", "gl_draw.c"] {
             println!("cargo:rerun-if-changed={}", engine.join(f).display());
