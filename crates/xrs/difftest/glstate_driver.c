@@ -310,8 +310,12 @@ static void stateop(int op)
 	case 33: case 34: case 35: case 36: case 37: draw();break;
 	case 38:
 		i = rnd(NUMBUFFERS);
+		if (rnd(2)) R_Mesh_VertexPointer(3, GL_FLOAT, 12, floats, vertexbuffers[i], 0);
 		R_Mesh_DestroyMeshBuffer(vertexbuffers[i]);
 		vertexbuffers[i] = R_Mesh_CreateMeshBuffer(rnd(2) ? floats : NULL, 4096, "vertices", false, false, rnd(2), false);
+		// the new one has the name of the old one, but GL has to be told about the array again
+		if (rnd(2)) R_Mesh_VertexPointer(3, GL_FLOAT, 12, floats, vertexbuffers[i], 0);
+		draw();
 		break;
 	case 39: R_Mesh_UpdateMeshBuffer(vertexbuffers[rnd(NUMBUFFERS)], floats, 64, true, rnd(10) * 64);break;
 	case 40: R_Mesh_SetRenderTargets(rnd(2) ? 0 : fbos[rnd(3)]);break;
