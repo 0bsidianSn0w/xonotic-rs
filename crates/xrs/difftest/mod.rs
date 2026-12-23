@@ -16,6 +16,7 @@ use std::path::Path;
 
 pub mod anim;
 pub mod clents;
+pub mod clparse;
 pub mod cmdcvar;
 pub mod console;
 pub mod draw2d;
@@ -39,6 +40,7 @@ pub mod vmstr;
 pub fn build_all(engine: &Path, out: &Path) {
     anim::build(engine, out);
     clents::build(engine, out);
+    clparse::build(engine, out);
     cmdcvar::build(engine, out);
     console::build(engine, out);
     draw2d::build(engine, out);
