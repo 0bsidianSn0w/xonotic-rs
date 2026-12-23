@@ -42,7 +42,7 @@ pub(crate) fn from_pose7s(scale: f32, p: &[i16; 7]) -> [Row; 3] {
 
 /// Matrix4x4_Normalize3: scales the three columns of the rotation to length 1 (the translation column by 1)
 #[inline(always)]
-fn normalize3(m: &mut [Row; 3]) {
+pub(crate) fn normalize3(m: &mut [Row; 3]) {
     let mut scale = [1.0f64; 4];
     for (i, s) in scale.iter_mut().enumerate().take(3) {
         let l = ((m[0][i] * m[0][i] + m[1][i] * m[1][i] + m[2][i] * m[2][i]) as f64).sqrt();
