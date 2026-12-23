@@ -1,5 +1,6 @@
 # Builds the engine (C + the Rust parts) on Linux, macOS (Apple Silicon) and Windows (MSYS2 MinGW),
-# and runs the Rust differential tests (the ports against the original C) on Linux.
+# and runs the Rust differential tests (the ports against the original C) on Linux, split over several runners.
+# Tests that also read an installed Xonotic's data skip that part here: run those with the game installed.
 # Game data is not needed to build; to play, point the binary at an installed Xonotic (see README.md).
 name: build
 on:
@@ -24,8 +25,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Build
         run: PORTABLE=1 engine/defrag/build.sh
-      - name: Differential tests (Rust ports against the engine's C)
-        run: cargo test --release -p xrs --features difftest
       - name: Show the build logs (as a public annotation)
         if: failure()
         run: |
@@ -37,6 +36,41 @@ jobs:
         with:
           name: xonotic-rs-linux-x86_64
           path: engine/bin/xonotic-defrag
+
+  # each runner takes every 8th file of crates/xrs/tests, the first also the unit tests
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Dependencies
+        run: sudo apt-get update && sudo apt-get install -y build-essential libsdl2-dev libjpeg-dev zlib1g-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Differential tests (Rust ports against the engine's C)
+        shell: bash
+        run: |
+          set -o pipefail
+          args=()
+          [ ${{ matrix.part }} = 0 ] && args+=(--lib)
+          i=0
+          for f in crates/xrs/tests/*.rs; do
+            [ $((i % 8)) = ${{ matrix.part }} ] && args+=(--test "$(basename "$f" .rs)")
+            i=$((i + 1))
+          done
+          echo "${args[@]}"
+          cargo test --release -p xrs --features difftest --no-fail-fast "${args[@]}" 2>&1 | tee test.log
+      - name: Show the results (as a public annotation)
+        if: always()
+        run: |
+          [ -f test.log ] || exit 0
+          text=$( (grep -E 'Running |^test result|FAILED|panicked|^error' test.log | head -60; grep -A8 'panicked at' test.log | head -40) | awk '{ gsub(/%/, "%25"); printf "%s%%0A", $0 }')
+          echo "::notice title=tests ${{ matrix.part }}::$text"
 
   macos:
     runs-on: macos-15
@@ -103,10 +137,10 @@ jobs:
           name: xonotic-rs-windows-x86_64
           path: dist/
 
-  # Every push to main updates the rolling "latest" pre-release with the builds that succeeded.
+  # Every push to main whose tests pass updates the rolling "latest" pre-release with the builds that succeeded.
   release:
-    needs: [linux, macos, windows]
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: [linux, tests, macos, windows]
+    if: ${{ !cancelled() && needs.tests.result == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     permissions:
       contents: write
