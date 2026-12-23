@@ -59,8 +59,8 @@ extern "C" {
 }
 
 /// as in difftest/vmstr.rs
-const VM: [&str; 28] = [
-    "ftos", "substring", "strreplace", "strireplace", "tokenizebyseparator", "chr", "chr2str", "altstr_count", "altstr_prepare", "altstr_get", "altstr_set", "altstr_ins", "buf_sort", "buf_implode", "bufstr_find", "matchpattern", "strstrofs", "str2chr", "strconv", "strpad", "digest_hex", "uri_escape", "uri_unescape", "sprintf", "strdecolorize", "infoadd", "infoget", "strtolower",
+const VM: [&str; 27] = [
+    "ftos", "substring", "strreplace", "strireplace", "tokenizebyseparator", "chr", "chr2str", "altstr_count", "altstr_prepare", "altstr_set", "altstr_ins", "buf_sort", "buf_implode", "bufstr_find", "matchpattern", "strstrofs", "str2chr", "strconv", "strpad", "digest_hex", "uri_escape", "uri_unescape", "sprintf", "strdecolorize", "infoadd", "infoget", "strtolower",
 ];
 fn index(name: &str) -> c_int {
     VM.iter().position(|v| *v == name).unwrap() as c_int
@@ -326,7 +326,6 @@ fn altstrings_match() {
         let n = F(if r.n(30) == 0 { r.float() } else { r.n(9) as f32 - 2.0 });
         check("altstr_count", &st, &[S(1)]);
         check("altstr_prepare", &st, &[S(1)]);
-        check("altstr_get", &st, &[S(1), n]);
         check("altstr_set", &st, &[S(1), n, S(2)]);
         check("altstr_ins", &st, &[S(1), n, S(2)]);
     }
@@ -334,11 +333,8 @@ fn altstrings_match() {
     for n in MAX - 6..MAX + 3 {
         for fill in [&b"\\a"[..], b"'", b"a"] {
             let s: Vec<u8> = fill.iter().copied().cycle().take(n).collect();
-            let st = Strings::new(vec![vec![], s.clone(), [&b"'"[..], &s[..n - 1]].concat()]);
+            let st = Strings::new(vec![vec![], s]);
             check("altstr_prepare", &st, &[S(1)]);
-            if n < MAX {
-                check("altstr_get", &st, &[S(2), F(0.0)]);
-            }
         }
     }
 }
@@ -403,6 +399,28 @@ fn string_buffers_match() {
     check("buf_implode", &st, &[F(3.0), S(1)]);
     check("bufstr_find", &st, &[F(3.0), S(1), F(1.0)]);
     check("buf_sort", &st, &[F(3.0), F(1.0), F(1.0)]);
+}
+
+/// buf_implode around the size of a tempstring: where it stops, and where only the separator in front is too much
+#[test]
+fn implode_limit_matches() {
+    let _l = lock();
+    for total in MAX - 6..MAX + 4 {
+        for sep in ["", "-", "--=="] {
+            for empty_first in [false, true] {
+                let keep = Strings::new(vec![b"abc".to_vec(), vec![b'x'; total - 3 - sep.len()], b"tail".to_vec()]);
+                let mut p = [keep.ptr(0), keep.ptr(1), keep.ptr(2)].map(|p| p as *mut c_char).to_vec();
+                if empty_first {
+                    p.insert(0, std::ptr::null_mut());
+                }
+                let num = p.len() as c_int;
+                unsafe { vmstr_buffer = StringBuffer { max: num, num, strings: p.as_mut_ptr(), origin: std::ptr::null(), flags: 0 } };
+                check("buf_implode", &Strings::new(vec![vec![], sep.into()]), &[F(7.0), S(1)]);
+                // (not freed by the next test)
+                unsafe { vmstr_buffer = StringBuffer { max: 0, num: 0, strings: std::ptr::null_mut(), origin: std::ptr::null(), flags: 0 } };
+            }
+        }
+    }
 }
 
 #[test]
@@ -510,7 +528,6 @@ fn out_of_bounds_is_safe() {
     for f in ["altstr_set", "altstr_ins"] {
         assert!(run(f, &[S(3), F(0.0), S(2)]).1.windows(7).any(|w| w == b"{16383:"), "{f}");
     }
-    run("altstr_get", &[S(3), F(0.0)]);
     run("matchpattern", &[S(0), S(4), F(1.0), F(1e9)]);
     let mut p = [st.ptr(4) as *mut c_char, std::ptr::null_mut()];
     unsafe {
@@ -647,7 +664,6 @@ fn bench() {
         b"qcstatus".to_vec(),
         "Ünïcödé pläyer".into(),
         long,
-        b"'one' 'two' 'three' 'four'".to_vec(),
     ]);
     let many: Vec<Vec<u8>> = (0..300u32).map(|i| format!("map_{:03}_{}", i.wrapping_mul(2654435761) % 997, i).into_bytes()).collect();
     let many = Strings::new(many);
@@ -679,7 +695,6 @@ fn bench() {
         ("name", "strpad", vec![F(60.0), S(1)]),
         ("path", "uri_escape", vec![S(4)]),
         ("path", "uri_unescape", vec![S(4)]),
-        ("three", "altstr_get", vec![S(13), F(2.0)]),
         ("300 strings", "buf_implode", vec![F(7.0), S(8)]),
         ("300 strings", "buf_sort", vec![F(7.0), F(0.0), F(0.0)]),
         ("300 strings, last", "bufstr_find", vec![F(7.0), S(5), F(4.0)]),

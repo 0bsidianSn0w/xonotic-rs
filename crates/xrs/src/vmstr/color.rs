@@ -131,7 +131,7 @@ fn decolorize(s: &[u8], out: &mut Cut, escape: bool) -> Option<()> {
             out.left -= 1;
             i += 1;
         }
-        let run = find_either(&s[i..], b'^', b'^');
+        let run = if s.get(i) == Some(&b'^') { Some(0) } else { find_either(&s[i..], b'^', b'^') };
         let n = run.unwrap_or(s.len() - i);
         if n > 0 && !out.put(&s[i..i + n]) {
             return None;

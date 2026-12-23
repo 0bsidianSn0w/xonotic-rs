@@ -8,8 +8,8 @@ use crate::difftest::{compile_engine_c, function, span};
 use std::path::Path;
 
 /// builtins, called through a table (tests/vmstr_diff.rs has the same list)
-const VM: [&str; 28] = [
-    "VM_ftos", "VM_substring", "VM_strreplace", "VM_strireplace", "VM_tokenizebyseparator", "VM_chr", "VM_chr2str", "VM_altstr_count", "VM_altstr_prepare", "VM_altstr_get", "VM_altstr_set", "VM_altstr_ins", "VM_buf_sort", "VM_buf_implode", "VM_bufstr_find", "VM_matchpattern", "VM_strstrofs", "VM_str2chr", "VM_strconv", "VM_strpad", "VM_digest_hex",
+const VM: [&str; 27] = [
+    "VM_ftos", "VM_substring", "VM_strreplace", "VM_strireplace", "VM_tokenizebyseparator", "VM_chr", "VM_chr2str", "VM_altstr_count", "VM_altstr_prepare", "VM_altstr_set", "VM_altstr_ins", "VM_buf_sort", "VM_buf_implode", "VM_bufstr_find", "VM_matchpattern", "VM_strstrofs", "VM_str2chr", "VM_strconv", "VM_strpad", "VM_digest_hex",
     "VM_uri_escape", "VM_uri_unescape", "VM_sprintf", "VM_strdecolorize", "VM_infoadd", "VM_infoget", "VM_strtolower",
 ];
 const COMMON: [&str; 9] = ["InfoString_GetValue", "InfoString_SetValue", "InfoString_Print", "COM_ToLowerString", "COM_ToUpperString", "COM_ReadAndTokenizeLine", "COM_StringLengthNoColors", "COM_StringDecolorize", "base64_encode"];

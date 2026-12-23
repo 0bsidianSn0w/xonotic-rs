@@ -20,7 +20,7 @@
 //! functions walk the string as the C does, which drops the backslashes from what altstr_set and altstr_ins copy.
 //!
 //! The C writes behind its buffer when the result of altstr_set or altstr_ins gets longer than a tempstring; here it
-//! is cut.
+//! is cut. (altstr_get stays in C: a short walk over the string, slower through a call.)
 
 use super::{bytes, Out};
 use core::ffi::{c_char, c_int};
@@ -66,49 +66,6 @@ pub unsafe extern "C" fn xrs_altstr_prepare(s: *const c_char, out: *mut c_char, 
         o.push(c);
     }
     o.finish()
-}
-
-/// altstr_get: the string number `num` without its quotes; returns its length, or -1 if there is none.
-///
-/// # Safety
-/// `s` is NUL-terminated, `out` holds `size` > 0 bytes and does not overlap it.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_altstr_get(s: *const c_char, num: c_int, out: *mut c_char, size: usize) -> c_int {
-    let mut p = s as *const u8;
-    let mut quotes = num.wrapping_mul(2).wrapping_add(1);
-    while *p != 0 && quotes != 0 {
-        if *p == b'\\' {
-            p = p.add(1);
-            if *p == 0 {
-                break;
-            }
-        } else if *p == b'\'' {
-            quotes = quotes.wrapping_sub(1);
-        }
-        p = p.add(1);
-    }
-    if *p == 0 {
-        return -1;
-    }
-    let out = out as *mut u8;
-    let mut n = 0;
-    // characters read: an escaped one counts as two against the size
-    let mut left = size - 1;
-    while left > 0 && *p != 0 && *p != b'\'' {
-        if *p == b'\\' {
-            p = p.add(1);
-            if *p == 0 {
-                break;
-            }
-            left -= 1;
-        }
-        *out.add(n) = *p;
-        n += 1;
-        p = p.add(1);
-        left = left.saturating_sub(1);
-    }
-    *out.add(n) = 0;
-    n as c_int
 }
 
 /// copies `b` until `quotes` quotes are done, and returns where it stopped

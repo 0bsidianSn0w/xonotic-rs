@@ -162,15 +162,19 @@ pub unsafe extern "C" fn xrs_vm_uri_unescape(s: *const c_char, out: *mut c_char)
     let mut n = 0;
     while *p != 0 {
         let mut c = *p;
-        if c == b'%' {
-            let hi = HEX_VALUE[*p.add(1) as usize];
-            // the second one only if the first is no terminator
-            if hi != 255 {
-                let lo = HEX_VALUE[*p.add(2) as usize];
-                if lo != 255 {
-                    p = p.add(2);
-                    c = hi << 4 | lo;
-                }
+        if c != b'%' {
+            *out.add(n) = c as c_char;
+            n += 1;
+            p = p.add(1);
+            continue;
+        }
+        let hi = HEX_VALUE[*p.add(1) as usize];
+        // the second one only if the first is no terminator
+        if hi != 255 {
+            let lo = HEX_VALUE[*p.add(2) as usize];
+            if lo != 255 {
+                p = p.add(2);
+                c = hi << 4 | lo;
             }
         }
         p = p.add(1);
