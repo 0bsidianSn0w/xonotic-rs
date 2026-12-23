@@ -208,7 +208,7 @@ pub unsafe extern "C" fn xrs_q3patch_tesselatefloat(
 }
 
 /// the C's `(int)` of a double, INT_MIN for what doesn't fit (x86's cvttsd2si; elsewhere it saturates, as `as` does)
-fn c_int_from(x: f64) -> c_int {
+pub(crate) fn c_int_from(x: f64) -> c_int {
     if cfg!(target_arch = "x86_64") && !(x > -2147483649.0 && x < 2147483648.0) {
         c_int::MIN
     } else {
@@ -217,7 +217,7 @@ fn c_int_from(x: f64) -> c_int {
 }
 
 /// the tesselation factor for the largest curve area found
-fn tesselation_for(largestsquared3xcurvearea: f32, tolerance: f32) -> c_int {
+pub(crate) fn tesselation_for(largestsquared3xcurvearea: f32, tolerance: f32) -> c_int {
     // in double, with the C library's pow and log, as the C
     let f = (((largestsquared3xcurvearea / 64.0) as f64).powf(0.25) / tolerance as f64) as f32;
     if (f as f64) < 0.0001 {
@@ -258,7 +258,7 @@ unsafe fn four_areas(curves: [*const f32; 4], step: usize) -> F4 {
 /// apart. Curves that would run past the end of the patch (even sizes) are left out. Only a larger value replaces
 /// the 0 it starts from (NaN never does), so the order doesn't matter.
 #[inline(always)]
-fn largest_area(points: &[f32], width: usize, components: usize, ys: impl Iterator<Item = usize>, xs: impl Iterator<Item = usize> + Clone, step: usize) -> f32 {
+pub(crate) fn largest_area(points: &[f32], width: usize, components: usize, ys: impl Iterator<Item = usize>, xs: impl Iterator<Item = usize> + Clone, step: usize) -> f32 {
     let mut largest = 0.0;
     let mut four = F4::splat(0.0);
     let mut waiting = [points.as_ptr(); 4];
