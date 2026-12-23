@@ -62,9 +62,9 @@ fn is(c: u8, class: u8) -> bool {
 }
 
 /// the token being written
-struct Token {
-    text: *mut u8,
-    len: usize,
+pub(crate) struct Token {
+    pub(crate) text: *mut u8,
+    pub(crate) len: usize,
 }
 
 impl Token {
@@ -107,14 +107,14 @@ unsafe fn skip_line(mut p: *const u8) -> *const u8 {
 
 /// what differs between COM_ParseToken_Simple and COM_ParseToken_QuakeC
 #[derive(Clone, Copy)]
-struct Syntax {
+pub(crate) struct Syntax {
     /// line ends are tokens
-    newlines: bool,
+    pub(crate) newlines: bool,
     /// \n, \t and \<any> in quoted strings
-    backslash: bool,
-    comments: bool,
+    pub(crate) backslash: bool,
+    pub(crate) comments: bool,
     /// ' quotes as " does, and PUNCT characters are tokens
-    quakec: bool,
+    pub(crate) quakec: bool,
 }
 
 /// Returns the text behind the token, or null at the end of the text.
@@ -122,7 +122,7 @@ struct Syntax {
 /// # Safety
 /// `p` is NUL-terminated, `out.text` has TOKEN_SIZE bytes and doesn't overlap it.
 #[inline(always)]
-unsafe fn parse(mut p: *const u8, syn: Syntax, out: &mut Token) -> *const u8 {
+pub(crate) unsafe fn parse(mut p: *const u8, syn: Syntax, out: &mut Token) -> *const u8 {
     let mut c;
     loop {
         c = *p;
