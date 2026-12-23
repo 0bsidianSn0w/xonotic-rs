@@ -29,6 +29,7 @@ use crate::msg::write::c_int_f64;
 use crate::sys::scoreboard_t;
 use crate::v4::c_int as c_int_f32;
 use core::ffi::{c_char, c_int};
+use core::mem::MaybeUninit;
 use core::ptr::null_mut;
 
 const PROTOCOL_QUAKEWORLD: c_int = 12;
@@ -49,25 +50,26 @@ pub unsafe fn is_team_match() -> bool {
 /// Sorts `list` by `value`, highest first, equal ones in their old order. At most 255 entries.
 #[inline]
 fn sort_descending(list: &mut [c_int], value: impl Fn(c_int) -> c_int) {
-    // value (reversed), old position, entry
-    let mut keys = [0u64; MAX_SCOREBOARD];
-    let keys = &mut keys[..list.len()];
-    for (i, (key, &entry)) in keys.iter_mut().zip(list.iter()).enumerate() {
+    // value (reversed), old position, entry. Not zeroed: that takes longer than sorting a few players.
+    let mut keys = [const { MaybeUninit::<u64>::uninit() }; MAX_SCOREBOARD];
+    let short = list.len() <= 32;
+    let mut n = 0;
+    for &entry in list.iter() {
         let reversed = !(value(entry) as u32 ^ 0x8000_0000);
-        *key = (reversed as u64) << 32 | (i as u64) << 16 | entry as u64;
-    }
-    if keys.len() <= 32 {
-        // mostly sorted already or short: insertion
-        for i in 1..keys.len() {
-            let k = keys[i];
-            let mut j = i;
-            while j > 0 && keys[j - 1] > k {
-                keys[j] = keys[j - 1];
-                j -= 1;
-            }
-            keys[j] = k;
+        let key = (reversed as u64) << 32 | (n as u64) << 16 | entry as u64;
+        // few or mostly in order: insertion
+        let mut j = n;
+        // SAFETY: the keys before n are written
+        while short && j > 0 && unsafe { keys[j - 1].assume_init() } > key {
+            keys[j] = keys[j - 1];
+            j -= 1;
         }
-    } else {
+        keys[j].write(key);
+        n += 1;
+    }
+    // SAFETY: n keys are written
+    let keys = unsafe { &mut *(&mut keys[..n] as *mut [MaybeUninit<u64>] as *mut [u64]) };
+    if !short {
         keys.sort_unstable();
     }
     for (entry, key) in list.iter_mut().zip(keys.iter()) {
