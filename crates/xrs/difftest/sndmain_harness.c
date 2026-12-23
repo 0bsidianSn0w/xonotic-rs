@@ -56,7 +56,9 @@ static float rf(float a, float b) { return a + (b - a) * (r32() / 2147483648.0f)
 static sigjmp_buf sndm_crash;
 static volatile int sndm_guarded;
 static void crashed(void) { if (!sndm_guarded) abort(); siglongjmp(sndm_crash, 1); }
+#ifndef XRS_RUST
 static void onsignal(int s) { if (!sndm_guarded) { signal(s, SIG_DFL); raise(s); return; } siglongjmp(sndm_crash, 1); }
+#endif
 static int sndm_blocks;
 typedef struct { void *map; size_t len; size_t size; int guard; } block_t;
 static block_t blocks[8192];
@@ -92,6 +94,7 @@ static void sndm_free(void *p)
 	}
 	abort(); // not an allocated block
 }
+static size_t blocksize(void *p) { for (int i = 0; p && i < 8192; i++) if (blocks[i].map && blocks[i].guard && (char *)blocks[i].map + blocks[i].len - 4096 - blocks[i].size == p) return blocks[i].size; return 0; }
 static void freeall(void) { for (int i = 0; i < 8192; i++) if (blocks[i].map) { if (blocks[i].guard) munmap(blocks[i].map, blocks[i].len); else free(blocks[i].map); blocks[i].map = NULL; } sndm_blocks = 0; }
 #undef Mem_Alloc
 #undef Mem_Free
@@ -167,7 +170,8 @@ static int sndm_locked, sndm_lockfails;
 #define SndSys_Shutdown sndm_sysshutdown
 static unsigned sndm_gettime(void) { put(0xb0); return sndm_time; }
 static qbool sndm_lock(void) { put(0xb1); if (sndm_lockfails) return false; if (sndm_locked++) abort(); return true; }
-static void sndm_unlock(void) { put(0xb2); sndm_locked--; }
+// S_StopChannel unlocks even if the lock failed
+static void sndm_unlock(void) { put(0xb2); if (sndm_locked) sndm_locked--; }
 static void sndm_submit(void) { put(0xb3); }
 static qbool sndm_sysinit(snd_format_t *f) { return false; }
 static void sndm_sysshutdown(void) {}
@@ -207,14 +211,15 @@ static void sndm_pop(qbool b) { put(0xe2); }
 // ---- files
 static const unsigned char *sndm_file;
 static size_t sndm_filesize;
+static size_t sndm_slack; // zeros behind the file that may be read
 static int sndm_fileopen; // which of the names tried is the file
 static unsigned char *sndm_loadfile(const char *name, mempool_t *pool, qbool quiet, fs_offset_t *size)
 {
 	put(0xe3); puts_(name);
 	if (sndm_fileopen-- != 0) return NULL;
-	unsigned char *b = sndm_alloc(sndm_filesize + 1);
+	unsigned char *b = sndm_alloc(sndm_filesize + 1 + sndm_slack);
 	memcpy(b, sndm_file, sndm_filesize);
-	b[sndm_filesize] = 0;
+	memset(b + sndm_filesize, 0, 1 + sndm_slack);
 	*size = sndm_filesize;
 	return b;
 }
@@ -569,19 +574,30 @@ static int loadfile(const unsigned char *data, size_t size, const char *name, in
 	static channel_t ch;
 	sfx_t s = {""};
 	int ok = 0;
+	
+#ifndef XRS_RUST
 	struct sigaction old[3], act = {.sa_handler = onsignal, .sa_flags = SA_NODEFER | SA_ONSTACK};
+#endif
 	static snd_ringbuffer_t rb;
 	sndm_logn = 0; sndm_rng = seed; sndm_guardalloc = 1; snd_renderbuffer = &rb; sndm_file = data; sndm_filesize = size; sndm_fileopen = open;
 	setcvar(&sndm_loading, seed % 3); setcvar(&snd_streaming, streaming); setcvar(&snd_streaming_length, pick(1, 0.01f));
 #ifndef XRS_RUST
-	sndm_guarded = 1;
 	sigaction(SIGSEGV, &act, &old[0]); sigaction(SIGFPE, &act, &old[1]); sigaction(SIGBUS, &act, &old[2]);
-	if (sigsetjmp(sndm_crash, 1)) { ok = 2; goto done; }
 #endif
+	// in the Rust version this is only for allocating too much (see sndm_alloc), where the engine would give up
+	sndm_guarded = 1;
+	if (sigsetjmp(sndm_crash, 1)) { ok = 2; goto done; }
 	vf_dll = NULL;
 	OGG_OpenLibrary();
 	snprintf(s.name, sizeof(s.name), "%s", name);
 	ok = S_LoadSound(&s, true);
+	// a length that is more than what was allocated for it (its size overflowed): the mixer would read past the end
+	if (ok && s.fetcher == &wav_fetcher && (uint64_t)(unsigned)s.total_length * (s.format.width == 2 ? 2 : 1) * s.format.channels > blocksize(s.fetcher_data))
+#ifdef XRS_RUST
+		abort();
+#else
+		{ ok = 2; goto done; }
+#endif
 	put(ok); put(s.flags);
 	if (ok && s.fetcher)
 	{
@@ -595,7 +611,7 @@ static int loadfile(const unsigned char *data, size_t size, const char *name, in
 			int n = rn(4) ? 1 + rn(4096) : 1 + rn(20000);
 			if (i == 23 || rn(8) == 0) from = max(0, length - n);
 			else if (rn(6) == 0) from = rn(length);
-			else if (rn(6) == 0) from = min(length - 1, from + rn(300));
+			else if (rn(6) == 0) { from += rn(300); from = min(length - 1, from); }
 			n = min(n, length - from);
 			for (int k = 0; k < 40000; k++) out[k] = -7;
 			s.fetcher->getsamplesfloat(&ch, &s, from, n, out);
@@ -614,8 +630,8 @@ static int loadfile(const unsigned char *data, size_t size, const char *name, in
 done:
 #ifndef XRS_RUST
 	sigaction(SIGSEGV, &old[0], NULL); sigaction(SIGFPE, &old[1], NULL); sigaction(SIGBUS, &old[2], NULL);
-	sndm_guarded = 0;
 #endif
+	sndm_guarded = 0;
 	snd_renderbuffer = NULL;
 	if (ok == 2) freeall();
 	return ok;
@@ -647,6 +663,7 @@ void NAME(scenario)(int which, unsigned long long seed)
 	sndm_logn = 0; sndm_rng = seed * 0x9E3779B97F4A7C15ULL + which; srand(seed);
 	if (which == 0) scenario_channels(); else if (which == 1) scenario_names(); else { sndm_guardalloc = 1; scenario_ring(); }
 }
+void NAME(slack)(size_t n) { sndm_slack = n; }
 int NAME(file)(const unsigned char *data, size_t size, const char *name, int open, int streaming, unsigned seed, int reallib) { sndm_reallib = reallib; return loadfile(data, size, name, open, streaming, seed); }
 
 /// what to measure: 0 S_Update as in a game with default cvars, 1 S_FindName of 400 known sounds, 2 starting sounds,

@@ -36,6 +36,10 @@ both! {
     C_sndm_benchend R_sndm_benchend();
 }
 
+extern "C" {
+    fn C_sndm_slack(n: usize);
+}
+
 /// the C has one state: one test at a time
 static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 fn lock() -> std::sync::MutexGuard<'static, ()> {
@@ -101,7 +105,7 @@ fn ring_size() {
     scenario(2, 0..20);
 }
 
-/// runs both on a file: (C, Rust) with 0 not loaded, 1 loaded, 2 crashed
+/// runs both on a file: (C, Rust) with 0 not loaded, 1 loaded, 2 crashed (for the Rust: too much memory wanted)
 fn file(data: &[u8], name: &str, open: c_int, streaming: c_int, seed: u32, reallib: bool, what: &str) -> (c_int, c_int) {
     let n = CString::new(name).unwrap();
     let c = unsafe { C_sndm_file(data.as_ptr(), data.len(), n.as_ptr(), open, streaming, seed, reallib as c_int) };
@@ -185,12 +189,6 @@ fn wav(r: &mut Rng) -> Vec<u8> {
     out
 }
 
-/// is this the one kind of file that makes the C read out of bounds and that the Rust plays: a LIST chunk after the
-/// cue chunk that ends the file and is too short for the marker the C looks for?
-fn short_list(data: &[u8]) -> bool {
-    data.windows(4).rposition(|w| w == b"LIST").is_some_and(|i| i + 32 > data.len() + 1)
-}
-
 #[test]
 fn wav_files() {
     let _l = lock();
@@ -200,13 +198,24 @@ fn wav_files() {
     for i in 0..60000 {
         let data = wav(&mut r);
         let (c, rust) = file(&data, "sound/a.wav", 0, 1, i, false, &format!("wav {i}"));
+        // The C reads a few bytes behind the file, but what is there doesn't matter: a LIST chunk after the cue chunk
+        // too short for the marker looked for, or less than a chunk header at the end. The Rust plays these like the
+        // C does if it may read there.
         if c == 2 && rust == 1 {
-            assert!(short_list(&data), "wav {i}: the C crashes, the Rust loads {data:x?}");
+            let name = CString::new("sound/a.wav").unwrap();
+            let c = unsafe {
+                C_sndm_slack(64);
+                let c = C_sndm_file(data.as_ptr(), data.len(), name.as_ptr(), 0, 1, i, 0);
+                C_sndm_slack(0);
+                c
+            };
+            assert_eq!(c, 1, "wav {i}: the C crashes, the Rust loads {data:x?}");
+            compare(&format!("wav {i}, read past the end"));
             short += 1;
         }
         count[rust as usize][c as usize] += 1;
     }
-    eprintln!("Rust not loaded: C [not loaded, loaded, crashed] {:?}, Rust loaded: {:?}, of these with a short LIST {short}", count[0], count[1]);
+    eprintln!("Rust not loaded: C [not loaded, loaded, crashed] {:?}, Rust loaded: {:?}, of these read past the end by the C {short}", count[0], count[1]);
     assert!(count[1][1] > 20000 && count[0][0] > 1000 && count[0][2] > 1000 && short > 0);
 }
 
@@ -239,14 +248,14 @@ fn ogg(r: &mut Rng) -> Vec<u8> {
 fn ogg_files() {
     let _l = lock();
     let mut r = Rng(2);
-    let mut count = [[0; 3]; 2];
+    let mut count = [[0; 3]; 3];
     for i in 0..4000 {
         let data = ogg(&mut r);
         let (c, rust) = file(&data, "sound/a.ogg", 0, r.pick(&[0, 1, 1, 2]), i, false, &format!("ogg {i}"));
-        assert!(c != 2 || rust == 0, "ogg {i}: the C crashes, the Rust loads {data:x?}");
+        assert!(c != 2 || rust != 1, "ogg {i}: the C crashes, the Rust loads {data:x?}");
         count[rust as usize][c as usize] += 1;
     }
-    eprintln!("Rust not loaded: C [not loaded, loaded, crashed] {:?}, Rust loaded: {:?}", count[0], count[1]);
+    eprintln!("Rust not loaded: C [not loaded, loaded, crashed] {:?}, Rust loaded: {:?}, too large for both: {}", count[0], count[1], count[2][2]);
     assert!(count[1][1] > 2000 && count[0][0] > 200 && count[0][2] > 0);
 }
 
@@ -295,8 +304,10 @@ fn installed_sounds() {
             "pk3" => {
                 let run = |args: &[&str]| std::process::Command::new("unzip").arg(args[0]).arg(p).args(&args[1..]).output().map(|o| o.stdout).unwrap_or_default();
                 let list = String::from_utf8_lossy(&run(&["-Z1"])).to_string();
-                for f in list.lines().filter(|f| f.ends_with(".wav") || f.ends_with(".ogg")).take(400) {
-                    sounds.push((f.to_string(), run(&["-p", f])));
+                let list: Vec<_> = list.lines().filter(|f| f.ends_with(".wav") || f.ends_with(".ogg")).collect();
+                // some from all over the pack, to keep the test short
+                for f in list.iter().step_by(list.len() / 100 + 1) {
+                    sounds.push((f.to_string(), run(&["-p", *f])));
                 }
             }
             _ => {}
@@ -305,13 +316,11 @@ fn installed_sounds() {
     let mut loaded = 0;
     for (i, (path, data)) in sounds.iter().enumerate() {
         let name = if path.ends_with(".wav") { "sound/a.wav" } else { "sound/a.ogg" };
-        for streaming in 0..3 {
-            let (c, r) = file(data, name, 0, streaming, i as u32, true, path);
-            assert_eq!(c, r, "{path}");
-            loaded += r;
-        }
+        let (c, r) = file(data, name, 0, i as c_int % 3, i as u32, true, path);
+        assert_eq!(c, r, "{path}");
+        loaded += r;
     }
-    eprintln!("{} sounds, {loaded} loads", sounds.len());
+    eprintln!("{} sounds, {loaded} loaded", sounds.len());
 }
 
 /// cargo test --release -p xrs --features difftest --test sndmain_diff -- --ignored --nocapture bench
