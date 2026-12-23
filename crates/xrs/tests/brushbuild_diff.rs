@@ -46,7 +46,8 @@ fn plane(n: [f32; 3], d: f32, i: usize, tex: &[texture_t]) -> colplanef_t {
     p
 }
 
-/// the brush's whole allocation, pointers made relative to it
+/// The brush's whole allocation, pointers made relative to it. Without what only the port has: 2 instead of 1 in
+/// `hasaabbplanes`, and in the padding of each plane how far the brush reaches along it.
 unsafe fn image(b: *mut colbrushf_t) -> Vec<u8> {
     let br = &*b;
     let size = std::mem::size_of::<colbrushf_t>() + 12 * br.numpoints as usize + 12 * br.numedgedirs as usize + 32 * br.numplanes as usize + 4 * br.numtriangles as usize * 3;
@@ -58,6 +59,12 @@ unsafe fn image(b: *mut colbrushf_t) -> Vec<u8> {
     fix(&mut v, std::mem::offset_of!(colbrushf_t, edgedirs), br.edgedirs as usize);
     fix(&mut v, std::mem::offset_of!(colbrushf_t, points), br.points as usize);
     fix(&mut v, std::mem::offset_of!(colbrushf_t, elements), br.elements as usize);
+    let at = std::mem::offset_of!(colbrushf_t, hasaabbplanes);
+    v[at..at + 4].copy_from_slice(&((br.hasaabbplanes != 0) as i32).to_le_bytes());
+    for i in 0..br.numplanes as usize {
+        let at = br.planes as usize - base + i * 32 + 28;
+        v[at..at + 4].fill(0);
+    }
     v
 }
 
@@ -120,6 +127,18 @@ fn brushes_match() {
         }
         unsafe {
             assert_eq!(image(bc), image(br), "brush differs, case {i}");
+            #[cfg(target_arch = "x86_64")]
+            assert_eq!((*br).hasaabbplanes, hasaabb * 2, "case {i}");
+            if (*br).hasaabbplanes == 2 {
+                let points = std::slice::from_raw_parts((*br).points, (*br).numpoints as usize);
+                for k in 0..(*br).numplanes as usize {
+                    let p = (*br).planes.add(k);
+                    let n = (*p).__bindgen_anon_1.normal_and_dist;
+                    // furthestplanedist_float
+                    let far = points.iter().map(|p| p.v[0] * n[0] + p.v[1] * n[1] + p.v[2] * n[2]).reduce(|a, b| if a > b { a } else { b }).unwrap_or(0.0);
+                    assert_eq!((*(p as *const f32).add(7)).to_bits(), far.to_bits(), "reach of plane {k}, case {i}");
+                }
+            }
         }
         built += 1;
     }

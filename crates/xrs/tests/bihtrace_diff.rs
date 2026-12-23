@@ -12,6 +12,7 @@
 //! triangles and render triangles, with lines of every length and direction, axis-aligned ones included.
 #![cfg(feature = "difftest")]
 
+use std::mem::MaybeUninit;
 use xrs::bih::{Bih, BihLeaf, BihNode, BIH_Build};
 use xrs::bihtrace::{xrs_bih_tracebrush, xrs_bih_tracepoint, xrs_bih_traceline, XrsBihModel};
 use xrs::sys::{colbrushf_t, colplanef_t, cvar_s, model_t, q3mbrush_s, texture_t, trace_t};
@@ -356,4 +357,290 @@ fn bih_box_walk_matches() {
         }
     }
     assert!(hits > traces / 10, "{hits} hits of {traces}");
+}
+
+/// Realistic map data: brushes built by the loader's code (6 axial planes and slanted cuts), a terrain of triangles,
+/// everything allocated in random order. Several MB, so that a walk at a random place misses the cache.
+fn map_scene(rng: &mut Rng, nbrush: usize, grid: usize) -> Scene {
+    let mut tex: Vec<texture_t> = (0..5).map(|_| unsafe { std::mem::zeroed() }).collect();
+    tex.iter_mut().for_each(|t| t.supercontents = 1);
+    let mut leafs = Vec::new();
+    let mut built = Vec::new();
+    for b in 0..nbrush {
+        // rooms' worth of walls, floors and details
+        let c = [rng.c(8192.0), rng.c(8192.0), rng.c(2048.0)];
+        let big = rng.u() % 4 == 0;
+        let r = if big { 512.0 } else { 96.0 };
+        let mut x = [rng.c(r).abs() + 8.0, rng.c(r).abs() + 8.0, rng.c(r).abs() + 8.0];
+        if big {
+            x[(rng.u() % 3) as usize] = 8.0;
+        }
+        let mut ps: Vec<colplanef_t> = Vec::new();
+        let mut push = |n: [f32; 3], d: f32| {
+            let mut pl: colplanef_t = unsafe { std::mem::zeroed() };
+            pl.__bindgen_anon_1.normal_and_dist = [n[0], n[1], n[2], d];
+            pl.texture = &tex[ps.len() % 5];
+            ps.push(pl);
+        };
+        for a in 0..3 {
+            for sgn in [-1f32, 1.0] {
+                let mut n = [0f32; 3];
+                n[a] = sgn;
+                push(n, sgn * c[a] + x[a]);
+            }
+        }
+        for _ in 0..[0, 0, 0, 2, 4, 8][(rng.u() % 6) as usize] {
+            let n = [rng.f(2.0), rng.f(2.0), rng.f(2.0)];
+            let l = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt().max(1e-3);
+            let n = [n[0] / l, n[1] / l, n[2] / l];
+            let reach = n[0].abs() * x[0] + n[1].abs() * x[1] + n[2].abs() * x[2];
+            push(n, n[0] * c[0] + n[1] * c[1] + n[2] * c[2] + reach * (0.75 + rng.f(0.4)));
+        }
+        let br = unsafe { xrs::brushbuild::xrs_collision_newbrushfromplanes(std::ptr::null_mut(), ps.len() as i32, ps.as_ptr(), 1, 0, &tex[0], 1) };
+        assert!(!br.is_null());
+        built.push(br);
+        let (mins, maxs) = unsafe { ((*br).mins, (*br).maxs) };
+        leafs.push(BihLeaf { kind: 4, mins, maxs, textureindex: 0, surfaceindex: 0, itemindex: b as i32 });
+    }
+    let q3: Vec<q3mbrush_s> = built
+        .iter()
+        .map(|&b| {
+            let mut q: q3mbrush_s = unsafe { std::mem::zeroed() };
+            q.colbrushf = b;
+            q
+        })
+        .collect();
+    let step = 8192.0 / grid.max(1) as f32;
+    let g = grid + 1;
+    let mut verts: Vec<f32> = (0..g * g).flat_map(|i| [(i % g) as f32 * step - 4096.0, (i / g) as f32 * step - 4096.0, rng.f(160.0)]).collect();
+    let mut elems = Vec::new();
+    for t in 0..grid * grid * 2 {
+        let v = t / 2 / grid * g + t / 2 % grid;
+        let tri = if t % 2 == 0 { [v, v + g, v + 1] } else { [v + 1, v + g, v + g + 1] };
+        let p = |i: usize, k: usize| verts[tri[i] * 3 + k];
+        let mins = std::array::from_fn(|k| p(0, k).min(p(1, k)).min(p(2, k)) - 1.0);
+        let maxs = std::array::from_fn(|k| p(0, k).max(p(1, k)).max(p(2, k)) + 1.0);
+        elems.extend(tri.map(|i| i as i32));
+        leafs.push(BihLeaf { kind: 5 + (t % 2) as i32, mins, maxs, textureindex: (t % 5) as i32, surfaceindex: 0, itemindex: t as i32 });
+    }
+    let n = leafs.len();
+    let mut nodes = vec![BihNode { kind: 0, mins: [0.0; 3], maxs: [0.0; 3], u: [0; 8] }; n * 2 + 1];
+    let (mut s1, mut s2) = (vec![0; n], vec![0; n]);
+    let mut bih: Box<Bih> = Box::new(unsafe { std::mem::zeroed() });
+    let err = unsafe { BIH_Build(&mut *bih, n as i32, leafs.as_mut_ptr(), nodes.len() as i32, nodes.as_mut_ptr(), s1.as_mut_ptr(), s2.as_mut_ptr()) };
+    assert_eq!(err, 0);
+    let mut model: Box<model_t> = unsafe { Box::new(std::mem::zeroed()) };
+    model.brush.data_brushes = q3.as_ptr() as *mut _;
+    model.brush.data_collisionvertex3f = verts.as_mut_ptr();
+    model.brush.data_collisionelement3i = elems.as_mut_ptr();
+    model.surfmesh.data_vertex3f = verts.as_mut_ptr();
+    model.surfmesh.data_element3i = elems.as_mut_ptr();
+    model.data_textures = tex.as_mut_ptr();
+    model.collision_bih = unsafe { std::mem::transmute_copy(&*bih) };
+    Scene { model, bih, _leafs: leafs, _nodes: nodes, _planes: Vec::new(), _brushes: Vec::new(), _q3: q3, _tex: tex, _verts: verts, _elems: elems }
+}
+
+type Boxes = (xrs::sys::colboxbrushf_s, xrs::sys::colboxbrushf_s);
+
+extern "C" {
+    fn C_Collision_BrushForBox(b: *mut xrs::sys::colboxbrushf_s, mins: *const f32, maxs: *const f32, sc: i32, q3: i32, t: *const texture_t);
+}
+
+type MakeBox = unsafe extern "C" fn(*mut xrs::sys::colboxbrushf_s, *const f32, *const f32, i32, i32, *const texture_t);
+
+/// a player's box at two places, as Mod_CollisionBIH_TraceBox makes it
+fn player(mem: &mut MaybeUninit<Boxes>, s: [f32; 3], e: [f32; 3], make: MakeBox) -> (&colbrushf_t, &colbrushf_t) {
+    let p = mem.as_mut_ptr();
+    unsafe {
+        for (b, at) in [(&raw mut (*p).0, s), (&raw mut (*p).1, e)] {
+            let (lo, hi) = ([at[0] - 16.0, at[1] - 16.0, at[2] - 24.0], [at[0] + 16.0, at[1] + 16.0, at[2] + 45.0]);
+            make(b, lo.as_ptr(), hi.as_ptr(), 0, 0, std::ptr::null());
+        }
+        (&(*p).0.brush, &(*p).1.brush)
+    }
+}
+
+/// the player's box through a realistic map, as the game does it
+#[test]
+fn bih_player_walk_matches() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
+    let mut rng = Rng(4321);
+    let (mut hits, mut solid) = (0, 0);
+    for (round, (bevel, axial)) in [(0, 1), (1, 0), (0, 0)].into_iter().enumerate() {
+        unsafe {
+            mod_q3bsp_curves_collisions.integer = 1;
+            collision_triangle_bevelsides.integer = bevel;
+            collision_triangle_axialsides.integer = axial;
+        }
+        let mut sc = map_scene(&mut rng, 6000, 48);
+        let ctx = XrsBihModel {
+            bih: &*sc.bih,
+            brushes: sc.model.brush.data_brushes,
+            collisionvertex3f: sc.model.brush.data_collisionvertex3f,
+            collisionelement3i: sc.model.brush.data_collisionelement3i,
+            rendervertex3f: sc.model.surfmesh.data_vertex3f,
+            renderelement3i: sc.model.surfmesh.data_element3i,
+            textures: sc.model.data_textures,
+            impactnudge: 0.03125,
+            fullrecursion: 0,
+            curvecollisions: 1,
+            trianglebevelsides: bevel,
+            triangleaxialsides: axial,
+        };
+        for q in 0..30_000 {
+            let s = [rng.c(8000.0), rng.c(8000.0), rng.c(1000.0)];
+            let l = [0.0, 1.0, 20.0, 700.0][q % 4];
+            let e = if q % 7 == 0 { [s[0], s[1], s[2] - l] } else { [s[0] + rng.c(l), s[1] + rng.c(l), s[2] + rng.c(l)] };
+            let mut mem = MaybeUninit::uninit();
+            let b = player(&mut mem, s, e, xrs::collision::xrs_collision_brushforbox);
+            let (mut tc, mut tr): (trace_t, trace_t) = unsafe { (std::mem::zeroed(), std::mem::zeroed()) };
+            unsafe {
+                C_Mod_CollisionBIH_TraceBrush(&mut *sc.model, std::ptr::null(), std::ptr::null(), &mut tc, b.0, b.1, 1, 0, 0);
+                xrs_bih_tracebrush(&ctx, &mut tr, b.0, b.1, 1, 0, 0);
+            }
+            assert_eq!(bytes(&tc), bytes(&tr), "player walk differs, round {round} query {q}: {s:?} -> {e:?}");
+            hits += (tc.fraction < 1.0) as usize;
+            solid += tc.startsolid as usize;
+        }
+    }
+    assert!(hits > 5000 && solid > 5000, "{hits} hits, {solid} in solid");
+}
+
+/// Trees that need a deep stack, deeper than the first one the port tries and than the C's.
+#[test]
+fn deep_box_walk_matches() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
+    let mut rng = Rng(99);
+    let mut sc = map_scene(&mut rng, 2000, 0);
+    let far = 1e5f32;
+    let mut hits = 0;
+    for depth in [1usize, 40, 60, 61, 62, 63, 64, 65, 300, 1021, 1022, 1023, 1024, 1025, 1500] {
+        // a chain: each node has the next one in front and one brush behind
+        let mut nodes = Vec::new();
+        for i in 0..depth {
+            let mut u = [0; 8];
+            u[0] = (i + 1) as i32;
+            u[1] = (depth + 1 + i) as i32;
+            u[2] = (-far).to_bits() as i32;
+            u[3] = far.to_bits() as i32;
+            nodes.push(BihNode { kind: (i % 3) as i32, mins: [-far; 3], maxs: [far; 3], u });
+        }
+        for i in 0..=depth {
+            nodes.push(BihNode { kind: 3, mins: [-far; 3], maxs: [far; 3], u: [i as i32, -1, -1, -1, -1, -1, -1, -1] });
+        }
+        let mut bih: Bih = unsafe { std::mem::transmute_copy(&*sc.bih) };
+        bih.nodes = nodes.as_mut_ptr() as *mut _;
+        bih.numnodes = nodes.len() as i32;
+        bih.rootnode = 0;
+        sc.model.collision_bih = unsafe { std::mem::transmute_copy(&bih) };
+        let ctx = XrsBihModel {
+            bih: &bih,
+            brushes: sc.model.brush.data_brushes,
+            collisionvertex3f: std::ptr::null(),
+            collisionelement3i: std::ptr::null(),
+            rendervertex3f: std::ptr::null(),
+            renderelement3i: std::ptr::null(),
+            textures: sc.model.data_textures,
+            impactnudge: 0.03125,
+            fullrecursion: 0,
+            curvecollisions: 1,
+            trianglebevelsides: 0,
+            triangleaxialsides: 1,
+        };
+        for q in 0..300 {
+            let s = [rng.f(8000.0), rng.f(8000.0), rng.f(2000.0)];
+            let e = [rng.f(8000.0), rng.f(8000.0), rng.f(2000.0)];
+            let mut mem = MaybeUninit::uninit();
+            let b = player(&mut mem, s, e, xrs::collision::xrs_collision_brushforbox);
+            let (mut tc, mut tr): (trace_t, trace_t) = unsafe { (std::mem::zeroed(), std::mem::zeroed()) };
+            unsafe {
+                C_Mod_CollisionBIH_TraceBrush(&mut *sc.model, std::ptr::null(), std::ptr::null(), &mut tc, b.0, b.1, 1, 0, 0);
+                xrs_bih_tracebrush(&ctx, &mut tr, b.0, b.1, 1, 0, 0);
+            }
+            assert_eq!(bytes(&tc), bytes(&tr), "deep walk differs, depth {depth} query {q}");
+            hits += (tc.fraction < 1.0) as usize;
+        }
+    }
+    assert!(hits > 1000, "{hits} hits");
+}
+
+/// `cargo test --release -p xrs --features difftest --test bihtrace_diff -- --ignored --nocapture bench`
+#[test]
+#[ignore]
+fn bench_box_walk() {
+    let _cvars = CVARS.lock().unwrap_or_else(|e| e.into_inner());
+    let mut rng = Rng(777);
+    unsafe {
+        mod_q3bsp_curves_collisions.integer = 1;
+        collision_triangle_bevelsides.integer = 0;
+        collision_triangle_axialsides.integer = 1;
+    }
+    for (what, nb, grid) in [("brushes", 8000, 0), ("triangles", 1, 128), ("both", 8000, 128)] {
+        let mut sc = map_scene(&mut rng, nb, grid);
+        let ctx = XrsBihModel {
+            bih: &*sc.bih,
+            brushes: sc.model.brush.data_brushes,
+            collisionvertex3f: sc.model.brush.data_collisionvertex3f,
+            collisionelement3i: sc.model.brush.data_collisionelement3i,
+            rendervertex3f: sc.model.surfmesh.data_vertex3f,
+            renderelement3i: sc.model.surfmesh.data_element3i,
+            textures: sc.model.data_textures,
+            impactnudge: 0.03125,
+            fullrecursion: 0,
+            curvecollisions: 1,
+            trianglebevelsides: 0,
+            triangleaxialsides: 1,
+        };
+        for moves in ["stationary", "one frame", "300 units"] {
+            for order in ["random places", "one place"] {
+                const N: usize = 4000;
+                let home = [100.0, 200.0, 60.0];
+                let q: Vec<([f32; 3], [f32; 3])> = (0..N)
+                    .map(|_| {
+                        let s = if order == "one place" { [home[0] + rng.f(200.0), home[1] + rng.f(200.0), home[2] + rng.f(60.0)] } else { [rng.f(8000.0), rng.f(8000.0), rng.f(if grid > 0 { 300.0 } else { 2000.0 })] };
+                        let l = match moves { "stationary" => 0.0, "one frame" => 16.0, _ => 600.0 };
+                        (s, [s[0] + rng.f(l), s[1] + rng.f(l), s[2] + rng.f(l * 0.5)])
+                    })
+                    .collect();
+                let m: *mut model_t = &mut *sc.model;
+                let c = |i: usize| unsafe {
+                    let mut mem = MaybeUninit::uninit();
+                    let b = player(&mut mem, q[i].0, q[i].1, C_Collision_BrushForBox);
+                    let mut t: trace_t = std::mem::zeroed();
+                    C_Mod_CollisionBIH_TraceBrush(m, std::ptr::null(), std::ptr::null(), &mut t, b.0, b.1, 1, 0, 0);
+                    t
+                };
+                let r = |i: usize| unsafe {
+                    let mut mem = MaybeUninit::uninit();
+                    let b = player(&mut mem, q[i].0, q[i].1, xrs::collision::xrs_collision_brushforbox);
+                    let mut t: trace_t = std::mem::zeroed();
+                    xrs_bih_tracebrush(&ctx, &mut t, b.0, b.1, 1, 0, 0);
+                    t
+                };
+                let mut hits = 0;
+                for i in 0..N {
+                    let (a, b) = (c(i), r(i));
+                    assert_eq!(bytes(&a), bytes(&b), "{what} {moves} {i}");
+                    hits += (a.fraction < 1.0 || a.startsolid) as usize;
+                }
+                let pass = |f: &dyn Fn(usize) -> trace_t| {
+                    let t = std::time::Instant::now();
+                    for i in 0..N {
+                        std::hint::black_box(f(i));
+                    }
+                    t.elapsed().as_secs_f64() / N as f64 * 1e9
+                };
+                let (mut tc, mut tr) = (f64::MAX, f64::MAX);
+                let mut ratios = Vec::new();
+                for _ in 0..25 {
+                    let pair = (pass(&c), pass(&r));
+                    (tc, tr) = (tc.min(pair.0), tr.min(pair.1));
+                    ratios.push(pair.0 / pair.1);
+                }
+                ratios.sort_by(f64::total_cmp);
+                let (low, high) = (ratios[ratios.len() / 10], ratios[ratios.len() * 9 / 10]);
+                println!("walk, {what:9} {moves:10} {order:13} C {tc:8.1} ns   Rust {tr:8.1} ns {:.2}x ({low:.2}-{high:.2})  ({}% touch)", tc / tr, hits * 100 / N);
+            }
+        }
+    }
 }
