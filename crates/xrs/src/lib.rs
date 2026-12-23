@@ -36,6 +36,7 @@ pub mod meshbuild;
 pub mod q3shader;
 pub mod progs;
 pub mod console;
+pub mod bspload;
 pub mod cmdcvar;
 pub mod material;
 pub mod draw2d;
