@@ -63,7 +63,10 @@ pub fn build(engine: &Path, out: &Path) {
             c += &format!("#define {n} {prefix}{n}\n");
         }
         c += &format!("#define P(x) {prefix}t_##x\n");
-        c += &edict;
+        // for an entity number over the limit, PRVM_ED_ParseEpair calls this for ever; the Rust side raises an error
+        let endless = "\tif(prog->max_edicts >= prog->limit_edicts)\n\t\treturn;";
+        assert!(edict.contains(endless));
+        c += &if rust { edict.clone() } else { edict.replace(endless, "\tif(prog->max_edicts >= prog->limit_edicts)\n\t\tprog->error_cmd(\"PRVM_EDICT_NUM: %s: bad number \", prog->name);") };
         c += "\n#undef vsnprintf\n#undef snprintf\nchar com_token[MAX_INPUTLINE];\nunsigned com_token_len;\n";
         for f in ["int BuffLittleLong (", "short BuffLittleShort ("] {
             c += &function(&msg, f);

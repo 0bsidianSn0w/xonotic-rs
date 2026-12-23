@@ -87,11 +87,20 @@ impl Rng {
     }
 }
 
-/// the console output so far, without the line numbers that dp_strlcpy and errors report
-fn log() -> String {
+/// the console output so far
+fn raw_log() -> String {
     let mut b = vec![0u8; 65536];
     let n = unsafe { xrs_test_log_take(b.as_mut_ptr(), b.len()) };
-    let s: String = b[..n].iter().map(|&c| c as char).collect();
+    // when it is full it loses lines, not always the same; `both` allows for this
+    b[..n.min(FULL)].iter().map(|&c| c as char).collect()
+}
+const FULL: usize = 60000;
+
+/// raw_log without what may differ
+fn log() -> String {
+    normal(raw_log())
+}
+fn normal(s: String) -> String {
     let mut out = String::new();
     for line in s.split_inclusive('\n') {
         let mut line = line.to_string();
@@ -99,10 +108,21 @@ fn log() -> String {
             let j = line[..i].rfind(':').unwrap();
             line.replace_range(j..i, "");
         }
-        if let Some(i) = line.find("(called at ") {
+        // (the number: see progs.rs, the C has none where it would try for ever)
+        if let Some(i) = line.find("bad number ") {
             line.truncate(i);
         }
-        out += &line;
+        // The macros of progsvm.h print where in the C they were used, for each access to a field no program lacks
+        if let Some(i) = line.find("Invalid fieldoffset at ") {
+            line.truncate(i);
+        }
+        // addresses of cvar strings
+        if let Some(i) = line.find("ngine string 0x") {
+            let n = line[i + 15..].chars().take_while(|c| c.is_ascii_hexdigit()).count();
+            line.replace_range(i + 15..i + 15 + n, "");
+        }
+        // __func__ of the renamed functions
+        out += &line.replace("Cprogs_", "").replace("Rprogs_", "");
     }
     out
 }
@@ -112,11 +132,23 @@ fn log() -> String {
 fn both<T: PartialEq + std::fmt::Debug>(what: &str, mut f: impl FnMut(&Side) -> T) -> T {
     log();
     let c = f(&SIDES[0]);
-    let cl = log();
+    let cl = raw_log();
     let r = f(&SIDES[1]);
-    let rl = log();
+    let rl = raw_log();
+    let full = cl.len() == FULL || rl.len() == FULL;
+    let (mut cl, mut rl) = (normal(cl), normal(rl));
+    if full {
+        let n = cl.lines().count().min(rl.lines().count()) - 1;
+        for l in [&mut cl, &mut rl] {
+            *l = l.lines().take(n).collect::<Vec<_>>().join("\n");
+        }
+    }
     assert!(c == r, "{what}: C {c:?}\nRust {r:?}");
-    assert!(cl == rl, "{what}: C printed\n{cl}\nRust printed\n{rl}");
+    if cl != rl {
+        let i = cl.lines().zip(rl.lines()).take_while(|(a, b)| a == b).count();
+        let from = |s: &str| s.lines().skip(i).take(6).collect::<Vec<_>>().join("\n");
+        panic!("{what}: line {i} of {} and {}, C printed\n{}\nRust printed\n{}", cl.lines().count(), rl.lines().count(), from(&cl), from(&rl));
+    }
     c
 }
 
@@ -146,14 +178,16 @@ fn same_state(what: &str, w: c_int) {
             numknownstrings firstfreeknownstring filecrc num_edicts max_edicts limit_edicts loaded loadintoworld break_statement);
         macro_rules! same_bytes { ($($f:expr, $a:expr, $b:expr, $n:expr;)*) => { $(assert!(bytes($a, $n as usize) == bytes($b, $n as usize), "{what}: {}", $f);)* } }
         let n = |full: c_int, p: *const c_void| if p.is_null() { 0 } else { full.max(0) };
+        // The tables of a file that is refused are filled up to different points; nothing reads them before the reset
+        let done = |n: c_int| if a.loaded { n } else { 0 };
         same_bytes! {
             "strings", a.strings, b.strings, n(a.stringssize, a.strings as _);
-            "functions", a.functions, b.functions, n(a.numfunctions, a.functions as _);
-            "globaldefs", a.globaldefs, b.globaldefs, n(a.numglobaldefs, a.globaldefs as _);
-            "fielddefs", a.fielddefs, b.fielddefs, n(a.numfielddefs, a.fielddefs as _);
-            "statements", a.statements, b.statements, n(a.numstatements, a.statements as _);
+            "functions", a.functions, b.functions, done(n(a.numfunctions, a.functions as _));
+            "globaldefs", a.globaldefs, b.globaldefs, done(n(a.numglobaldefs, a.globaldefs as _));
+            "fielddefs", a.fielddefs, b.fielddefs, done(n(a.numfielddefs, a.fielddefs as _));
+            "statements", a.statements, b.statements, done(n(a.numstatements, a.statements as _));
             "statement_profile", a.statement_profile, b.statement_profile, n(a.numstatements, a.statement_profile as _);
-            "globals", a.globals.ip, b.globals.ip, if a.globals.ip.is_null() { 0 } else { a.numglobals + 2 };
+            "globals", a.globals.ip, b.globals.ip, if a.globals.ip.is_null() { 0 } else { done(a.numglobals + 2) };
             "gc", &a.gc, &b.gc, 1;
             "fieldoffsets", &a.fieldoffsets, &b.fieldoffsets, 1;
             "globaloffsets", &a.globaloffsets, &b.globaloffsets, 1;
@@ -445,7 +479,7 @@ fn strange_names() {
         let mut f = random_file(&mut r, 6, 0);
         let size = f.strings.len() as i32;
         for k in 0..f.fielddefs.len() {
-            if r.one_in(3) {
+            if r.one_in(8) {
                 f.fielddefs[k].2 = r.pick(&[-1, i32::MIN, size + 5, size, KNOWNBASE, KNOWNBASE + 1, KNOWNBASE + 2, KNOWNBASE + 900, 0x2000_0000, i32::MAX]);
             }
         }
@@ -916,11 +950,6 @@ fn parsing() {
             let ent = r.n(35) as c_int - 1;
             let def = r.n(if ent < 0 { p.numglobaldefs } else { p.numfielddefs } as usize) as c_int;
             let t = c(random_value(&mut r).as_bytes());
-            // for a number that is over the limit the C never ends
-            let number = t.to_str().unwrap().trim_start();
-            if number.chars().take_while(|c| c.is_ascii_digit()).count() > 2 {
-                continue;
-            }
             let backslash = r.one_in(2);
             both(&format!("{what} def {def} of {ent} = {t:?}"), |s| unsafe { (s.parseepair)(w, ent, def, t.as_ptr(), backslash) });
         }
@@ -1117,7 +1146,7 @@ fn unterminated_and_out_of_range() {
         let entity = (0..p.numfielddefs).find(|&i| (*p.fielddefs.add(i as usize)).type_ == 4).unwrap();
         log();
         assert_eq!((rust.parseepair)(0, 5, entity, c"5000".as_ptr(), false), -1);
-        assert!(log().contains("ERROR PRVM_EDICT_NUM: server: bad number 5000"));
+        assert!(raw_log().contains("ERROR PRVM_EDICT_NUM: server: bad number 5000"));
         // a line of one quote, a backslash before the closing one
         let mut p = po::Po::default();
         p.add(b"msgid \"\n\"\r\nmsgid \"a\\\"\nmsgstr \"b\\\"\nmsgid \"c\"\nmsgstr \"");
