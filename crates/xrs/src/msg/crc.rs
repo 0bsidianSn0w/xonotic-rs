@@ -24,7 +24,7 @@
 use core::ffi::c_int;
 
 /// TABLES[n][b]: the CRC of byte b followed by n zero bytes, from a zero start value. TABLES[0] is the C's crctable.
-static TABLES: [[u16; 256]; 8] = {
+pub(crate) static TABLES: [[u16; 256]; 8] = {
     let mut t = [[0u16; 256]; 8];
     let mut b = 0;
     while b < 256 {
