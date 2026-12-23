@@ -65,7 +65,7 @@ pub struct Plane {
 
 impl Plane {
     /// `PlaneClassify`
-    fn classify(&mut self) {
+    pub(crate) fn classify(&mut self) {
         let n = &self.normal;
         self.axis = n.iter().position(|&c| c == 1.0).unwrap_or(3) as i32;
         self.signbits = (n[0] < 0.0) as i32 | ((n[1] < 0.0) as i32) << 1 | ((n[2] < 0.0) as i32) << 2;
@@ -73,7 +73,7 @@ impl Plane {
 
     /// `PlaneDiff`: how far `p` is in front
     #[inline]
-    fn diff(&self, p: &Vec3) -> f32 {
+    pub(crate) fn diff(&self, p: &Vec3) -> f32 {
         (if self.axis < 3 { p[(self.axis & 3) as usize] } else { dot(p, &self.normal) }) - self.dist
     }
 }
