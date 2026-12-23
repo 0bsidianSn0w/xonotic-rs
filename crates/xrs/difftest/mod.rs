@@ -19,6 +19,7 @@ pub mod clents;
 pub mod cmdcvar;
 pub mod console;
 pub mod draw2d;
+pub mod sndmain;
 pub mod fsys;
 pub mod image;
 pub mod light;
@@ -42,6 +43,7 @@ pub fn build_all(engine: &Path, out: &Path) {
     cmdcvar::build(engine, out);
     console::build(engine, out);
     draw2d::build(engine, out);
+    sndmain::build(engine, out);
     fsys::build(engine, out);
     image::build(engine, out);
     light::build(engine, out);
