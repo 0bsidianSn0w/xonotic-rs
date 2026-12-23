@@ -23,8 +23,9 @@ pub fn build(engine: &Path, out: &Path) {
     c += "float mod_md3_sin[320];\nvoid xrs_test_anim_init(void) { int i; for (i = 0;i < 320;i++) mod_md3_sin[i] = sin(i * M_PI * 2.0f / 256.0); }\n";
     c += &span(&mathlib, "float m_bytenormals[NUMVERTEXNORMALS][3] =", "};\n");
     // scratch memory for each side, never the previous call's contents
+    // (only the bytes asked for: after one huge model, filling the whole buffer made millions of small calls take minutes)
     for n in ["C_Mod_Skeletal_AnimateVertices_AllocBuffers", "Mod_Skeletal_AnimateVertices_AllocBuffers"] {
-        c += &format!("void *{n}(size_t n) {{ static void *p; static size_t size; if (size < n) {{ free(p); p = malloc(n); size = n; }} memset(p, 0xAA, size); return p; }}\n");
+        c += &format!("void *{n}(size_t n) {{ static void *p; static size_t size; if (size < n) {{ free(p); p = malloc(n); size = n; }} memset(p, 0xAA, n); return p; }}\n");
     }
     let mut code = String::new();
     code += &format!("static {}", function(&mathlib, "void R_ConcatTransforms ("));
