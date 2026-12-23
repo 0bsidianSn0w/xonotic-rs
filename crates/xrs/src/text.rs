@@ -22,8 +22,8 @@
 //! the width reports after an unrecognized color code, U+E000 not mapped to 0 there).
 //!
 //! Drawing differs from the C in one way that can't be seen: the C looks the font texture up in the UI mesh for
-//! every glyph (a strcmp over all its textures, which are kilobytes apart). Here each picture is looked up once
-//! per string; a lookup that finds its texture changes nothing, and textures in that list are unique and never
+//! every glyph (a strcmp over all its textures, which are kilobytes apart). Here the string remembers its last
+//! pictures, and draw2d/mesh.rs where each was in the list; a lookup that finds its texture changes nothing, and textures in that list are unique and never
 //! removed, so the result is the same texture. The surface is batched as Mod_Mesh_AddSurface does.
 
 use crate::draw2d::mesh::{self, Corner};

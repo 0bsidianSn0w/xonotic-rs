@@ -87,6 +87,11 @@ unsafe fn arr<T: Copy>(p: *const T, n: usize) -> Vec<T> {
     if p.is_null() || n == 0 { vec![] } else { std::slice::from_raw_parts(p, n).to_vec() }
 }
 
+/// A NaN's sign comes from which operand the compiler puts first in an addition, so one NaN is as good as another.
+fn bits(f: &f32) -> u64 {
+    if f.is_nan() { 0x7fc0_0000 } else { f.to_bits() as u64 }
+}
+
 /// everything a draw leaves in the UI mesh
 unsafe fn mesh_state(m: &model_t) -> Vec<u64> {
     let mut o = vec![m.num_textures as u64, m.num_surfaces as u64];
@@ -97,13 +102,13 @@ unsafe fn mesh_state(m: &model_t) -> Vec<u64> {
     for s in arr(m.data_surfaces, m.num_surfaces as usize) {
         o.push(s.texture.offset_from(m.data_textures) as u64);
         o.extend([s.num_firsttriangle, s.num_triangles, s.num_firstvertex, s.num_vertices].map(|v| v as u64));
-        o.extend(s.mins.iter().chain(s.maxs.iter()).map(|f| f.to_bits() as u64));
+        o.extend(s.mins.iter().chain(s.maxs.iter()).map(bits));
     }
     let sm = &m.surfmesh;
     let (nv, nt) = (sm.num_vertices as usize, sm.num_triangles as usize);
     o.extend([sm.num_vertices, sm.num_triangles, sm.max_vertices, sm.max_triangles, sm.num_vertexhashsize].map(|v| v as u64));
     for (p, n) in [(sm.data_vertex3f, 3), (sm.data_normal3f, 3), (sm.data_texcoordtexture2f, 2), (sm.data_texcoordlightmap2f, 2), (sm.data_lightmapcolor4f, 4)] {
-        o.extend(arr(p, nv * n).iter().map(|f| f.to_bits() as u64));
+        o.extend(arr(p, nv * n).iter().map(bits));
     }
     o.extend(arr(sm.data_element3i, nt * 3).iter().map(|&e| e as u64));
     o.extend(arr(sm.data_element3s, nt * 3).iter().map(|&e| e as u64));
@@ -125,7 +130,11 @@ fn pictures_and_shapes_match() {
             let a = text(c::draw2d_C_dump_log);
             same_log(&a, &text(r::draw2d_R_dump_log), &format!("seed {seed}"));
             let (mc, mr) = (&*c::draw2d_C_mesh(), &*r::draw2d_R_mesh());
-            assert!(mesh_state(mc) == mesh_state(mr), "mesh differs, seed {seed}");
+            let (sc, sr) = (mesh_state(mc), mesh_state(mr));
+            if let Some(i) = (0..sc.len().min(sr.len())).find(|&i| sc[i] != sr[i]) {
+                panic!("mesh differs, seed {seed}, item {i}: C {:x} Rust {:x}", sc[i], sr[i]);
+            }
+            assert!(sc.len() == sr.len(), "mesh differs, seed {seed}");
             verts += mc.surfmesh.num_vertices;
             lines += a.iter().filter(|&&c| c == b'\n').count();
             full += a.windows(15).filter(|w| w == b"MAX_CACHED_PICS").count();
