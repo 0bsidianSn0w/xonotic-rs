@@ -55,7 +55,8 @@ size_t dp__strlcpy(char *dst, const char *src, size_t dsize, const char *func, u
 	if (p)
 		return (p - 1) - dst;
 	dst[dsize - 1] = '\0';
-	out("truncated %s %s\n", func, dst);
+	// the C's functions are renamed for the test
+	out("truncated %s %s\n", !strncmp(func, "draw2d_", 7) ? func + 9 : func, dst);
 	return dsize - 1;
 }
 mempool_t *tempmempool;
@@ -374,6 +375,8 @@ void run_pics(unsigned long long seed, int ops)
 	quiet = false;
 	reset();
 	Mod_Mesh_Reset(mesh());
+	if (seed % 8 == 0)
+		mesh()->num_textures = 0; // names of 64 and more add one with every draw
 	for (i = 0; i < ops; i++)
 	{
 		int op = n(20), flags = chance(20) ? n(1 << 10) : n(5);

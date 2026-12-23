@@ -156,7 +156,8 @@ unsafe fn find(name: *const c_char) -> *mut Pic {
     let len = strlen(name);
     let slot = &RECENT[recent_slot(name as *const u8, len)];
     let i = slot.load(Relaxed) as c_int;
-    if i < *e.numpics {
+    // a cut off name is in the chain of the full one, where a search for the short one doesn't find it
+    if i < *e.numpics && len < MAX_QPATH - 1 {
         let pic = e.pics.add(i as usize);
         if is_called(pic, name, len) {
             return pic;
