@@ -512,7 +512,7 @@ static void gen_te(int qw)
 static void gen_names(int max)
 {
 	int i, n = R(200) ? R(max) : 300;
-	if (R(1500) == 0) for (n = R(2) ? 9000 : MAX_SOUNDS - 1, i = 0; i < n; i++) z("x");
+	if (R(600) == 0) for (n = R(2) ? 9000 : MAX_SOUNDS - 1, i = 0; i < n; i++) z("x");
 	else for (i = 0; i < n; i++) { const char *w = word(); z(*w ? w : "x"); }
 	b(0);
 }
@@ -817,6 +817,7 @@ void clp_fuzz_download(unsigned long long seed, int rounds)
 			gen.data = gendata; gen.maxsize = sizeof(gendata); SZ_Clear(&gen);
 			b(50); l(at); s(k); SZ_Write(&gen, content + at, k);
 			if (R(30) == 0) gen.cursize -= R(k);
+			else if (R(20) == 0) { b(50); l(n); s(0); } // nothing, at the very end
 			message(gendata, gen.cursize);
 			step();
 			frame(CL_ParseServerMessage);

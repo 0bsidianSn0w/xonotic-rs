@@ -153,9 +153,20 @@ unsafe fn bad(kind: c_int) -> ! {
     Host_Error(c"CL_ParseTempEntity: bad type %d (hex %02X)".as_ptr(), kind, kind)
 }
 
+/// CL_ParseTempEntity. By the protocol, not by the loop that found the command: they differ after an svc_serverinfo that
+/// changed the protocol in the middle of a message.
+///
 /// # Safety
 /// `e` is the C's table (see `Env`).
-pub unsafe fn quakeworld(e: &Env) {
+pub unsafe fn parse(e: &Env) {
+    if e.protocol() == QUAKEWORLD {
+        quakeworld(e);
+    } else {
+        quake(e);
+    }
+}
+
+unsafe fn quakeworld(e: &Env) {
     let kind = e.byte();
     match kind {
         2 => {
@@ -184,9 +195,7 @@ pub unsafe fn quakeworld(e: &Env) {
     }
 }
 
-/// # Safety
-/// `e` is the C's table (see `Env`).
-pub unsafe fn quake(e: &Env) {
+unsafe fn quake(e: &Env) {
     let cl = e.cl;
     let kind = e.byte();
     match kind {

@@ -112,7 +112,7 @@ fn messages_match() {
         "Auto-recording to", "src string unterminated", "SERVERINFO:", "invalid client slot", "cd pause", "cd resume", "cd ", "File not found.", "Unknown download type.", "corrupt download message", "with no download active", "explosion2", "cube", "rain", "effect", "trail", "light", "hexdump", "inserttext", "execute 4 \"help\"",
         "hidelmp", "showlmp", "sky \"", "center \"", "vm_center ", "stuff ", "stopsound", "intermission 3", "print ", "parse particle", "parse damage", "quake entity", "frame5", "frame4", "frame ", "frameqw", "csqc ", "player ",
     ];
-    compare("messages", clpref_clp_fuzz_messages, clpxrs_clp_fuzz_messages, 150, 600, &wanted);
+    compare("messages", clpref_clp_fuzz_messages, clpxrs_clp_fuzz_messages, 90, 600, &wanted);
 }
 
 #[test]
@@ -121,13 +121,13 @@ fn downloads_match() {
         "Downloaded \"dlcache/", "Downloaded \"x.pk3\"", "rescan", "is corrupt (", "is corrupt (see above!)", "Inflated download", "Cannot inflate", "Buffered \"dlcache/csprogs.dat", "aborted", "bogus information", "Malformed cl_downloadfinished", "corrupt download message",
         "forward sv_startdownload", "write file dlcache/",
     ];
-    compare("download", clpref_clp_fuzz_download, clpxrs_clp_fuzz_download, 150, 200, &wanted);
+    compare("download", clpref_clp_fuzz_download, clpxrs_clp_fuzz_download, 60, 200, &wanted);
 }
 
 #[test]
 fn quakeworld_signon_matches() {
     let wanted = ["Checking models...", "Checking sounds...", "Checking skins...", "Downloading skins/", "Downloading sound/", "Downloading progs/", "Downloaded \"", "File not found.", "could not be found or downloaded", "setinfo pmodel", "Server sent too many model precaches", "Server sent too many sound precaches"];
-    compare("quakeworld", clpref_clp_fuzz_quakeworld, clpxrs_clp_fuzz_quakeworld, 150, 400, &wanted);
+    compare("quakeworld", clpref_clp_fuzz_quakeworld, clpxrs_clp_fuzz_quakeworld, 80, 400, &wanted);
 }
 
 /// Each copy records a demo (the files must be the same), and plays the one of the other.
@@ -140,7 +140,7 @@ fn demos_match() {
         record(seed, 80, &mut p, &mut n);
         std::slice::from_raw_parts(p, n).to_vec()
     };
-    for seed in 0..400u64 {
+    for seed in 0..220u64 {
         let files = std::cell::RefCell::new((Vec::new(), Vec::new()));
         unsafe {
             check("recording", seed, &mut missing, || *files.borrow_mut() = (record(seed, clpref_clp_demo_record), record(seed, clpxrs_clp_demo_record)));

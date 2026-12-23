@@ -116,7 +116,7 @@ unsafe fn execute(e: &Env, command: c_int) -> bool {
         22 => spawn::spawn_baseline(e, false, c"svc_spawnbaseline"),
         23 => {
             if !CL_VM_Parse_TempEntity() {
-                tempent::quakeworld(e);
+                tempent::parse(e);
             }
         }
         24 => setpause(e),
