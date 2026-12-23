@@ -239,8 +239,8 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   state and pixels SAME; PRVM_SetEngineString 0.58% -> below the list, ab.sh 10 1500 -> 1509 fps.
   Looked at and left: Mod_Mesh_Finalize (0.56%, 28 samples split between the bounds loop and the surface sort).
 - Batch 6 (22 December 2026): seven ports made in parallel, each on its own branch with its own difftest file
-  (crates/xrs/difftest/<name>.rs, tests/<name>_diff.rs) and planted-bug check. Lines of engine C replaced: 0.9% -> 3.6%
-  (4881 of 136.4k, comments and blanks not counted).
+  (crates/xrs/difftest/<name>.rs, tests/<name>_diff.rs) and planted-bug check. Lines of engine C replaced: 4.7%
+  (6372 of 136.6k; counted as 3.6% at first, without the C behind early returns).
   anim (skeletal, MD3, MDL animation), image (pixel routines; TGA, PCX, WAL, LMP decoders), msg (network
   strings, vectors, angles; CRC; tokenisers), sndmix (mix loops, limiter, conversion), particles (simulation and
   vertices), meshbuild (curves.c, normals, tangents, element checks, mesh finalize), light (light grid, BSP lightmap,
@@ -249,6 +249,20 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   Gate rs27 vs rs26: 65 difftests, HASH OK, physics OK, state SAME 2488 frames, pixels SAME 14 frames,
   ab.sh 8 1498 -> 1494 fps (noise). Loading time not measured. The build without XRS_RUST not re-checked.
   Known C bug kept for exactness: Image_Resample32Lerp leaves the bottom output rows unwritten when enlarging.
+- Batch 7 (23 December 2026): six ports made in parallel, each with its own difftest file and planted-bug check.
+  rsurf (surface vertex generation), fsys (pk3 directory, lookup, search), shadow (bounce grid, light shadow maps,
+  light preparation), q3load (Q3 BSP lumps), netchan (packets, server list lookup), vmstr (QuakeC string builtins,
+  infostrings, sprintf). Engine C replaced: 11.0% (tools/progress.py).
+  Micro-benchmarks, C time / Rust time on a busy machine: file lookup 4.2, file search 4.9-6.3, bounce grid 1.65-2.05,
+  shadow maps 2.4, Q3 map parsing 1.3-1.6, server lookup 4.3, sprintf 1.3-3.3, strreplace up to 34. Slower: the packet
+  path (0.89-0.93, about 15 ns a packet).
+  Fixed on the way: a crafted pk3 made the C loop forever; several string builtins could write out of bounds;
+  u8_fromchar (ported earlier) treated negative characters as unsigned with utf8_enable 1.
+  Test build script: `function()` could pick the Rust wrapper as the reference, so a test compared Rust with itself.
+  It now always takes the original, and paths are read at run time (a copied target/ pointed at another worktree).
+  Gate rs28d vs rs27: 105 difftests, HASH OK. State comparison incomplete: rs28d hit bench.sh's 300 s limit on a loaded
+  machine after 2477 of 2488 frames, all SAME up to there. Pixels and maps not run with vmstr. Without vmstr (rs28c):
+  HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
