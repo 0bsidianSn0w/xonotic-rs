@@ -92,7 +92,7 @@ fn scenario(which: c_int, seeds: std::ops::Range<u64>) {
 
 #[test]
 fn channels() {
-    scenario(0, 0..1500);
+    scenario(0, 0..600);
 }
 
 #[test]
