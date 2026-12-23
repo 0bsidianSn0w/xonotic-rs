@@ -27,4 +27,4 @@ pub mod elements;
 pub mod finalize;
 /// vertex normals and tangents
 pub mod normals;
-mod simd;
+pub(crate) mod simd;
