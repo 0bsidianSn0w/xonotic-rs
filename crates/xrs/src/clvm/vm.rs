@@ -46,7 +46,7 @@ pub struct Env {
     pub prog: *mut Prog,
     /// cls.protocol, cls.servermovesequence, cl_message, host.realtime
     pub protocol: *const c_int,
-    pub servermovesequence: *const c_int,
+    pub servermovesequence: *const u32,
     pub message: *mut sizebuf_t,
     pub realtime: *const f64,
 
