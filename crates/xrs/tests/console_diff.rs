@@ -17,7 +17,7 @@
 #![cfg(feature = "difftest")]
 #![allow(non_snake_case)]
 
-use std::ffi::{c_char, c_int, c_void, CString};
+use std::ffi::{c_char, c_int, c_void, CStr, CString};
 use std::time::Instant;
 use xrs::sys::{dp_font_t, ft2_font_s};
 use xrs::text::FontMap;
@@ -131,7 +131,7 @@ unsafe fn both(what: &str, f: impl Fn(&Side)) -> &'static [u8] {
     f(&C);
     f(&R);
     let (a, b) = (log(&C), log(&R));
-    assert!(a.len() < 1 << 22, "log too small");
+    assert!(a.len() < 1 << 26, "log too small");
     if a != b {
         let k = a.iter().zip(b).position(|(x, y)| x != y).unwrap_or(a.len().min(b.len()));
         let from = k.saturating_sub(300);
@@ -313,7 +313,8 @@ fn printing() {
                 c.udp = r.one(8) as c_int;
                 c.logfile = r.one(3) as c_int;
                 c.stripcolors = r.one(2) as c_int;
-                c.recurse = if r.one(3) { 1 + r.n(9) as c_int } else { 0 };
+                // with a time as long as the line, every character printed by a callback is a line of 16 KB: too much to log
+                c.recurse = if CStr::from_ptr(c.timeformat).count_bytes() < 100 && r.one(3) { 1 + r.n(9) as c_int } else { 0 };
                 c.brightness = r.pick(&[0.0, 0.0, 0.2, -0.5, 1.5, f32::NAN]);
                 c.contrast = r.pick(&[1.0, 1.0, 0.7, 2.5, -1.0, f32::INFINITY]);
                 set(&c);
@@ -362,6 +363,7 @@ fn printing() {
             c.timeformat = c"".as_ptr();
             c.timestamps = 0;
             c.recurse = 0;
+            c.dedicated = 0;
             set(&c);
             both("print", |s| (s.print)(8, c"\n\n".as_ptr()));
         }
@@ -460,7 +462,8 @@ fn drawing() {
     let mut draws = 0;
     for round in 0..500 {
         unsafe {
-            // the draw callback's prints may delete lines that are being drawn: then only with room for all
+            // Prints while drawing may delete the line being drawn, when there is no room or after \r. The C then goes on
+            // with whatever has overwritten it, the port with the lines it had: so only with room for all, and without \r.
             let size = r.pick(&[600, 5000, 100000]);
             let lines = if size == 600 { 9 } else { 400 };
             both("buffer", |s| (s.buffer)(size, lines));
@@ -517,6 +520,9 @@ fn drawing() {
                         v.insert(0, r.pick(&[1, 3]));
                     }
                     v.push(b'\n');
+                    if size == 100000 {
+                        v.retain(|c| *c != b'\r');
+                    }
                     let (m, mask) = (cstr(v), r.pick(&MASKS));
                     both("print", |s| (s.print)(mask, m.as_ptr()));
                 }

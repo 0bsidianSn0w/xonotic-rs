@@ -117,7 +117,7 @@ pub unsafe extern "C" fn xrs_con_maskprint(env: &PrintEnv, additional: u32, msg:
                 }
                 push(st, b'^');
                 push(st, b'3');
-                if rcon {
+                if rcon && next != 0 {
                     xrs_con_rcon_addchar(next);
                 }
             }
@@ -127,8 +127,9 @@ pub unsafe extern "C" fn xrs_con_maskprint(env: &PrintEnv, additional: u32, msg:
             }
             (*st).mask |= additional;
         }
-        // a message that ends after the chat code: the C appends the terminator and reads on behind it
-        let c = msg.get(i).copied().unwrap_or(0);
+        // a message that ends after the chat code: the C appends the terminator and reads on behind it; here the next
+        // message goes on with the line
+        let Some(&c) = msg.get(i) else { return };
         push(st, c);
         i += 1;
         if c == b'\n' || (*st).index >= LINE / 2 {
@@ -196,7 +197,7 @@ unsafe fn to_history(st: *mut State, env: &PrintEnv, mut text: &[u8]) {
         let n = end.unwrap_or(text.len());
         let pos = (*st).bufpos;
         if pos + n >= max {
-            let k = max - pos;
+            let k = max.saturating_sub(pos);
             copy_nonoverlapping(text.as_ptr(), buf.add(pos), k);
             add(buf, max);
             (*st).bufpos = 0;

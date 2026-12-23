@@ -9,7 +9,7 @@ Copyright (C) 2026 xonotic-rs contributors (GPL v2 or later, see difftest/mod.rs
 #undef strncpy
 #undef sprintf
 
-static char con_out[1 << 22];
+static char con_out[1 << 26];
 static int con_outlen, con_quiet;
 static void con_put(const void *s, size_t n)
 {
