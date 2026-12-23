@@ -159,7 +159,7 @@ pub fn build(engine: &Path, out: &Path) {
         for n in RENAMED.iter().chain(TEXTURES).chain(CVARS.iter().map(|(n, _)| n)).chain(&matrixnames) {
             c += &format!("#define {n} {p}{n}\n");
         }
-        c += "#include \"quakedef.h\"\n#include \"r_shadow.h\"\n#include \"cl_collision.h\"\n#ifdef XRS_RUST\n#include \"xrs_shadow.h\"\n#include \"xrs_material.h\"\nstatic const xrs_material_env_t xrs_material_env;\n#endif\n#include <stdlib.h>\n#include <stddef.h>\n";
+        c += "#include \"quakedef.h\"\n#include \"r_shadow.h\"\n#include \"cl_collision.h\"\n#ifdef XRS_RUST\n#include \"xrs_shadow.h\"\n#include \"xrs_material.h\"\nextern const xrs_material_env_t xrs_material_env;\n#endif\n#include <stdlib.h>\n#include <stddef.h>\n";
         c += &types;
         c += &format!("#define TEST_NAME(name) {p}##name\n");
         for n in TEXTURES {
