@@ -126,6 +126,26 @@ mod imp {
                 })
             }
         }
+        /// the C's min(self, b): (self < b ? self : b) on each lane
+        #[inline(always)]
+        pub fn min(self, b: V4) -> V4 {
+            unsafe { V4(_mm_min_ps(self.0, b.0)) }
+        }
+        /// the C's max(self, b): (self > b ? self : b) on each lane
+        #[inline(always)]
+        pub fn max(self, b: V4) -> V4 {
+            unsafe { V4(_mm_max_ps(self.0, b.0)) }
+        }
+        /// self <= b on x, y and z
+        #[inline(always)]
+        pub fn le3(self, b: V4) -> bool {
+            unsafe { _mm_movemask_ps(_mm_cmple_ps(self.0, b.0)) & 7 == 7 }
+        }
+        /// self < b on x, y and z
+        #[inline(always)]
+        pub fn lt3(self, b: V4) -> bool {
+            unsafe { _mm_movemask_ps(_mm_cmplt_ps(self.0, b.0)) & 7 == 7 }
+        }
         #[inline(always)]
         pub fn neg(self) -> V4 {
             unsafe { V4(_mm_xor_ps(self.0, _mm_set1_ps(-0.0))) }
@@ -275,6 +295,26 @@ mod imp {
         #[inline(always)]
         pub fn lane<const I: usize>(self) -> V4 {
             V4([self.0[I]; 4])
+        }
+        /// the C's min(self, b): (self < b ? self : b) on each lane
+        #[inline(always)]
+        pub fn min(self, b: V4) -> V4 {
+            V4(core::array::from_fn(|i| if self.0[i] < b.0[i] { self.0[i] } else { b.0[i] }))
+        }
+        /// the C's max(self, b): (self > b ? self : b) on each lane
+        #[inline(always)]
+        pub fn max(self, b: V4) -> V4 {
+            V4(core::array::from_fn(|i| if self.0[i] > b.0[i] { self.0[i] } else { b.0[i] }))
+        }
+        /// self <= b on x, y and z
+        #[inline(always)]
+        pub fn le3(self, b: V4) -> bool {
+            (0..3).all(|i| self.0[i] <= b.0[i])
+        }
+        /// self < b on x, y and z
+        #[inline(always)]
+        pub fn lt3(self, b: V4) -> bool {
+            (0..3).all(|i| self.0[i] < b.0[i])
         }
         #[inline(always)]
         pub fn neg(self) -> V4 {

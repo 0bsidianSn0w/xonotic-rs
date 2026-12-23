@@ -20,6 +20,29 @@
 //! double, brush math is float).
 
 use crate::sys::{colbrushf_t, colplanef_t, colpointf_t, texture_t, trace_t};
+use crate::v4::V4;
+
+#[cfg(target_arch = "x86_64")]
+mod sweep;
+#[cfg(target_arch = "x86_64")]
+pub(crate) use sweep::{fit, Mover};
+
+/// `hasaabbplanes` of a map brush whose planes also carry how far the brush reaches along them (`plane_furthest`).
+/// The C only tests it for zero.
+pub(crate) const PLANES_WITH_FURTHEST: i32 = 2;
+
+/// `isaabb` of a box from `xrs_collision_brushforbox`: points, planes and edge directions are those of an axis-aligned
+/// box, in that function's order (moving the brush keeps that). The C only tests it for zero.
+const STANDARD_BOX: i32 = 2;
+
+/// Where a map brush keeps `furthestplanedist_float` of its own points along a plane's normal: in the 4 bytes at the
+/// end of colplanef_t that are padding in the C, next to the normal. Only valid in the brush's own allocation.
+#[inline(always)]
+#[cfg(target_arch = "x86_64")]
+pub(crate) fn plane_furthest(p: *const colplanef_t) -> *const f32 {
+    const _: () = assert!(std::mem::size_of::<colplanef_t>() == 32 && std::mem::offset_of!(colplanef_t, __bindgen_anon_1) == 12);
+    (p as *const f32).wrapping_add(7)
+}
 
 #[inline]
 fn dot(a: &[f32; 3], b: &[f32; 3]) -> f32 {
@@ -310,6 +333,29 @@ pub unsafe extern "C" fn xrs_collision_tracepoint_brush(trace: *mut trace_t, lin
     }
 }
 
+/// Without vector code: the brush that moves, and the scalar sweeps.
+#[cfg(not(target_arch = "x86_64"))]
+pub(crate) struct Mover(*const colbrushf_t, *const colbrushf_t);
+
+#[cfg(not(target_arch = "x86_64"))]
+impl Mover {
+    /// # Safety
+    /// Valid brushes with the same counts, which outlive the Mover.
+    pub(crate) unsafe fn new(ts: *const colbrushf_t, te: *const colbrushf_t) -> Mover {
+        Mover(ts, te)
+    }
+    /// # Safety
+    /// Valid trace and brush.
+    pub(crate) unsafe fn brush(&self, trace: *mut trace_t, other: *const colbrushf_t, impactnudge: f32) {
+        brush_brush_scalar(trace, self.0, self.1, other, other, impactnudge);
+    }
+    /// # Safety
+    /// Valid trace, 3-float vertices.
+    pub(crate) unsafe fn triangle(&self, trace: *mut trace_t, v: [*const f32; 3], surface: &Surface, sides: TriangleSides, impactnudge: f32) {
+        brush_triangle_scalar(trace, self.0, self.1, v, surface, sides, impactnudge);
+    }
+}
+
 const EDGECROSS_MINLENGTH2: f32 = 1.0f32 / 4194304.0f32;
 
 /// `nearestplanedist_float`: the smallest distance of the points along the normal (0 without points)
@@ -326,7 +372,7 @@ fn nearest(n: &[f32; 3], pts: &[colpointf_t]) -> f32 {
 
 /// `furthestplanedist_float`
 #[inline]
-fn furthest(n: &[f32; 3], pts: &[colpointf_t]) -> f32 {
+pub(crate) fn furthest(n: &[f32; 3], pts: &[colpointf_t]) -> f32 {
     let Some((first, rest)) = pts.split_first() else { return 0.0 };
     let mut best = dot(&first.v, n);
     for p in rest {
@@ -371,6 +417,50 @@ pub unsafe extern "C" fn xrs_collision_tracebrush_brush(
     other_end: *const colbrushf_t,
     impactnudge: f32,
 ) {
+    if other_start == other_end && (*other_start).hasaabbplanes == PLANES_WITH_FURTHEST {
+        Mover::new(trace_start, trace_end).brush(trace, other_start, impactnudge);
+    } else {
+        brush_brush_scalar(trace, trace_start, trace_end, other_start, other_end, impactnudge);
+    }
+}
+
+/// The 8 points of a box (turned or not), one coordinate per vector, for `nearestplanedist_float`.
+struct Points8([[V4; 3]; 2]);
+
+impl Points8 {
+    #[inline(always)]
+    unsafe fn new(points: &[colpointf_t]) -> Points8 {
+        let half = |p: &[colpointf_t]| {
+            // (4 floats of a point and the next one, but not past the last)
+            let at = |i: usize| V4::load(p[i].v.as_ptr());
+            let [x, y, z, _] = V4::transpose(at(0), at(1), at(2), V4::load3(p[3].v.as_ptr()));
+            [x, y, z]
+        };
+        Points8([half(&points[..4]), half(&points[4..8])])
+    }
+    /// The smallest in the C's order, which decides between zeros of different sign.
+    #[inline(always)]
+    fn nearest(&self, n: &[f32; 3]) -> f32 {
+        let n = n.map(V4::splat);
+        let [a, b] = [&self.0[0], &self.0[1]].map(|p| (p[0] * n[0] + p[1] * n[1] + p[2] * n[2]).array());
+        let mut best = a[0];
+        for d in [a[1], a[2], a[3], b[0], b[1], b[2], b[3]] {
+            best = if best < d { best } else { d };
+        }
+        best
+    }
+}
+
+/// The C's loop as it is, for any pair of brushes. Only what is the same at the start and at the end (planes of a
+/// brush that doesn't move, directions of one that doesn't turn) is not computed twice.
+unsafe fn brush_brush_scalar(
+    trace: *mut trace_t,
+    trace_start: *const colbrushf_t,
+    trace_end: *const colbrushf_t,
+    other_start: *const colbrushf_t,
+    other_end: *const colbrushf_t,
+    impactnudge: f32,
+) {
     let trace = &mut *trace;
     let (ts, te, os, oe) = (&*trace_start, &*trace_end, &*other_start, &*other_end);
     let tracenumedgedirs = ts.numedgedirs;
@@ -394,6 +484,11 @@ pub unsafe extern "C" fn xrs_collision_tracebrush_brush(
     let mut startdepth = 1f32;
     let mut startdepthnormal = [0f32; 3];
     let mut starttexture: *const texture_t = std::ptr::null();
+
+    let fixed = std::ptr::eq(other_start, other_end);
+    let same = |a: &[f32; 3], b: &[f32; 3]| a.map(f32::to_bits) == b.map(f32::to_bits);
+
+    let box8 = (tsp.len() == 8 && tep.len() == 8).then(|| (Points8::new(tsp), Points8::new(tep)));
 
     let mut nplane = 0;
     while nplane < numplanes3 {
@@ -421,24 +516,33 @@ pub unsafe extern "C" fn xrs_collision_tracebrush_brush(
             let tee = &(*te.edgedirs.add(nedge1 as usize)).v;
             let ose = &(*os.edgedirs.add(nedge2 as usize)).v;
             let oee = &(*oe.edgedirs.add(nedge2 as usize)).v;
-            if nplane2 & 1 != 0 {
-                sp = cross(tse, ose);
-                ep = cross(tee, oee);
-            } else {
-                sp = cross(ose, tse);
-                ep = cross(oee, tee);
-            }
-            if dot(&sp, &sp) < EDGECROSS_MINLENGTH2 || dot(&ep, &ep) < EDGECROSS_MINLENGTH2 {
+            let odd = nplane2 & 1 != 0;
+            sp = if odd { cross(tse, ose) } else { cross(ose, tse) };
+            if dot(&sp, &sp) < EDGECROSS_MINLENGTH2 {
                 nplane += 1;
                 continue; // degenerate
             }
-            normalize(&mut sp);
-            normalize(&mut ep);
+            if fixed && same(tse, tee) {
+                normalize(&mut sp);
+                ep = sp;
+            } else {
+                ep = if odd { cross(tee, oee) } else { cross(oee, tee) };
+                if dot(&ep, &ep) < EDGECROSS_MINLENGTH2 {
+                    nplane += 1;
+                    continue;
+                }
+                normalize(&mut sp);
+                normalize(&mut ep);
+            }
         }
         let startplane = [sp[0], sp[1], sp[2], furthest(&sp, osp)];
-        let endplane = [ep[0], ep[1], ep[2], furthest(&ep, oep)];
-        let startdist = nearest(&sp, tsp) - startplane[3];
-        let enddist = nearest(&ep, tep) - endplane[3];
+        let endplane = [ep[0], ep[1], ep[2], if fixed && same(&sp, &ep) { startplane[3] } else { furthest(&ep, oep) }];
+        let (near, endnear) = match &box8 {
+            Some((s, e)) => (s.nearest(&sp), e.nearest(&ep)),
+            None => (nearest(&sp, tsp), nearest(&ep, tep)),
+        };
+        let startdist = near - startplane[3];
+        let enddist = endnear - endplane[3];
 
         // aside from collisions, this is also used for error correction
         if startdist <= 0.0 && nplane < numplanes1 && (startdepth < startdist || startdepth == 1.0) {
@@ -532,10 +636,20 @@ pub unsafe extern "C" fn xrs_collision_tracebrush_brush(
     }
 }
 
-/// `Collision_SnapCopyPoints` with COLLISION_SNAPSCALE 32: floor(v * 32 + 0.5) * (1/32), in the C's double math
+/// `Collision_SnapCopyPoints` with COLLISION_SNAPSCALE 32: floor(v * 32 + 0.5) * (1/32). The C does that in double,
+/// but the floor of a float is a float and 1/32 only changes its exponent, so float gives the same (and needs no call
+/// of libm's floor, which SSE2 has no instruction for).
 #[inline]
 fn snap(v: f32) -> f32 {
-    (((v * 32.0f32 + 0.5f32) as f64).floor() * (1.0f32 / 32.0f32) as f64) as f32
+    let x = v * 32.0f32 + 0.5f32;
+    // from 2^23 every float is whole
+    let floor = if x.abs() < 8388608.0 {
+        let t = x as i32 as f32;
+        t - (t > x) as i32 as f32
+    } else {
+        x
+    };
+    floor * (1.0f32 / 32.0f32)
 }
 
 #[inline]
@@ -549,6 +663,18 @@ pub enum TriangleSides {
     Bevel,
     Axial,
     Perpendicular,
+}
+
+/// the axis with the largest component, the first of equals
+#[inline]
+fn main_axis(n: &[f32; 3]) -> usize {
+    let mut best = 0;
+    for i in 1..3 {
+        if n[best].abs() < n[i].abs() {
+            best = i;
+        }
+    }
+    best
 }
 
 /// `Collision_CalcPlanesForTriangleBrushFloat` (without its developer_extra validation): the 5 planes and 3 edge
@@ -585,15 +711,7 @@ fn triangle_planes(p: &[[f32; 3]; 3], planes: &mut [[f32; 4]; 5], edges: &mut [[
             }
         }
         TriangleSides::Axial => {
-            let mut bestdist = n0[0].abs();
-            let mut best = 0;
-            for i in 1..3 {
-                let dist = n0[i].abs();
-                if bestdist < dist {
-                    bestdist = dist;
-                    best = i;
-                }
-            }
+            let best = main_axis(&n0);
             let mut pn = [0f32; 3];
             pn[best] = if n0[best] < 0.0 { -1.0 } else { 1.0 };
             for (k, e) in [edge0, edge1, edge2].iter().enumerate() {
@@ -616,6 +734,26 @@ fn triangle_planes(p: &[[f32; 3]; 3], planes: &mut [[f32; 4]; 5], edges: &mut [[
     5
 }
 
+/// what a triangle's brush is made of besides its shape
+pub(crate) struct Surface {
+    pub supercontents: i32,
+    pub q3surfaceflags: i32,
+    pub texture: *const texture_t,
+}
+
+impl TriangleSides {
+    /// from the integer values of collision_triangle_bevelsides and collision_triangle_axialsides
+    pub(crate) fn new(bevelsides: i32, axialsides: i32) -> TriangleSides {
+        if bevelsides != 0 {
+            TriangleSides::Bevel
+        } else if axialsides != 0 {
+            TriangleSides::Axial
+        } else {
+            TriangleSides::Perpendicular
+        }
+    }
+}
+
 /// `Collision_TraceBrushTriangleFloat`: sweeps a brush against one triangle (as a thin 5-plane brush).
 ///
 /// # Safety
@@ -635,14 +773,82 @@ pub unsafe extern "C" fn xrs_collision_tracebrush_triangle(
     bevelsides: i32,
     axialsides: i32,
 ) {
-    let sides = if bevelsides != 0 {
-        TriangleSides::Bevel
-    } else if axialsides != 0 {
-        TriangleSides::Axial
+    let surface = Surface { supercontents, q3surfaceflags, texture };
+    Mover::new(thisbrush_start, thisbrush_end).triangle(trace, [v0, v1, v2], &surface, TriangleSides::new(bevelsides, axialsides), impactnudge);
+}
+
+/// `Collision_TraceBrushTriangleMeshFloat`: sweeps a brush against a mesh. `stride` > 0: `bbox6f` has bounds for
+/// each `stride` triangles; 0: each triangle's own bounds are tested; < 0: no test.
+///
+/// # Safety
+/// Valid trace, brushes and mesh arrays, 3-float segment bounds (which are not read when `stride` < 0).
+#[no_mangle]
+pub unsafe extern "C" fn xrs_collision_tracebrush_trianglemesh(
+    trace: *mut trace_t,
+    thisbrush_start: *const colbrushf_t,
+    thisbrush_end: *const colbrushf_t,
+    numtriangles: i32,
+    element3i: *const i32,
+    vertex3f: *const f32,
+    stride: i32,
+    bbox6f: *const f32,
+    supercontents: i32,
+    q3surfaceflags: i32,
+    texture: *const texture_t,
+    segmentmins: *const f32,
+    segmentmaxs: *const f32,
+    impactnudge: f32,
+    bevelsides: i32,
+    axialsides: i32,
+) {
+    let surface = Surface { supercontents, q3surfaceflags, texture };
+    let sides = TriangleSides::new(bevelsides, axialsides);
+    let mover = Mover::new(thisbrush_start, thisbrush_end);
+    let triangles = slice(element3i as *const [i32; 3], numtriangles);
+    let corners = |t: &[i32; 3]| t.map(|i| vertex3f.offset(i as isize * 3));
+    if stride > 0 {
+        for (i, group) in triangles.chunks(stride as usize).enumerate() {
+            let (b, lo, hi) = (&*(bbox6f.add(i * 6) as *const [f32; 6]), &*(segmentmins as *const [f32; 3]), &*(segmentmaxs as *const [f32; 3]));
+            // BoxesOverlap
+            if (0..3).all(|k| b[k] <= hi[k] && b[k + 3] >= lo[k]) {
+                for t in group {
+                    mover.triangle(trace, corners(t), &surface, sides, impactnudge);
+                }
+            }
+        }
     } else {
-        TriangleSides::Perpendicular
-    };
-    let v = [&*(v0 as *const [f32; 3]), &*(v1 as *const [f32; 3]), &*(v2 as *const [f32; 3])];
+        let bounds = (stride == 0).then(|| (V4::load3(segmentmins), V4::load3(segmentmaxs)));
+        for t in triangles {
+            let v = corners(t);
+            if let Some((lo, hi)) = &bounds {
+                if !triangle_overlaps(v, *lo, *hi) {
+                    continue;
+                }
+            }
+            mover.triangle(trace, v, &surface, sides, impactnudge);
+        }
+    }
+}
+
+/// `TriangleBBoxOverlapsBox` (touching is not overlapping)
+#[inline(always)]
+unsafe fn triangle_overlaps(v: [*const f32; 3], lo: V4, hi: V4) -> bool {
+    let v = v.map(|p| V4::load3(p));
+    v[0].min(v[1].min(v[2])).lt3(hi) && lo.lt3(v[0].max(v[1].max(v[2])))
+}
+
+/// A brush against a triangle through the triangle's brush, as the C does it.
+unsafe fn brush_triangle_scalar(
+    trace: *mut trace_t,
+    thisbrush_start: *const colbrushf_t,
+    thisbrush_end: *const colbrushf_t,
+    v: [*const f32; 3],
+    surface: &Surface,
+    sides: TriangleSides,
+    impactnudge: f32,
+) {
+    let &Surface { supercontents, q3surfaceflags, texture } = surface;
+    let v = v.map(|p| &*(p as *const [f32; 3]));
     let p: [[f32; 3]; 3] = std::array::from_fn(|i| [snap(v[i][0]), snap(v[i][1]), snap(v[i][2])]);
     // Collision_CalcEdgeDirsForPolygonBrushFloat first: what a degenerate triangle keeps
     let mut edges = [sub(&p[1], &p[0]), sub(&p[2], &p[1]), sub(&p[0], &p[2])];
@@ -668,7 +874,7 @@ pub unsafe extern "C" fn xrs_collision_tracebrush_triangle(
     brush.supercontents = supercontents;
     brush.q3surfaceflags = q3surfaceflags;
     brush.texture = texture;
-    xrs_collision_tracebrush_brush(trace, thisbrush_start, thisbrush_end, &brush, &brush, impactnudge);
+    brush_brush_scalar(trace, thisbrush_start, thisbrush_end, &brush, &brush, impactnudge);
 }
 
 /// `Collision_BrushForBox`: a box (or, when mins == maxs, a point) as a brush with its own storage; the brush's
@@ -700,6 +906,7 @@ pub unsafe extern "C" fn xrs_collision_brushforbox(
         b.numpoints = 1;
         bb.points[0].v = mins;
     } else {
+        b.isaabb = STANDARD_BOX;
         b.numpoints = 8;
         b.numedgedirs = 3;
         b.numplanes = 6;

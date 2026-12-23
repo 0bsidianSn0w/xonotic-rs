@@ -321,6 +321,16 @@ pub unsafe extern "C" fn xrs_collision_newbrushfromplanes(
         d.q3surfaceflags = pl.q3surfaceflags;
         d.texture = pl.texture;
     }
+    // for box traces: how far the brush reaches along each plane
+    #[cfg(target_arch = "x86_64")]
+    if hasaabbplanes != 0 && crate::collision::fit(&planesbuf, &pointsbuf) {
+        b.hasaabbplanes = crate::collision::PLANES_WITH_FURTHEST;
+        let points = std::slice::from_raw_parts(b.points, npoints);
+        for j in 0..nplanes {
+            let p = b.planes.add(j);
+            (crate::collision::plane_furthest(p) as *mut f32).write(crate::collision::furthest(&(*p).__bindgen_anon_1.__bindgen_anon_1.normal, points));
+        }
+    }
     for (j, e) in elementsbuf.iter().enumerate().take(b.numtriangles as usize * 3) {
         *b.elements.add(j) = *e;
     }

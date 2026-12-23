@@ -126,6 +126,7 @@ mod difftest {
         c += &function(&src, "static void Collision_CalcEdgeDirsForPolygonBrushFloat(");
         c += &function(&src, "void Collision_CalcPlanesForTriangleBrushFloat(");
         c += &function(&src, "void Collision_TraceBrushTriangleFloat(").replace("Collision_TraceBrushTriangleFloat(", "C_Collision_TraceBrushTriangleFloat(");
+        c += &function(&src, "void Collision_TraceBrushTriangleMeshFloat(").replace("Collision_TraceBrushTriangleMeshFloat(", "C_Collision_TraceBrushTriangleMeshFloat(");
         c += &function(&src, "void Collision_TracePointBrushFloat(").replace("Collision_TracePointBrushFloat(", "C_Collision_TracePointBrushFloat(");
         c += &function(&src, "void Collision_TraceLineTriangleFloat(").replace("Collision_TraceLineTriangleFloat(", "C_Collision_TraceLineTriangleFloat(");
         // the BIH line walk, calling the C traces above
