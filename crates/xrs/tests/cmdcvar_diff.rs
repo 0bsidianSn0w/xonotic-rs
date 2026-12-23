@@ -371,6 +371,16 @@ fn limits_match() {
     seen.check();
 }
 
+/// where the original reads or writes memory it must not, the port has a defined result
+#[test]
+fn unsafe_cases_are_safe() {
+    unsafe extern "C" {
+        fn cmdxrs_Cmd_H_Unsafe() -> c_int;
+    }
+    let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    assert_eq!(unsafe { cmdxrs_Cmd_H_Unsafe() }, 0);
+}
+
 /// the .cfg files of the installed game, read only; empty if there is none (or no unzip)
 fn configs() -> Vec<(String, Vec<u8>)> {
     let pk3 = "/usr/share/xonotic/data/xonotic-rsync-data.pk3";

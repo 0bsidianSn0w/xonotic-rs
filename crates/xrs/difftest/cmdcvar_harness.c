@@ -438,3 +438,29 @@ void Cmd_H_BenchPreprocess(const char *const *texts, int n, int rounds)
 		for (i = 0; i < n; i++)
 			Cmd_PreprocessString(cmd_local, texts[i], out, sizeof(out), NULL);
 }
+
+#ifdef XRS_RUST
+// what is only safe with the port. Returns how many of the checks failed.
+int Cmd_H_Unsafe(void)
+{
+	int bad = 0;
+	char guard = 0x55;
+	const char **l;
+	cvar_t *v;
+	Cmd_H_Init(0, 0);
+	l = Cvar_CompleteBuildList(&cvars_all, "", ~0); bad += l[0] != NULL; Mem_Free(l);
+	l = Cmd_CompleteBuildList(cmd_local, ""); bad += l[0] != NULL; Mem_Free(l);
+	l = Cmd_CompleteAliasBuildList(cmd_local, ""); bad += l[0] != NULL; Mem_Free(l);
+	// a part of its own value
+	Cvar_Set(&cvars_all, "str", "12 345");
+	v = Cvar_FindVar(&cvars_all, "str", ~0);
+	Cvar_SetQuick(v, v->string + 3);
+	bad += strcmp(v->string, "345") != 0 || v->integer != 345;
+	// no room at all
+	bad += Cmd_QuoteString(&guard, 0, "x", "$", false) || Cmd_QuoteString(&guard, 0, "x", "$", true) || guard != 0x55;
+	// the engine's cvar took the place of the allocated one everywhere
+	v = Cvar_FindVar(&cvars_all, "late", ~0);
+	bad += v != &h_live[15] || strcmp(v->string, "7.25");
+	return bad;
+}
+#endif
