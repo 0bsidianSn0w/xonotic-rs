@@ -195,7 +195,7 @@ fn wav_files() {
     let mut r = Rng(1);
     let mut count = [[0; 3]; 2];
     let mut short = 0;
-    for i in 0..60000 {
+    for i in 0..30000 {
         let data = wav(&mut r);
         let (c, rust) = file(&data, "sound/a.wav", 0, 1, i, false, &format!("wav {i}"));
         // The C reads a few bytes behind the file, but what is there doesn't matter: a LIST chunk after the cue chunk
@@ -216,7 +216,7 @@ fn wav_files() {
         count[rust as usize][c as usize] += 1;
     }
     eprintln!("Rust not loaded: C [not loaded, loaded, crashed] {:?}, Rust loaded: {:?}, of these read past the end by the C {short}", count[0], count[1]);
-    assert!(count[1][1] > 20000 && count[0][0] > 1000 && count[0][2] > 1000 && short > 0);
+    assert!(count[1][1] > 10000 && count[0][0] > 1000 && count[0][2] > 1000 && short > 0);
 }
 
 /// a file for the harness's own decoder

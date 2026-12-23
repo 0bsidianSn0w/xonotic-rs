@@ -613,10 +613,11 @@ static int loadfile(const unsigned char *data, size_t size, const char *name, in
 			else if (rn(6) == 0) from = rn(length);
 			else if (rn(6) == 0) { from += rn(300); from = min(length - 1, from); }
 			n = min(n, length - from);
-			for (int k = 0; k < 40000; k++) out[k] = -7;
+			int check = min(40000, n * s.format.channels + 4096); // what is asked for, and that nothing is written behind it
+			for (int k = 0; k < check; k++) out[k] = -7;
 			s.fetcher->getsamplesfloat(&ch, &s, from, n, out);
 			put(0x84); put(from); put(n);
-			putmem(out, sizeof(out));
+			putmem(out, check * sizeof(float));
 			from += n;
 			if (from >= length) from = rn(length);
 		}
