@@ -266,6 +266,8 @@ pub struct CustomEntity {
     pub wanttangents: bool,
 }
 
+const _: () = assert!(core::mem::size_of::<CustomEntity>() == 120);
+
 /// `RSurf_ActiveCustomEntity`
 ///
 /// # Safety

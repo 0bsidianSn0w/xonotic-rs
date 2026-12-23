@@ -134,6 +134,7 @@ pub struct Permutation {
 #[cfg(target_pointer_width = "64")]
 const _: () = {
     use core::mem::offset_of;
+    assert!(size_of::<Env>() == 129 * 8);
     assert!(offset_of!(RSurface, entity) == 1192 && size_of::<RSurface>() == 1200);
     assert!(offset_of!(RenderTarget, colortexture) == 72);
     assert!(size_of::<WaterPlane>() == 96 && offset_of!(WaterPlane, materialflags) == 48 && offset_of!(WaterPlane, mins) == 72);

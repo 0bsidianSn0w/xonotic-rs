@@ -108,6 +108,8 @@ pub struct SceneVars {
     pub stylevalue: f32,
 }
 
+const _: () = assert!(core::mem::size_of::<SceneVars>() == 104);
+
 impl SceneVars {
     fn update(&mut self) {
         self.ambientintensity = self.ambient * (1.0 / 64.0);

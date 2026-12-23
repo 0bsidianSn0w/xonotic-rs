@@ -26,6 +26,9 @@ extern "C" {
     fn R_material_bench(frames: i32, surfaces: i32, materials: i32, what: i32, arena: *mut u8, size: usize, result: *mut Counts);
 }
 
+/// The scene lives in C globals, so one test at a time.
+static SCENE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 const ARENA: usize = 16 << 20;
 const LOG: usize = 32 << 20;
 
@@ -75,6 +78,7 @@ fn scenes() -> u64 {
 
 #[test]
 fn random_scenes() {
+    let _one = SCENE.lock().unwrap_or_else(|e| e.into_inner());
     let (mut arena, mut log) = (vec![0u64; ARENA / 8], vec![0u64; LOG]);
     let mut total = [0u64; 5];
     for seed in 1..=scenes() {
@@ -90,6 +94,7 @@ fn random_scenes() {
 /// what the two sides call in frames like those of the game
 #[test]
 fn calls_saved() {
+    let _one = SCENE.lock().unwrap_or_else(|e| e.into_inner());
     let mut arena = vec![0u64; ARENA / 8];
     let frames = 10;
     let mut calls = |f: Bench| {
@@ -110,6 +115,7 @@ fn calls_saved() {
 #[test]
 #[ignore]
 fn bench() {
+    let _one = SCENE.lock().unwrap_or_else(|e| e.into_inner());
     let (mut a, mut b) = (vec![0u64; ARENA / 2], vec![0u64; ARENA / 2]);
     for (what, label, frames, surfaces, materials) in [(0, "frame, big map", 60, 12000, 150), (0, "frame, small map", 200, 2000, 60), (1, "RSurf_ActiveModelEntity", 30000, 500, 40), (3, "the same entity again", 30000, 500, 40), (2, "R_GetCurrentTexture", 1000, 2000, 60)] {
         let mut best = [f64::MAX; 2];
