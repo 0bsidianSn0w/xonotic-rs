@@ -1,0 +1,8 @@
+export CARGO_TERM_COLOR=never
+cargo test --release -p xrs --features difftest --no-fail-fast --test particles_spawn_diff --test particles_diff 2>&1 | grep -v "rerun-if\|FLAGS\|= None" | cut -c1-900 | tail -170
+
+cd crates/xrs/src/particles
+m() { cp $1 /tmp/keep; sed -i "$2" $1; if cmp -s $1 /tmp/keep; then echo "MUT $1 $2: NOT APPLIED"; else if (cd ../../../..; cargo test --release -p xrs --features difftest --no-fail-fast --test particles_spawn_diff --test particles_diff >/tmp/out 2>&1); then echo "MUT $2: SURVIVED"; else echo "MUT $2: caught: $(grep -c 'FAILED$' /tmp/out) tests, build errors $(grep -c '^error\[' /tmp/out), $(grep -m1 -A1 panicked /tmp/out | tail -1 | cut -c1-100)"; fi; fi; cp /tmp/keep $1; touch $1; }
+m effect.rs 's/if step == 0.0 { &x.velocity }/if step != 0.0 { \&x.velocity }/'
+m font.rs 's/most >= 224/most >= 200/'
+m effect.rs 's/ || !dir.iter().all(|v| v.is_finite())//'
