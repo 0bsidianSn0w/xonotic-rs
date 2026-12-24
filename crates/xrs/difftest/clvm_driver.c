@@ -9,7 +9,11 @@ static prvm_edict_t clvm_edicts[2][MAXED]; static struct edict_engineprivate_s c
 static entity_render_t clvm_renders[2][MAXED], clvm_temps[2][TEMPS], *clvm_scene[2][MAXED + 64]; static unsigned char clvm_drawn[2][MAXED + 16];
 static entity_t clvm_entities[2][ENTS]; static unsigned char clvm_active[2][ENTS]; static scoreboard_t clvm_scores[8];
 static mfunction_t clvm_functions[2][8];
-static model_t clvm_models[10]; static animscene_t clvm_scenes[8]; static aliasbone_t clvm_bones[16]; static aliastag_t clvm_tags[60 * 3]; static short clvm_poses[60 * 16 * 7];
+static model_t clvm_models[10]; static animscene_t clvm_scenes[8]; static aliasbone_t clvm_bones[16]; 
+// Animations that start later than now have frames before the first, and the C reads there. In front of the arrays is
+// what the Rust takes for those: the pose that does nothing, and the tags of frame 0.
+enum { BEFORE = 8 };
+static aliastag_t clvm_alltags[(BEFORE + 60) * 3], *const clvm_tags = clvm_alltags + BEFORE * 3; static short clvm_allposes[(BEFORE + 60) * 16 * 7], *const clvm_poses = clvm_allposes + BEFORE * 16 * 7;
 static struct { skeleton_t s; matrix4x4_t m[16]; } clvm_skels[2][SKELS];
 static unsigned long long clvm_rng[2]; static int clvm_depth, clvm_maxed; static char clvm_failure[4000];
 
@@ -112,6 +116,8 @@ static void models(void)
 	for (i = 0;i < 16;i++) { snprintf(clvm_bones[i].name, sizeof(clvm_bones[i].name), "bone%i", i); clvm_bones[i].parent = i ? below(i + 1) - 1 : -1; }
 	for (i = 0;i < 180;i++) { snprintf(clvm_tags[i].name, sizeof(clvm_tags[i].name), "tag%i", i % 3); for (k = 0;k < 12;k++) clvm_tags[i].matrixgl[k] = unit(); }
 	for (i = 0;i < 60 * 16 * 7;i++) clvm_poses[i] = (short)rnd();
+	for (i = 0;i < BEFORE * 3;i++) clvm_alltags[i] = clvm_tags[i % 3];
+	for (i = 0;i < BEFORE * 16;i++) clvm_allposes[i * 7 + 6] = 32767;
 	for (i = 1;i < 10;i++)
 	{
 		model_t *m = clvm_models + i; memset(m, 0, sizeof(*m));
@@ -302,7 +308,7 @@ static int differ_mesh(const model_t *a, const model_t *b, int n)
 /// all state of both sides
 static int compare(int whole)
 {
-	prvm_prog_t *p = clvm_progs[0], *q = clvm_progs[1]; client_state_t *a = clvm_cl, *b = clvm_cl + 1; int i;
+	prvm_prog_t *p = clvm_progs[0] + PRVM_PROG_CLIENT, *q = clvm_progs[1] + PRVM_PROG_CLIENT; client_state_t *a = clvm_cl, *b = clvm_cl + 1; int i;
 	if (clvm_log[0].len != clvm_log[1].len || memcmp(clvm_log[0].text, clvm_log[1].text, clvm_log[0].len))
 	{
 		size_t k = 0; while (k < clvm_log[0].len && k < clvm_log[1].len && clvm_log[0].text[k] == clvm_log[1].text[k]) k++;
@@ -313,6 +319,7 @@ static int compare(int whole)
 	clvm_log[0].len = clvm_log[1].len = 0;
 	if (clvm_rng[0] != clvm_rng[1]) { strcpy(clvm_failure, "a different number of calls"); return 1; }
 	CMP("globals", 0, clvm_globals[0], clvm_globals[1], sizeof(clvm_globals[0]));
+	if (p->num_edicts < 2 || !clvm_fields[0] || p->edicts != clvm_edicts[0] || q->edicts != clvm_edicts[1]) { strcpy(clvm_failure, "nothing to compare"); return 1; }
 	if (p->num_edicts != q->num_edicts || p->argc != q->argc) { strcpy(clvm_failure, "num_edicts or argc"); return 1; }
 	for (i = 0;i < p->num_edicts;i++)
 	{
@@ -384,7 +391,7 @@ int clvm_test(unsigned long long seed, int steps, int only)
 		if (compare(step % 16 == 0))
 		{
 			char b[3000]; snprintf(b, sizeof(b), "%s", clvm_failure);
-			snprintf(clvm_failure, sizeof(clvm_failure), "step %i, %s (argc %i): %s", step, n < CALLS ? clvm_calls[n].name : "not a builtin", clvm_progs[0]->argc, b); return 1;
+			snprintf(clvm_failure, sizeof(clvm_failure), "step %i, %s (argc %i): %s", step, n < CALLS ? clvm_calls[n].name : "not a builtin", clvm_progs[0][PRVM_PROG_CLIENT].argc, b); return 1;
 		}
 	}
 	return compare(1);
