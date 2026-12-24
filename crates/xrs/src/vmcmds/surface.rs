@@ -36,6 +36,8 @@ struct Cache {
     /// what to read: vertices, s and t vectors, normals. Those of the model, or the buffers
     data: [*mut f32; 4],
     max_vertices: c_int,
+    /// (padding in the C) how many vertices `data` has if it is that of a model
+    model_vertices: c_int,
     buffers: [*mut f32; 4],
 }
 const POSITION: usize = 0;
@@ -60,6 +62,7 @@ unsafe fn animate(vm: Vm, model: *mut model_t, ed: *mut prvm_edict_t) -> [*mut f
     let mesh = &(*model).surfmesh;
     if !mesh.isanimated || (*model).AnimateVertices.is_none() {
         cache.data = [mesh.data_vertex3f, mesh.data_svector3f, mesh.data_tvector3f, mesh.data_normal3f];
+        cache.model_vertices = mesh.num_vertices;
         return cache.data;
     }
     animated(vm, cache, model, ed)
@@ -83,16 +86,19 @@ unsafe fn animated(vm: Vm, cache: &mut Cache, model: *mut model_t, ed: *mut prvm
             skeleton = null_mut();
         }
     }
+    let vertices = (*model).surfmesh.num_vertices;
     let same = cache.model == model as *const _
         && same_blend(&cache.frameblend, &*blend)
         && cache.skeleton_p == skeleton as *const _
         && (skeleton.is_null() || (cache.skeleton.model == (*skeleton).model && cache.skeleton.relativetransforms == (*skeleton).relativetransforms));
     if same {
-        // (the C keeps those of a model that isn't animated, if there was one in between)
-        cache.data = cache.buffers;
+        // If there was a model in between that isn't animated, the C answers with that one's vertices, and so does this.
+        // But not where they end.
+        if cache.model_vertices < vertices {
+            cache.data = cache.buffers;
+        }
         return cache.data;
     }
-    let vertices = (*model).surfmesh.num_vertices;
     if vertices > cache.max_vertices {
         cache.max_vertices = vertices * 2;
         for b in &mut cache.buffers {
@@ -103,6 +109,7 @@ unsafe fn animated(vm: Vm, cache: &mut Cache, model: *mut model_t, ed: *mut prvm
         }
     }
     cache.data = cache.buffers;
+    cache.model_vertices = c_int::MAX;
     (env().update_skeleton)(vm.0, ed, model, blend.cast());
     if let Some(f) = (*model).AnimateVertices {
         let d = cache.data;
