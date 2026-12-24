@@ -556,6 +556,51 @@ fn history_search() {
     }
 }
 
+/// the same search again after the history has got a new line: starts from the end
+#[test]
+fn search_again() {
+    unsafe {
+        let _guard = start(Some(b"map a\nmap b\nsay x\n"));
+        both("console", |s| (s.mode)(0, 1, 0));
+        key(CTRL, 0, true);
+        for _ in 0..3 {
+            set_line(false, b"]map", 4);
+            let out = key('r' as c_int, 0, true);
+            assert!(out.starts_with(b"print [^2"), "{}", out.escape_ascii());
+            tap('q' as c_int, 0);
+            key('r' as c_int, 0, false);
+        }
+        key(CTRL, 0, false);
+    }
+}
+
+/// every way to move the cursor and to delete, from every position of lines full of color codes and wide characters
+#[test]
+fn cursor_moves() {
+    unsafe {
+        let _guard = start(None);
+        let mut r = Rng(3);
+        let mut lines: Vec<Vec<u8>> = [&b"a^xf80b^1^2c^^d"[..], b"^xf80", b"^1", b"^xf80^xabcx", b"^", b"^^^xf80^^^1", "é^xf80€^3\u{1f600}^".as_bytes(), b"say \"a;  b' c\"", b" ;' "].map(|l| l.to_vec()).to_vec();
+        lines.extend((0..400).map(|_| text(&mut r, 9)));
+        for utf8 in [1, 0] {
+            xrs_test_set_utf8(utf8);
+            for (chat, l) in lines.iter().flat_map(|l| [(false, l), (true, l)]) {
+                both("mode", |s| (s.mode)(1, !chat as c_int, 0));
+                let l = if chat { l.clone() } else { [b"]", &l[..]].concat() };
+                for pos in !chat as usize..=l.len() {
+                    for (modifier, k) in [CTRL, SHIFT, ALT].iter().flat_map(|m| [LEFTARROW, RIGHTARROW].map(|k| (Some(*m), k))).chain([LEFTARROW, RIGHTARROW, BACKSPACE, DEL, HOME, END].map(|k| (None, k))) {
+                        set_line(chat, &l, pos);
+                        modifier.iter().for_each(|m| _ = key(*m, 0, true));
+                        tap(k, 0);
+                        tap(k, 0);
+                        modifier.iter().for_each(|m| _ = key(*m, 0, false));
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// what the engine's users see: a few things checked by hand, so that both can't be wrong in the same way
 #[test]
 fn by_hand() {

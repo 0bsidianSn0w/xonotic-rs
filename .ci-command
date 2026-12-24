@@ -1,0 +1,21 @@
+timeout 900 cargo test --release -p xrs --features difftest --test keys_diff 2>&1 | tail -40
+SEEDS=2000 timeout 300 cargo test --release -p xrs --features difftest --test keys_diff random -- --nocapture 2>&1 | tail -8
+timeout 300 cargo test --release -p xrs --features difftest --test keys_diff -- --ignored --nocapture 2>&1 | grep ratio
+d=crates/xrs/src/keys
+m() { # name file from to
+  cp $d/$2 /tmp/keep
+  python3 - "$d/$2" "$3" "$4" <<'P' || { echo "MUTATION $1: NOT APPLIED"; return; }
+import sys
+p,a,b=sys.argv[1:]; s=open(p).read(); n=s.count(a)
+if n!=1: print(n,'matches'); sys.exit(1)
+open(p,'w').write(s.replace(a,b))
+P
+  if timeout 900 cargo test --release -p xrs --features difftest --test keys_diff > /tmp/log 2>&1; then echo "MUTATION $1: SURVIVED"
+  elif grep -q "could not compile" /tmp/log; then echo "MUTATION $1: does not compile"; grep -A5 "^error" /tmp/log
+  else echo "MUTATION $1: caught by $(grep -c 'FAILED$' /tmp/log): $(grep 'FAILED$' /tmp/log | tr '\n' ' ')"; grep -m2 "differs at\|assertion" /tmp/log | cut -c1-160; fi
+  cp /tmp/keep $d/$2
+}
+' ''
+    history_matchfound = false;' '    history_line = -1;'
+m rgb edit.rs 'p -= 5;' 'p -= 4;'
+m search history.rs 'if new_search() || history_line == -1' 'if new_search()'
