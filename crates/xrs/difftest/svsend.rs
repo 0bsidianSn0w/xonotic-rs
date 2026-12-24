@@ -197,6 +197,7 @@ pub fn build(engine: &Path, out: &Path) {
     }
     defined(&parts, &mut names);
     defined(&driver, &mut names);
+    names.insert("protocolversioninfo".into());
     names.insert("sv_autodemo_perclient_nameformat".into());
     names.remove("T");
 

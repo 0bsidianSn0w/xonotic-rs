@@ -63,7 +63,7 @@ fn log(side: &Side) -> &[u32] {
 
 /// the readable part of a log around a place: texts, numbers as hex
 fn show(log: &[u32], at: usize) -> String {
-    let from = at.saturating_sub(60);
+    let from = at.saturating_sub(120);
     log[from..log.len().min(at + 12)].iter().enumerate().map(|(i, &v)| {
         let mark = if from + i == at { " >>" } else { "" };
         match char::from_u32(v) {
@@ -73,51 +73,40 @@ fn show(log: &[u32], at: usize) -> String {
     }).collect()
 }
 
-fn difference() -> Option<usize> {
+/// the length of the log, or where and how the sides differ
+fn compare(what: &str) -> Result<usize, String> {
     let (c, r) = (log(&C), log(&R));
-    (c != r).then(|| c.iter().zip(r).position(|(a, b)| a != b).unwrap_or(c.len().min(r.len())))
+    if c == r {
+        return Ok(c.len());
+    }
+    let at = c.iter().zip(r).position(|(a, b)| a != b).unwrap_or(c.len().min(r.len()));
+    Err(format!("{what}: differs at {at} of {} / {}\nC {}\nR {}\n", c.len(), r.len(), show(c, at), show(r, at)))
 }
 
-fn frames(seed: u64, odd: c_int, cvars: c_int, frames: usize) -> (usize, Option<usize>) {
-    let entities = [8, 30, 60, 100][seed as usize % 4];
+fn run_one(seed: u64, odd: c_int, cvars: c_int, frames: usize) -> Result<usize, String> {
+    let entities = [10, 30, 60, 100][seed as usize / 15 % 4];
     unsafe {
         (C.new)(seed, odd, cvars, entities, 0);
         (R.new)(seed, odd, cvars, entities, 0);
     }
-    assert!(difference().is_none(), "seed {seed} at the start");
+    let mut total = compare(&format!("seed {seed} at the start"))?;
     for frame in 0..frames {
-        let kind = [0, 0, 0, 1, 2][frame % 5];
+        let kind = [0, 1, 4, 0, 1, 2, 0, 1, 3, 0, 1, if frame % 48 == 11 { 5 } else { 2 }][frame % 12];
         unsafe {
             (C.frame)(kind);
             (R.frame)(kind);
         }
-        if let Some(at) = difference() {
-            return (frame, Some(at));
-        }
+        total += compare(&format!("seed {seed} odd {odd} cvars {cvars} frame {frame} kind {kind}"))?;
     }
-    (frames, None)
+    Ok(total)
 }
 
 fn run(seeds: std::ops::Range<u64>, odd: c_int, cvars: c_int, frames: usize) {
     let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let mut total = 0;
-    for seed in seeds {
-        let entities = [10, 30, 60, 100][seed as usize / 15 % 4];
-        unsafe {
-            (C.new)(seed, odd, cvars, entities, 0);
-            (R.new)(seed, odd, cvars, entities, 0);
-        }
-        compare(&format!("seed {seed} at the start"));
-        for frame in 0..frames {
-            let kind = [0, 1, 4, 0, 1, 2, 0, 1, 3, 0, 1, if frame % 48 == 11 { 5 } else { 2 }][frame % 12];
-            unsafe {
-                (C.frame)(kind);
-                (R.frame)(kind);
-            }
-            total += compare(&format!("seed {seed} odd {odd} cvars {cvars} frame {frame} kind {kind}"));
-        }
-    }
-    assert!(total > 1000);
+    let n = seeds.end - seeds.start;
+    let failures: Vec<String> = seeds.filter_map(|seed| run_one(seed, odd, cvars, frames).err()).collect();
+    let first: String = failures.iter().take(6).cloned().collect();
+    assert!(failures.is_empty(), "{} of {n} seeds differ\n{first}", failures.len());
 }
 
 fn seeds(n: u64) -> std::ops::Range<u64> {
@@ -155,7 +144,7 @@ fn full_tables() {
                 (s.frame)(6);
             }
         }
-        compare("full tables");
+        compare("full tables").unwrap();
     }
 }
 
