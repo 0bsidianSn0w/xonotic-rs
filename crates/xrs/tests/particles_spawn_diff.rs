@@ -388,6 +388,17 @@ fn spawn_op(g: &mut Rng) -> Op {
             }
             o.f[0] = g.pick(&[1.0, 1.0, 0.0, 0.5, 5.0, 20.0, 1024.0, -1.0]);
             o.f[1] = if g.chance(2) { 1.0 } else { g.f(0.0, 1.0) };
+            // QuakeC and the network can bring anything
+            if g.chance(25) {
+                let v = g.pick(&[f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 1e30, 1e-30]);
+                let k = g.n(3) as usize;
+                match g.n(4) {
+                    0 => o.a[k] = v,
+                    1 => o.b[k] = v,
+                    2 => o.c[k] = v,
+                    _ => (o.c[k], o.d[k]) = (v, v),
+                }
+            }
         }
         2 => {
             (o.b, o.c) = (g.v(500.0), g.v(500.0));

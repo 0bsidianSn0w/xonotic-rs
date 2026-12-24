@@ -42,7 +42,7 @@ static char *ps_va(char *b, size_t n, const char *f, ...) { va_list a; va_start(
 #define va ps_va
 static int ps_dpsnprintf(char *b, size_t n, const char *f, ...) { int r; va_list a; va_start(a, f); r = vsnprintf(b, n, f, a); va_end(a); return r; }
 #define dpsnprintf ps_dpsnprintf
-static unsigned ps_hash(const float *a, int n) { unsigned h = 2166136261u, u; int k; for (k = 0; k < n; k++) { memcpy(&u, a + k, 4); h = (h ^ (u >> 8)) * 16777619u; h ^= h >> 15; } return h; }
+static unsigned ps_hash(const float *a, int n) { unsigned h = 2166136261u, u; int k; for (k = 0; k < n; k++) { memcpy(&u, a + k, 4); if (a[k] != a[k]) u = 0x7fc00000; h = (h ^ (u >> 8)) * 16777619u; h ^= h >> 15; } return h; }
 static int ps_bytes(const void *p, int n) { unsigned h = 2166136261u; int k; for (k = 0; k < n; k++) h = (h ^ ((const unsigned char *)p)[k]) * 16777619u; return h; }
 
 static client_state_t ps_cl; static client_static_t ps_cls; static r_refdef_t ps_refdef; static model_t ps_world; static entity_t ps_ents[256]; static viddef_t ps_vid; static gamemode_t ps_gamemode; static sizebuf_t ps_message;
@@ -209,6 +209,18 @@ static void ps_Explosion(const vec3_t o) { ps_log_t *l = ps_add(8); VectorCopy(o
 #define R_CalcBeam_Vertex3f(a, b, c, d) ((void)0)
 "#;
 
+/// the engine's noise, or with ps_dim darkened at random, so that smoke pictures come out too faint and are redone
+const DIM_NOISE: &str = r#"
+static int ps_dim;
+static void ps_noise(unsigned char *n, int size, int grid)
+{
+	int k, scale; ps_fractalnoise(n, size, grid);
+	if (ps_dim) for (k = 0, scale = 90 + rand() % 166; k < size * size; k++) n[k] = n[k] * scale / 255;
+}
+#undef fractalnoise
+#define fractalnoise ps_noise
+"#;
+
 const DRIVER: &str = r#"
 typedef struct { int op, i[8]; unsigned seed; float a[3], b[3], c[3], d[3], f[24]; } ps_op_t;
 typedef struct { const particle_t *particles; const ps_log_t *log; const char *text; const char *names; int num, free, max, nlog, next, numlights; float trail; float tex[256][5]; } ps_result_t;
@@ -240,7 +252,7 @@ void SIDE(ps_world)(const int *i, const float *f, double time, double oldtime, u
 	for (k = 0; k < 256; k++) ps_ents[k].render.allowdecals = (allow >> (k & 31)) & 1;
 	memcpy(cl.worldbasename, "test", 5); memcpy(cl.worldnamenoextension, "maps/test", 10); if (!i[2]) cl.worldbasename[0] = 0;
 }
-void SIDE(ps_load)(int start, int font, int beam, unsigned seed, ps_result_t *r) { ps_clear(); srand(seed); ps_hasfont = font; ps_hasbeam = beam; if (start) ps_start(); else ps_newmap(); ps_result(r, rand()); }
+void SIDE(ps_load)(int start, int font, int beam, unsigned seed, ps_result_t *r) { ps_clear(); srand(seed); ps_hasfont = font; ps_hasbeam = beam; ps_dim = seed & 1; if (start) ps_start(); else ps_newmap(); ps_result(r, rand()); }
 int SIDE(ps_index)(const char *name) { return CL_ParticleEffectIndexForName(name); }
 static void ps_run(const ps_op_t *o)
 {
@@ -315,6 +327,7 @@ pub fn build(engine: &Path, out: &Path) {
         ] {
             c += &format!("#define {name} ps_{name}\nstatic {text}");
         }
+        c += DIM_NOISE;
         c += "#define m_bytenormals ps_bytenormals\nstatic ";
         c += &span(&mathlib, "float m_bytenormals[NUMVERTEXNORMALS][3] =", "};\n");
         c += def;
