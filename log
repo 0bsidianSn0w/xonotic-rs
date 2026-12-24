@@ -1,0 +1,21 @@
+engine build 0
+cc -o ../../../darkplaces-sdl ../../../builddate.c sys_sdl.o vid_sdl.o thread_sdl.o menu.o mvm_cmds.o snd_main.o snd_mem.o snd_mix.o snd_ogg.o snd_wav.o snd_xmp.o snd_sdl.o cap_avi.o cap_ogg.o bih.o crypto.o cd_shared.o cl_cmd.o cl_collision.o cl_demo.o cl_ents.o cl_ents4.o cl_ents5.o cl_ents_nq.o cl_ents_qw.o cl_input.o cl_main.o cl_parse.o cl_particles.o cl_screen.o cl_video.o cl_video_libavw.o clvm_cmds.o cmd.o collision.o com_crc16.o com_ents.o com_ents4.o com_game.o com_infostring.o com_msg.o common.o console.o csprogs.o curves.o cvar.o dpvsimpledecode.o filematch.o fractalnoise.o fs.o ft2.o utf8lib.o gl_backend.o gl_draw.o gl_rmain.o gl_rsurf.o gl_textures.o hmac.o host.o image.o image_png.o jpeg.o keys.o lhnet.o libcurl.o mathlib.o matrixlib.o mdfour.o meshqueue.o mod_skeletal_animatevertices_sse.o mod_skeletal_animatevertices_generic.o model_alias.o model_brush.o model_shared.o model_sprite.o netconn.o palette.o phys.o polygon.o portals.o protocol.o prvm_cmds.o prvm_edict.o prvm_exec.o prvm_native.o prvm_fieldorder.o r_explosion.o r_lightning.o r_modules.o r_shadow.o r_sky.o r_sprites.o r_stats.o sbar.o sv_ccmds.o sv_demo.o sv_ents.o sv_ents4.o sv_ents5.o sv_ents_csqc.o sv_ents_nq.o sv_main.o sv_move.o sv_phys.o sv_save.o sv_send.o sv_user.o svbsp.o svvm_cmds.o sys_shared.o taskqueue.o vid_shared.o view.o wad.o world.o zone.o -O3 -fno-math-errno -fno-trapping-math -ffp-contract=off -fno-strict-aliasing -mno-avx -flto=auto -fno-semantic-interposition -DXRS_RUST -DXRS_QC -Winline                       -DVCREVISION=816b868 -DBUILDTYPE=release -lm /home/runner/work/xonotic-rs/xonotic-rs/target/release/libxrs.a -lgcc_s -lutil -lrt -lpthread -lm -ldl -lc  -lz -ljpeg    -lrt -ldl -rdynamic `sdl2-config --libs` -lX11 
+make[2]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine/build-obj/release/darkplaces-sdl'
+strip darkplaces-sdl
+make[1]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine'
+no pgo/ directory (or not gcc): building without profile data (defrag/train.sh records one)
+-rwxr-xr-x 1 runner runner 13008336 Dec 24 13:37 bin/xonotic-defrag
+---
+total 12720
+drwxr-xr-x 2 runner runner     4096 Dec 24 13:37 .
+drwxr-xr-x 9 runner runner    12288 Dec 24 13:37 ..
+-rwxr-xr-x 1 runner runner 13008336 Dec 24 13:37 xonotic-defrag
+C only build 0
+make[2]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine/build-obj/release/darkplaces-sdl'
+strip darkplaces-sdl
+make[1]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine'
+total 4888
+drwxr-xr-x 2 runner runner    4096 Dec 24 13:37 .
+drwxr-xr-x 9 runner runner   12288 Dec 24 13:37 ..
+-rwxr-xr-x 1 runner runner 4986576 Dec 24 13:37 xonotic-defrag
+exit code 0
