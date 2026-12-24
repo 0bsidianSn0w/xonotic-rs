@@ -116,7 +116,7 @@ static void models(void)
 	{
 		model_t *m = clvm_models + i; memset(m, 0, sizeof(*m));
 		snprintf(m->name, sizeof(m->name), "models/%i", i); m->type = kind[i].type; m->effects = i == 4 ? EF_NOSHADOW : i == 5 ? EF_ADDITIVE : 0; m->numframes = 8; m->numskins = 2;
-		m->animscenes = kind[i].scenes ? clvm_scenes : NULL; m->num_bones = kind[i].bones; m->data_bones = clvm_bones; m->num_tags = kind[i].tags; m->data_tags = clvm_tags; m->num_poses = 60; m->num_posescale = 0.001f; m->data_poses7s = clvm_poses;
+		m->animscenes = kind[i].scenes ? clvm_scenes : NULL; m->num_bones = kind[i].bones; m->data_bones = clvm_bones; m->num_tags = kind[i].tags; m->num_tagframes = 60; m->data_tags = clvm_tags; m->num_poses = 60; m->num_posescale = 0.001f; m->data_poses7s = clvm_poses;
 		for (k = 0;k < 3;k++) { m->normalmins[k] = -(m->normalmaxs[k] = 10 + i + k); m->yawmins[k] = -(m->yawmaxs[k] = 20 + i + k); m->rotatedmins[k] = -(m->rotatedmaxs[k] = 30 + i + k); }
 	}
 }
@@ -286,6 +286,9 @@ static int differ_render(const char *what, int i, const entity_render_t *a, cons
 	if (x.skeleton) x.skeleton = (skeleton_t *)((char *)x.skeleton - (char *)clvm_priv[0]); if (y.skeleton) y.skeleton = (skeleton_t *)((char *)y.skeleton - (char *)clvm_priv[1]);
 	return differ(what, i, &x, &y, sizeof(x));
 }
+/// After an error that left addentity half way, the C has a part of the matrix in the entity and the Rust nothing. The
+/// program has ended then, and its scene is not drawn.
+static void forgive(entity_render_t *a, entity_render_t *b, int n) { int i; for (i = 0;i < n;i++) { b[i].matrix = a[i].matrix; b[i].scale = a[i].scale; } }
 static int differ_mesh(const model_t *a, const model_t *b, int n)
 {
 	const surfmesh_t *x = &a->surfmesh, *y = &b->surfmesh; int v = x->num_vertices, i;
@@ -335,7 +338,13 @@ static int compare(int whole)
 		static r_refdef_t x, y; x = clvm_refdef[0]; y = clvm_refdef[1]; y.scene.entities = x.scene.entities; y.scene.tempentities = x.scene.tempentities; CMP("refdef", 0, &x, &y, sizeof(x));
 	}
 	if (clvm_spawner[0].max_themes != clvm_spawner[1].max_themes || clvm_spawner[0].verified != clvm_spawner[1].verified) { strcpy(clvm_failure, "themes"); return 1; }
-	for (i = 0;i < clvm_spawner[0].max_themes;i++) CMP("theme", i, clvm_spawner[0].themes + i, clvm_spawner[1].themes + i, sizeof(vmparticletheme_t));
+	for (i = 0;i < clvm_spawner[0].max_themes;i++)
+	{
+		// (without the padding after the two qbools)
+		vmparticletheme_t x = clvm_spawner[0].themes[i], y = clvm_spawner[1].themes[i];
+		((char *)&x)[3] = ((char *)&y)[3] = 0; memset(&x.qualityreduction + 1, 0, 3); memset(&y.qualityreduction + 1, 0, 3);
+		CMP("theme", i, &x, &y, sizeof(x));
+	}
 	if (p->polygonbegin_numvertices != q->polygonbegin_numvertices || p->polygonbegin_maxvertices != q->polygonbegin_maxvertices || p->polygonbegin_drawflags != q->polygonbegin_drawflags || strcmp(p->polygonbegin_texname, q->polygonbegin_texname)
 		|| (p->polygonbegin_model ? p->polygonbegin_model - clvm_meshes[0] : -1) != (q->polygonbegin_model ? q->polygonbegin_model - clvm_meshes[1] : -1)) { strcpy(clvm_failure, "polygon"); return 1; }
 	if (p->polygonbegin_numvertices) CMP("polygon", 0, p->polygonbegin_vertexdata, q->polygonbegin_vertexdata, p->polygonbegin_numvertices * 40);
@@ -380,6 +389,7 @@ int clvm_test(unsigned long long seed, int steps, int only)
 			CLVM_prog->loaded = true;
 		}
 		clvm_counts[n][0]++; clvm_counts[n][1] += failed; clvm_counts[n][2] += clvm_log[0].len != 0;
+		if (failed) { forgive(clvm_renders[0], clvm_renders[1], 64); forgive(clvm_temps[0], clvm_temps[1], TEMPS); }
 		if (compare(step % 16 == 0))
 		{
 			char b[3000]; snprintf(b, sizeof(b), "%s", clvm_failure);

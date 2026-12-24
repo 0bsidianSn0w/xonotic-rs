@@ -46,10 +46,11 @@ keep!(xrs_clvm_addentities xrs_clvm_addentity xrs_clvm_setview xrs_clvm_unprojec
 /// the tests share the C side's globals: one at a time
 static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-fn run(seeds: std::ops::Range<u64>, steps: c_int, only: c_int) {
+/// the first difference of each seed is added to `failures`
+fn run(failures: &mut Vec<String>, seeds: std::ops::Range<u64>, steps: c_int, only: c_int) {
     for seed in seeds {
-        if unsafe { clvm_test(seed, steps, only) } != 0 {
-            panic!("seed {seed}: {}", unsafe { CStr::from_ptr(clvm_failure_text()) }.to_string_lossy());
+        if failures.len() < 12 && unsafe { clvm_test(seed, steps, only) } != 0 {
+            failures.push(format!("seed {seed}: {}", unsafe { CStr::from_ptr(clvm_failure_text()) }.to_string_lossy()));
         }
     }
 }
@@ -58,11 +59,13 @@ fn run(seeds: std::ops::Range<u64>, steps: c_int, only: c_int) {
 #[test]
 fn calls() {
     let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
-    run(0..150, 400, -1);
+    let mut failures = Vec::new();
+    run(&mut failures, 0..150, 400, -1);
     let n = unsafe { clvm_numcalls() };
     for i in 0..n - 1 {
-        run(1000..1006, 200, i);
+        run(&mut failures, 1000..1006, 200, i);
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
     for i in 0..n {
         let mut count = [0; 3];
         let name = unsafe { CStr::from_ptr(clvm_count(i, &mut count)) }.to_string_lossy();

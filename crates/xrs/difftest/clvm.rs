@@ -103,7 +103,7 @@ static unsigned clvm_edict_error(prvm_prog_t *prog, unsigned n, const char *file
 static size_t clvm_strlcpy(char *dst, const char *src, size_t size, const char *func, unsigned line)
 {
 	size_t n = strnlen(src, size);
-	if (n == size) { n = size - 1; clvm_print("%s: truncated\n", func); }
+	if (n == size) { n = size - 1; clvm_print("%s: truncated\n", strncmp(func, "C_", 2) ? func : func + 2); }
 	memcpy(dst, src, n); dst[n] = 0; return n;
 }
 #define dp__strlcpy clvm_strlcpy
