@@ -1,0 +1,23 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 2m 07s
+[1m[92m     Running[0m tests/screen_diff.rs (target/release/build/xrs/3ecabde1c4e6483b/out/screen_diff-3ecabde1c4e6483b)
+
+running 7 tests
+test bench ... ignored
+test explosions ... ok
+test pixels ... ok
+test sky ... ok
+test sprites ... ok
+test text ... ok
+test view ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.86s
+
+video frame: C 2490.583 us, Rust 956.437 us, C / Rust 2.60
+screenshot: C 5998.689 us, Rust 1647.130 us, C / Rust 3.64
+label: C 0.129 us, Rust 0.116 us, C / Rust 1.12
+net graph: C 1.499 us, Rust 0.660 us, C / Rust 2.27
+explosion: C 0.062 us, Rust 0.045 us, C / Rust 1.39
+frame: C 0.082 us, Rust 0.064 us, C / Rust 1.29
+exit code 0
