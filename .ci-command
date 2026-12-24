@@ -1,0 +1,22 @@
+cat > /tmp/mut.py <<'EOF'
+import subprocess
+R='crates/xrs/src/shadow/'
+M=[('prepare.rs','(e.numlights[1] == 0 || f.deferred)','(e.numlights[1] == 0)'),
+('prepare.rs','if n >= MAX_SCENELIGHTS {','if n >= 5 {'),
+('draw.rs','.take(2 - noself)','.take(2)'),
+('draw.rs','if d.deferred {','if d.deferred && shadows {'),
+('corona.rs','if distance < 32.0 {','if distance < 33.0 {'),
+('corona.rs','.skip(MAX_SEEN)','.skip(MAX_SEEN + 1)'),
+('lights.rs','l.static_shadowmap_casters = 0x3F;','l.static_shadowmap_casters = 0x3E;'),
+('lightfile.rs','if found < 13 {','if found < 12 {'),
+('lightfile.rs','if self.kind == 1 || self.kind == 2 {','if self.kind == 1 {')]
+for f,a,b in M:
+    s=open(R+f).read(); assert s.count(a)==1,(f,a,s.count(a))
+    open(R+f,'w').write(s.replace(a,b))
+    r=subprocess.run('cargo test --release -p xrs --features difftest --test shadow_diff',shell=True,capture_output=True,text=True)
+    o=r.stdout+r.stderr
+    w=[l for l in o.splitlines() if 'seed ' in l or 'never came' in l or l.startswith('error')]
+    print('SURVIVED' if r.returncode==0 else 'caught', f, b, '|', w[:1], flush=True)
+    open(R+f,'w').write(s)
+EOF
+python3 /tmp/mut.py; git status --short crates | head
