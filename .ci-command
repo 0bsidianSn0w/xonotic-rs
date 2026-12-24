@@ -1,0 +1,2 @@
+PORTABLE=1 engine/defrag/build.sh > /tmp/o 2>&1; echo "engine build: $?"; ls -la engine/darkplaces-sdl; grep -nE "(cl_main|view|xrs_clmain)\.[ch]:.*(warning|error)" engine/build.log
+cd engine; for f in cl_main.c view.c; do gcc -O2 -Wall $(sdl2-config --cflags) -DCONFIG_MENU -DXRS_QC -c $f -o /tmp/x.o && echo "$f without XRS_RUST: ok"; done
