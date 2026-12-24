@@ -331,7 +331,7 @@ static model_t *makeworld(int leafs, int surfaces, qbool lightmaps)
 	VectorCopy(mins, m->normalmins); VectorCopy(maxs, m->normalmaxs);
 	if (leafs == 1) makechild(m, mins, maxs, 1), m->brush.data_nodes = (mnode_t *)m->brush.data_leafs;
 	else makenode(m, m->brush.data_nodes + m->brush.num_nodes++, mins, maxs, leafs);
-	for (i = 0;i < m->brush.num_nodes;i++) { mnode_t *node = m->brush.data_nodes + i; node->firstsurface = rnd(surfaces); node->numsurfaces = min(rnd(5), surfaces - node->firstsurface); }
+	for (i = 0;i < m->brush.num_nodes;i++) { mnode_t *node = m->brush.data_nodes + i; node->firstsurface = rnd(surfaces); k = rnd(5); node->numsurfaces = min(k, surfaces - (int)node->firstsurface); }
 	for (i = 0, leaf = m->brush.data_leafs;i < m->brush.num_leafs;i++, leaf++)
 	{
 		// mostly surfaces that touch the leaf
