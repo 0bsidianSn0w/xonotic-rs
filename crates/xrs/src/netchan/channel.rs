@@ -23,7 +23,7 @@
 use super::address::Address;
 use super::engine::*;
 use crate::sys::sizebuf_t;
-use core::ffi::{c_char, c_int, c_uint, c_void};
+use core::ffi::{c_int, c_uint, c_void};
 use core::mem::MaybeUninit;
 
 /// NET_MAXMESSAGE (netconn.c asserts the size of netconn_t, which has three buffers of it)
@@ -78,13 +78,20 @@ impl GraphItem {
     }
 }
 
-/// crypto_t; all of it belongs to crypto.c except the flag
+/// crypto_t
 #[repr(C)]
 pub struct Crypto {
-    keys: [u8; 16 + 45 * 2 + 1 + 45 * 2 + 1],
+    pub dhkey: [u8; 16],
+    /// NUL-terminated fingerprints: of the client's own key, and of the key that signed it
+    pub client_idfp: [u8; 45],
+    pub client_keyfp: [u8; 45],
+    pub client_issigned: bool,
+    pub server_idfp: [u8; 45],
+    pub server_keyfp: [u8; 45],
+    pub server_issigned: bool,
     pub authenticated: bool,
-    use_aes: bool,
-    data: *mut c_void,
+    pub use_aes: bool,
+    pub data: *mut c_void,
 }
 
 #[repr(C)]
@@ -137,7 +144,7 @@ pub struct NetConn {
     pub incoming_netgraph: [GraphItem; NETGRAPH_PACKETS],
     pub outgoing_packetcounter: c_int,
     pub outgoing_netgraph: [GraphItem; NETGRAPH_PACKETS],
-    address: [c_char; 128],
+    pub address: [u8; 128],
     pub crypto: Crypto,
     pub packets_sent: c_int,
     packets_resent: c_int,
@@ -263,7 +270,7 @@ impl Sender {
             (plain.add(4) as *mut [u8; 4]).write(sequence.to_be_bytes());
             core::ptr::copy_nonoverlapping(payload.as_ptr(), plain.add(HEADER), payload.len());
             let data = Crypto_EncryptPacket(crypto, plain as *const c_void, len, crypted as *mut c_void, &mut self.sent, CRYPTED);
-            !data.is_null() && NetConn_Write(socket, data, self.sent as c_int, peer) == self.sent as c_int
+            !data.is_null() && super::sockets::write(socket, data as *const u8, self.sent as c_int, peer) == self.sent as c_int
         }
     }
 
@@ -348,7 +355,7 @@ impl NetConn {
             len += n;
         }
 
-        NetConn_Write(self.mysocket, packet.as_ptr() as *const c_void, len as c_int, &self.peeraddress);
+        super::sockets::write(self.mysocket, packet.as_ptr(), len as c_int, &self.peeraddress);
         self.packets_sent = self.packets_sent.wrapping_add(1);
         self.unreliable_messages_sent = self.unreliable_messages_sent.wrapping_add(1);
         Some(len as c_int + OVERHEAD)

@@ -19,7 +19,8 @@ const NAMES: &str = "cl cls sv svs host host_client sys key_dest m_state gamemod
     developer_networking sv_public sv_public_rejectreason rcon_password rcon_secure rcon_secure_challengetimeout crypto_aeslevel \
     crypto_developer crypto_keyfp_recommended_length mdfour mdfour_begin mdfour_update mdfour_result hmac va dpsnprintf dpvsnprintf \
     dp__strlcpy dp_ustr2stp base64_encode matchpattern_with_separator fake_time_get fake_rand dummy \
-    xrs_net_slist_grow xrs_net_slist_category xrs_net_rcon_time_ok _Mem_Alloc _Mem_Free _Mem_AllocPool _Thread_CreateMutex \
+    xrs_net xrs_net_slist_grow xrs_net_slist_category xrs_net_rcon_time_ok xrs_net_slist_clear xrs_net_lhnet_read xrs_net_lhnet_write xrs_net_load_keys \
+    xrs_net_established xrs_net_build_status xrs_net_rcon_command xrs_net_rule_after _Mem_Alloc _Mem_Free _Mem_AllocPool _Thread_CreateMutex \
     _Thread_DestroyMutex _Thread_LockMutex _Thread_UnlockMutex Thread_HasThreads PRVM_EDICT_NUM_ERROR";
 const PREFIXES: [&str; 23] = [
     "NetConn_", "Net_", "ServerList_", "LHNETADDRESS_", "LHNET_", "Con_", "Crypto_", "SZ_", "MSG_", "Buff", "Store", "COM_", "Com_", "InfoString_", "Sys_", "CL_", "SV_", "Cmd_", "Cvar_", "Host_", "PRVM_", "Protocol_", "net_",
@@ -34,7 +35,10 @@ pub fn build(engine: &Path, out: &Path) {
     };
     let harness = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("difftest/netchan_harness.c");
     println!("cargo:rerun-if-changed={}", harness.display());
-    let harness = std::fs::read_to_string(harness).unwrap();
+    let more = harness.with_file_name("net_harness.c");
+    println!("cargo:rerun-if-changed={}", more.display());
+    // (tests/net_diff.rs has the drivers of the second one)
+    let harness = std::fs::read_to_string(harness).unwrap() + &std::fs::read_to_string(more).unwrap();
     let (netconn, lhnet, common, info) = (read("netconn.c"), read("lhnet.c"), read("common.c"), read("com_infostring.c"));
     for f in ["netconn.h", "lhnet.h", "common.h", "com_msg.c", "filematch.c", "hmac.c", "mdfour.c"] {
         read(f);
@@ -48,6 +52,10 @@ pub fn build(engine: &Path, out: &Path) {
     };
     let client = function(&netconn, "static int NetConn_ClientParsePacket(");
     let zeroed = once(client.clone(), "		stringbuf[length] = 0;\n", "		memset(stringbuf + length, 0, sizeof(stringbuf) - length);\n");
+    let server = function(&netconn, "static int NetConn_ServerParsePacket(");
+    // here also behind what crypto.c puts in the packet's place
+    let zeroed_server = once(once(server.clone(), "		stringbuf[length] = 0;\n", "		memset(stringbuf + length, 0, sizeof(stringbuf) - length);\n"), "	if (!sv.active)\n", "	memset(senddata, 0, sizeof(senddata));\n	if (!sv.active)\n");
+    let netconn = netconn.replace(&server, &zeroed_server);
     let netconn = once(netconn.replace(&client, &zeroed), "		char ipstring [128];\n", "		static char ipstring [128];\n");
     let netconn = netconn.replace("strtol(s, NULL, 0)", "(strtol)(s, NULL, 0)");
 
@@ -72,7 +80,7 @@ pub fn build(engine: &Path, out: &Path) {
     body += &netconn;
 
     // the engine's own code around it, the same for both
-    let mut support = String::from("\n#undef XRS_RUST\n#define Sys_Printf(...)\n#undef snprintf\n#undef vsnprintf\n");
+    let mut support = String::from("\n#ifdef XRS_RUST\n#define HARNESS_XRS\n#endif\n#undef XRS_RUST\n#define Sys_Printf(...)\n#undef snprintf\n#undef vsnprintf\n");
     support += "int vsnprintf(char *s, size_t n, const char *f, va_list a);\nint snprintf(char *s, size_t n, const char *f, ...);\n";
     for f in ["void SZ_Clear (", "unsigned char *SZ_GetSpace (", "void SZ_Write (", "char *va(", "int dpsnprintf (", "int dpvsnprintf (", "char *dp_ustr2stp(", "size_t dp__strlcpy(", "size_t COM_StringDecolorize(", "qbool COM_ParseToken_Console(", "size_t base64_encode("] {
         if f.starts_with("size_t base64") {

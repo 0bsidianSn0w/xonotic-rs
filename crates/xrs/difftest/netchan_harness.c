@@ -69,6 +69,17 @@ static unsigned nexta(void) { rnga = rnga * 6364136223846793005ULL + 14426950408
 static unsigned nextb(void) { rngb = rngb * 6364136223846793005ULL + 1442695040888963407ULL; return rngb >> 33; }
 static int R(int n) { return nexta() % n; }
 
+// ---- what the drivers call by the C's names (static there)
+
+#ifdef HARNESS_XRS
+#define NetConn_ClientParsePacket xrs_net_client_packet
+#define NetConn_ServerParsePacket xrs_net_server_packet
+#define NetConn_ReceivedMessage(c, d, n, p, t) xrs_net_receive(c, d, n, p, t, &xrs_netenv)
+#define NetConn_PreventFlood(a, l, n, t, r) xrs_net_prevent_flood(a, l, n, t, r, host.realtime)
+#define NetConn_ClientParsePacket_ServerList_PrepareQuery(p, s, f) xrs_net_slist_add(&xrs_slist, p, s, f)
+#define ServerList_BuildDPServerQuery(b, n, t) xrs_net_slist_query(serverlist_dpserverquerykey, b, n, t)
+#endif
+
 // ---- the engine
 
 sizebuf_t dummy;
@@ -79,7 +90,7 @@ cvar_t cl_rate, cl_rate_burstsize, crypto_aeslevel, crypto_developer, developer_
 int crypto_keyfp_recommended_length; char cl_connect_status[MAX_QPATH]; const char *gamenetworkfiltername = "Xonotic"; char com_modname[MAX_OSPATH] = "data";
 char com_token[MAX_INPUTLINE]; unsigned com_token_len;
 
-static long fake_time; static double fake_dirty; static int crypto_fail, write_fail;
+static long fake_time; static double fake_dirty; static int crypto_fail, write_fail, live; // live: with sockets, connections and encryption that do something
 static unsigned char lastwrite[70000]; static int lastwritelen;
 long fake_time_get(void) { L("time"); return fake_time; }
 int fake_rand(void) { int r = nextb(); L("rand"); return r; }
@@ -110,14 +121,14 @@ int _Thread_UnlockMutex(void *m, const char *f, int l) { return 0; }
 int Sys_CheckParm(const char *p) { return 0; }
 void Com_HexDumpToConsole(const unsigned char *d, int n) { logdata("hexdump", d, n); }
 void SZ_HexDumpToConsole(const sizebuf_t *b) { logdata("szdump", b->data, b->cursize); }
-void CL_Disconnect(void) { L("CL_Disconnect"); cls.netcon = NULL; cls.state = ca_disconnected; }
-void CL_DisconnectEx(qbool k, const char *r, ...) { L("CL_DisconnectEx"); }
+void CL_Disconnect(void) { L("CL_Disconnect"); if (live && cls.netcon) NetConn_Close(cls.netcon); cls.netcon = NULL; cls.state = ca_disconnected; }
+void CL_DisconnectEx(qbool k, const char *r, ...) { L("CL_DisconnectEx %i %s", k, r); CL_Disconnect(); }
 void CL_ForwardToServer(const char *s) { L("CL_ForwardToServer %s", s); }
 void CL_ParseServerMessage(void) { logdata("CL_Parse", cl_message.data, cl_message.cursize); }
 void SV_ReadClientMessage(void) { logdata("SV_Read", sv_message.data, sv_message.cursize); }
 // (the client must not keep the closed connection: the next packets would be compared with freed memory)
-void SV_ConnectClient(int n, netconn_t *c) { L("SV_ConnectClient %i", n); if (svs.clients[n].netconnection == c) svs.clients[n].netconnection = NULL; NetConn_Close(c); }
-void SV_SendServerinfo(client_t *c) { L("SV_SendServerinfo"); }
+void SV_ConnectClient(int n, netconn_t *c) { L("SV_ConnectClient %i", n); if (live) { svs.clients[n].netconnection = c; svs.clients[n].active = true; return; } if (svs.clients[n].netconnection == c) svs.clients[n].netconnection = NULL; NetConn_Close(c); }
+void SV_SendServerinfo(client_t *c) { L("SV_SendServerinfo %i", (int)(c - svs.clients)); }
 void Cmd_AddCommand(unsigned f, const char *n, xcommand_t x, const char *d) {}
 void Cmd_PreprocessAndExecuteString(cmd_state_t *c, const char *t, size_t n, cmd_source_t s, qbool l) { L("exec %.*s", (int)n, t); }
 void Con_Rcon_Redirect_Init(lhnetsocket_t *s, lhnetaddress_t *d, qbool p) { L("redirect %i", p); }
@@ -135,12 +146,44 @@ const char *PRVM_GetString(prvm_prog_t *p, int n) { return qcstrings[n & 7]; }
 
 // encryption that is none, but changes length and contents, and sometimes fails
 void Crypto_LoadKeys(void) {}
-qbool Crypto_FinishInstance(crypto_t *o, crypto_t *i) { return true; }
-crypto_t *Crypto_ServerGetInstance(lhnetaddress_t *p) { return NULL; }
+qbool Crypto_FinishInstance(crypto_t *o, crypto_t *i) { logdata("finish", i, offsetof(crypto_t, data)); *o = *i; memset(i, 0, sizeof(*i)); return true; }
+static crypto_t instance;
+static void randomcrypto(crypto_t *c)
+{
+	memset(c, 0, sizeof(*c));
+	if (nextb() % 5) sprintf(c->client_idfp, "client%u", nextb() % 2);
+	if (nextb() % 5) sprintf(c->client_keyfp, "ca%u", nextb() % 2);
+	if (nextb() % 5) sprintf(c->server_idfp, "server%u", nextb() % 8 == 0);
+	if (nextb() % 5) sprintf(c->server_keyfp, "ca%u", nextb() % 8 == 0);
+	c->client_issigned = nextb() % 2; c->server_issigned = nextb() % 2; c->use_aes = nextb() % 2; c->authenticated = nextb() % 4 != 0;
+}
+crypto_t *Crypto_ServerGetInstance(lhnetaddress_t *p)
+{
+	L("GetInstance");
+	if (!live || nextb() % 3) return NULL;
+	randomcrypto(&instance);
+	return &instance;
+}
 const char *Crypto_GetInfoResponseDataString(void) { return host.dirtytime > 500 ? "1 key@ca" : NULL; }
-qbool Crypto_ServerAppendToChallenge(const char *i, size_t n, char *o, size_t *l, size_t m) { return false; }
-int Crypto_ClientParsePacket(const char *i, size_t n, char *o, size_t *l, lhnetaddress_t *p, const char *s) { return CRYPTO_NOMATCH; }
-int Crypto_ServerParsePacket(const char *i, size_t n, char *o, size_t *l, lhnetaddress_t *p) { return CRYPTO_NOMATCH; }
+qbool Crypto_ServerAppendToChallenge(const char *i, size_t n, char *o, size_t *l, size_t m)
+{
+	logdata("append", i, n); L("%zu of %zu", *l, m);
+	if (!live || nextb() % 2) return false;
+	memcpy(o + *l, "vlen\0\0\0\0d0pk", 13); *l += 13;
+	return true;
+}
+static int cryptopacket(const char *i, size_t n, char *o, size_t *l, const char *replacement)
+{
+	int r = nextb() % 12;
+	logdata("cryptopacket", i, n); L("room %zu", *l);
+	if (!live || r > 2) return CRYPTO_NOMATCH;
+	*l = 0;
+	if (r == 2) { *l = sprintf(o, "%s", replacement); return CRYPTO_REPLACE; }
+	if (nextb() % 4) { *l = 5 + nextb() % 3000; memset(o, 'd', *l); }
+	return r ? CRYPTO_DISCARD : CRYPTO_MATCH;
+}
+int Crypto_ClientParsePacket(const char *i, size_t n, char *o, size_t *l, lhnetaddress_t *p, const char *s) { L("from %s", s); return cryptopacket(i, n, o, l, nextb() % 3 ? "challenge" : "challenge replaced!"); }
+int Crypto_ServerParsePacket(const char *i, size_t n, char *o, size_t *l, lhnetaddress_t *p) { return cryptopacket(i, n, o, l, nextb() % 3 ? "connect\\protocol\\darkplaces 3" : "connect\\protocol\\darkplaces 3\\protocols\\DP7\\message\\hi"); }
 qbool Crypto_RetrieveHostKey(lhnetaddress_t *p, int *k, char *fp, size_t fn, char *id, size_t in, int *a, qbool *s)
 {
 	char t[128]; int i;
@@ -177,14 +220,37 @@ const void *Crypto_DecryptPacket(crypto_t *c, const void *src, size_t n, void *d
 }
 
 // sockets
-static lhnetsocket_t sockets[2];
+static lhnetsocket_t sockets[32]; static int nextsocket;
+static struct { int socket, length; lhnetaddress_t peer; unsigned char data[70000]; } arriving[8]; static int numarriving;
 void LHNET_Init(void) {}
 void LHNET_Shutdown(void) {}
 int LHNET_DefaultDSCP(int d) { return 0; }
-void LHNET_CloseSocket(lhnetsocket_t *s) {}
-lhnetsocket_t *LHNET_OpenSocket_Connectionless(lhnetaddress_t *a) { return NULL; }
+void LHNET_CloseSocket(lhnetsocket_t *s) { L("close %i", (int)(s - sockets)); }
+lhnetsocket_t *LHNET_OpenSocket_Connectionless(lhnetaddress_t *a)
+{
+	lhnetsocket_t *s;
+	logdata("open", a, a->addresstype == LHNETADDRESSTYPE_LOOP ? 8 : 40);
+	if (nextb() % 3 == 0) return NULL;
+	s = &sockets[2 + nextsocket++ % 30];
+	s->address = *a;
+	return s;
+}
 lhnetaddress_t *LHNET_AddressFromSocket(lhnetsocket_t *s) { return &s->address; }
-int LHNET_Read(lhnetsocket_t *s, void *c, int n, lhnetaddress_t *a) { return 0; }
+int LHNET_Read(lhnetsocket_t *s, void *c, int n, lhnetaddress_t *a)
+{
+	int i, length;
+	for (i = 0; i < numarriving; i++)
+	{
+		if (arriving[i].socket != (int)(s - sockets)) continue;
+		length = min(arriving[i].length, n); *a = arriving[i].peer;
+		if (length > 0) memcpy(c, arriving[i].data, length);
+		numarriving--;
+		memmove(&arriving[i], &arriving[i + 1], (numarriving - i) * sizeof(arriving[0]));
+		L("read %i of %i", length, n);
+		return length;
+	}
+	return 0;
+}
 int LHNET_Write(lhnetsocket_t *s, const void *c, int n, const lhnetaddress_t *a)
 {
 	char t[128];
@@ -220,7 +286,11 @@ static void reset(unsigned long long seed)
 	cl_numsockets = 2; cl_sockets[0] = &sockets[0]; cl_sockets[1] = &sockets[1];
 	host.realtime = 1000 + R(1000); fake_dirty = host.dirtytime = R(1000); fake_time = 1700000000;
 	setcvar(&developer_networking, 0); setcvar(&net_test, 0); setcvar(&developer_extra, 0); setcvar(&net_sourceaddresscheck, 1);
-	crypto_fail = write_fail = 0;
+	crypto_fail = write_fail = live = numarriving = nextsocket = 0;
+	while (netconn_list) { netconn_t *c = netconn_list; netconn_list = c->next; free((size_t *)c - 2); }
+	setcvar(&net_fakeloss_send, 0); setcvar(&net_fakeloss_receive, 0); setcvar(&net_connect_entnum_ofs, 0); setcvar(&crypto_aeslevel, 0); setcvar(&crypto_developer, 0);
+	sv.active = false; svs.clients = NULL; svs.maxclients = 0; host_client = NULL; nextheartbeattime = 0;
+	sv_numsockets = 0; memset(sv_sockets, 0, sizeof(sv_sockets));
 }
 
 // ---- driver: the packet channel. Two connections talk to each other over a bad line.
@@ -500,15 +570,10 @@ void net_fuzz_list(unsigned long long seed, int rounds)
 
 // ---- driver: the server's answers
 
-void net_fuzz_server(unsigned long long seed, int rounds)
+static client_t clients[256];
+static void server_setup(void)
 {
-	static unsigned char packet[70000]; static client_t clients[256]; static prvm_edict_t edicts[257]; static float fields[257][4], globals[4]; int i, k, n; lhnetaddress_t peer; prvm_prog_t *prog = SVVM_prog;
-	static char status[2800];
-	static const char *lists[] = {"", "secret", "u1:p1 u2:p2 plain", " lead:x  y ", "one:two:three four", "secret ", "a_long_password_that_is_longer_than_the_sixty_four_bytes_of_an_md4_block:yes_it_is"};
-	static const char *pass[] = {"", "secret", "u1:p1", "u2:p2", "plain", "lead:x", "y", "one:two:three", "four", "p1", "a_long_password_that_is_longer_than_the_sixty_four_bytes_of_an_md4_block:yes_it_is"};
-	static const char *commands[] = {"status", "say hello there", "say \"quoted text\"", "map x", "kick # 1", "status;quit", "sv_x 1", "sv_x", "restart now", "a\tb", "", " status", "statusx"};
-	static const char *allowed[] = {"", "status say", "\"map *\" sv_? \"restart now\" // rest", "\"kick # *\" \"\" status", "* say", "sv_*"};
-	reset(seed);
+	static prvm_edict_t edicts[257]; static float fields[257][4], globals[4]; int i; prvm_prog_t *prog = SVVM_prog;
 	memset(clients, 0, sizeof(clients));
 	sv.active = true; svs.clients = clients; svs.maxclients = 1 + R(R(3) ? 16 : 200); prog->edicts = edicts; prog->max_edicts = prog->limit_edicts = prog->num_edicts = 257; prog->globals.fp = globals; prog->fieldoffsets.clientstatus = 1; prog->globaloffsets.worldstatus = 1;
 	((int *)globals)[1] = R(8);
@@ -526,6 +591,17 @@ void net_fuzz_server(unsigned long long seed, int rounds)
 	setcvar(&sv_public, R(5) - 3); setcvar(&rcon_secure_maxdiff, 5); setcvar(&net_getstatusfloodblockingtimeout, 1); setcvar(&net_challengefloodblockingtimeout, 0.5); setcvar(&net_connectfloodblockingtimeout, 5); setcvar(&net_connecttimeout, 15);
 	gamemode = R(2) ? GAME_XONOTIC : GAME_NORMAL; setcvar(&teamplay, R(2)); sv.protocol = R(2) ? PROTOCOL_DARKPLACES7 : R(2) ? PROTOCOL_QUAKE : PROTOCOL_QUAKEWORLD;
 	setcvar(&crypto_aeslevel, 0);
+}
+void net_fuzz_server(unsigned long long seed, int rounds)
+{
+	static unsigned char packet[70000]; int i, k, n; lhnetaddress_t peer;
+	static char status[2800];
+	static const char *lists[] = {"", "secret", "u1:p1 u2:p2 plain", " lead:x  y ", "one:two:three four", "secret ", "a_long_password_that_is_longer_than_the_sixty_four_bytes_of_an_md4_block:yes_it_is"};
+	static const char *pass[] = {"", "secret", "u1:p1", "u2:p2", "plain", "lead:x", "y", "one:two:three", "four", "p1", "a_long_password_that_is_longer_than_the_sixty_four_bytes_of_an_md4_block:yes_it_is"};
+	static const char *commands[] = {"status", "say hello there", "say \"quoted text\"", "map x", "kick # 1", "status;quit", "sv_x 1", "sv_x", "restart now", "a\tb", "", " status", "statusx"};
+	static const char *allowed[] = {"", "status say", "\"map *\" sv_? \"restart now\" // rest", "\"kick # *\" \"\" status", "* say", "sv_*"};
+	reset(seed);
+	server_setup();
 	for (i = 0; i < rounds; i++)
 	{
 		const int op = R(16); char *c; const char *password = pass[R(sizeof(pass) / sizeof(*pass))];

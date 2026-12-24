@@ -71,6 +71,11 @@ impl Address {
         self.storage[PORT].copy_from_slice(&(port as u16).to_be_bytes());
     }
 
+    /// LHNETADDRESS_GetPort
+    pub fn port(&self) -> c_int {
+        self.port
+    }
+
     /// LHNETADDRESS_SetPort
     pub fn set_port(&mut self, port: c_int) {
         self.port = port;

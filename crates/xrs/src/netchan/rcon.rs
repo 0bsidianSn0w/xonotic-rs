@@ -20,9 +20,13 @@
 //! commands in rcon_restricted_commands. Both may be lists: "user1:pass1 user2:pass2", where the client sends (or
 //! hashes with) the whole "user1:pass1".
 
-use super::address::Address;
-use super::engine::{matchpattern_with_separator, xrs_net_rcon_time_ok};
+use super::address::{Address, LOOP};
+use super::command::Command;
+use super::engine::*;
 use super::md4::hmac_md4;
+use super::server::From;
+use super::slist::chars;
+use super::state::{Client, Net};
 use super::text::{cstr, Print};
 use crate::msg::token::xrs_com_parsetoken_console;
 use core::ffi::{c_char, c_int, c_uint};
@@ -30,10 +34,10 @@ use core::ffi::{c_char, c_int, c_uint};
 /// challenge_t
 #[repr(C)]
 pub struct Challenge {
-    address: Address,
+    pub address: Address,
     /// 0: used up or never set
-    time: f64,
-    string: [u8; 12],
+    pub time: f64,
+    pub string: [u8; 12],
 }
 
 /// xrs_netrcon_t of netconn.c
@@ -50,9 +54,9 @@ pub struct Rcon {
 }
 
 /// how the client proves that it knows the password
-const TIME: c_int = 0;
-const CHALLENGE: c_int = 1;
-const PLAINTEXT: c_int = 2;
+pub const TIME: c_int = 0;
+pub const CHALLENGE: c_int = 1;
+pub const PLAINTEXT: c_int = 2;
 
 struct Proof<'a> {
     kind: c_int,
@@ -169,3 +173,67 @@ pub unsafe extern "C" fn xrs_net_rcon_authenticate(rcon: &Rcon, peer: &Address, 
     true
 }
 
+
+/// "srcon HMAC-MD4 TIME <hash> <time> <commands>" or the same with CHALLENGE; the hash is at `hash`. It is over all
+/// behind it, up to the end of the packet.
+pub unsafe fn signed(net: &Net, from: &mut From, command: &Command, hash: usize, kind: c_int) {
+    let start = hash + 17;
+    let text = &command.text()[start..];
+    // (a terminator ends the search for the space)
+    let Some(space) = text.iter().position(|&c| c == b' ' || c == 0).filter(|&i| text[i] == b' ') else { return };
+    let commands = core::slice::from_raw_parts(command.chars(start + space + 1) as *const u8, text.len() - space);
+    run(net, from, kind, command.chars(hash), commands, text, false);
+}
+
+/// "rcon <password> <commands>"
+pub unsafe fn plain(net: &Net, from: &mut From, command: &Command) {
+    let text = &command.text()[5..];
+    let end = text.iter().position(|&c| matches!(c, 0 | b' ' | b'\t' | b'\r' | b'\n')).unwrap_or(text.len());
+    if end == 0 {
+        return;
+    }
+    let mut password = [0u8; 64];
+    let len = end.min(63);
+    password[..len].copy_from_slice(&text[..len]);
+    // without the space; empty if there isn't even one
+    let commands = core::slice::from_raw_parts(command.chars(5) as *const u8, text.len() + 1);
+    run(net, from, PLAINTEXT, chars(&password), &commands[end + 1..], &[], false);
+}
+
+/// RCon_Authenticate and RCon_Execute: runs the commands, NUL-terminated texts in a row, if the password allows it.
+/// What they print goes back to the sender (if it is the local client it sees that anyway).
+pub unsafe fn run(net: &Net, from: &mut From, kind: c_int, password: *const c_char, commands: &[u8], signed: &[u8], proquake: bool) {
+    let rcon = Rcon {
+        password: net.rcon_password.string(),
+        restricted_password: net.rcon_restricted_password.string(),
+        restricted_commands: net.rcon_restricted_commands.string(),
+        challenges: net.challenges,
+        token: net.token,
+        token_len: net.token_len,
+    };
+    let mut level = [0u8; 1024];
+    let allowed = xrs_net_rcon_authenticate(&rcon, from.peer, kind, password, commands.as_ptr(), commands.len(), if kind == PLAINTEXT { core::ptr::null() } else { signed.as_ptr() }, signed.len() as c_int, level.as_mut_ptr(), level.len());
+
+    let client = Client(*net.host_client);
+    let name = if client.0.is_null() { from.chars() } else { client.name() };
+    let texts = || commands.split_inclusive(|&c| c == 0).filter(|c| c.len() > 1);
+    if allowed {
+        Con_Printf(c"server received %s command from %s: ".as_ptr(), chars(&level), name);
+        for c in texts() {
+            Con_Printf(c" %s;".as_ptr(), chars(c));
+        }
+        Con_Printf(c"\n".as_ptr());
+    }
+    let local = !client.0.is_null() && !client.connection().is_null() && (*client.connection()).peeraddress.kind == LOOP;
+    if !local {
+        Con_Rcon_Redirect_Init(from.socket, from.peer, proquake);
+    }
+    if allowed {
+        for c in texts() {
+            xrs_net_rcon_command(chars(c), c.len() - 1);
+        }
+    } else {
+        Con_Printf(c"^1server denied rcon access to %s\n".as_ptr(), name);
+    }
+    Con_Rcon_Redirect_End();
+}

@@ -271,10 +271,10 @@ impl List {
 
         let info = &(*entry).info;
         let active = |masks: *const [Mask; MASKS]| (&*masks).iter().take_while(|m| m.active);
-        if !active(self.andmasks).all(|m| passes(m, info)) {
+        if !active(self.andmasks as _).all(|m| passes(m, info)) {
             return;
         }
-        if (&*self.ormasks)[0].active && !active(self.ormasks).any(|m| passes(m, info)) {
+        if (&*self.ormasks)[0].active && !active(self.ormasks as _).any(|m| passes(m, info)) {
             return;
         }
 
