@@ -115,7 +115,8 @@ fn sky() {
 
 #[test]
 fn view() {
-    compare(screen_C_view, screen_R_view, 100, 300, &["persp 1", "persp 0"]);
+    // "main 1": the view's size was worked out
+    compare(screen_C_view, screen_R_view, 100, 300, &["persp 1", "persp 0", "main 1"]);
 }
 
 #[test]
