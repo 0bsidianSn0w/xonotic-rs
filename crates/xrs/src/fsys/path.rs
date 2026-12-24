@@ -69,6 +69,14 @@ fn basename_start(path: &[u8]) -> usize {
     path.iter().rposition(|&c| is_separator(c)).map_or(0, |i| i + 1)
 }
 
+/// what follows the last dot of the last path element, or nothing
+pub(super) fn extension(path: &[u8]) -> &[u8] {
+    match path.iter().rposition(|&c| c == b'.' || is_separator(c)) {
+        Some(i) if path[i] == b'.' => &path[i + 1..],
+        _ => &[],
+    }
+}
+
 /// FS_FileExtension: what follows the last dot of the last path element, or ""
 ///
 /// # Safety
@@ -76,9 +84,9 @@ fn basename_start(path: &[u8]) -> usize {
 #[no_mangle]
 pub unsafe extern "C" fn xrs_fs_fileextension(path: *const c_char) -> *const c_char {
     let s = CStr::from_ptr(path).to_bytes();
-    match s.iter().rposition(|&c| c == b'.' || is_separator(c)) {
-        Some(i) if s[i] == b'.' => path.add(i + 1),
-        _ => c"".as_ptr(),
+    match extension(s) {
+        [] => c"".as_ptr(),
+        e => path.add(s.len() - e.len()),
     }
 }
 
@@ -126,4 +134,18 @@ pub unsafe extern "C" fn xrs_fs_hasextension(path: *const c_char) -> bool {
     let s = CStr::from_ptr(path).to_bytes();
     let last = s.iter().rposition(|&c| c == b'.' || c == b'/').unwrap_or(0);
     last > 0 && s[last] == b'.'
+}
+
+/// FS_SanitizePath: backslashes become slashes
+///
+/// # Safety
+/// `path` NUL-terminated and writable.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_fs_sanitizepath(path: *mut c_char) {
+    let len = CStr::from_ptr(path).count_bytes();
+    for c in core::slice::from_raw_parts_mut(path as *mut u8, len) {
+        if *c == b'\\' {
+            *c = b'/';
+        }
+    }
 }

@@ -1,0 +1,1 @@
+cargo test --release -p xrs --features difftest --test core_diff --test fsys_diff -- --nocapture 2>&1 | tail -80

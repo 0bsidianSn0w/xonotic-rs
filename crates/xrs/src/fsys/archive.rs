@@ -21,7 +21,7 @@
 
 use super::lookup::{build, Entry, MAX_FILES_IN_PACK};
 use super::types::*;
-use crate::sys::{Con_DPrintf, Con_Printf};
+use super::engine::{Con_DPrintf, Con_Printf};
 use core::ffi::{c_char, c_int, CStr};
 use core::ptr::null_mut;
 

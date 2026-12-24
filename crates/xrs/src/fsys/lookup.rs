@@ -25,7 +25,7 @@
 //! table behind the list (in the same allocation, so it is freed with it) holds just those files.
 
 use super::types::*;
-use crate::sys::{Con_DPrintf, Con_Printf};
+use super::engine::{join, Con_DPrintf, Con_Printf};
 use core::cmp::Ordering;
 use core::ffi::{c_char, c_int, CStr};
 use core::ptr::null;
@@ -355,20 +355,14 @@ pub unsafe extern "C" fn xrs_fs_findfile(paths: *mut SearchPath, name: *const c_
                 return result(path, i as c_int, file.name.as_ptr() as _);
             }
         } else {
-            let dir = until_nul(&search.filename);
-            // a path that doesn't fit names no file (the C looked for the cut-off one)
-            if dir.len() + bytes.len() < MAX_OSPATH {
-                let mut netpath = core::mem::MaybeUninit::<[u8; MAX_OSPATH]>::uninit();
-                let p = netpath.as_mut_ptr() as *mut u8;
-                core::ptr::copy_nonoverlapping(dir.as_ptr(), p, dir.len());
-                core::ptr::copy_nonoverlapping(bytes.as_ptr(), p.add(dir.len()), bytes.len());
-                *p.add(dir.len() + bytes.len()) = 0;
-                if FS_SysFileExists(p as _) {
-                    if verbose {
-                        Con_DPrintf(c"FS_FindFile: %s\n".as_ptr(), p);
-                    }
-                    return result(path, -1, name);
+            let mut netpath = core::mem::MaybeUninit::<[u8; MAX_OSPATH]>::uninit();
+            let p = netpath.as_mut_ptr() as *mut c_char;
+            join(p, MAX_OSPATH, search.filename.as_ptr() as _, name);
+            if FS_SysFileExists(p) {
+                if verbose {
+                    Con_DPrintf(c"FS_FindFile: %s\n".as_ptr(), p);
                 }
+                return result(path, -1, name);
             }
         }
         path = search.next;

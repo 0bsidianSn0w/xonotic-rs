@@ -34,8 +34,10 @@ pub const PACKFILE_FLAG_TRUEOFFS: c_int = 1;
 pub const PACKFILE_FLAG_DEFLATED: c_int = 2;
 pub const PACKFILE_FLAG_SYMLINK: c_int = 4;
 
+pub const QFILE_FLAG_PACKED: c_int = 1;
 pub const QFILE_FLAG_DEFLATED: c_int = 2;
 pub const QFILE_FLAG_DATA: c_int = 4;
+pub const QFILE_FLAG_REMOVE: c_int = 8;
 
 pub const FILE_BUFF_SIZE: usize = 2048;
 pub const EOF: c_int = -1;
@@ -44,6 +46,10 @@ pub const SEEK_CUR: c_int = 1;
 pub const SEEK_END: c_int = 2;
 pub const Z_OK: c_int = 0;
 pub const Z_STREAM_END: c_int = 1;
+pub const Z_STREAM_ERROR: c_int = -2;
+pub const Z_DATA_ERROR: c_int = -3;
+pub const Z_MEM_ERROR: c_int = -4;
+pub const Z_BUF_ERROR: c_int = -5;
 
 /// packfile_t
 #[repr(C)]
@@ -155,6 +161,8 @@ extern "C" {
     /// inflate(&file->ztk->zstream, Z_SYNC_FLUSH)
     pub fn xrs_fs_inflate(file: *mut QFile) -> c_int;
     pub fn xrs_fs_inflatereset(file: *mut QFile);
+    /// FS_FILETYPE_NONE 0, FILE 1, DIRECTORY 2
+    pub fn FS_SysFileType(path: *const c_char) -> c_int;
     pub fn FS_SysFileExists(path: *const c_char) -> bool;
     pub fn listdirectory(list: *mut StringList, basepath: *const c_char, path: *const c_char);
 }
