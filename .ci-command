@@ -1,0 +1,1 @@
+SVPHYS_SEEDS=25 cargo test --release -p xrs --features difftest --test svphys_diff 2>&1 | tail -15 | cut -c1-2000
