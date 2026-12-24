@@ -1,0 +1,1 @@
+PORTABLE=1 engine/defrag/build.sh > /dev/null 2>&1; echo status $?; grep -a "warning: " engine/build.log | grep -a "r_shadow.c\|xrs_shadow.h" | cut -c1-250; cargo test --release -p xrs --features difftest 2>&1 | grep -a "test result\|FAILED\|failed\|^error" | sort | uniq -c | cut -c1-200
