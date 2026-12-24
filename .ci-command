@@ -1,0 +1,11 @@
+cd crates/xrs/src/svphys
+T="cargo test --release -p xrs --features difftest --test svphys_diff"
+m() { f=$1; cp $f /tmp/k; sed -i "$2" $f; if cmp -s $f /tmp/k; then echo "NOT APPLIED $f $2"; else timeout 900 $T > /tmp/o 2>&1 && echo "SURVIVED $f $2" || { grep -aq "^error" /tmp/o && grep -a -A6 "^error" /tmp/o | head; echo "caught $f $2: $(grep -ac 'FAILED$' /tmp/o) tests failed"; }; fi; cp /tmp/k $f; }
+m toss.rs 's/movetime = (movetime as f64 \* (1.0 - min(1.0, trace.fraction))) as f32;/movetime *= (1.0 - min(1.0, trace.fraction)) as f32;/'
+m push.rs 's/+ 0.03125;/+ 0.0312;/'
+m think.rs 's/^    (\*prog()).tempstringsbuf.cursize = tempstrings;//'
+m monster.rs 's/(false, false) => 215.0/(false, false) => 225.0/'
+m velocity.rs 's/v as f64 > -STOP_EPSILON \&\& (v as f64) < STOP_EPSILON/v >= -0.1f32 \&\& v <= 0.1f32/'
+m pusher.rs 's/let rides = check.on_ground() \&\& /let rides = /'
+m trace.rs 's/|| self.passnum == \*touch.owner()//'
+m water.rs 's/sv_gameplayfix_fixedcheckwatertransition.integer != 0;/true;/'
