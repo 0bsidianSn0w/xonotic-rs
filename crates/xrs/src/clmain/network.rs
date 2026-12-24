@@ -23,7 +23,7 @@
 use super::relink::xrs_cl_new_tempentity;
 use super::*;
 use crate::clents::{xrs_ent_light_matrix, xrs_ent_link, xrs_ent_trail, xrs_ent_update_network, xrs_ent_update_render, EntLink, EntTrail};
-use core::ptr::{addr_of, addr_of_mut, null_mut};
+use core::ptr::{addr_of, addr_of_mut, null, null_mut};
 
 const RENDER_VIEWMODEL: c_int = 4;
 const EF_BRIGHTFIELD: c_int = 1;
@@ -159,7 +159,7 @@ unsafe fn trail(f: &Frame, e: *mut entity_t) {
         }
         for (bit, effect) in [(EF_FLAME, EFFECT_EF_FLAME), (EF_STARDUST, EFFECT_EF_STARDUST)] {
             if effects & bit != 0 {
-                xrs_clmain_trail(effect, time as f32, origin, origin, [0.0; 3].as_ptr(), null_mut(), 0, false, true);
+                f.trail(effect, time as f32, origin, origin, [0.0; 3].as_ptr(), null_mut(), 0, false, true);
             }
         }
     }
@@ -174,7 +174,7 @@ unsafe fn trail(f: &Frame, e: *mut entity_t) {
     // not after a teleport, for example
     if t.trailtype != 0 && (*p).trail_allowed {
         // the time as the count, so that trails that depend on time (an emitter) work if they have no spacing
-        xrs_clmain_trail(t.trailtype, time as f32, (*p).trail_origin.as_ptr(), origin, t.velocity.as_ptr(), e, (*e).state_current.glowcolor as c_int, false, true);
+        f.trail(t.trailtype, time as f32, (*p).trail_origin.as_ptr(), origin, t.velocity.as_ptr(), e, (*e).state_current.glowcolor as c_int, false, true);
     }
     (*p).trail_allowed = true;
     (*p).trail_origin = t.origin;
@@ -222,6 +222,22 @@ pub(super) unsafe fn link_all(f: &Frame) {
     }
 }
 
+/// "cubemaps/`number`" for a light with one, or null
+fn cubemap(number: u8, name: &mut [u8; 24]) -> *const c_char {
+    if number == 0 {
+        return null();
+    }
+    let (prefix, digits) = name.split_at_mut(9);
+    prefix.copy_from_slice(b"cubemaps/");
+    let places = 1 + (number > 9) as usize + (number > 99) as usize;
+    let mut n = number;
+    for d in digits[..places].iter_mut().rev() {
+        *d = b'0' + n % 10;
+        n /= 10;
+    }
+    name.as_ptr() as *const c_char
+}
+
 /// CL_LinkNetworkEntity: an entity's lights and model
 ///
 /// # Safety
@@ -249,7 +265,7 @@ pub(super) unsafe fn link(f: &Frame, e: *mut entity_t) {
     xrs_ent_link(e, f.palette_rgb, f.has(FRAME_NEXUIZ), &mut l);
     let (s, r) = (addr_of!((*e).state_current), addr_of!((*e).render));
     let origin = l.origin.as_ptr();
-    let light_trail = |effect: c_int, color: c_int| xrs_clmain_trail(effect, 1.0, origin, origin, [0.0; 3].as_ptr(), null_mut(), color, true, false);
+    let light_trail = |effect: c_int, color: c_int| f.trail(effect, 1.0, origin, origin, [0.0; 3].as_ptr(), null_mut(), color, true, false);
     if (*r).effects & EF_FLAME != 0 {
         light_trail(EFFECT_EF_FLAME, 0);
     }
@@ -269,7 +285,7 @@ pub(super) unsafe fn link(f: &Frame, e: *mut entity_t) {
             row[3] = x as f32;
         }
         m.scale_rotation(150.0);
-        Scene::add_light(scene, &m, &[muzzleflash * 4.0; 3], -1, 0, true, 0.0, &[0.25, 0.0, 1.0, 1.0]);
+        f.add_light(&m, &[muzzleflash * 4.0; 3], -1, null(), true, 0.0, &[0.25, 0.0, 1.0, 1.0]);
     }
     let mut m = Matrix4x4::IDENTITY;
     let light_matrix = |m: &mut Matrix4x4, radius: f32| xrs_ent_light_matrix(m as *mut Matrix4x4 as *mut matrix4x4_t, addr_of!((*r).matrix), radius);
@@ -278,11 +294,12 @@ pub(super) unsafe fn link(f: &Frame, e: *mut entity_t) {
         light_matrix(&mut m, l.light[3]);
         let color = [l.light[0], l.light[1], l.light[2]];
         let corona = ((*s).lightpflags & PFLAGS_CORONA != 0) as c_int as f32;
-        Scene::add_light(scene, &m, &color, (*s).lightstyle as c_int, (*s).skin as c_int, (*s).lightpflags & PFLAGS_NOSHADOW == 0, corona, &[0.25, 0.0, 1.0, 1.0]);
+        let mut name = [0; 24];
+        f.add_light(&m, &color, (*s).lightstyle as c_int, cubemap((*s).skin, &mut name), (*s).lightpflags & PFLAGS_NOSHADOW == 0, corona, &[0.25, 0.0, 1.0, 1.0]);
     } else if l.dlightradius > 0.0 && l.dlightcolor.iter().any(|&c| c != 0.0) && (*r).flags & RENDER_VIEWMODEL == 0 && Scene::room_for_light(scene) {
         // it glows
         light_matrix(&mut m, l.dlightradius);
-        Scene::add_light(scene, &m, &l.dlightcolor, -1, 0, true, 1.0, &[0.25, 0.0, 1.0, 1.0]);
+        f.add_light(&m, &l.dlightcolor, -1, null(), true, 1.0, &[0.25, 0.0, 1.0, 1.0]);
     }
     if l.trailtype != 0 {
         light_trail(l.trailtype, (*s).glowcolor as c_int);

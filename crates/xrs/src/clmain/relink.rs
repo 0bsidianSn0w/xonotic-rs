@@ -253,7 +253,7 @@ unsafe fn beams(f: &Frame) {
         if (*b).lightning != 0 {
             if f.has(FRAME_BEAM_LIGHTATEND) && Scene::room_for_light(f.scene) {
                 let m = Matrix4x4::from_quake_entity(end, [0.0; 3], 200.0);
-                Scene::add_light(f.scene, &m, &[0.3, 0.7, 1.0], -1, 0, true, 1.0, &[0.25, 1.0, 0.0, 0.0]);
+                f.add_light(&m, &[0.3, 0.7, 1.0], -1, core::ptr::null(), true, 1.0, &[0.25, 1.0, 0.0, 0.0]);
             }
             if f.has(FRAME_BEAM_POLYGONS) {
                 xrs_clmain_beampolygons(b);

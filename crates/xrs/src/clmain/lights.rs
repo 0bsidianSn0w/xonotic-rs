@@ -125,8 +125,8 @@ pub(super) unsafe fn relink(f: &Frame) {
             m.scale_rotation((*dl).radius as f64);
             // (not one of the scene's: the fading of its corona goes on from frame to frame)
             let light = addr_of_mut!((*dl).rtlight);
-            let scales = [(*dl).coronasizescale, (*dl).ambientscale, (*dl).diffusescale, (*dl).specularscale];
-            xrs_clmain_rtlight(light, c_matrix(&m), (*dl).color.as_ptr(), (*dl).style, (*dl).cubemapname.as_ptr(), 0, (*dl).shadow, (*dl).corona, &scales, (*dl).flags);
+            let d = &*dl;
+            (f.rtlight)(light, 0, c_matrix(&m), d.color.as_ptr(), d.style, d.cubemapname.as_ptr(), d.shadow, d.corona, d.coronasizescale, d.ambientscale, d.diffusescale, d.specularscale, d.flags);
             (*scene).lights[(*scene).numlights as usize] = light;
             (*scene).numlights += 1;
         }

@@ -74,7 +74,7 @@ fn events() {
 #[ignore]
 fn bench() {
     let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
-    for (what, name, rounds) in [(0, "relink", 300), (1, "update entities", 100), (5, "update, few entities", 1000), (2, "shading", 300), (3, "view", 5000), (4, "view blend", 5000)] {
+    for (what, name, rounds) in [(0, "relink", 300), (6, " beams", 1000), (7, " static entities, effects", 1000), (8, " network entities", 1000), (9, " lights, styles", 1000), (1, "update entities", 100), (5, "update, few entities", 1000), (2, "shading", 300), (3, "view", 5000), (4, "view blend", 5000)] {
         let mut best = [f64::MAX; 2];
         for _ in 0..40 {
             for (side, b) in best.iter_mut().enumerate() {

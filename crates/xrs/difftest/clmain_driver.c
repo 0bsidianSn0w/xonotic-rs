@@ -103,7 +103,7 @@ static void clm_state(entity_state_t *s, int number)
 	int j;
 	*s = clm_defaultstate; s->number = number; s->active = clm_plain || ri(12) ? ACTIVE_NETWORK : ri(3); s->time = cl.time - 0.1 + rf(0.1f);
 	for (j = 0;j < 3;j++) { s->origin[j] = rany(); s->angles[j] = one(4) ? 0 : rangle(); }
-	s->modelindex = one(8) ? 0 : ri(24); s->frame = ri(40);
+	s->modelindex = one(8) ? 0 : ri(24); s->frame = one(3) ? ri(130) : ri(40);
 	s->effects = clm_plain ? (one(6) ? 1 << ri(31) : 0) : one(3) ? rnd() : one(2) ? 0 : 1 << ri(31) | 1 << ri(31);
 	s->internaleffects = one(8) ? rnd() : 0;
 	s->colormap = one(2) ? 0 : rnd(); s->skin = one(2) ? ri(6) : rnd();
@@ -126,7 +126,7 @@ static void clm_render(entity_render_t *r, int number)
 		r->custommodellight_ambient[j] = rf(2); r->custommodellight_diffuse[j] = rf(2); r->custommodellight_lightdir[j] = one(3) ? 0 : rf(1);
 	}
 	if (one(2)) VectorClear(r->custommodellight_origin);
-	for (j = 0;j < 2;j++) { r->framegroupblend[j].frame = one(8) ? rnd() : ri(34); r->framegroupblend[j].lerp = one(3) ? j : rf(1); r->framegroupblend[j].start = cl.time - ri(100) * 0.05; }
+	for (j = 0;j < 2;j++) { r->framegroupblend[j].frame = one(8) ? rnd() : one(3) ? ri(130) : ri(34); r->framegroupblend[j].lerp = one(3) ? j : rf(1); r->framegroupblend[j].start = cl.time - ri(100) * 0.05; }
 }
 
 // a new client and scene
@@ -328,6 +328,17 @@ double clmain_bench(int side, int what, int rounds)
 	clm_setup(4, 1); clm_setcvars(1); clm_quiet = 1; clm_side = side;
 	gamemode = GAME_XONOTIC; cls.state = ca_connected; cls.demoplayback = false; cls.protocol = PROTOCOL_DARKPLACES7; cl.intermission = 0; cl.num_entities = 250; cl.lightstyle = clm.styles; vid.sRGB3D = false;
 	r_refdef.scene.numlights = 0; r_refdef.scene.maxentities = CLM_LIST; r_refdef.scene.maxtempentities = CLM_TEMPS; r_refdef.scene.numentities = 0; cl.worldmodel->lit = true; cl.worldmodel->brush.LightPoint = (void *)&clm_models; cl.worldmodel->brushq3.lightgridtexture = NULL;
+	// (the Rust's stub for tags prints, the C's doesn't)
+	for (i = 0;i < CLM_ENTITIES;i++) clm.entities[i].state_current.tagentity = clm.entities[i].state_previous.tagentity = 0;
+	// parts of relinking
+	if (what >= 6)
+	{
+		if (what != 6) cl.num_beams = 0;
+		if (what != 7) cl.num_static_entities = cl.num_effects = 0;
+		if (what != 8) cl.num_entities = 1;
+		if (what != 9) { cl.num_dlights = 0; memset(clm.styles, 0, sizeof(clm.styles)); }
+		what = 0;
+	}
 	if (what == 5) { memset(clm.active, 0, sizeof(clm.active)); for (i = 1;i < 250;i += 17) clm.active[i] = 1; what = 1; }
 	Matrix4x4_CreateFromQuakeEntity(&m, 100, 200, 300, 0, 20, 0, 1);
 	clm_C_CSQC_RelinkAllEntities(3);

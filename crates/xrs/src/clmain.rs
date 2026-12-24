@@ -54,10 +54,6 @@ use core::mem::{offset_of, size_of};
 
 // the engine's side of xrs_clmain.h
 extern "C" {
-    /// R_RTLight_Update, not static; the cube map is `cubemap`, else "cubemaps/`cubenum`" if that isn't 0
-    fn xrs_clmain_rtlight(light: *mut rtlight_t, matrix: *const matrix4x4_t, color: *const f32, style: c_int, cubemap: *const c_char, cubenum: c_int, shadow: c_int, corona: f32, scales: *const [f32; 4], flags: c_int);
-    /// CL_ParticleTrail with one origin and velocity and no tint
-    fn xrs_clmain_trail(effect: c_int, count: f32, from: *const f32, to: *const f32, velocity: *const f32, ent: *mut entity_t, color: c_int, light: bool, particles: bool);
     /// CL_EntityParticles, R_DecalSystem_Reset, CL_Beam_AddPolygons
     fn xrs_clmain_entityparticles(e: *const entity_t);
     fn xrs_clmain_resetdecals(d: *mut decalsystem_t);
@@ -101,6 +97,15 @@ pub struct Scene {
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(size_of::<Scene>() == 187984 && offset_of!(Scene, templights) == 2112 && offset_of!(Scene, numlights) == 186432 && offset_of!(Scene, ambientintensity) == 187972);
 
+/// R_RTLight_Update: light, isstatic, matrix (of the light, with the radius as its scale), color, style, cube map or null, shadow,
+/// corona, sizes and brightness (`Scales`), flags. It only reads the matrix and color.
+type RtLight = unsafe extern "C" fn(*mut rtlight_t, c_int, *const matrix4x4_t, *const f32, c_int, *const c_char, c_int, f32, f32, f32, f32, f32, c_int);
+/// corona size, ambient, diffuse, specular
+type Scales = [f32; 4];
+/// CL_ParticleTrail: effect, count, origins and velocities (smallest and largest), entity, color, whether to make the light and
+/// the particles, tints (or null), fade
+type ParticleTrail = unsafe extern "C" fn(c_int, f32, *const f32, *const f32, *const f32, *const f32, *mut entity_t, c_int, bool, bool, *const f32, *const f32, f32);
+
 /// `xrs_clframe_t`: what a frame reads besides cl
 #[repr(C)]
 pub struct Frame {
@@ -111,10 +116,12 @@ pub struct Frame {
     pub palette_rgb: *const [u8; 3],
     /// the entity of the mesh that engine effects and CSQC polygons draw into
     pub scenemesh: *mut entity_render_t,
+    pub rtlight: RtLight,
+    pub particletrail: ParticleTrail,
     /// `XRS_CLFRAME_*`
     pub flags: c_int,
 }
-const _: () = assert!(size_of::<Frame>() == size_of::<RenderSetup>() + 40 || cfg!(not(target_pointer_width = "64")));
+const _: () = assert!(size_of::<Frame>() == size_of::<RenderSetup>() + 56 || cfg!(not(target_pointer_width = "64")));
 
 const FRAME_NEXUIZ: c_int = 1;
 const FRAME_BEAM_POSITIONHACK: c_int = 2;
@@ -132,19 +139,33 @@ impl Frame {
     }
 }
 
-impl Scene {
+impl Frame {
     /// Adds a light of this frame only.
     ///
     /// # Safety
-    /// `scene` is the engine's.
-    unsafe fn add_light(scene: *mut Scene, matrix: &Matrix4x4, color: &[f32; 3], style: c_int, cubenum: c_int, shadow: bool, corona: f32, scales: &[f32; 4]) {
+    /// the frame is filled in from the client, and there is room for a light
+    unsafe fn add_light(&self, matrix: &Matrix4x4, color: &[f32; 3], style: c_int, cubemap: *const c_char, shadow: bool, corona: f32, scales: &Scales) {
+        let scene = self.scene;
         let n = (*scene).numlights as usize;
         let light = core::ptr::addr_of_mut!((*scene).templights[n]);
-        xrs_clmain_rtlight(light, c_matrix(matrix), color.as_ptr(), style, core::ptr::null(), cubenum, shadow as c_int, corona, scales, LIGHTFLAG_BOTH);
+        let [size, ambient, diffuse, specular] = *scales;
+        (self.rtlight)(light, 0, c_matrix(matrix), color.as_ptr(), style, cubemap, shadow as c_int, corona, size, ambient, diffuse, specular, LIGHTFLAG_BOTH);
         (*scene).lights[n] = light;
         (*scene).numlights += 1;
     }
 
+    /// CL_ParticleTrail with one origin and velocity and no tint
+    ///
+    /// # Safety
+    /// as above; the pointers have 3 floats
+    #[inline(always)]
+    unsafe fn trail(&self, effect: c_int, count: f32, from: *const f32, to: *const f32, velocity: *const f32, ent: *mut entity_t, color: c_int, light: bool, particles: bool) {
+        let null = core::ptr::null();
+        (self.particletrail)(effect, count, from, to, velocity, velocity, ent, color, light, particles, null, null, 1.0);
+    }
+}
+
+impl Scene {
     /// Whether there is room for another light.
     ///
     /// # Safety
