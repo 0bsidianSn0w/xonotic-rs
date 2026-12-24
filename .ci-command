@@ -1,0 +1,1 @@
+PORTABLE=1 engine/defrag/build.sh; r=$?; grep -n "cl_parse.c:[0-9]\|cl_demo.c:[0-9]" engine/build.log; tail -3 engine/build.log; exit $r
