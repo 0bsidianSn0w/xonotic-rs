@@ -19,7 +19,8 @@
 
 use super::bindings::Writer;
 use super::engine::*;
-use super::{input, LINE};
+use super::edit::len;
+use super::LINE;
 use crate::console::buffer::line;
 use crate::fsys::pattern::matches;
 use core::ffi::{c_char, c_int, c_void};
@@ -85,7 +86,7 @@ pub unsafe extern "C" fn xrs_key_history_save(file: *mut c_void) {
 /// Key_History_Push: adds the edited line, except for what nobody wants to find there, and shows it in the console
 pub(super) unsafe fn push() {
     let all = addr_of!(key_line);
-    let s = &(&*all)[..input::len(&*all)];
+    let s = &(&*all)[..len(&*all)];
     let is = |command: &[u8]| s.strip_prefix(command).is_some_and(|rest| rest.is_empty() || rest[0] == b' ');
     if key_line[1] != 0 && !is(b"]quit") && !is(b"]rcon_password") {
         ConBuffer_AddLine(addr_of_mut!(history), (all as *const c_char).add(1), s.len() as c_int - 1, 0);
@@ -109,13 +110,13 @@ unsafe fn copy(to: &mut [u8], from: &[u8]) {
 unsafe fn edit(from: &[u8]) {
     let to = &mut *addr_of_mut!(key_line);
     copy(&mut to[1..], from);
-    key_linepos = input::len(to) as c_int;
+    key_linepos = len(to) as c_int;
 }
 
 /// the edited line without the prompt
 unsafe fn edited<'a>() -> &'a [u8] {
     let s = &(&*addr_of!(key_line))[1..];
-    &s[..input::len(s)]
+    &s[..len(s)]
 }
 
 /// keeps the line that was being typed when leaving it
@@ -166,7 +167,7 @@ pub(super) unsafe fn down() {
     } else {
         history_line = -1;
         let saved = &*addr_of!(history_savedline);
-        edit(&saved[..input::len(saved)]);
+        edit(&saved[..len(saved)]);
     }
 }
 
@@ -206,7 +207,7 @@ impl Pattern {
     }
 
     unsafe fn matches(&self, i: c_int) -> bool {
-        let pattern = if self.whole { edited() } else { &self.buf[..input::len(&self.buf)] };
+        let pattern = if self.whole { edited() } else { &self.buf[..len(&self.buf)] };
         matches(text(i), pattern, true, |_| false, false)
     }
 }
@@ -215,7 +216,7 @@ impl Pattern {
 unsafe fn new_search() -> bool {
     let last = &mut *addr_of_mut!(history_searchstring);
     let s = edited();
-    if s == &last[..input::len(last)] {
+    if s == &last[..len(last)] {
         return false;
     }
     copy(last, s);

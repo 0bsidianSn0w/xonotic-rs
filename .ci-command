@@ -1,0 +1,4 @@
+timeout 900 cargo test --release -p xrs --features difftest --test keys_diff 2>&1 | tail -30
+SEEDS=4000 timeout 600 cargo test --release -p xrs --features difftest --test keys_diff random -- --nocapture 2>&1 | tail -6
+timeout 300 cargo test --release -p xrs --features difftest --test keys_diff -- --ignored --nocapture 2>&1 | grep ratio
+XRS=1 PORTABLE=1 timeout 1200 engine/defrag/build.sh > /tmp/b1 2>&1 </dev/null; echo "engine build $?"; grep "keys\.c:.*warning" engine/build.log; ls -l engine/bin
