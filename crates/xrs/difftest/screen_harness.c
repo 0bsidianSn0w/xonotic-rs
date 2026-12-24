@@ -500,6 +500,7 @@ void ENTRY(view)(unsigned long long seed, int count)
 	int i;
 	begin(seed);
 	cls.signon = SIGNONS;
+	scr_loading = false; // the text test leaves it set, and there is no view then
 	r_refdef.view.cullface_front = 3;
 	r_refdef.view.cullface_back = 4;
 	while (count--)
@@ -518,8 +519,30 @@ void ENTRY(view)(unsigned long long seed, int count)
 		setf(&r_stereo_horizontal, chance(5));
 		setf(&r_stereo_vertical, chance(5));
 		r_stereo_side = n(2);
+		r_refdef.view.ismain = false;
 		view_size();
 		logview();
+		// one thing changes at a time (Rust keeps the last result)
+		for (i = 0; i < 3; i++)
+		{
+			switch (n(12))
+			{
+			case 0: vid.mode.width = 1 + n(4000); break;
+			case 1: vid.mode.height = 1 + n(2200); break;
+			case 2: setf(&scr_viewsize, f(30, 120)); break;
+			case 3: setf(&r_letterbox, f(-20, 130)); break;
+			case 4: setf(&vid_pixelheight, f(0.5f, 2)); break;
+			case 5: setf(&scr_fov, f(1, 170)); break;
+			case 6: cl.viewzoom = f(0.01f, 2); break;
+			case 7: r_refdef.frustumscale_x = f(-2, 2); break;
+			case 8: r_refdef.frustumscale_y = f(-2, 2); break;
+			case 9: setf(&r_stereo_sidebyside, !r_stereo_sidebyside.integer); break;
+			case 10: r_stereo_side = !r_stereo_side; break;
+			case 11: break;
+			}
+			view_size();
+			logview();
+		}
 
 		for (i = 0; i < 15; i++)
 			setf(iso[i], chance(2) ? i % 4 == 0 : odd(-3, 3));
@@ -820,6 +843,7 @@ void ENTRY(bench)(int what, int rounds)
 		}
 		break;
 	case 5: // view size, quality and colors of a frame
+		scr_loading = false;
 		cls.signon = SIGNONS;
 		gamemode = GAME_XONOTIC;
 		cl.viewzoom = 1;

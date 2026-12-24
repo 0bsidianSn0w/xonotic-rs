@@ -1,0 +1,17 @@
+# usage: applies each mutation, runs the tests, restores
+cd "$(git rev-parse --show-toplevel)"
+S=crates/xrs/src/screen; D=crates/xrs/src/draw2d
+run() { # file, sed, test
+  cp $1 /tmp/orig; sed -i "$2" $1
+  if cmp -s $1 /tmp/orig; then echo "NOT APPLIED: $1 $2"; return; fi
+  if cargo test --release -p xrs --features difftest --test $3 > /tmp/m.log 2>&1; then echo "SURVIVED: $1 $2"; else echo "caught ($(grep -c '\.\.\. FAILED\|SIGABRT' /tmp/m.log), $(grep -c '^error\[' /tmp/m.log) compile errors): $1 $2"; fi
+  cp /tmp/orig $1
+}
+for t in 1; do cargo test --release -p xrs --features difftest --test screen_diff 2>&1 | grep '^test '; done
+run $S/frame.rs 's/if key != last.0/if key[..9] != last.0[..9]/' screen_diff
+run $S/frame.rs 's/if key != last.0/if key[2..] != last.0[2..]/' screen_diff
+run $S/frame.rs 's/width as f64 \* 1.5/width as f64 * 1.4/' screen_diff
+run $S/frame.rs 's/y = y.wrapping_add(height)/y = y.wrapping_add(width)/' screen_diff
+run $S/frame.rs 's/(3.0 \/ 4.0)/(3.0000001 \/ 4.0)/' screen_diff
+run $S/frame.rs 's/bound(0.0, s.letterbox, 100.0)/s.letterbox/' screen_diff
+run $S/frame.rs 's/(s.viewsize as f64 \* (1.0 \/ 100.0)) as f32/s.viewsize \/ 100.0/' screen_diff
