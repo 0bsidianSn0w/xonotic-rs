@@ -51,6 +51,7 @@ pub mod draw2d;
 pub mod glstate;
 pub mod sndmain;
 pub mod modload;
+pub mod lightgen;
 pub mod models;
 pub mod msg;
 pub mod netchan;

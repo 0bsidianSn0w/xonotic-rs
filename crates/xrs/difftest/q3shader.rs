@@ -25,7 +25,7 @@ pub fn build(engine: &Path, out: &Path) {
     // `a` up to but not including `b`
     let part = |a: &str, b: &str| span(&model, a, b).strip_suffix(b).unwrap().to_string();
     let mut body = part("static mempool_t* q3shaders_mem;", "static void mod_start(void)");
-    body += &part("typedef void (*mod_framegroupify_parsegroups_t)", "static void Mod_FindPotentialDeforms(");
+    body += &part("typedef void (*mod_framegroupify_parsegroups_t)", "#ifndef XRS_RUST\nstatic void Mod_FindPotentialDeforms(");
     body += &part("#ifndef XRS_RUST\nstatic int Mod_LoadQ3Shaders_EnumerateWaveFunc(", "void Mod_LoadCustomMaterial(");
     body += &part("skinfile_t *Mod_LoadSkinFiles(void)", "void Mod_FreeSkinFiles(");
     body += &part("static void Mod_Decompile_OBJ(", "/*\n================\nMod_Decompile_f\n");
