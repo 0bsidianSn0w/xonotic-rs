@@ -286,6 +286,12 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   GitHub's runners, and the three files that read the installed game's data passed here. Not verified: sound by ear.
   Differences: broken WAV files are refused where the C reads out of bounds; the sign of NaN in 2D coordinates may differ.
   Engine C replaced: about 26% (tools/progress.py, with world and clparse, which are in the next batch).
+- Batch 10 (24 December 2026): world (the area grid that finds nearby entities), clparse (server messages), font
+  (TrueType fonts: sizes, maps, outline, kerning).
+  Micro-benchmarks, C time / Rust time: player-sized searches 1.4-2.2, normal messages 1.1-1.4, loading a font 2.4,
+  Latin text 1.3-1.6. Slower: Cyrillic text in one made-up font (0.86). Not measured in the game.
+  Gate rs33 vs rs32: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
+  runners. Review found that an empty file from the server would have disconnected the player; fixed before merging.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
