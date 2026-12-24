@@ -35,12 +35,12 @@ macro_rules! keep {
 }
 struct Keep(#[allow(dead_code)] *const ());
 unsafe impl Sync for Keep {}
-keep!(xrs_clvm_addentities xrs_clvm_addentity xrs_clvm_polygonbegin xrs_clvm_polygonvertex xrs_clvm_polygonend
-    xrs_clvm_findradius xrs_clvm_findbox xrs_clvm_getinputstate xrs_clvm_getentity xrs_clvm_setattachment
-    xrs_clvm_gettagindex xrs_clvm_gettaginfo xrs_clvm_tagmatrix xrs_clvm_entitymatrix xrs_clvm_pitchsign
+keep!(xrs_clvm_addentities xrs_clvm_addentity xrs_clvm_polygonvertex xrs_clvm_polygonend
+    xrs_clvm_findradius xrs_clvm_findbox xrs_clvm_getinputstate xrs_clvm_getentity
+    xrs_clvm_gettaginfo xrs_clvm_tagmatrix xrs_clvm_entitymatrix xrs_clvm_pitchsign
     xrs_clvm_skel_build
-    xrs_clvm_skel_get_numbones xrs_clvm_skel_get_bonename xrs_clvm_skel_get_boneparent xrs_clvm_skel_find_bone xrs_clvm_skel_get_bonerel xrs_clvm_skel_get_boneabs
-    xrs_clvm_skel_set_bone xrs_clvm_skel_mul_bone xrs_clvm_skel_mul_bones xrs_clvm_skel_copybones xrs_clvm_frameforname xrs_clvm_frameduration
+    xrs_clvm_skel_get_bonerel xrs_clvm_skel_get_boneabs
+    xrs_clvm_skel_set_bone xrs_clvm_skel_mul_bone xrs_clvm_skel_mul_bones xrs_clvm_frameforname
     xrs_csqc_readentities xrs_csqc_setglobals);
 
 /// the tests share the C side's globals: one at a time

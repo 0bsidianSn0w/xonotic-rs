@@ -73,8 +73,6 @@ pub struct Env {
     pub set_tempstring: unsafe extern "C" fn(*mut Prog, *const c_char, usize) -> c_int,
     pub warning: unsafe extern "C" fn(*mut Prog, *const c_char, ...),
     pub dprintf: unsafe extern "C" fn(*const c_char, ...),
-    /// Con_Printf's warning if it had to cut: dp__strlcpy(dst, src, size, function, line)
-    pub strlcpy: unsafe extern "C" fn(*mut c_char, *const c_char, usize, *const c_char, u32) -> usize,
     /// PRVM_EDICT_NUM_ERROR: does not return
     pub edict_error: unsafe extern "C" fn(*mut Prog, u32, *const c_char, c_int) -> u32,
     pub host_error: unsafe extern "C" fn(*const c_char, ...) -> !,
@@ -90,15 +88,10 @@ pub struct Env {
     /// VM_FrameBlendFromFrameGroupBlend, VM_UpdateEdictSkeleton
     pub frameblend: unsafe extern "C" fn(*mut frameblend_t, *const framegroupblend_t, *const model_t, f64),
     pub update_skeleton: unsafe extern "C" fn(*mut Prog, *mut prvm_edict_t, *const model_t, *const frameblend_t),
-    /// Mod_Alias_GetTagIndexForName
-    pub tagindex: unsafe extern "C" fn(*const model_t, u32, *const c_char) -> c_int,
     /// World_EntitiesInBox in cl.world
     pub entities_in_box: unsafe extern "C" fn(*const f32, *const f32, c_int, *mut *mut prvm_edict_t) -> c_int,
     /// CSQC_R_RecalcView
     pub recalc_view: unsafe extern "C" fn(),
-    /// CL_Mesh_UI, CL_Mesh_Scene
-    pub mesh_ui: unsafe extern "C" fn() -> *mut model_t,
-    pub mesh_scene: unsafe extern "C" fn() -> *mut model_t,
     /// Mod_Mesh_AddSurface(Mod_Mesh_GetTexture(name, drawflags, TEXF_ALPHA, materialflags))
     pub mesh_surface: unsafe extern "C" fn(*mut model_t, *const c_char, c_int, c_int) -> *mut msurface_t,
 }

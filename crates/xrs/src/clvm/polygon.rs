@@ -22,7 +22,7 @@
 use super::vm::*;
 use crate::mesh::{xrs_mesh_add_triangle, xrs_mesh_index_for_vertex};
 use crate::meshbuild::normals::xrs_mod_buildnormals;
-use core::ffi::{c_char, c_int};
+use core::ffi::c_int;
 use core::ptr::null_mut;
 
 const MATERIALFLAG_ALPHA: c_int = 0x2;
@@ -36,29 +36,6 @@ const MATERIALFLAG_VERTEXCOLOR: c_int = 0x20000000;
 
 /// position, texture coordinates (the third is ignored), color, alpha
 type Vertex = [f32; 10];
-
-/// #306 void(string texturename, float flag[, float is2d]) R_BeginPolygon
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_polygonbegin(prog: *mut Prog) {
-    let vm = Vm(prog);
-    parms!(vm, "VM_CL_R_PolygonBegin", 2, 3);
-    let mut name = vm.string(PARM0);
-    let drawflags = vm.float_int(PARM1);
-    // programs for old versions don't say if it's for the HUD: it is if the last thing done was to draw a pic or the
-    // like, or the scene
-    let draw2d = if vm.argc() >= 3 { vm.float(PARM2) != 0.0 } else { (*prog).polygonbegin_guess2d };
-    (*prog).polygonbegin_model = if draw2d { (env().mesh_ui)() } else { (env().mesh_scene)() };
-    if name.is_null() || *name == 0 {
-        name = c"$whiteimage".as_ptr();
-    }
-    let to = &raw mut (*prog).polygonbegin_texname;
-    (env().strlcpy)(to as *mut c_char, name, size_of_val(&*to), c"VM_CL_R_PolygonBegin".as_ptr(), line!());
-    (*prog).polygonbegin_drawflags = drawflags;
-    (*prog).polygonbegin_numvertices = 0;
-}
 
 /// #307 void(vector org, vector texcoords, vector rgb, float alpha) R_PolygonVertex
 ///

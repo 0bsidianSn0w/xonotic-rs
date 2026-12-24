@@ -98,7 +98,7 @@ static unsigned clvm_edict_error(prvm_prog_t *prog, unsigned n, const char *file
 static size_t clvm_strlcpy(char *dst, const char *src, size_t size, const char *func, unsigned line)
 {
 	size_t n = strnlen(src, size);
-	if (n == size) { n = size - 1; clvm_print("%s: truncated\n", strncmp(func, "C_", 2) ? func : func + 2); }
+	if (n == size) { n = size - 1; clvm_print("%s: truncated\n", func[1] == '_' ? func + 2 : func); }
 	memcpy(dst, src, n); dst[n] = 0; return n;
 }
 #define dp__strlcpy clvm_strlcpy
@@ -246,6 +246,8 @@ pub fn build(engine: &Path, out: &Path) {
 
     // the port, both versions
     let mut body = ported(&cmds) + &ported(&progs);
+    // (C on both sides, the other two need it)
+    body += &function(&cmds, "static void VM_CL_R_PolygonBegin (");
     for (from, to) in FIXES {
         assert_eq!(body.matches(from).count(), 1, "{from}");
         body = body.replace(from, to);
