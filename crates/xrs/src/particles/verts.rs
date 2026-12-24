@@ -124,11 +124,12 @@ unsafe fn color(v: &ParticleVerts, p: &particle_t, colormultiplier: V4, mut alph
     }
 }
 
-/// Fills vertex3f, texcoord2f and color4f for the particles in `list`.
+/// Fills vertex3f, texcoord2f and color4f for the particles in `list`, and `batches`: a run of particles is drawn at
+/// once if they have the same texture and are all PBLEND_INVMOD or all not.
 ///
 /// # Safety
 /// `v` as R_DrawParticle_TransparentCallback fills it: valid particles and tables, `num` valid indices, and room for
-/// `num` * 12, 8 and 16 floats.
+/// `num` * 12, 8 and 16 floats and `num` + 1 batches.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_particle_verts(v: &ParticleVerts) {
     let list = core::slice::from_raw_parts(v.list, v.num.max(0) as usize);
@@ -140,6 +141,9 @@ pub unsafe extern "C" fn xrs_particle_verts(v: &ParticleVerts) {
     let alphamultiplier = v.colormultiplier[3];
     let dofade = v.fadestart < v.fadeend;
     let faderange = v.fadeend - v.fadestart;
+
+    let mut batches = 0;
+    let mut batch = (core::ptr::null_mut(), false);
 
     for (n, &index) in list.iter().enumerate() {
         if let Some(&ahead) = list.get(n + AHEAD) {
@@ -170,7 +174,14 @@ pub unsafe extern "C" fn xrs_particle_verts(v: &ParticleVerts) {
         }
 
         let size = p.size * v.size;
-        let st = V4::load((*v.textures.add(p.texnum as usize)).st.as_ptr());
+        let texture = &*v.textures.add(p.texnum as usize);
+        let st = V4::load(texture.st.as_ptr());
+        let key = (texture.texture, p.blendmode == PBLEND_INVMOD);
+        if n == 0 || key != batch {
+            batch = key;
+            *v.batches.add(batches) = n as c_int;
+            batches += 1;
+        }
         match p.orientation {
             PARTICLE_BILLBOARD | PARTICLE_ORIENTED_DOUBLESIDED => {
                 // the billboard's right vector is minus the view's left
@@ -226,4 +237,6 @@ pub unsafe extern "C" fn xrs_particle_verts(v: &ParticleVerts) {
             }
         }
     }
+    *v.batches.add(batches) = list.len() as c_int;
+    *v.num_batches = batches as c_int;
 }

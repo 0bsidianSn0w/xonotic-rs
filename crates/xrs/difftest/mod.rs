@@ -40,6 +40,7 @@ pub mod modload;
 pub mod msg;
 pub mod netchan;
 pub mod particles;
+pub mod particles_spawn;
 pub mod progs;
 pub mod q3load;
 pub mod q3shader;
@@ -75,6 +76,7 @@ pub fn build_all(engine: &Path, out: &Path) {
     msg::build(engine, out);
     netchan::build(engine, out);
     particles::build(engine, out);
+    particles_spawn::build(engine, out);
     progs::build(engine, out);
     q3load::build(engine, out);
     q3shader::build(engine, out);

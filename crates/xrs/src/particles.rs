@@ -21,19 +21,44 @@
 //! - `verts`: positions, colors and texture coordinates of the four corners of each queued particle
 //! - `v4`: the four-float vector both use (SSE2, or plain arrays on other targets)
 //!
-//! Spawning, traces, stains, decals, the mesh queue and the draw calls stay in C. The C side fills one of the two
-//! records below with everything that is constant for the whole loop (view, cvars) and the functions to call back,
-//! so the loops touch nothing but the particles.
+//! and spawning:
+//! - `effects`: the table of effectinfo.txt, `parse`: reading it
+//! - `effect`: spawns the entries of an effect, `fallback`: the effects built into the engine
+//! - `spawn`: one particle, `decal`: decals, `burst`: explosions, sparks, smoke, rain
+//! - `font`: the textures of particles
+//! - `random`: the rand() sequence, `env`: what spawning needs from the engine
+//!
+//! Traces, stains, lights, the drawing of decals, textures, files, the mesh queue and the draw calls stay in C. For
+//! the two loops the C side fills a record below with everything that is constant for the whole loop (view, cvars) and
+//! the functions to call back, so the loops touch nothing but the particles.
 //!
 //! Exact: the same float math in the same order, the same rand() calls, the same callbacks in the same order.
 
 use crate::sys::{model_t, particle_t, trace_t};
 use core::ffi::{c_int, c_void};
 
+mod burst;
+mod decal;
+mod effect;
+mod effects;
+mod env;
+mod fallback;
+mod font;
+mod parse;
+mod random;
 mod sim;
+mod spawn;
 pub(crate) use crate::v4;
 pub(crate) mod verts;
+pub use burst::{xrs_particle_cube, xrs_particle_entity, xrs_particle_explosion, xrs_particle_explosion2, xrs_particle_rain};
+pub use decal::{xrs_particle_decal, xrs_particle_decal_point};
+pub use effect::{xrs_particle_effect, Spawn};
+pub use effects::xrs_particle_effectindex;
+pub use env::{Env, Light};
+pub use font::{xrs_particlefont_beam, xrs_particlefont_draw, xrs_particlefont_parse, xrs_particlefont_texcoords};
+pub use parse::{xrs_particle_effects_parse, xrs_particle_effects_reset};
 pub use sim::xrs_particle_sim;
+pub use spawn::{xrs_particle_new, New};
 pub use verts::xrs_particle_verts;
 
 /// particletexture_t of cl_particles.c: a rectangle of the particle font (cl_particles.c checks the layout)
@@ -67,6 +92,9 @@ pub struct ParticleVerts {
     pub vertex3f: *mut f32,
     pub texcoord2f: *mut f32,
     pub color4f: *mut f32,
+    /// room for `num` + 1: where each run of particles that can be drawn together starts, then `num`
+    pub batches: *mut c_int,
+    pub num_batches: *mut c_int,
     /// None without fog
     pub fog: Option<unsafe extern "C" fn(*const f32) -> f32>,
     pub light: unsafe extern "C" fn(*const f32, *mut f32, *mut f32),
@@ -130,18 +158,41 @@ const _: () = assert!(core::mem::size_of::<ParticleType>() == 12);
 const _: () = {
     use core::mem::{offset_of, size_of};
     assert!(size_of::<ParticleTexture>() == 24 && offset_of!(ParticleTexture, st) == 8);
-    assert!(size_of::<ParticleVerts>() == 176 && offset_of!(ParticleVerts, num) == 80);
-    assert!(offset_of!(ParticleVerts, colormultiplier) == 144 && offset_of!(ParticleVerts, fadeend) == 172);
+    assert!(size_of::<ParticleVerts>() == 192 && offset_of!(ParticleVerts, num) == 96);
+    assert!(offset_of!(ParticleVerts, colormultiplier) == 160 && offset_of!(ParticleVerts, fadeend) == 188);
     assert!(size_of::<ParticleSim>() == 184 && offset_of!(ParticleSim, time) == 24 && offset_of!(ParticleSim, frametime) == 120);
     assert!(offset_of!(ParticleSim, blood_scalemin) == 160 && offset_of!(ParticleSim, update) == 172);
+    assert!(size_of::<Env>() == 336 && offset_of!(Env, names) == 96 && offset_of!(Env, printf) == 256 && offset_of!(Env, explosion) == 328);
+    assert!(size_of::<Spawn>() == 88 && offset_of!(Spawn, tint) == 48 && offset_of!(Spawn, effect) == 64 && offset_of!(Spawn, dlight) == 80);
+};
+const _: () = {
+    use core::mem::{offset_of, size_of};
+    assert!(size_of::<Light>() == 64 && offset_of!(Light, decay) == 28 && offset_of!(Light, cubemapnum) == 56 && offset_of!(Light, nearest) == 60);
+    assert!(size_of::<New>() == 136 && offset_of!(New, color) == 36 && offset_of!(New, lifetime) == 88 && offset_of!(New, spin) == 120 && offset_of!(New, kind) == 132);
 };
 
-// ptype_t of cl_particles.h, the types with behavior of their own
+/// (int) of a double as x86 does it: i32::MIN when it doesn't fit
+#[inline]
+fn double_to_int(d: f64) -> c_int {
+    if d > -2147483649.0 && d < 2147483648.0 {
+        d as c_int
+    } else {
+        c_int::MIN
+    }
+}
+
+// ptype_t of cl_particles.h
+const PT_ALPHASTATIC: u8 = 1;
+const PT_STATIC: u8 = 2;
+const PT_SPARK: u8 = 3;
 const PT_BEAM: u8 = 4;
 const PT_RAIN: u8 = 5;
+const PT_RAINDECAL: u8 = 6;
 const PT_SNOW: u8 = 7;
 const PT_BUBBLE: u8 = 8;
 const PT_BLOOD: u8 = 9;
+const PT_SMOKE: u8 = 10;
+const PT_DECAL: u8 = 11;
 const PT_ENTITYPARTICLE: u8 = 12;
 const PT_EXPLODE: u8 = 13;
 const PT_EXPLODE2: u8 = 14;
