@@ -1,0 +1,23 @@
+cd crates/xrs/src/rmain
+m() { # file, test, from, to
+	cp "$1" /tmp/keep
+	A="$3" B="$4" perl -0pi -e 'BEGIN{$a=$ENV{A};$b=$ENV{B}} $n=s/\Q$a\E/$b/; END{print STDERR $n?"":"NOT APPLIED\n"}' "$1"
+	out=$(cd ../../../.. && XRS_SCENES=4000 cargo test --release -p xrs --features difftest --test $2 2>&1)
+	if echo "$out" | grep -q "test result: FAILED"; then r=caught; elif echo "$out" | grep -q "test result: ok"; then r=SURVIVED; else r="DID NOT BUILD $(echo "$out" | grep '^error' | head -2)"; fi
+	echo "MUT $1: $3 => $4: $r; $(echo "$out" | grep -m1 '^seed')"
+	cp /tmp/keep "$1"
+}
+m stream.rs rmain_diff 's.current = Some(i);' 's.current = None;'
+m stream.rs rmain_diff 'oldest = oldest.or(Some(i));' 'oldest = Some(i);'
+m buffers.rs rmain_diff 'CYCLE: usize = 3' 'CYCLE: usize = 2'
+m upload.rs rmain_diff 'GL_UNSIGNED_BYTE | UNNORMALIZED)' 'GL_UNSIGNED_BYTE)'
+m entities.rs rmain_diff '(*cache).iter().fold' '(*cache).iter().take(14).fold'
+m entities.rs rmain_diff 'if onentities == 0' 'if onentities <= 1'
+m skinframe.rs rmain_diff ' && i.comparecrc == crc' ''
+m matrix.rs rmain_diff 'modelmatrixchanged = false' 'modelmatrixchanged = true'
+m sky.rs rmain_diff 'hi = p.max(hi);' 'hi = hi.max(p);'
+m framedata.rs rmain_diff 'block.current = block.mark;' 'block.current = 0;'
+m transparent.rs material_diff 'bylightmap && surface' 'false && surface'
+m transparent.rs material_diff '(m[0], m[1], m[2], 1)' '(m[0], m[1], m[2], 0)'
+m transparent.rs material_diff '& mf::TRANSDEPTH == 0' '& mf::TRANSDEPTH != 0'
+git diff --stat
