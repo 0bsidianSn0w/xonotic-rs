@@ -70,7 +70,7 @@ pub struct World {
     filename: [c_char; 128],
     mins: [f32; 3],
     maxs: [f32; 3],
-    prog: *mut c_void,
+    pub(crate) prog: *mut c_void,
     stats_calls: c_int,
     stats_nodechecks: c_int,
     stats_entitychecks: c_int,

@@ -20,17 +20,10 @@
 //! Rare things (collision response, the types with their own behavior) are kept out of line, so the common path
 //! is short. The PVS test runs after the cheaper distance test; it has no side effects, so the order can't be seen.
 
+use super::random::{lhrandom, rand};
 use super::v4::{c_int as cvt, normalize, V4};
 use super::*;
 use core::mem::MaybeUninit;
-
-extern "C" {
-    fn rand() -> c_int;
-}
-#[cfg(windows)]
-const RAND_MAX: f64 = 32767.0;
-#[cfg(not(windows))]
-const RAND_MAX: f64 = 2147483647.0;
 
 const SUPERCONTENTS_SOLID: c_int = 1;
 const SUPERCONTENTS_WATER: c_int = 2;
@@ -56,12 +49,6 @@ fn float_below(t: f64) -> f32 {
     } else {
         f
     }
-}
-
-/// lhrandom of mathlib.h: `min` + (0..1) * `range`
-#[inline]
-unsafe fn lhrandom(min: f64, range: f64) -> f64 {
-    (rand() as f64 + 0.5) / (RAND_MAX + 1.0) * range + min
 }
 
 /// 1 - min(friction * frametime, 1)
