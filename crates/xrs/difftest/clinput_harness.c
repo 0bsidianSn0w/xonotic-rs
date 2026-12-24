@@ -20,7 +20,7 @@ float in_mouse_x, in_mouse_y, in_windowmouse_x, in_windowmouse_y;
 	X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
 	X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
 	X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
-#define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+#define X(var, v) cvar_t var = {.name = #var, .value = v, .integer = (int)(v)};
 OTHER_CVARS(X)
 #undef X
 
@@ -234,7 +234,7 @@ static int clin_realphysics;
 static void clin_command(const char *name, int key)
 {
 	static char number[16]; static const char *argv[2]; int i;
-	argv[0] = name; argv[1] = number; clin_cmd.argc = 1;
+	argv[0] = name; argv[1] = number; clin_cmd.argc = 1; clin_cmd.null_string = "";
 	if (key != INT_MIN) { snprintf(number, sizeof(number), "%d", key); clin_cmd.argc = 2; }
 	memcpy((void *)clin_cmd.argv, argv, sizeof(argv));
 	for (i = 0;i < clin_numcommands;i++) if (!strcmp(clin_commands[i].name, name)) { clin_commands[i].function(clin_cmdp); return; }
