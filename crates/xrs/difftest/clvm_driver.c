@@ -9,11 +9,7 @@ static prvm_edict_t clvm_edicts[2][MAXED]; static struct edict_engineprivate_s c
 static entity_render_t clvm_renders[2][MAXED], clvm_temps[2][TEMPS], *clvm_scene[2][MAXED + 64]; static unsigned char clvm_drawn[2][MAXED + 16];
 static entity_t clvm_entities[2][ENTS]; static unsigned char clvm_active[2][ENTS]; static scoreboard_t clvm_scores[8];
 static mfunction_t clvm_functions[2][8];
-static model_t clvm_models[10]; static animscene_t clvm_scenes[8]; static aliasbone_t clvm_bones[16]; 
-// Animations that start later than now have frames before the first, and the C reads there. In front of the arrays is
-// what the Rust takes for those: the pose that does nothing, and the tags of frame 0.
-enum { BEFORE = 8 };
-static aliastag_t clvm_alltags[(BEFORE + 60) * 3], *const clvm_tags = clvm_alltags + BEFORE * 3; static short clvm_allposes[(BEFORE + 60) * 16 * 7], *const clvm_poses = clvm_allposes + BEFORE * 16 * 7;
+static model_t clvm_models[10]; static animscene_t clvm_scenes[8]; static aliasbone_t clvm_bones[16]; static aliastag_t clvm_tags[60 * 3]; static short clvm_poses[60 * 16 * 7];
 static struct { skeleton_t s; matrix4x4_t m[16]; } clvm_skels[2][SKELS];
 static unsigned long long clvm_rng[2]; static int clvm_depth, clvm_maxed; static char clvm_failure[4000];
 
@@ -73,7 +69,7 @@ static prvm_edict_t *clvm_ed_alloc(prvm_prog_t *prog)
 static void movefields(prvm_prog_t *prog)
 {
 	float *n = malloc((size_t)MAXED * NF * 4); int i;
-	memcpy(n, clvm_fields[clvm_side], (size_t)prog->num_edicts * NF * 4); memset(clvm_fields[clvm_side], 0x55, (size_t)prog->num_edicts * NF * 4); free(clvm_fields[clvm_side]);
+	memcpy(n, clvm_fields[clvm_side], (size_t)clvm_maxed * NF * 4); memset(clvm_fields[clvm_side], 0x55, (size_t)clvm_maxed * NF * 4); free(clvm_fields[clvm_side]);
 	clvm_fields[clvm_side] = n; prog->edictsfields.fp = n;
 	for (i = 0;i < MAXED;i++) prog->edicts[i].fields.fp = n + i * NF;
 }
@@ -116,8 +112,6 @@ static void models(void)
 	for (i = 0;i < 16;i++) { snprintf(clvm_bones[i].name, sizeof(clvm_bones[i].name), "bone%i", i); clvm_bones[i].parent = i ? below(i + 1) - 1 : -1; }
 	for (i = 0;i < 180;i++) { snprintf(clvm_tags[i].name, sizeof(clvm_tags[i].name), "tag%i", i % 3); for (k = 0;k < 12;k++) clvm_tags[i].matrixgl[k] = unit(); }
 	for (i = 0;i < 60 * 16 * 7;i++) clvm_poses[i] = (short)rnd();
-	for (i = 0;i < BEFORE * 3;i++) clvm_alltags[i] = clvm_tags[i % 3];
-	for (i = 0;i < BEFORE * 16;i++) clvm_allposes[i * 7 + 6] = 32767;
 	for (i = 1;i < 10;i++)
 	{
 		model_t *m = clvm_models + i; memset(m, 0, sizeof(*m));
@@ -305,6 +299,21 @@ static int differ_mesh(const model_t *a, const model_t *b, int n)
 	return 0;
 }
 
+/// an edict and what it is attached to, for a failure
+static void describe(int i)
+{
+	prvm_prog_t *prog = clvm_progs[0] + PRVM_PROG_CLIENT; size_t n; int k, depth;
+	#define SAY(...) { n = strlen(clvm_failure); snprintf(clvm_failure + n, sizeof(clvm_failure) - n, __VA_ARGS__); }
+	clvm_side = 0;
+	for (k = 0;k < 2;k++) { const float *m = clvm_renders[k][i].matrix.m[0]; SAY("\n  matrix %g %g %g %g, %g %g %g %g, %g %g %g %g", m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11]); }
+	for (depth = 0;depth < 6 && i >= 0 && i < clvm_maxed;depth++)
+	{
+		SAY("\n  edict %i free %i model %g flags %g scale %g angles %g %g %g origin %g %g %g tag %i %g skeleton %g bones %i num_edicts %i", i, prog->edicts[i].free, FLD(i, modelindex), FLD(i, renderflags), FLD(i, scale), FLD(i, angles), FLD(i, angles + 1), FLD(i, angles + 2), FLD(i, origin), FLD(i, origin + 1), FLD(i, origin + 2),
+			FLI(i, tag_entity), FLD(i, tag_index), FLD(i, skeletonindex), clvm_priv[0][i].skeleton.relativetransforms != NULL, prog->num_edicts);
+		i = FLI(i, tag_entity); if (!i) break;
+	}
+}
+
 /// all state of both sides
 static int compare(int whole)
 {
@@ -329,7 +338,7 @@ static int compare(int whole)
 		CMP("edict framegroupblend", i, x->framegroupblend, y->framegroupblend, sizeof(x->framegroupblend)); CMP("edict frameblend", i, x->frameblend, y->frameblend, sizeof(x->frameblend));
 		if (x->skeleton.model != y->skeleton.model || !x->skeleton.relativetransforms != !y->skeleton.relativetransforms) { snprintf(clvm_failure, sizeof(clvm_failure), "edict %i skeleton", i); return 1; }
 		if (x->skeleton.relativetransforms) CMP("edict skeleton", i, x->skeleton.relativetransforms, y->skeleton.relativetransforms, x->skeleton.model->num_bones * 64);
-		if (differ_render("render entity", i, clvm_renders[0] + i, clvm_renders[1] + i)) return 1;
+		if (differ_render("render entity", i, clvm_renders[0] + i, clvm_renders[1] + i)) { describe(i); return 1; }
 	}
 	for (i = 0;i < TEMPS;i++) if (differ_render("temporary entity", i, clvm_temps[0] + i, clvm_temps[1] + i)) return 1;
 	CMP("drawn", 0, clvm_drawn[0], clvm_drawn[1], sizeof(clvm_drawn[0])); CMP("functions", 0, clvm_functions[0], clvm_functions[1], sizeof(clvm_functions[0]));
