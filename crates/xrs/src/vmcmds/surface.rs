@@ -68,6 +68,36 @@ unsafe fn animate(vm: Vm, model: *mut model_t, ed: *mut prvm_edict_t) -> [*mut f
     animated(vm, cache, model, ed)
 }
 
+/// the skeleton that the game has given an edict, if it has as many bones as the edict's model when it was last animated
+#[inline(always)]
+unsafe fn custom_skeleton(vm: Vm, ed: *mut prvm_edict_t) -> *mut skeleton_t {
+    let index = float_to_int(*field!(vm, ed, skeletonindex)).wrapping_sub(1);
+    if !(0..MAX_EDICTS as c_int).contains(&index) {
+        return null_mut();
+    }
+    let skeleton = (*vm.0).skeletons[index as usize];
+    let own = (*(*ed).priv_.server).skeleton.model;
+    // (the C needs the edict to have been animated before)
+    if !skeleton.is_null() && (own.is_null() || (*(*skeleton).model).num_bones != (*own).num_bones) {
+        return null_mut();
+    }
+    skeleton
+}
+
+/// The C animates the model a second time before it looks at a triangle. That changes something only if the first time
+/// has given the edict its bones: then the vertices are the same, but known as those of the custom skeleton, and used
+/// again even if the game moves its bones. (And developer_extra has its messages again.)
+#[inline(always)]
+unsafe fn animate_again(vm: Vm, model: *mut model_t, ed: *mut prvm_edict_t) {
+    if (*model).surfmesh.isanimated && (*model).AnimateVertices.is_some() {
+        let cache = (*vm.0).animatemodel_cache.cast::<Cache>();
+        let skeleton = custom_skeleton(vm, ed);
+        if (*cache).skeleton_p != skeleton as *const _ || on(env().developer_extra) {
+            animated(vm, &mut *cache, model, ed);
+        }
+    }
+}
+
 #[inline(never)]
 unsafe fn animated(vm: Vm, cache: &mut Cache, model: *mut model_t, ed: *mut prvm_edict_t) -> [*mut f32; 4] {
     let p = (*ed).priv_.server;
@@ -76,16 +106,7 @@ unsafe fn animated(vm: Vm, cache: &mut Cache, model: *mut model_t, ed: *mut prvm
     (*p).framegroupblend = framegroupblend(vm, ed);
     // (the time of the server's program, if there is one with that global)
     (env().frameblend)(blend.cast(), groups, model, *global!(vm, time) as f64);
-    let index = float_to_int(*field!(vm, ed, skeletonindex)).wrapping_sub(1);
-    let mut skeleton = null_mut::<skeleton_t>();
-    if (0..MAX_EDICTS as c_int).contains(&index) {
-        skeleton = (*vm.0).skeletons[index as usize];
-        let own = (*p).skeleton.model;
-        // (the C needs the edict to have been animated before)
-        if !skeleton.is_null() && (own.is_null() || (*(*skeleton).model).num_bones != (*own).num_bones) {
-            skeleton = null_mut();
-        }
-    }
+    let skeleton = custom_skeleton(vm, ed);
     let vertices = (*model).surfmesh.num_vertices;
     let same = cache.model == model as *const _
         && same_blend(&cache.frameblend, &*blend)
@@ -365,14 +386,6 @@ unsafe fn into_model(vm: Vm, ed: *mut prvm_edict_t, v: Vec3) -> Vec3 {
     turn(&invert_full(&matrix_of(vm, ed)), v)
 }
 
-/// With developer_extra the animation can have something to say, and the C asks again for each surface.
-#[inline(always)]
-unsafe fn repeat_messages(vm: Vm, model: *mut model_t, ed: *mut prvm_edict_t) {
-    if on(env().developer_extra) {
-        animate(vm, model, ed);
-    }
-}
-
 /// #438 float(entity e, vector p) getsurfacenearpoint
 ///
 /// # Safety
@@ -405,7 +418,7 @@ pub unsafe extern "C" fn xrs_vm_getsurfacenearpoint(prog: *mut Prog) {
         });
         let mut distance = dot(d, d);
         if distance < best_distance {
-            repeat_messages(vm, model, ed);
+            animate_again(vm, model, ed);
             let d = sub(clip_to_surface(model, s, vertices, p), p);
             distance += dot(d, d);
             if distance < best_distance {
@@ -429,7 +442,7 @@ pub unsafe extern "C" fn xrs_vm_getsurfaceclippedpoint(prog: *mut Prog) {
     let Some((ed, model, s)) = surface(vm) else { return };
     let vertices = animate(vm, model, ed)[POSITION];
     let p = into_model(vm, ed, vm.vector(PARM2));
-    repeat_messages(vm, model, ed);
+    animate_again(vm, model, ed);
     let out = clip_to_surface(model, &*s, vertices, p);
     let origin = get3(field!(vm, ed, origin));
     vm.return_vector([out[0] + origin[0], out[1] + origin[1], out[2] + origin[2]]);

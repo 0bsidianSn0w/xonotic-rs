@@ -91,6 +91,10 @@ unsafe fn join(vm: Vm) -> Option<c_int> {
     let mut parts = [(core::ptr::null::<c_char>(), 0); MAX_PARMS];
     let mut len = 0;
     for (i, part) in parts[..n].iter_mut().enumerate() {
+        // (what is behind a full text isn't looked at: that would tell the collector that it is in use)
+        if len >= TEXT - 1 {
+            return None;
+        }
         let s = vm.string(PARM0 + i * 3);
         *part = (s, strlen(s));
         len += part.1;

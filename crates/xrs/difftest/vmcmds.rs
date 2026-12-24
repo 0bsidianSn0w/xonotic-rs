@@ -231,7 +231,11 @@ pub fn build(engine: &Path, out: &Path) {
     for f in ["float Cvar_VariableValueOr(", "float Cvar_VariableValue(", "const char *Cvar_VariableStringOr(", "const char *Cvar_VariableString(", "const char *Cvar_VariableDefString(", "const char *Cvar_VariableDescription("] {
         shared += &function(&cvar, f);
     }
-    shared += &function(&common, "qbool COM_ParseToken_VM_Tokenize(");
+    // (a quoted string that ends in a backslash: the C reads on behind the end of the text, see src/msg/token.rs)
+    let tokenize = function(&common, "qbool COM_ParseToken_VM_Tokenize(");
+    let escape = "\t\t\t\tdata++;\n\t\t\t\tc = *data;\n";
+    assert_eq!(tokenize.matches(escape).count(), 1);
+    shared += &tokenize.replace(escape, &format!("{escape}\t\t\t\tif (!c) break;\n"));
     shared += &function(&common, "qbool COM_ParseToken_Console(");
     shared += &function(&cmds, "void VM_CheckEmptyString(");
     shared += &function(&cmds, "static void BufStr_Expand(");

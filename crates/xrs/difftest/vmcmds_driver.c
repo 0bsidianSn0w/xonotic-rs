@@ -110,7 +110,7 @@ static void vmc_animate(const model_t *model, const frameblend_t *blend, const s
 	float f = 0, b = 0; int i;
 	for (i = 0;i < MAX_FRAMEBLENDS;i++) f += blend[i].lerp * (1 + blend[i].subframe);
 	if (skeleton && skeleton->relativetransforms) b = skeleton->relativetransforms[1].m[0][3];
-	vmc_print("animate %i\n", (int)(model - vmc_models)); vmc_floats("", &f, 1); vmc_floats("", &b, 1);
+	// (not logged: the C does it twice in a call that gives an edict its first skeleton, with the same result)
 	for (i = 0;i < model->surfmesh.num_vertices * 3;i++) { v[i] = model->surfmesh.data_vertex3f[i] + f; n[i] = i + b; s[i] = i - f; t[i] = f + b; }
 }
 static void models(void)
@@ -226,7 +226,7 @@ static void setup(int side, unsigned long long seed, int edicts, int maxed)
 	{
 		cvar_t *v = vmc_cvarlist + i; static const char *const values[] = {"", "1", "-2.5", "text", "1e3", "a longer value"}, *const names[] = {"g_a", "g_bb", "r_c", "r_", "x", "player"};
 		memset(v, 0, sizeof(*v)); if (i < 6) strcpy(vmc_cvarnames[i], names[i]); else snprintf(vmc_cvarnames[i], sizeof(vmc_cvarnames[i]), "%s_%c%i", i & 1 ? "g" : "cl", 'a' + below(26), i);
-		v->name = vmc_cvarnames[i]; v->string = values[below(6)]; v->defstring = values[below(6)]; v->description = i & 2 ? "what it does" : ""; v->flags = (below(8) ? CF_CLIENT | CF_SERVER : CF_SHARED & 0) | (below(5) ? 0 : CF_PRIVATE); v->next = vmc_cvars.vars; vmc_cvars.vars = v;
+		v->name = vmc_cvarnames[i]; v->string = values[below(6)]; v->value = atof(v->string); v->defstring = values[below(6)]; v->description = i & 2 ? "what it does" : ""; v->flags = (below(8) ? CF_CLIENT | CF_SERVER : CF_SHARED & 0) | (below(5) ? 0 : CF_PRIVATE); v->next = vmc_cvars.vars; vmc_cvars.vars = v;
 	}
 	for (i = 0;i < SKELS;i++)
 	{
