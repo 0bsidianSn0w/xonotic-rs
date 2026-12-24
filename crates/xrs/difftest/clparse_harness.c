@@ -101,6 +101,7 @@ static void S(const char *what, const void *data, size_t n)
 void *_Mem_Alloc(mempool_t *pool, void *data, size_t size, size_t alignment, const char *filename, int fileline)
 {
 	size_t *used = pool == cls.levelmempool ? &levelused : &permused, at = (*used + 31) & ~(size_t)15;
+	if (!size) return NULL; // as the engine's
 	// (the size stands in front; 128 bytes more, so that nothing near the end is anybody else's)
 	*used = at + size + 128;
 	if (*used > (pool == cls.levelmempool ? LEVELSIZE : ARENASIZE)) { fprintf(stderr, "arena full\n"); abort(); }
@@ -817,6 +818,16 @@ void clp_fuzz_download(unsigned long long seed, int rounds)
 		dpsnprintf(text, sizeof(text), "%s", names[R(7)]);
 		deflate = R(3) == 0;
 		command("cl_downloadbegin", deflate ? 4 : 3, size, text, "deflate");
+		if (!n)
+		{
+			// an empty file: there is no memory for it, and still no error
+			L("empty file");
+			gen.data = gendata; gen.maxsize = sizeof(gendata); SZ_Clear(&gen);
+			b(50); l(0); s(0);
+			message(gendata, gen.cursize);
+			step();
+			frame(CL_ParseServerMessage);
+		}
 		while (at < n && R(100))
 		{
 			int k = min(n - at, 1 + R(1400));
