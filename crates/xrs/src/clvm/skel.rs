@@ -226,8 +226,10 @@ pub unsafe extern "C" fn xrs_clvm_skel_copybones(prog: *mut Prog) {
     let Some(to) = skeleton(vm, PARM0) else { return };
     let Some(from) = skeleton(vm, PARM1) else { return };
     let bones = bones(vm, PARM2, PARM3, &[(*to).model, (*from).model]);
-    // (it can be the same skeleton)
-    core::ptr::copy(relative(from, bones.start), relative(to, bones.start), bones.len());
+    if !bones.is_empty() {
+        // (it can be the same skeleton)
+        core::ptr::copy(relative(from, bones.start), relative(to, bones.start), bones.len());
+    }
 }
 
 /// the frames of a model; none if there is no model or it isn't animated

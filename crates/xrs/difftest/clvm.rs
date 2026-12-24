@@ -22,6 +22,8 @@ const STUBS: &str = r##"
 #include "mod_skeletal_animatevertices_generic.h"
 #undef vsnprintf
 #undef snprintf
+#undef strcpy
+#define VM_PREFETCH(p) __builtin_prefetch(p)
 
 static int clvm_side, clvm_quiet; // which side runs
 static jmp_buf clvm_jump;

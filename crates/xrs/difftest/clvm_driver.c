@@ -140,7 +140,6 @@ static void setup(int side, unsigned long long seed, int edicts, int maxed)
 	memset(clvm_fields[side], 0, (size_t)MAXED * NF * 4); memset(clvm_long, 'q', sizeof(clvm_long) - 1);
 	// the fields the engine reads every frame are next to each other (prvm_fieldorder.c)
 	o = (int *)&prog->fieldoffsets; for (i = 0;i < FIELDS;i++) o[i] = 4 + 3 * i;
-	#define FIRST(name, at) { k = prog->fieldoffsets.name; for (i = 0;i < FIELDS;i++) if (o[i] == at) o[i] = k; prog->fieldoffsets.name = at; }
 	prog->fieldoffsets.think = 0; prog->fieldoffsets.nextthink = 1; prog->fieldoffsets.predraw = 2; prog->fieldoffsets.drawmask = 3;
 	o = (int *)&prog->globaloffsets; for (i = 0;i < GLOBALS;i++) o[i] = 128 + 3 * i;
 	prog->globaloffsets.v_right = prog->globaloffsets.v_forward + 3; prog->globaloffsets.v_up = prog->globaloffsets.v_forward + 6; // (they are in every program; what was there moves)
@@ -161,7 +160,7 @@ static void setup(int side, unsigned long long seed, int edicts, int maxed)
 	cl.time = 5 + below(20) + 0.1; for (i = 0;i < MAX_CL_STATS;i++) cl.stats[i] = below(3) ? (int)(rnd() * 5u) : 0x41424344;
 	for (i = 0;i < 3;i++) { cl.viewangles[i] = tame(); cl.csqc_vieworigin[i] = tame(); cl.csqc_viewangles[i] = tame(); cl.csqc_vieworiginfromengine[i] = tame(); cl.csqc_viewanglesfromengine[i] = tame(); cl.movement_velocity[i] = tame(); cl.punchangle[i] = unit(); cl.punchvector[i] = unit();
 		cl.playerstandmins[i] = -16 - i; cl.playerstandmaxs[i] = 17 + i; cl.playercrouchmins[i] = -15 - i; cl.playercrouchmaxs[i] = 13 + i; }
-	cl.onground = below(2); cl.inwater = below(2); cl.intermission = below(4) == 0; cl.world.areanodes[0].axis = 0;
+	cl.onground = below(2); cl.inwater = below(2); cl.intermission = below(4) == 0;
 	for (i = 0;i < CL_MAX_USERCMDS;i++) { usercmd_t *c = cl.movecmd + i; c->sequence = below(30) ? 1000 - i : 990; c->buttons = below(300); c->forwardmove = tame(); c->sidemove = tame(); c->upmove = tame(); c->frametime = 0.01 * below(9); c->crouch = below(2); for (k = 0;k < 3;k++) c->viewangles[k] = tame(); }
 	cls.servermovesequence = below(2) ? 77u : 4000000001u; cls.protocol = below(5) ? PROTOCOL_DARKPLACES7 : PROTOCOL_NEHAHRAMOVIE;
 	for (i = 0;i < ENTS;i++)
