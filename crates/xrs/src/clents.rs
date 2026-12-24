@@ -34,7 +34,7 @@
 //! The engine keeps the globals, allocates, and calls QuakeC; engine/xrs_ents.h is the interface. Its error function
 //! leaves by longjmp, so nothing in these modules holds anything to drop when calling back.
 
-mod angles;
+pub(crate) mod angles;
 mod csqc;
 mod frame;
 mod frame4;
@@ -209,7 +209,7 @@ unsafe fn ensure_entity(cl: *mut client_state_t, num: c_int) {
 
 // the C's bound, min and max for floats: what they do with NaN is part of the result
 #[inline(always)]
-fn boundf(min: f32, num: f32, max: f32) -> f32 {
+pub(crate) fn boundf(min: f32, num: f32, max: f32) -> f32 {
     if num >= min {
         if num < max {
             num
@@ -221,7 +221,7 @@ fn boundf(min: f32, num: f32, max: f32) -> f32 {
     }
 }
 #[inline(always)]
-fn boundd(min: f64, num: f64, max: f64) -> f64 {
+pub(crate) fn boundd(min: f64, num: f64, max: f64) -> f64 {
     if num >= min {
         if num < max {
             num
