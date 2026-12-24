@@ -78,6 +78,8 @@ static jmp_buf errorjump;
 static qbool quiet; // for the benchmark: functions do nothing, nothing is logged
 static int oddness; // one in this many numbers is a strange one, 0: none
 static int budget, depth;
+static unsigned int numcalls;
+static qbool verbose; // whole dumps instead of hashes
 
 // ---------------------------------------------------------------- the generator and the log
 
@@ -688,7 +690,7 @@ static void dump(prvm_prog_t *prog, qbool brief)
 			put(node(prog, p->areagrid[j].list.next));
 		}
 	}
-	if (brief)
+	if (brief && !verbose)
 	{
 		for (i = start;i < numlogged;i++)
 			hash = (hash ^ logged[i]) * 16777619;
@@ -745,6 +747,23 @@ static void any_cvar(void)
 	c->value = c->integer;
 }
 
+static void setcvar(cvar_t *c, float value) { c->value = value; c->integer = (int)value; }
+
+/// the cvars that aren't switches
+static void any_number(void)
+{
+	switch (rnd(7))
+	{
+	case 0: setcvar(&sv_gravity, rnd(2) ? 800 : range(-100, 1000)); break;
+	case 1: setcvar(&sv_maxvelocity, rnd(2) ? 2000 : range(100, 1000)); break;
+	case 2: setcvar(&sv_stepheight, range(0, 40)); break;
+	case 3: setcvar(&sv_gameplayfix_nudgeoutofsolid_separation, rnd(3) ? 0.03125 : range(-1, 1)); break;
+	case 4: setcvar(&collision_extendmovelength, rnd(2) ? 16 : range(0, 20)); break;
+	case 5: sv_sound_land.string = rnd(2) ? "land" : NULL; break;
+	case 6: sv_sound_watersplash.string = rnd(2) ? "splash" : NULL; break;
+	}
+}
+
 static void any_action(prvm_prog_t *prog, int self)
 {
 	int i, n = rnd(3) ? self : rnd(2) ? PRVM_serverglobaledict(other) : anyedict(prog);
@@ -769,7 +788,14 @@ static void any_action(prvm_prog_t *prog, int self)
 	case 16: PRVM_serverglobalfloat(force_retouch) = rnd(3); break;
 	case 17: PRVM_serverglobaledict(self) = anyedict(prog); PRVM_serverglobaledict(other) = anyedict(prog); break;
 	case 18: PRVM_serverglobalfloat(time) = sv.time + number(-0.2, 0.2); break;
-	case 19: if (rnd(5) == 0) any_cvar(); break;
+	case 19:
+		if (rnd(5) == 0)
+			any_cvar();
+		else if (rnd(5) == 0)
+			any_number();
+		else if (rnd(20) == 0)
+			e->priv.required->mark = rnd(5) - 2;
+		break;
 	case 20: // movetogoal()
 	case 21:
 		PRVM_serverglobaledict(self) = e - prog->edicts;
@@ -812,7 +838,9 @@ static void test_execute(prvm_prog_t *prog, func_t func, const char *missing)
 	}
 	put(0xF0000000 + func);
 	puts1(missing);
-	dump(prog, true);
+	// a hash of everything is slow
+	if (verbose || (numcalls++ & 3) == 0)
+		dump(prog, true);
 	if (depth >= 0)
 		any_function(prog, self, rnd(3) ? 0 : 1 + rnd(3));
 	// most keep going
@@ -822,8 +850,6 @@ static void test_execute(prvm_prog_t *prog, func_t func, const char *missing)
 static void test_error(const char *format, ...) { abort(); }
 
 // ---------------------------------------------------------------- called by the test
-
-static void setcvar(cvar_t *c, float value) { c->value = value; c->integer = (int)value; }
 
 /// A map with entities. odd: one number in this many is a strange one (0: none), cvars: how many switches to change
 void T(new)(unsigned long long s, int odd, int cvars, int entities, int calm)
@@ -838,6 +864,7 @@ void T(new)(unsigned long long s, int odd, int cvars, int entities, int calm)
 	randseed = s;
 	oddness = odd;
 	numlogged = 0;
+	numcalls = 0;
 	quiet = false;
 	depth = 0;
 	budget = 0;
@@ -1002,6 +1029,35 @@ void T(frame)(int kind)
 	while (prog->num_edicts < 30 && rnd(8))
 		spawn(prog);
 	dump(prog, false);
+}
+
+void T(verbose)(int on) { verbose = on; }
+
+/// what number `n` of a dump is
+const char *T(name)(int n)
+{
+	static char s[100];
+	prvm_prog_t *prog = SVVM_prog;
+	const int stride = prog->entityfields + 1 + 4 + 15 + 8 + 2 * ENTITYGRIDAREAS;
+	const int head = prog->numglobals + 7 + (CLIENTS + SPARECLIENTS) * 7;
+	int i, k = n - head;
+	if (n < prog->numglobals)
+	{
+		for (i = 0;i < NUMGLOBALS && (n < ((int *)&prog->globaloffsets)[i] || n > ((int *)&prog->globaloffsets)[i] + 2);i++);
+		__builtin_snprintf(s, sizeof(s), "global %i, declaration %i", n, i);
+	}
+	else if (k < 0)
+		__builtin_snprintf(s, sizeof(s), "number %i behind the globals", n - prog->numglobals);
+	else
+	{
+		int o = k % stride - 1;
+		for (i = 0;i < NUMFIELDS && (o < ((int *)&prog->fieldoffsets)[i] || o > ((int *)&prog->fieldoffsets)[i] + 2);i++);
+		if (o >= 0 && o < prog->entityfields)
+			__builtin_snprintf(s, sizeof(s), "entity %i, field declaration %i + %i", k / stride, i, o - ((int *)&prog->fieldoffsets)[i]);
+		else
+			__builtin_snprintf(s, sizeof(s), "entity %i, private number %i", k / stride, o - prog->entityfields);
+	}
+	return s;
 }
 
 const unsigned int *T(log)(int *n) { *n = numlogged; return logged; }

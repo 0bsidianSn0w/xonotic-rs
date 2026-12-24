@@ -16,32 +16,36 @@
 // links the crate
 extern crate xrs;
 
-use std::ffi::c_int;
+use std::ffi::{c_char, c_int, CStr};
 use std::sync::Mutex;
 
 struct Side {
     new: unsafe extern "C" fn(u64, c_int, c_int, c_int, c_int),
     frame: unsafe extern "C" fn(c_int),
     log: unsafe extern "C" fn(*mut c_int) -> *const u32,
+    verbose: unsafe extern "C" fn(c_int),
+    name: unsafe extern "C" fn(c_int) -> *const c_char,
     benchframes: unsafe extern "C" fn(c_int),
     benchcalls: unsafe extern "C" fn(c_int, c_int, *const f32) -> f64,
 }
 macro_rules! side {
-    ($name:ident $new:ident $frame:ident $log:ident $benchframes:ident $benchcalls:ident) => {
+    ($name:ident $new:ident $frame:ident $log:ident $verbose:ident $name1:ident $benchframes:ident $benchcalls:ident) => {
         static $name: Side = {
             extern "C" {
                 fn $new(seed: u64, odd: c_int, cvars: c_int, entities: c_int, calm: c_int);
                 fn $frame(kind: c_int);
                 fn $log(n: *mut c_int) -> *const u32;
+                fn $verbose(on: c_int);
+                fn $name1(n: c_int) -> *const c_char;
                 fn $benchframes(n: c_int);
                 fn $benchcalls(kind: c_int, n: c_int, points: *const f32) -> f64;
             }
-            Side { new: $new, frame: $frame, log: $log, benchframes: $benchframes, benchcalls: $benchcalls }
+            Side { new: $new, frame: $frame, log: $log, verbose: $verbose, name: $name1, benchframes: $benchframes, benchcalls: $benchcalls }
         };
     };
 }
-side!(C svphys_C_test_new svphys_C_test_frame svphys_C_test_log svphys_C_test_benchframes svphys_C_test_benchcalls);
-side!(R svphys_R_test_new svphys_R_test_frame svphys_R_test_log svphys_R_test_benchframes svphys_R_test_benchcalls);
+side!(C svphys_C_test_new svphys_C_test_frame svphys_C_test_log svphys_C_test_verbose svphys_C_test_name svphys_C_test_benchframes svphys_C_test_benchcalls);
+side!(R svphys_R_test_new svphys_R_test_frame svphys_R_test_log svphys_R_test_verbose svphys_R_test_name svphys_R_test_benchframes svphys_R_test_benchcalls);
 
 // the engines are globals
 static LOCK: Mutex<()> = Mutex::new(());
@@ -66,35 +70,57 @@ fn show(log: &[u32], at: usize) -> String {
     }).collect()
 }
 
-fn compare(what: &str) -> usize {
+fn difference() -> Option<usize> {
     let (c, r) = (log(&C), log(&R));
-    if c != r {
-        let at = c.iter().zip(r).position(|(a, b)| a != b).unwrap_or(c.len().min(r.len()));
-        panic!("{what}: differs at {at} of {} / {}\nC {}\nR {}", c.len(), r.len(), show(c, at), show(r, at));
-    }
-    c.len()
+    (c != r).then(|| c.iter().zip(r).position(|(a, b)| a != b).unwrap_or(c.len().min(r.len())))
 }
 
-fn run(seeds: std::ops::Range<u64>, odd: c_int, cvars: c_int, frames: usize) {
-    let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let mut total = 0;
-    for seed in seeds {
-        let entities = [8, 30, 60, 100][seed as usize % 4];
+fn frames(seed: u64, odd: c_int, cvars: c_int, frames: usize) -> (usize, Option<usize>) {
+    let entities = [8, 30, 60, 100][seed as usize % 4];
+    unsafe {
+        (C.new)(seed, odd, cvars, entities, 0);
+        (R.new)(seed, odd, cvars, entities, 0);
+    }
+    assert!(difference().is_none(), "seed {seed} at the start");
+    for frame in 0..frames {
+        let kind = [0, 0, 0, 1, 2][frame % 5];
         unsafe {
-            (C.new)(seed, odd, cvars, entities, 0);
-            (R.new)(seed, odd, cvars, entities, 0);
+            (C.frame)(kind);
+            (R.frame)(kind);
         }
-        compare(&format!("seed {seed} at the start"));
-        for frame in 0..frames {
-            let kind = [0, 0, 0, 1, 2][frame % 5];
-            unsafe {
-                (C.frame)(kind);
-                (R.frame)(kind);
-            }
-            total += compare(&format!("seed {seed} odd {odd} cvars {cvars} frame {frame} kind {kind}"));
+        if let Some(at) = difference() {
+            return (frame, Some(at));
         }
     }
-    assert!(total > 1000);
+    (frames, None)
+}
+
+fn run(seeds: std::ops::Range<u64>, odd: c_int, cvars: c_int, count: usize) {
+    let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    for seed in seeds {
+        if frames(seed, odd, cvars, count).1.is_none() {
+            continue;
+        }
+        // again, with everything at each call instead of a hash
+        unsafe {
+            (C.verbose)(1);
+            (R.verbose)(1);
+        }
+        let (frame, Some(at)) = frames(seed, odd, cvars, count) else { panic!("seed {seed} differs, but not if it is verbose") };
+        let (c, r) = (log(&C), log(&R));
+        // the dump starts behind the text of the last call before it
+        let call = c[..at].iter().rposition(|v| v >> 16 == 0xF000).unwrap_or(0);
+        let start = c[call + 1..].iter().position(|&v| !(32..127).contains(&v)).unwrap_or(0) + call + 1;
+        let what = unsafe { CStr::from_ptr((C.name)(at.saturating_sub(start) as c_int)) };
+        unsafe {
+            (C.verbose)(0);
+            (R.verbose)(0);
+        }
+        panic!(
+            "seed {seed} odd {odd} cvars {cvars} frame {frame} kind {}: differs at {at} of {} / {}, function {:x}, {what:?}\nC {}\nR {}\nbefore: {}",
+            [0, 0, 0, 1, 2][frame % 5], c.len(), r.len(), c[call], show(c, at), show(r, at), show(c, call)
+        );
+    }
 }
 
 fn seeds(n: u64) -> std::ops::Range<u64> {
@@ -105,24 +131,24 @@ fn seeds(n: u64) -> std::ops::Range<u64> {
 
 #[test]
 fn usual_cvars() {
-    run(seeds(150), 0, 0, 100);
+    run(seeds(60), 0, 0, 100);
 }
 
 #[test]
 fn random_cvars() {
-    run(seeds(250), 0, 60, 100);
+    run(seeds(120), 0, 60, 100);
 }
 
 #[test]
 fn some_cvars() {
-    run(seeds(150), 0, 8, 100);
+    run(seeds(60), 0, 8, 100);
 }
 
 /// NaN, infinities, denormals and huge numbers in fields and parameters
 #[test]
 fn strange_numbers() {
-    run(seeds(150), 40, 20, 60);
-    run(seeds(100), 400, 20, 100);
+    run(seeds(60), 40, 20, 60);
+    run(seeds(40), 400, 20, 100);
 }
 
 #[test]

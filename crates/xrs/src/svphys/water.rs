@@ -71,10 +71,11 @@ unsafe fn in_liquid(point: [f32; 3]) -> bool {
 /// bugs (waterlevel 1 for what spawned, and the contents as the level outside of water).
 pub unsafe fn check_water_transition(ent: Ed) {
     let contents = Mod_Q1BSP_NativeContentsFromSuperContents(point_supercontents(*ent.origin()));
-    let fixed = sv_gameplayfix_fixedcheckwatertransition.integer != 0;
+    // read again after QuakeC, which can change it
+    let fixed = || sv_gameplayfix_fixedcheckwatertransition.integer != 0;
     if *ent.watertype() == 0.0 {
         // just spawned
-        if !fixed {
+        if !fixed() {
             *ent.watertype() = contents as f32;
             *ent.waterlevel() = 1.0;
             return;
@@ -93,6 +94,6 @@ pub unsafe fn check_water_transition(ent: Ed) {
         *ent.waterlevel() = 1.0;
     } else {
         *ent.watertype() = CONTENTS_EMPTY as f32;
-        *ent.waterlevel() = if fixed { 0.0 } else { contents as f32 };
+        *ent.waterlevel() = if fixed() { 0.0 } else { contents as f32 };
     }
 }
