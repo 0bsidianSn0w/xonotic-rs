@@ -297,6 +297,11 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   Slower than the C by 4-18 ns per call: two visibility lookups (FatPVS, BoxTouchingPVS). Not measured in the game.
   Gate rs34 vs rs33: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
   runners. The loaders for other games' formats have only their difftest: Xonotic's maps don't use them.
+- Batch 12 (24 December 2026): clinput (the client's input, movement commands and prediction replay), clvm (CSQC's own
+  builtins; some thin ones stay C because Rust was slower) and keys (bindings, line editing, command history).
+  clvm's entity functions take about 1/1.4 of the C's time in micro-benchmarks. Not measured in the game.
+  Gate rs35 vs rs34: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
+  runners. Not tried by hand: typing in the console and rebinding keys with a real keyboard.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
