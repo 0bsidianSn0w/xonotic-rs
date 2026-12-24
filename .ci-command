@@ -1,0 +1,1 @@
+cargo test --release -p xrs --features difftest --test rmain_diff 2>&1 | grep "^test \|panicked\|^error\|Running"; cargo test --release -p xrs --features difftest --test rmain_diff bench -- --nocapture --ignored 2>&1 | tail -18
