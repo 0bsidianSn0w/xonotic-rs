@@ -1,0 +1,1 @@
+PORTABLE=1 engine/defrag/build.sh; r=$?; echo == ; grep -E 'warning:|error:' engine/build.log | cut -c1-160 | sort | uniq -c | head -60; exit $r
