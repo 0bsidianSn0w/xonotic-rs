@@ -60,6 +60,7 @@ pub mod shadow;
 pub mod skelbuild;
 pub mod sndmix;
 /// C types and functions of the engine (tools/bindgen.sh)
+pub mod svvm;
 pub mod sys;
 pub mod text;
 pub mod tracecache;

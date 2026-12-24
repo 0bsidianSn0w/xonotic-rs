@@ -40,7 +40,7 @@ mod entities;
 mod polygon;
 mod query;
 mod scene;
-mod skel;
+pub(crate) mod skel;
 mod tags;
 mod vm;
 

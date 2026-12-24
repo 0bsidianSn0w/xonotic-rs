@@ -18,15 +18,15 @@
 
 //! Access to a program for the common builtins, and the table of what they use from the engine.
 
-pub(super) use crate::qcvm::*;
+pub(crate) use crate::qcvm::*;
 use crate::fsys::types::QFile;
 use crate::matrix::Matrix4x4;
 use crate::progs::{strings, types};
 use crate::sys::{cvar_s, cvar_state_s, frameblend_t, framegroupblend_t, model_t, prvm_edict_t};
 use core::ffi::{c_char, c_int, c_uint, c_void, CStr};
 
-pub(super) use crate::progs::types::is_white;
-pub(super) use crate::vmstr::libc::strlen;
+pub(crate) use crate::progs::types::is_white;
+pub(crate) use crate::vmstr::libc::strlen;
 
 /// VM_TEMPSTRING_MAXSIZE and MAX_INPUTLINE
 pub const TEXT: usize = types::LINE;
@@ -69,8 +69,7 @@ pub struct Env {
     /// SV_GetEntityMatrix, CL_GetEntityMatrix
     pub server_matrix: unsafe extern "C" fn(*mut Prog, *mut prvm_edict_t, *mut Matrix4x4, bool),
     pub client_matrix: unsafe extern "C" fn(*mut Prog, *mut prvm_edict_t, *mut Matrix4x4, bool),
-    /// VM_GenerateFrameGroupBlend, VM_FrameBlendFromFrameGroupBlend, VM_UpdateEdictSkeleton
-    pub framegroupblend: unsafe extern "C" fn(*mut Prog, *mut framegroupblend_t, *const prvm_edict_t),
+    /// VM_FrameBlendFromFrameGroupBlend, VM_UpdateEdictSkeleton
     pub frameblend: unsafe extern "C" fn(*mut frameblend_t, *const framegroupblend_t, *const model_t, f64),
     pub update_skeleton: unsafe extern "C" fn(*mut Prog, *mut prvm_edict_t, *const model_t, *const frameblend_t),
 }

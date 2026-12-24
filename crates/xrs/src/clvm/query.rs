@@ -136,33 +136,7 @@ pub unsafe extern "C" fn xrs_clvm_findradius(prog: *mut Prog) {
     let maxs = org.map(|x| x + (radius + 1.0));
     let touched = in_box(mins.as_ptr(), maxs.as_ptr());
     let solid_only = !on(env().blowupfallenzombies);
-    let to_box = on(env().findradiusdistancetobox);
-    let mut chain = 0;
-    for (i, &ed) in touched.iter().enumerate() {
-        if let Some(&next) = touched.get(i + 2) {
-            prefetch(field!(vm, next, origin));
-            prefetch(field!(vm, next, mins));
-        }
-        if solid_only && *field!(vm, ed, solid) == 0.0 {
-            continue;
-        }
-        let (o, mins, maxs) = (get3(field!(vm, ed, origin)), get3(field!(vm, ed, mins)), get3(field!(vm, ed, maxs)));
-        let d: Vec3 = core::array::from_fn(|i| {
-            let d = org[i] - o[i];
-            if to_box {
-                // to the nearest point of the box
-                d - if d >= mins[i] { if d < maxs[i] { d } else { maxs[i] } } else { mins[i] }
-            } else {
-                // to its middle
-                d + -0.5 * mins[i] + -0.5 * maxs[i]
-            }
-        });
-        if d[0] * d[0] + d[1] * d[1] + d[2] * d[2] < radius2 {
-            *(*ed).fields.ip.offset(chainfield) = chain;
-            chain = vm.num_for(ed);
-        }
-    }
-    vm.return_int(chain);
+    vm.return_int(chain_near(vm, touched, chainfield, org, radius2, solid_only, on(env().findradiusdistancetobox)));
 }
 
 /// #566 entity(vector mins, vector maxs[, .entity tofield]) findbox

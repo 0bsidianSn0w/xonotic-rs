@@ -22,8 +22,8 @@
 use super::vm::*;
 use crate::matrix::Matrix4x4;
 use crate::skelbuild::xrs_skel_build;
-use crate::sys::{animscene_t, frameblend_t, model_t, skeleton_t};
-use core::ffi::{c_int, CStr};
+use crate::sys::{animscene_t, frameblend_t, framegroupblend_t, model_t, prvm_edict_t, skeleton_t};
+use core::ffi::{c_char, c_int, CStr};
 
 /// the skeleton whose number is in a parameter
 #[inline(always)]
@@ -66,7 +66,12 @@ unsafe fn bones(vm: Vm, first: usize, last: usize, models: &[*const model_t]) ->
 pub unsafe extern "C" fn xrs_clvm_skel_build(prog: *mut Prog) {
     let vm = Vm(prog);
     let ed = edict!(vm, vm.int(PARM1));
-    let model = model_by_index(vm.float_int(PARM2));
+    build(vm, ed, model_by_index(vm.float_int(PARM2)), |blend, groups, model| (env().frameblend)(blend, groups, model, (*env().cl).time));
+}
+
+/// skel_build for any program: `frameblend` is VM_FrameBlendFromFrameGroupBlend at the program's time
+#[inline(always)]
+pub(crate) unsafe fn build(vm: Vm, ed: *mut prvm_edict_t, model: *mut model_t, frameblend: impl FnOnce(*mut frameblend_t, *const framegroupblend_t, *const model_t)) {
     let retain = vm.float(PARM3);
     let number = vm.float_int(PARM0);
     let found = skeleton(vm, PARM0);
@@ -75,7 +80,7 @@ pub unsafe extern "C" fn xrs_clvm_skel_build(prog: *mut Prog) {
     // (the C crashes without a model)
     let Some((s, bones)) = range else { return };
     let mut blend = [frameblend_t { subframe: 0, lerp: 0.0 }; 8];
-    (env().frameblend)(blend.as_mut_ptr(), framegroupblend(vm, ed).as_ptr(), model, (*env().cl).time);
+    frameblend(blend.as_mut_ptr(), framegroupblend(vm, ed).as_ptr(), model);
     let count = blend.iter().position(|b| b.lerp == 0.0).unwrap_or(blend.len());
     let m = &*model;
     xrs_skel_build((*s).relativetransforms, bones.start as c_int, bones.end as c_int - 1, m.data_poses7s, m.num_poses, m.num_bones, m.num_posescale, blend.as_ptr(), count as c_int, retain);
@@ -187,11 +192,17 @@ unsafe fn scenes<'a>(model: *const model_t) -> &'a [animscene_t] {
 pub unsafe extern "C" fn xrs_clvm_frameforname(prog: *mut Prog) {
     let vm = Vm(prog);
     let model = model_by_index(vm.float_int(PARM0));
-    let name = CStr::from_ptr(vm.string(PARM1)).to_bytes();
+    vm.return_float(frame_named(model, vm.string(PARM1)));
+}
+
+/// the number of a frame, -1 if there is none
+#[inline(always)]
+pub(crate) unsafe fn frame_named(model: *const model_t, name: *const c_char) -> f32 {
+    let name = CStr::from_ptr(name).to_bytes();
     let matches = |s: &animscene_t| {
         // strcasecmp
         let own = &*(&raw const s.name).cast::<[u8; 32]>();
         name.len() < own.len() && own[name.len()] == 0 && own[..name.len()].eq_ignore_ascii_case(name)
     };
-    vm.return_float(scenes(model).iter().position(matches).map_or(-1.0, |i| i as f32));
+    scenes(model).iter().position(matches).map_or(-1.0, |i| i as f32)
 }

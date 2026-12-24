@@ -36,7 +36,7 @@ mod find;
 mod surface;
 mod text;
 mod tokens;
-mod vm;
+pub(crate) mod vm;
 
 pub use buffers::{xrs_vm_buf_cvarlist, xrs_vm_buf_loadfile, xrs_vm_bufstr_add, xrs_vm_bufstr_free, xrs_vm_bufstr_get, xrs_vm_bufstr_set};
 pub use files::xrs_vm_fgets;

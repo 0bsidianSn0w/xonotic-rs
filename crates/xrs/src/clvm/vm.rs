@@ -21,7 +21,7 @@
 
 use crate::matrix::Matrix4x4;
 pub(super) use crate::qcvm::*;
-use crate::sys::{client_state_t, cvar_s, entity_render_t, frameblend_t, framegroupblend_t, model_t, msurface_t, prvm_edict_t, sizebuf_t, skeleton_t};
+use crate::sys::{client_state_t, cvar_s, entity_render_t, frameblend_t, framegroupblend_t, model_t, msurface_t, prvm_edict_t, sizebuf_t};
 use core::ffi::{c_char, c_int, c_void};
 
 pub const MAX_MODELS: usize = 8192;
@@ -146,29 +146,13 @@ pub unsafe fn model_of(ed: *const prvm_edict_t) -> *mut model_t {
     model_by_index(float_to_int(*field!(Vm(env().prog), ed, modelindex)))
 }
 
-/// VM_UpdateEdictSkeleton. Nearly no edict has a skeleton of the game's or changes its model, and then there is nothing
-/// to do.
+/// VM_UpdateEdictSkeleton
 #[inline(always)]
 pub unsafe fn update_skeleton(vm: Vm, ed: *mut prvm_edict_t, model: *const model_t) {
-    let skeleton: *const skeleton_t = &raw const (*(*ed).priv_.server).skeleton;
-    if (*skeleton).model == model && (*skeleton).relativetransforms.is_null() && (model.is_null() || (*model).num_bones == 0 || float_to_int(*field!(vm, ed, skeletonindex)) <= 0) {
+    if skeleton_is_current(vm, ed, model) {
         return;
     }
     (env().update_skeleton)(vm.0, ed, model, &raw const (*(*ed).priv_.server).frameblend as *const frameblend_t);
-}
-
-/// VM_GenerateFrameGroupBlend: which animations an edict has, and how much of each
-#[inline(always)]
-pub unsafe fn framegroupblend(vm: Vm, ed: *const prvm_edict_t) -> [framegroupblend_t; 4] {
-    let lerp = [*field!(vm, ed, lerpfrac), *field!(vm, ed, lerpfrac3), *field!(vm, ed, lerpfrac4)];
-    let g = |frame: *const f32, start: *const f32, lerp: f32| framegroupblend_t { frame: float_to_int(*frame), lerp, start: *start as f64 };
-    [
-        // what the others leave
-        g(field!(vm, ed, frame), field!(vm, ed, frame1time), 1.0 - lerp[0] - lerp[1] - lerp[2]),
-        g(field!(vm, ed, frame2), field!(vm, ed, frame2time), lerp[0]),
-        g(field!(vm, ed, frame3), field!(vm, ed, frame3time), lerp[1]),
-        g(field!(vm, ed, frame4), field!(vm, ed, frame4time), lerp[2]),
-    ]
 }
 
 /// XRS_BLEND_FLAGS() of engine/xrs_ents.h, for xrs_frameblend

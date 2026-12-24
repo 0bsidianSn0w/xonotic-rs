@@ -28,26 +28,6 @@ use core::ptr::null;
 const RF_VIEWMODEL: c_int = 1;
 const RF_USEAXIS: c_int = 16;
 
-/// Matrix4x4_CreateFromQuakeEntity for any scale: for angles that are 0 the C stores 0 and not 0 * scale, which is
-/// something else if the scale is negative or not a number.
-#[inline]
-fn from_angles(origin: Vec3, angles: Vec3, scale: f32) -> Matrix4x4 {
-    let mut m = Matrix4x4::from_quake_entity(origin, angles, scale);
-    if angles[2] == 0.0 {
-        m.m[2][1] = 0.0;
-        if angles[0] == 0.0 {
-            m.m[0][2] = 0.0;
-            m.m[1][2] = 0.0;
-            m.m[2][0] = 0.0;
-            if angles[1] == 0.0 {
-                m.m[0][1] = 0.0;
-                m.m[1][0] = 0.0;
-            }
-        }
-    }
-    m
-}
-
 /// CL_GetPitchSign: alias models have the pitch the other way round
 #[inline(always)]
 unsafe fn pitchsign(ed: *const prvm_edict_t) -> f32 {

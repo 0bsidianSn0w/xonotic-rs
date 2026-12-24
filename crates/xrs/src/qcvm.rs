@@ -21,7 +21,7 @@
 
 pub(crate) use crate::cltrace::c_int as float_to_int;
 use crate::matrix::Matrix4x4;
-use crate::sys::{cvar_s, prvm_edict_t, prvm_prog_s};
+use crate::sys::{cvar_s, framegroupblend_t, model_t, prvm_edict_t, prvm_prog_s, skeleton_t};
 use core::ffi::{c_char, c_int, CStr};
 
 pub type Prog = prvm_prog_s;
@@ -206,4 +206,76 @@ pub fn prefetch<T>(p: *const T) {
 #[inline(always)]
 pub unsafe fn on(cvar: *const cvar_s) -> bool {
     (*cvar).integer != 0
+}
+
+/// VM_GenerateFrameGroupBlend: which animations an edict has, and how much of each
+#[inline(always)]
+pub unsafe fn framegroupblend(vm: Vm, ed: *const prvm_edict_t) -> [framegroupblend_t; 4] {
+    let lerp = [*field!(vm, ed, lerpfrac), *field!(vm, ed, lerpfrac3), *field!(vm, ed, lerpfrac4)];
+    let g = |frame: *const f32, start: *const f32, lerp: f32| framegroupblend_t { frame: float_to_int(*frame), lerp, start: *start as f64 };
+    [
+        // what the others leave
+        g(field!(vm, ed, frame), field!(vm, ed, frame1time), 1.0 - lerp[0] - lerp[1] - lerp[2]),
+        g(field!(vm, ed, frame2), field!(vm, ed, frame2time), lerp[0]),
+        g(field!(vm, ed, frame3), field!(vm, ed, frame3time), lerp[1]),
+        g(field!(vm, ed, frame4), field!(vm, ed, frame4time), lerp[2]),
+    ]
+}
+
+/// Has VM_UpdateEdictSkeleton nothing to do? Nearly no edict has a skeleton of the game's or changes its model.
+#[inline(always)]
+pub unsafe fn skeleton_is_current(vm: Vm, ed: *mut prvm_edict_t, model: *const model_t) -> bool {
+    let skeleton: *const skeleton_t = &raw const (*(*ed).priv_.server).skeleton;
+    (*skeleton).model == model && (*skeleton).relativetransforms.is_null() && (model.is_null() || (*model).num_bones == 0 || float_to_int(*field!(vm, ed, skeletonindex)) <= 0)
+}
+
+/// Matrix4x4_CreateFromQuakeEntity for any scale: for angles that are 0 the C stores 0 and not 0 * scale, which is
+/// something else if the scale is negative or not a number.
+#[inline]
+pub fn from_angles(origin: Vec3, angles: Vec3, scale: f32) -> Matrix4x4 {
+    let mut m = Matrix4x4::from_quake_entity(origin, angles, scale);
+    if angles[2] == 0.0 {
+        m.m[2][1] = 0.0;
+        if angles[0] == 0.0 {
+            m.m[0][2] = 0.0;
+            m.m[1][2] = 0.0;
+            m.m[2][0] = 0.0;
+            if angles[1] == 0.0 {
+                m.m[0][1] = 0.0;
+                m.m[1][0] = 0.0;
+            }
+        }
+    }
+    m
+}
+
+/// findradius: links the edicts nearer to `org` than the root of `radius2` through a field, returns the last
+#[inline(always)]
+pub unsafe fn chain_near(vm: Vm, touched: &[*mut prvm_edict_t], chainfield: isize, org: Vec3, radius2: f32, solid_only: bool, to_box: bool) -> c_int {
+    let mut chain = 0;
+    for (i, &ed) in touched.iter().enumerate() {
+        if let Some(&next) = touched.get(i + 2) {
+            prefetch(field!(vm, next, origin));
+            prefetch(field!(vm, next, mins));
+        }
+        if solid_only && *field!(vm, ed, solid) == 0.0 {
+            continue;
+        }
+        let (o, mins, maxs) = (get3(field!(vm, ed, origin)), get3(field!(vm, ed, mins)), get3(field!(vm, ed, maxs)));
+        let d: Vec3 = core::array::from_fn(|i| {
+            let d = org[i] - o[i];
+            if to_box {
+                // to the nearest point of the box
+                d - if d >= mins[i] { if d < maxs[i] { d } else { maxs[i] } } else { mins[i] }
+            } else {
+                // to its middle
+                d + -0.5 * mins[i] + -0.5 * maxs[i]
+            }
+        });
+        if d[0] * d[0] + d[1] * d[1] + d[2] * d[2] < radius2 {
+            *(*ed).fields.ip.offset(chainfield) = chain;
+            chain = vm.num_for(ed);
+        }
+    }
+    chain
 }

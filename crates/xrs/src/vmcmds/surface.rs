@@ -70,7 +70,7 @@ unsafe fn animated(vm: Vm, cache: &mut Cache, model: *mut model_t, ed: *mut prvm
     let p = (*ed).priv_.server;
     let groups = (&raw mut (*p).framegroupblend).cast();
     let blend = &raw mut (*p).frameblend;
-    (env().framegroupblend)(vm.0, groups, ed);
+    (*p).framegroupblend = framegroupblend(vm, ed);
     // (the time of the server's program, if there is one with that global)
     (env().frameblend)(blend.cast(), groups, model, *global!(vm, time) as f64);
     let index = float_to_int(*field!(vm, ed, skeletonindex)).wrapping_sub(1);
