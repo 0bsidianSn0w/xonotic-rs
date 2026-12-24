@@ -24,7 +24,7 @@ const DEG2RAD: f64 = core::f64::consts::PI * 2.0 / 360.0;
 
 /// AngleVectors for the forward and up vectors
 #[inline]
-pub(super) fn forward_up(angles: &[f32; 3]) -> ([f32; 3], [f32; 3]) {
+pub(crate) fn forward_up(angles: &[f32; 3]) -> ([f32; 3], [f32; 3]) {
     let (sy, cy) = sin_cos(angles[1] as f64 * DEG2RAD);
     let (sp, cp) = sin_cos(angles[0] as f64 * DEG2RAD);
     let forward = [(cp * cy) as f32, (cp * sy) as f32, (-sp) as f32];
@@ -39,7 +39,7 @@ pub(super) fn forward_up(angles: &[f32; 3]) -> ([f32; 3], [f32; 3]) {
 
 /// AngleVectors for the right vector
 #[inline]
-fn right(angles: &[f32; 3]) -> [f32; 3] {
+pub(crate) fn right(angles: &[f32; 3]) -> [f32; 3] {
     let (sy, cy) = sin_cos(angles[1] as f64 * DEG2RAD);
     if angles[2] != 0.0 {
         let (sp, cp) = sin_cos(angles[0] as f64 * DEG2RAD);
@@ -52,7 +52,7 @@ fn right(angles: &[f32; 3]) -> [f32; 3] {
 
 /// AnglesFromVectors, with an up vector and without flipping the pitch
 #[inline]
-pub(super) fn from_vectors(forward: &[f32; 3], up: &[f32; 3]) -> [f32; 3] {
+pub(crate) fn from_vectors(forward: &[f32; 3], up: &[f32; 3]) -> [f32; 3] {
     use core::f64::consts::PI;
     let mut angles = if forward[0] == 0.0 && forward[1] == 0.0 {
         if forward[2] > 0.0 {
@@ -82,12 +82,12 @@ pub(super) fn from_vectors(forward: &[f32; 3], up: &[f32; 3]) -> [f32; 3] {
 }
 
 #[inline(always)]
-pub(super) fn dot(a: &[f32; 3], b: &[f32; 3]) -> f32 {
+pub(crate) fn dot(a: &[f32; 3], b: &[f32; 3]) -> f32 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 /// Com_CalcRoll: how far a player leans into a sideways movement
-pub(super) fn calc_roll(angles: &[f32; 3], velocity: &[f32; 3], rollangle: f32, rollspeed: f32) -> f32 {
+pub(crate) fn calc_roll(angles: &[f32; 3], velocity: &[f32; 3], rollangle: f32, rollspeed: f32) -> f32 {
     let side = dot(velocity, &right(angles));
     let sign = if side < 0.0 { -1.0 } else { 1.0 };
     let side = side.abs();
