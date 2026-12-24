@@ -1,0 +1,2 @@
+cargo test --release -p xrs --features difftest --test light_diff --test q3load_diff  2>&1 | grep '^test \|panicked\|error'
+PORTABLE=1 engine/defrag/build.sh > /dev/null 2>&1; echo build $?; grep -n 'warning:\|error:' engine/build.log | grep -v 'cl_collision' | cut -c1-200 | head -30
