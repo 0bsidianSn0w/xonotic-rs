@@ -129,13 +129,14 @@ impl Average {
         for chunk in pixels.chunks(1 << 15) {
             let (mut b, mut g, mut r, mut w, mut all) = (0u32, 0u32, 0u32, 0u32, 0u32);
             for &p in chunk {
-                let a = p[3] as u32;
-                all += a;
+                // products of two bytes fit in 16 bits, which SSE2 multiplies 8 of at once
+                let [pb, pg, pr, a] = p.map(u16::from);
+                all += a as u32;
                 // black pixels have no color to add, only their weight must be left out
-                w += if u32::from_le_bytes(p) & 0xff_ffff != 0 { a } else { 0 };
-                b += p[0] as u32 * a;
-                g += p[1] as u32 * a;
-                r += p[2] as u32 * a;
+                w += if pb | pg | pr != 0 { a } else { 0 } as u32;
+                b += (pb * a) as u32;
+                g += (pg * a) as u32;
+                r += (pr * a) as u32;
             }
             for (sum, c) in total.color.iter_mut().zip([b, g, r]) {
                 *sum += c as u64;
