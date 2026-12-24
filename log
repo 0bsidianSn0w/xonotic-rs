@@ -1,0 +1,37 @@
+test bench ... ignored
+test events ... ok
+test frames ... ok
+test view ... ok
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 22.26s
+relink: C 20350 ns, Rust 15828 ns, 1.29x
+ beams: C 14248 ns, Rust 10191 ns, 1.40x
+ static entities, effects: C 1172 ns, Rust 1078 ns, 1.09x
+ network entities: C 4553 ns, Rust 4245 ns, 1.07x
+ lights, styles: C 1410 ns, Rust 1458 ns, 0.97x
+update entities: C 26908 ns, Rust 25950 ns, 1.04x
+update, few entities: C 2112 ns, Rust 1998 ns, 1.06x
+shading: C 11141 ns, Rust 8606 ns, 1.29x
+view: C 157 ns, Rust 134 ns, 1.17x
+view blend: C 9 ns, Rust 14 ns, 0.68x
+relink: C 20377 ns, Rust 15656 ns, 1.30x
+ beams: C 14239 ns, Rust 10106 ns, 1.41x
+ static entities, effects: C 1178 ns, Rust 1082 ns, 1.09x
+ network entities: C 4601 ns, Rust 4213 ns, 1.09x
+ lights, styles: C 1408 ns, Rust 1457 ns, 0.97x
+update entities: C 26980 ns, Rust 25853 ns, 1.04x
+update, few entities: C 2109 ns, Rust 1990 ns, 1.06x
+shading: C 11147 ns, Rust 8551 ns, 1.30x
+view: C 161 ns, Rust 134 ns, 1.19x
+view blend: C 11 ns, Rust 11 ns, 0.96x
+== network.rs s/103..=106 => 6,/103..=106 => 7,/
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 22.33s
+== network.rs s/b'0' + n % 10/b'0' + n % 9/
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+frames, seed 0: CSQC_RelinkAllEntities: log 0: byte 2588 of 14576: C 0038382f (5.16294e-39), Rust 0037382f (5.07111e-39)
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.33s
+== network.rs s/number > 99/number > 199/
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+frames, seed 0: CSQC_RelinkAllEntities: log 0: byte 3748 of 14576: C 3134312f (2.62214e-09), Rust 0031342f (4.51866e-39)
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.32s
+exit code 0
