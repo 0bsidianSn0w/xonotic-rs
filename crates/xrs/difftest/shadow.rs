@@ -27,7 +27,7 @@ pub(crate) fn defined(src: &str, names: &mut BTreeSet<String>) {
 }
 
 /// functions defined in the compiled-twice regions
-const FUNCTIONS: [&str; 46] = [
+const FUNCTIONS: &[&str] = &[
     "r_shadow_bouncegrid_paths",
     "R_CullFrustum",
     "R_CullBox",
@@ -70,6 +70,44 @@ const FUNCTIONS: [&str; 46] = [
     "R_Shadow_PrepareLight",
     "R_Shadow_DrawLightShadowMaps",
     "shadow_packatlas",
+    "R_RTLight_Uncompile",
+    "R_RTLight_Update",
+    "R_RTLight_Alloc",
+    "R_RTLight_Compile",
+    "R_Shadow_NewWorldLight",
+    "R_Shadow_UpdateWorldLight",
+    "R_Shadow_AddWorldLight",
+    "R_Shadow_ScanRTLight",
+    "R_Shadow_LoadWorldLights",
+    "R_Shadow_PrintRTLight",
+    "R_Shadow_GrowText",
+    "R_Shadow_SaveWorldLights",
+    "R_Shadow_ScanLight",
+    "R_Shadow_LoadLightsFile",
+    "R_Shadow_CopyKey",
+    "R_Shadow_ScanFloats",
+    "R_Shadow_LoadWorldLightsFromMap_LightArghliteTyrlite",
+    "R_Shadow_DrawEntityShadow",
+    "R_Shadow_SetupEntityLight",
+    "R_Shadow_DrawWorldLight",
+    "R_Shadow_DrawEntityLight",
+    "R_Shadow_LightFrame",
+    "R_Shadow_LightDraw",
+    "R_Shadow_DrawLight",
+    "R_Shadow_DrawSceneLights",
+    "R_Shadow_PrepareLights_AddSceneLight",
+    "R_Shadow_ResizeSceneLights",
+    "shadow_scenelights",
+    "R_BeginCoronaQuery",
+    "R_DrawCorona",
+    "spritetexcoord2f",
+    "r_shadow_coronaqueries",
+    "R_Corona_Query",
+    "R_Corona_Queried",
+    "R_Corona_Result",
+    "R_Corona_Sees",
+    "R_Corona_Draw",
+    "R_Shadow_DrawCoronas",
     "R_Shadow_PrepareModelShadows",
     "R_Shadow_DrawModelShadowMaps",
     "r_shadow_nummodelshadows",
@@ -81,7 +119,7 @@ pub fn build(engine: &Path, out: &Path) {
         println!("cargo:rerun-if-changed={}", engine.join(f).display());
         std::fs::read_to_string(engine.join(f)).unwrap_or_else(|_| String::from_utf8_lossy(&std::fs::read(engine.join(f)).unwrap()).into_owned())
     };
-    for h in ["client.h", "render.h", "r_shadow.h", "model_brush.h", "model_shared.h", "mathlib.h", "matrixlib.h", "zone.h", "taskqueue.h", "xrs_shadow.h"] {
+    for h in ["client.h", "render.h", "r_shadow.h", "model_brush.h", "model_shared.h", "mathlib.h", "matrixlib.h", "zone.h", "taskqueue.h", "xrs_shadow.h", "common.c"] {
         println!("cargo:rerun-if-changed={}", engine.join(h).display());
     }
     let here = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("difftest/shadow.c");
@@ -95,6 +133,8 @@ pub fn build(engine: &Path, out: &Path) {
     let zone = read("zone.c");
     shared += &function(&zone, "size_t Mem_ExpandableArray_IndexRange(");
     shared += &function(&zone, "void *Mem_ExpandableArray_RecordAtIndex(");
+    shared += "\n";
+    shared += &function(&read("common.c"), "qbool COM_ParseToken_Simple(");
     // all globals of r_shadow.c
     let mut globals = span(&shadow, "typedef enum r_shadow_rendermode_e\n", "\nextern int con_vislines;\n");
     globals += &function(&shadow, "static void R_Shadow_BounceGrid_FreeHighPixels(");
@@ -128,7 +168,24 @@ pub fn build(engine: &Path, out: &Path) {
     twice += &until("static qbool R_Shadow_BounceGrid_CheckEnable(", "void R_Shadow_RenderMode_VisibleLighting(");
     twice += &function(&shadow, "qbool R_Shadow_ScissorForBBox(");
     twice += &until("#ifndef XRS_RUST\nstatic void R_Shadow_ComputeShadowCasterCullingPlanes(", "static void R_Shadow_DrawWorldShadow_ShadowMap(");
-    twice += &until("static void R_Shadow_PrepareLight(", "static void R_Shadow_DrawLight(");
+    twice += &function(&shadow, "void R_RTLight_Uncompile(");
+    twice += &until("#ifndef XRS_RUST\nvoid R_RTLight_Update(", "void R_RTLight_Uncompile(");
+    twice += &until("static dlight_t *R_Shadow_NewWorldLight(", "static void R_Shadow_FreeWorldLight(");
+    // two loops of the original read or write out of bounds: a cubemap that is only a quote, a key that is empty or spaces
+    let patch = |src: String, from: &str, to: &str| {
+        assert_eq!(src.matches(from).count(), 1, "{from}");
+        src.replace(from, to)
+    };
+    let files = until("#ifndef XRS_RUST\nvoid R_Shadow_LoadWorldLights(void)\n{", "static void R_Shadow_SetCursorLocationForView(");
+    let files = patch(files, "if (cubemapname[0] == '\"' && ", "if (cubemapname[0] == '\"' && cubemapname[1] && ");
+    twice += &patch(files, "while (key[strlen(key)-1] == ' ')", "while (key[0] && key[strlen(key)-1] == ' ')");
+    twice += &until("#ifndef XRS_RUST\nstatic void R_Shadow_DrawEntityShadow(", "static void R_Shadow_FreeDeferred(void)\n{");
+    twice += &until("#ifndef XRS_RUST\n#define MAX_SCENELIGHTS 65536\n", "void R_Shadow_DrawLightSprites(void);\nvoid R_Shadow_PrepareLights(");
+    twice += "static void shadow_scenelights(void)\n{\n";
+    twice += "#ifndef XRS_RUST\n\tint flag, lnum;\n\tsize_t lightindex, range;\n\tdlight_t *light;\n\tfloat f;\n#else\n\txrs_lightframe_t f;\n\txrs_scenelights_t s;\n#endif\n";
+    twice += &until("#ifndef XRS_RUST\n\tr_shadow_scenenumlights = 0;\n", "\t// if we're doing shadowmaps we need to prepare the atlas layout now\n");
+    twice += "}\n";
+    twice += &until("#ifndef XRS_RUST\nstatic void R_BeginCoronaQuery(", "static dlight_t *R_Shadow_NewWorldLight(");
     twice += "static void shadow_packatlas(void)\n{\n\tint lnum;\n";
     twice += &until("\t// if we're doing shadowmaps we need to prepare the atlas layout now\n", "\tif (r_editlights.integer)\n");
     twice += "}\n";
@@ -143,6 +200,8 @@ pub fn build(engine: &Path, out: &Path) {
     defined(&globals, &mut names);
     defined(&viewport, &mut names);
     names.insert("r_shadow_worldlightsarray".into());
+    names.insert("matrix_attenuationxyz".into());
+    names.insert("matrix_attenuationz".into());
     for line in stubs.lines() {
         if let Some(list) = line.strip_prefix("// engine names: ") {
             names.extend(list.split_whitespace().map(String::from));
@@ -157,15 +216,17 @@ pub fn build(engine: &Path, out: &Path) {
     c += &globals;
     c += &viewport;
     c += &once;
+    c += &span(&shadow, "matrix4x4_t matrix_attenuationxyz =\n", "\n};\n");
+    c += &span(&shadow, "matrix4x4_t matrix_attenuationz =\n", "\n};\n");
     for (prefix, define) in [("C", "#undef XRS_RUST\n"), ("R", "#define XRS_RUST\n")] {
         c += define;
-        for f in FUNCTIONS {
+        for &f in FUNCTIONS {
             c += &format!("#undef {f}\n#define {f} {prefix}_shadow_{f}\n");
         }
         c += "#undef R_Shadow_CalcEntitySideMask\n";
         c += &twice;
     }
-    for f in FUNCTIONS {
+    for &f in FUNCTIONS {
         c += &format!("#undef {f}\n");
     }
     c += "#undef XRS_RUST\n";

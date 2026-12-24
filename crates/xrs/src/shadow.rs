@@ -23,6 +23,11 @@
 //! - `visible`: which entities the view and a light touch, visibility by random traces
 //! - `sides`: which of the 6 shadowmap sides triangles, boxes and entities touch, and the index lists per side
 //! - `atlas`: rectangle packing, shadowmap sizes and the layout of the shadowmap atlas
+//! - `prepare`: the lights of a frame, and what each lights and shadows
+//! - `draw`: drawing the shadow maps and the light of each of them
+//! - `corona`: which coronas show, and their color
+//! - `lights`: filling in a light, and compiling the ones that don't move
+//! - `lightfile`: .rtlights, .lights and light entities
 //! - `model`: the orthographic view and box of r_shadows 2
 //! - `bouncegrid`: the particle traced light grid
 //!
@@ -35,7 +40,12 @@ use crate::sys::{memexpandablearray_t, rtlight_t};
 
 pub(crate) mod atlas;
 mod bouncegrid;
+mod corona;
+mod draw;
+mod lightfile;
+mod lights;
 mod model;
+mod prepare;
 mod sides;
 mod simd;
 mod view;
@@ -43,7 +53,12 @@ mod visible;
 
 pub use atlas::*;
 pub use bouncegrid::*;
+pub use corona::*;
+pub use draw::*;
+pub use lightfile::*;
+pub use lights::*;
 pub use model::*;
+pub use prepare::*;
 pub use sides::*;
 pub use view::*;
 pub use visible::*;
@@ -293,4 +308,14 @@ unsafe fn records<T>(l: &memexpandablearray_t) -> impl Iterator<Item = (usize, *
         })
     })
     .flatten()
+}
+
+/// `Mem_ExpandableArray_RecordAtIndex`
+unsafe fn record<T>(l: &memexpandablearray_t, index: usize) -> Option<*mut T> {
+    let (i, j) = (index / l.numrecordsperarray, index % l.numrecordsperarray);
+    if i >= l.numarrays {
+        return None;
+    }
+    let a = &*l.arrays.add(i);
+    (*a.allocflags.add(j) != 0).then(|| a.data.add(j * l.recordsize) as *mut T)
 }
