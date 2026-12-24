@@ -1,0 +1,22 @@
+cargo test --release -p xrs --features difftest --test bspload_diff 2>&1 | grep '^test '
+python3 - <<'PYEOF'
+# one planted bug at a time: does the test see it? The file is always put back.
+import subprocess
+B='crates/xrs/src/bspload/'
+M=[('faces.rs','snap(texmaxs[j], f64::ceil)','snap(texmaxs[j], f64::floor)'),
+('query.rs','if far == 1 {','if far != 0 {')]
+for f,a,b in M:
+    s=open(B+f).read()
+    assert s.count(a)==1,(f,a,s.count(a))
+    try:
+        open(B+f,'w').write(s.replace(a,b))
+        o=subprocess.run('cargo test --release -p xrs --features difftest --test bspload_diff -- --test-threads 1 --skip damaged --skip runaway 2>&1',shell=True,capture_output=True).stdout.decode(errors='replace')
+        r=[l[:230] for l in o.splitlines() if l.startswith('test ') or ('differ' in l and l.startswith('seed'))]
+        print(f,'|',b[:50],'\n   ','\n    '.join(r) or o[-800:],flush=True)
+    finally:
+        open(B+f,'w').write(s)
+print('all put back',flush=True)
+
+PYEOF
+git diff --stat
+PORTABLE=1 engine/defrag/build.sh > /dev/null 2>&1; echo build $?; grep 'warning:' engine/build.log | grep -c model_brush

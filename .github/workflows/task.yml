@@ -1,0 +1,37 @@
+# Runs .ci-command of a throwaway branch ci/<name> (made by work/gh.sh) and puts its log on the branch ci-log/<name>.
+name: task
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: write
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  task:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - run: sudo apt-get update -q && sudo apt-get install -yq build-essential libsdl2-dev libjpeg-dev zlib1g-dev > /dev/null
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run
+        shell: bash
+        run: |
+          set +e
+          bash .ci-command > "$RUNNER_TEMP/log" 2>&1
+          echo "exit code $?" >> "$RUNNER_TEMP/log"
+          tail -5 "$RUNNER_TEMP/log"
+      - name: Publish the log
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cd "$RUNNER_TEMP/out" && git init -q
+          touch ../log; tail -c 2000000 ../log > log; echo "$GITHUB_SHA" > sha
+          git add . && git -c user.name=ci -c user.email=ci@localhost commit -qm "log of $GITHUB_REF_NAME"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/ci-log/${GITHUB_REF_NAME#ci/}"
