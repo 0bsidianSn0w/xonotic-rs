@@ -222,7 +222,8 @@ void keys_test_line(int chat, const char *s, int pos)
 	*(chat ? &chat_bufferpos : &key_linepos) = pos;
 }
 void keys_test_infile(const char *s, size_t n) { keys_in = s; keys_insize = n; }
-void keys_test_init(void) { keys_ncommands = 0; Key_Init(); }
+// (the engine starts once, so Key_Init leaves this as it was: nothing found)
+void keys_test_init(void) { keys_ncommands = 0; history_matchfound = false; Key_Init(); }
 void keys_test_shutdown(void) { Key_Shutdown(); }
 void keys_test_event(int key, int ascii, int down) { Key_Event(key, ascii, down); }
 void keys_test_block(int on) { if (on) Key_EventQueue_Block(); else Key_EventQueue_Unblock(); }
