@@ -276,6 +276,16 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   connection. Not a fault of the port; fixed.
   Model tests that sometimes took over 9 minutes: the test's scratch memory was cleared as a whole on every call
   after one huge model. Not a fault of the port; fixed, 15 s now.
+- Batch 9 (24 December 2026): console (printing, notify, chat and console lines), draw2d (2D drawing, HUD text, player
+  sorting), glstate (GL state, texture uploads, DDS), boxtrace (vectorised box sweeps), sndmain (sound channels, sound
+  list, WAV and ogg loading).
+  Micro-benchmarks, C time / Rust time on a busy machine: notify and chat 5.9-8.4, full-screen console 28-43, HUD text
+  6-7.6, pictures by name 2.7-4.4, a frame of GL state 1.22, texture uploads 2.3-4, DXT 11-16, lightmap update 1.10,
+  S_Update 5, starting a sound 2.8. No change: converting sound samples. Not measured in the game.
+  Gate rs32 vs rs30: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. 172 difftests on
+  GitHub's runners, and the three files that read the installed game's data passed here. Not verified: sound by ear.
+  Differences: broken WAV files are refused where the C reads out of bounds; the sign of NaN in 2D coordinates may differ.
+  Engine C replaced: about 26% (tools/progress.py, with world and clparse, which are in the next batch).
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
