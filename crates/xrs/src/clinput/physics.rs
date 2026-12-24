@@ -90,9 +90,9 @@ impl Mover {
             let (forward, _) = yaw_vectors(self.cmd.viewangles[YAW]);
             let mut spot = ma(&self.origin, 24.0, &forward);
             spot[2] += 8.0;
-            if self.point_solid(&spot) {
+            if self.point_solid(env, &spot) {
                 spot[2] += 24.0;
-                if !self.point_solid(&spot) {
+                if !self.point_solid(env, &spot) {
                     self.velocity = scaled(&forward, 50.0);
                     self.velocity[2] = 310.0;
                     self.waterjumptime = 2.0;
@@ -143,7 +143,7 @@ impl Mover {
                 };
             }
         }
-        self.slide(cl);
+        self.slide(env);
     }
 
     /// CL_ClientMovement_Physics_CPM_PM_Aircontrol: turning in the air with only the forward key
@@ -311,7 +311,7 @@ impl Mover {
                     self.origin[2] + self.mins[2],
                 ];
                 let below = [ahead[0], ahead[1], ahead[2] - 34.0];
-                let trace = self.trace_edge(&ahead, &below, env.protocol() == PROTOCOL_QUAKEWORLD);
+                let trace = self.trace_edge(env, &ahead, &below);
                 if trace.fraction == 1.0 && !trace.startsolid {
                     friction *= (*cl).movevars_edgefriction;
                 }
@@ -410,10 +410,10 @@ impl Mover {
                 self.velocity[2] = 0.0;
             }
             if dot(&self.velocity, &self.velocity) != 0.0 {
-                self.slide(cl);
+                self.slide(env);
             }
         } else {
-            self.slide(cl);
+            self.slide(env);
         }
         if (onground || !self.onground) && halves {
             self.velocity[2] -= gravity * 0.5;
@@ -426,7 +426,7 @@ impl Mover {
             self.cmd.canjump = true;
         }
         self.waterjumptime = (self.waterjumptime as f64 - self.cmd.frametime) as f32;
-        self.update_status(env.client);
+        self.update_status(env);
         if self.waterlevel >= 2 {
             self.swim(env);
         } else {

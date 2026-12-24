@@ -56,13 +56,12 @@ pub unsafe extern "C" fn xrs_cl_movement_replay(env: *const Env) {
     // (a raw pointer: traces in between are the engine's code, which has its own view of cl)
     let moves = &raw mut (*cl).movecmd as *mut crate::sys::usercmd_t;
     let answered = env.servermovesequence();
-    let mut waiting = 0.0f64; // milliseconds of moves on their way
+    let mut waiting = 0; // milliseconds of moves on their way
     for i in 0..MAX_MOVES {
-        if (*moves.add(i)).sequence > answered {
-            waiting += (*moves.add(i)).msec as f64;
-        }
+        let m = &*moves.add(i);
+        waiting += if m.sequence > answered { m.msec as u32 } else { 0 };
     }
-    (*cl).movement_predicted = waiting >= env.cl_movement_minping().value as f64
+    (*cl).movement_predicted = waiting as f64 >= env.cl_movement_minping().value as f64
         && answered != 0
         && env.cl_movement().integer != 0
         && !env.demoplayback()
@@ -84,7 +83,7 @@ pub unsafe extern "C" fn xrs_cl_movement_replay(env: *const Env) {
             s.frame(env);
             (*moves.add(i)).canjump = s.cmd.canjump;
         }
-        s.update_status(cl);
+        s.update_status(env);
     } else {
         s.cmd = *moves; // for crouching
     }
