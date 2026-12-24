@@ -1,0 +1,1 @@
+PORTABLE=1 engine/defrag/build.sh; echo rust exit $?; grep -n "warning: \|error: " engine/build.log | grep "cmds"; ls -la engine/bin; cd engine && make clean >/dev/null 2>&1; make sdl-release -j4 > /tmp/b.log 2>&1; echo plain exit $?; grep -n "warning: \|error: " /tmp/b.log | grep cmds
