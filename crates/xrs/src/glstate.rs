@@ -32,7 +32,7 @@ mod arrays;
 mod dds;
 mod textype;
 mod upload;
-mod viewport;
+pub(crate) mod viewport;
 
 pub use arrays::*;
 pub use dds::*;

@@ -54,6 +54,7 @@ pub mod msg;
 pub mod netchan;
 pub mod particles;
 pub mod q3load;
+pub(crate) mod qcvm;
 pub mod rsurf;
 pub mod shadow;
 pub mod skelbuild;
@@ -65,6 +66,7 @@ pub mod tracecache;
 pub mod utf8;
 pub(crate) mod v4;
 pub mod vis;
+pub mod vmcmds;
 pub mod vmstr;
 
 // native QuakeC (its extern "C" API is part of this library)
