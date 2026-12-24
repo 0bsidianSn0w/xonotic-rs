@@ -1,0 +1,31 @@
+test bench ... ignored
+test explosions ... ok
+test pixels ... ok
+test sky ... ok
+test sprites ... ok
+test text ... ok
+test view ... ok
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 12.25s
+test view ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.65s
+test explosions ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.75s
+video frame: C 4605.399 us, Rust 1264.815 us, C / Rust 3.64
+screenshot: C 9247.030 us, Rust 2998.869 us, C / Rust 3.08
+label: C 0.217 us, Rust 0.192 us, C / Rust 1.13
+net graph: C 2.652 us, Rust 1.046 us, C / Rust 2.53
+explosion: C 0.120 us, Rust 0.084 us, C / Rust 1.42
+frame: C 0.136 us, Rust 0.094 us, C / Rust 1.45
+rust build exit 0
+../../../cl_collision.c:241:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../cl_collision.c:279:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../cl_collision.c:507:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../cl_collision.c:738:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../fs.c:2336:17: warning: ignoring return value of ‘getcwd’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+../../../model_shared.c:4918:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../model_shared.c:5005:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../prvm_fieldorder.c:159:85: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+C build exit 0
+../../../fs.c:2336:17: warning: ignoring return value of ‘getcwd’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+../../../prvm_fieldorder.c:159:85: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+exit code 0
