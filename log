@@ -1,0 +1,14 @@
+MUT stream.rs: s.current = Some(i); => s.current = None;: caught; seed 10, entry 1201: C wait[0] 6, port flod[0] 1000043b4c0
+MUT stream.rs: oldest = oldest.or(Some(i)); => oldest = Some(i);: caught; seed 10, entry 2454: C wait[0] 1, port wait[0] d
+MUT buffers.rs: CYCLE: usize = 3 => CYCLE: usize = 2: caught; seed 4, entry 1990: C allo[0] 20, port bufu[0] 10000194780
+MUT upload.rs: GL_UNSIGNED_BYTE | UNNORMALIZED) => GL_UNSIGNED_BYTE): caught; seed 1, entry 142: C attr[2] 4, port attr[2] 100000004
+MUT entities.rs: (*cache).iter().fold => (*cache).iter().take(14).fold: caught; seed 4, entry 180: C enti[15] e0827e648381ec28, port enti[15] fd0486d1f9329684
+MUT entities.rs: if onentities == 0 => if onentities <= 1: caught; seed 33, entry 810: C decl[0] 1000010a140, port enti[0] 94efcf9b688868e1
+MUT skinframe.rs:  && i.comparecrc == crc => : caught; seed 3, entry 2522: C skin[0] 0, port skin[0] 10000194740
+MUT matrix.rs: modelmatrixchanged = false => modelmatrixchanged = true: caught; seed 1, entry 421: C mchg[0] 0, port mchg[0] 1
+MUT sky.rs: hi = p.max(hi); => hi = hi.max(p);: caught; seed 4, entry 555: C maxs[0] 7f800000, port maxs[0] ff800000
+MUT framedata.rs: block.current = block.mark; => block.current = 0;: caught; seed 7, entry 19: C fall[0] 10000183820, port fall[0] 100001828b0
+MUT transparent.rs: bylightmap && surface => false && surface: caught; seed 1, entry 4310: C show[0] 1, port show[0] 3
+MUT transparent.rs: (m[0], m[1], m[2], 1) => (m[0], m[1], m[2], 0): caught; seed 4, entry 12767: C cmsk[0] f, port cmsk[0] 7
+MUT transparent.rs: & mf::TRANSDEPTH == 0 => & mf::TRANSDEPTH != 0: caught; seed 1, entry 4310: C show[0] 1, port cmsk[0] 0
+exit code 0
