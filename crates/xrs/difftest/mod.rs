@@ -23,6 +23,7 @@ pub mod clvm;
 pub mod keys;
 pub mod font;
 pub mod world;
+pub mod svphys;
 pub mod clmain;
 pub mod clinput;
 pub mod console;
@@ -57,6 +58,7 @@ pub fn build_all(engine: &Path, out: &Path) {
     keys::build(engine, out);
     font::build(engine, out);
     world::build(engine, out);
+    svphys::build(engine, out);
     clmain::build(engine, out);
     clinput::build(engine, out);
     console::build(engine, out);
