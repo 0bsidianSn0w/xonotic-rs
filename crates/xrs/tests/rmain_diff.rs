@@ -104,9 +104,9 @@ fn sizes() {
 fn bench() {
     let _one = SCENE.lock().unwrap_or_else(|e| e.into_inner());
     let (mut a, mut b) = (vec![0u64; 1 << 20], vec![0u64; 1 << 20]);
-    let labels = ["R_FrameData_Alloc x100", "R_BufferData_Store x100, 48 bytes", "Upload x100, same arrays", "Upload x100, two models", "Upload x100, generated", "RSurf_DrawBatch x100, 60 surfaces", "R_EntityMatrix x100", "ClearCache, 500 entities", "CacheVisibleEntities, 500", "R_DrawModelDecals, 500 without", "sky x10, 256 vertices", "R_SkinFrame_Find x256", "average color, 512x512", "the same with a palette"];
+    let labels = ["R_FrameData_Alloc x100", "R_BufferData_Store x100, 48 bytes", "Upload x100, same arrays", "Upload x100, two models", "Upload x100, generated", "R_EntityMatrix x100", "ClearCache, 500 entities", "R_DrawModelDecals, 500 without", "sky x10, 256 vertices", "R_SkinFrame_Find x256", "average color, 512x512", "the same with a palette"];
     for (what, label) in labels.iter().enumerate() {
-        let loops = if what >= 12 { 2 } else { 100 };
+        let loops = if what >= 10 { 2 } else { 100 };
         let mut best = [f64::MAX; 2];
         for _ in 0..100 {
             for (i, (f, arena)) in [(C_rmain_bench as Bench, &mut a), (R_rmain_bench as Bench, &mut b)].into_iter().enumerate() {

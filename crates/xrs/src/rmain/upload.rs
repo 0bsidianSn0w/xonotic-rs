@@ -22,7 +22,6 @@ use super::env::Env;
 use super::stream::kind;
 use crate::glstate::{GlArray, GlState, COLOR, GL_FLOAT, POSITION, TEXCOORD0};
 use crate::rsurf::state::Buf;
-use crate::sys::{msurface_t, r_meshbuffer_t};
 use core::ffi::{c_int, c_void};
 use core::ptr::addr_of_mut;
 
@@ -125,46 +124,3 @@ pub unsafe extern "C" fn xrs_rmain_uploadbuffers(env: *const Env) {
     attach::<_, { TEXCOORD0 + 6 }>(gl, &(*b).skeletalindex4ub, 4, GL_UNSIGNED_BYTE | UNNORMALIZED);
     attach::<_, { TEXCOORD0 + 7 }>(gl, &(*b).skeletalweight4ub, 4, GL_UNSIGNED_BYTE);
 }
-
-/// `RSurf_DrawBatch`
-///
-/// # Safety
-/// `env` as the engine sets it up, with a prepared batch.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_rmain_drawbatch(env: *const Env) {
-    let env = &*env;
-    // (R_Mesh_Draw doesn't touch the batch, but may be anything in the tests)
-    let s = &(*env.rsurface).s;
-    // sometimes a zero triangle surface (usually a degenerate patch) makes it
-    // through the pipeline, killing it earlier in the pipeline would have
-    // per-surface overhead rather than per-batch overhead, so it's best to
-    // reject it here, before it hits glDraw.
-    if s.batchnumtriangles == 0 {
-        return;
-    }
-    let (e3i, e3s): (_, (*const u16, *const r_meshbuffer_t, c_int)) = (s.batch.element3i, (s.batch.element3s_data, s.batch.element3s_buffer, s.batch.element3s_offset));
-    let draw = |firstvertex, numvertices, firsttriangle, numtriangles| (env.draw)(firstvertex, numvertices, firsttriangle, numtriangles, e3i.data, e3i.buffer, e3i.offset, e3s.0, e3s.1, e3s.2);
-    if !s.batchmultidraw {
-        // there is only one consecutive run of index data (may have been combined)
-        draw(s.batchfirstvertex, s.batchnumvertices, s.batchfirsttriangle, s.batchnumtriangles);
-        return;
-    }
-    // issue multiple draws rather than copying index data
-    let mut rest: &[*const msurface_t] = match s.batchmultidrawnumsurfaces {
-        ..=0 => &[],
-        n => core::slice::from_raw_parts(s.batchmultidrawsurfacelist, n as usize),
-    };
-    while let [first, ..] = *rest {
-        // combine consecutive surfaces as one draw
-        let mut n = 1;
-        while n < rest.len() && rest[n] == first.wrapping_add(n) {
-            n += 1;
-        }
-        let (first, last) = (&*first, &*rest[n - 1]);
-        let vertices = last.num_firstvertex.wrapping_add(last.num_vertices).wrapping_sub(first.num_firstvertex);
-        let triangles = last.num_firsttriangle.wrapping_add(last.num_triangles).wrapping_sub(first.num_firsttriangle);
-        draw(first.num_firstvertex, vertices, first.num_firsttriangle, triangles);
-        rest = &rest[n..];
-    }
-}
-

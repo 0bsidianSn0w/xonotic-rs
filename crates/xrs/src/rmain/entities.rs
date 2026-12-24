@@ -53,22 +53,6 @@ pub unsafe extern "C" fn xrs_rmain_animcache_clear(env: *const Env) {
     }
 }
 
-/// `R_AnimCache_CacheVisibleEntities`
-///
-/// # Safety
-/// `env` as the engine sets it up.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_rmain_animcache_visible(env: *const Env) {
-    let env = &*env;
-    let visible = *env.entityvisible;
-    for (i, &e) in env.scene().iter().enumerate() {
-        // an entity without a model has nothing to cache
-        if *visible.add(i) != 0 && !(*e).model.is_null() {
-            (env.animcache)(e, true, true);
-        }
-    }
-}
-
 /// `R_DrawModelDecals`: ages all decals, makes those that wait for it, and draws the ones on visible entities.
 ///
 /// # Safety

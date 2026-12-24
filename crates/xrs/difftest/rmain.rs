@@ -23,8 +23,8 @@ const RENAMED: &[&str] = &[
     "Cvar_SetValueQuick", "Sys_Error", "Con_DPrintf", "Con_Printf", "R_FrameData_Reset", "R_FrameData_NewFrame", "R_FrameData_Alloc", "R_FrameData_Store", "R_FrameData_SetMark",
     "R_FrameData_ReturnToMark", "R_BufferData_Reset", "R_BufferData_NewFrame", "R_BufferData_Store", "R_Mesh_CreateMeshBuffer", "R_Mesh_CreateStreamBuffer",
     "R_Mesh_UpdateMeshBuffer", "R_Mesh_DestroyMeshBuffer", "R_Mesh_VertexPointer", "R_Mesh_ColorPointer", "R_Mesh_TexCoordPointer", "R_Mesh_Draw",
-    "R_Mesh_PrepareVertices_Vertex3f", "R_Mesh_PrepareVertices_Generic_Arrays", "R_Mesh_ResetTextureState", "R_AnimCache_ClearCache", "R_AnimCache_CacheVisibleEntities",
-    "R_AnimCache_GetEntity", "R_EntityMatrix", "RSurf_UploadBuffersForBatch", "RSurf_DrawBatch", "RSurf_SetupDepthAndCulling", "RSurf_PrepareVerticesForBatch",
+    "R_Mesh_PrepareVertices_Vertex3f", "R_Mesh_PrepareVertices_Generic_Arrays", "R_Mesh_ResetTextureState", "R_AnimCache_ClearCache",
+    "R_EntityMatrix", "RSurf_UploadBuffersForBatch", "RSurf_DrawBatch", "RSurf_SetupDepthAndCulling", "RSurf_PrepareVerticesForBatch",
     "R_SetupShader_Generic_NoTexture", "R_SetupShader_DepthOrShadow", "R_ScissorForBBox", "GL_DepthMask", "GL_ColorMask", "GL_BlendFunc", "GL_Color", "R_PurgeTexture",
     "R_SkinFrame_Find", "R_SkinFrame_FindNextByName", "R_SkinFrame_MarkUsed", "R_SkinFrame_PurgeSkinFrame", "R_SkinFrame_Purge", "R_SkinFrame_PrepareForPurge",
     "Mem_ExpandableArray_AllocRecord", "Image_StripImageExtension", "FS_FileExtension", "FS_StripExtension", "CRC_Block", "dp__strlcpy",
@@ -63,7 +63,6 @@ pub fn build(engine: &Path, out: &Path) {
     let mut code = until(&rmain, "#define SKINFRAME_HASH 1024", "skinframe_t *R_SkinFrame_LoadExternal(");
     code += &until(&rmain, "// LadyHavoc: this stores temporary data used within the same frame", "// LadyHavoc: animcache originally");
     code += &until(&rmain, "void R_AnimCache_ClearCache(void)", "#ifndef XRS_RUST\nqbool R_AnimCache_GetEntity(");
-    code += &function(&rmain, "void R_AnimCache_CacheVisibleEntities(");
     code += &until(&rmain, "#ifndef XRS_RUST\nvoid R_EntityMatrix(", "void R_ResetViewRendering2D_Common(");
     code += &function(&rmain, "void RSurf_UploadBuffersForBatch(");
     code += &function(&rmain, "void RSurf_DrawBatch(");

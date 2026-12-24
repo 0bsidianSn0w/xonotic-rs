@@ -38,16 +38,21 @@ struct Block {
     data: *mut u8,
 }
 
-static NEWEST: Global<*mut Block> = Global::new(null_mut());
+/// What there is before the first block: one that is full, so that an allocation doesn't have to look for it.
+static NONE: Global<Block> = Global::new(Block { purge: null_mut(), size: 0, current: 1, mark: 1, wantedsize: 0, data: null_mut() });
+
+/// a block or `NONE`
+static NEWEST: Global<*mut Block> = Global::new(NONE.get());
 
 unsafe fn resize(env: &Env, mustgrow: bool) {
     let newest = NEWEST.get();
     let wantedsize = c_size((*env.framedatasize).value * 1024.0 * 1024.0).clamp(65536, 1000 * 1024 * 1024);
-    if (*newest).is_null() || (**newest).wantedsize != wantedsize || mustgrow {
+    if (**newest).wantedsize != wantedsize || mustgrow {
         let block = (env.alloc)(wantedsize) as *mut Block;
         let start = (block.add(1) as usize + 15) & !15;
+        let purge = if *newest == NONE.get() { null_mut() } else { *newest };
         let size = block as usize + wantedsize - start;
-        block.write(Block { purge: *newest, size, current: 0, mark: 0, wantedsize, data: (block as *mut u8).add(start - block as usize) });
+        block.write(Block { purge, size, current: 0, mark: 0, wantedsize, data: (block as *mut u8).add(start - block as usize) });
         *newest = block;
     }
 }
@@ -59,10 +64,11 @@ unsafe fn resize(env: &Env, mustgrow: bool) {
 #[no_mangle]
 pub unsafe extern "C" fn xrs_rmain_framedata_reset(env: *const Env) {
     let newest = NEWEST.get();
-    while !(*newest).is_null() {
-        let next = (**newest).purge;
-        ((*env).free)(*newest as *mut c_void);
-        *newest = next;
+    let mut block = core::mem::replace(&mut *newest, NONE.get());
+    while block != NONE.get() && !block.is_null() {
+        let next = (*block).purge;
+        ((*env).free)(block as *mut c_void);
+        block = next;
     }
 }
 
@@ -105,7 +111,7 @@ pub unsafe extern "C" fn xrs_rmain_framedata_alloc(env: *const Env, size: usize)
     let env = &*env;
     let size = size.wrapping_add(15) & !15;
     let mut block = *NEWEST.get();
-    while block.is_null() || (*block).current.wrapping_add(size) > (*block).size {
+    while (*block).current.wrapping_add(size) > (*block).size {
         grow(env);
         block = *NEWEST.get();
     }
@@ -123,9 +129,8 @@ pub unsafe extern "C" fn xrs_rmain_framedata_alloc(env: *const Env, size: usize)
 /// Main thread.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_rmain_framedata_setmark() {
-    if let Some(block) = (*NEWEST.get()).as_mut() {
-        block.mark = block.current;
-    }
+    let block = &mut **NEWEST.get();
+    block.mark = block.current;
 }
 
 /// `R_FrameData_ReturnToMark`: frees what was allocated after the mark.
@@ -134,7 +139,6 @@ pub unsafe extern "C" fn xrs_rmain_framedata_setmark() {
 /// Main thread.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_rmain_framedata_returntomark() {
-    if let Some(block) = (*NEWEST.get()).as_mut() {
-        block.current = block.mark;
-    }
+    let block = &mut **NEWEST.get();
+    block.current = block.mark;
 }

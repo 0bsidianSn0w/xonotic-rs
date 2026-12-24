@@ -82,9 +82,7 @@ pub struct Env {
     pub glstate: *const *mut GlState,
     pub paranoid: *const c_int,
     pub vertexpointer: unsafe extern "C" fn(c_int, c_int, usize, *const c_void, *const r_meshbuffer_t, usize),
-    pub draw: unsafe extern "C" fn(c_int, c_int, c_int, c_int, *const c_int, *const r_meshbuffer_t, c_int, *const u16, *const r_meshbuffer_t, c_int),
     // entities
-    pub animcache: unsafe extern "C" fn(*mut entity_render_t, bool, bool) -> bool,
     /// R_DrawModelDecals_FadeEntity, R_DecalSystem_ApplySplatEntitiesQueue, R_DrawModelDecals_Entity
     pub decals_fade: unsafe extern "C" fn(*mut entity_render_t),
     pub decals_splat: unsafe extern "C" fn(),
@@ -103,7 +101,7 @@ pub struct Env {
 #[cfg(target_pointer_width = "64")]
 const _: () = {
     use core::mem::{offset_of, size_of};
-    assert!(size_of::<Env>() == 46 * 8);
+    assert!(size_of::<Env>() == 44 * 8);
     assert!(offset_of!(SkinFrames, array) == 8 && offset_of!(SkinFrames, hash) == 56);
 };
 
@@ -144,7 +142,7 @@ impl<T> Global<T> {
         Global(UnsafeCell::new(v))
     }
     #[inline(always)]
-    pub fn get(&self) -> *mut T {
+    pub const fn get(&self) -> *mut T {
         self.0.get()
     }
 }

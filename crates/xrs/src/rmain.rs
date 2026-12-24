@@ -20,10 +20,10 @@
 //!
 //! - [`framedata`]: memory that lasts for one frame
 //! - [`buffers`], [`stream`]: vertices, indices and uniforms on their way to OpenGL
-//! - [`upload`]: the arrays of a batch become OpenGL's vertex arrays, and are drawn
+//! - [`upload`]: the arrays of a batch become OpenGL's vertex arrays
 //! - [`matrix`]: the matrices of an entity
 //! - [`transparent`]: surfaces from the transparent queue
-//! - [`entities`]: the loops over all entities for the animation cache and decals
+//! - [`entities`]: clearing the animation cache of all entities, and the loops for their decals
 //! - [`sky`]: the box around sky surfaces
 //! - [`skinframe`]: finding a texture by name, and its average color
 //!

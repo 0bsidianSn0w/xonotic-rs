@@ -150,6 +150,7 @@ GLFUNC(void, BindTexture, (GLenum target, GLuint texture)) { abort(); }
 #define GL_WAIT_FAILED 0x911D
 #endif
 static size_t fences;
+static qbool gpubehind; // no fence is signalled until it is waited for
 GLFUNC(GLsync, FenceSync, (GLenum condition, GLbitfield flags))
 {
 	size_t f = rnd2(10) ? ++fences : 0;
@@ -159,7 +160,7 @@ GLFUNC(GLsync, FenceSync, (GLenum condition, GLbitfield flags))
 }
 GLFUNC(GLenum, ClientWaitSync, (GLsync sync, GLbitfield flags, GLuint64 timeout))
 {
-	GLenum r = timeout || rnd2(3) == 0 ? (rnd2(5) ? GL_CONDITION_SATISFIED : rnd2(2) ? GL_ALREADY_SIGNALED : GL_WAIT_FAILED) : GL_TIMEOUT_EXPIRED;
+	GLenum r = timeout || (!gpubehind && rnd2(3) == 0) ? (rnd2(5) ? GL_CONDITION_SATISFIED : rnd2(2) ? GL_ALREADY_SIGNALED : GL_WAIT_FAILED) : GL_TIMEOUT_EXPIRED;
 	puts4("wait", (size_t)sync, flags, timeout, r);
 	if (timeout) counts[N_WAIT]++;
 	return r;
@@ -227,7 +228,8 @@ void GL_Color(float r, float g, float b, float a) { puts4("colo", fbits(r), fbit
 void R_Mesh_ResetTextureState(void) { put(TAG("rtex", 0), 0); }
 void R_Mesh_PrepareVertices_Vertex3f(int n, const float *v, const r_meshbuffer_t *b, int o) { puts4("pv3f", n, ptr(v), ptr(b), o); }
 void R_Mesh_PrepareVertices_Generic_Arrays(int n, const float *v, const float *c, const float *t) { puts4("pgen", n, ptr(v), ptr(c), ptr(t)); }
-static float skyvertices[256][3];
+#define SKYVERTICES 256
+static float (*skyvertices)[3];
 static int skyfirst, skycount;
 void RSurf_PrepareVerticesForBatch(int batchneed, int n, const msurface_t **list)
 {
@@ -245,12 +247,6 @@ qbool R_ScissorForBBox(const float *mins, const float *maxs, int *scissor)
 // what entities call
 static entity_render_t *entities[600];
 static unsigned char visible[600];
-qbool R_AnimCache_GetEntity(entity_render_t *ent, qbool wantnormals, qbool wanttangents)
-{
-	if (!ent->model) return false; // as the real one
-	puts4("anim", ptr(ent), wantnormals, wanttangents, 0);
-	return true;
-}
 static void R_DrawModelDecals_FadeEntity(entity_render_t *ent)
 {
 	put(TAG("fade", 0), ptr(ent));
@@ -277,7 +273,8 @@ void R_PurgeTexture(rtexture_t *t) { if (t) { put(TAG("purg", 0), (size_t)t); co
 static unsigned char *data; // random bytes in the arena
 static r_meshbuffer_t *modelbuffers[4]; // of models
 static msurface_t *surfaces;
-static const msurface_t *surfacelist[1024];
+#define SURFACELIST 1024
+static const msurface_t **surfacelist;
 
 static size_t test_size(void) { return rnd(3) ? rnd(3000) : CHANCE(90) ? rnd(100000) : rnd(700000); }
 
@@ -298,6 +295,17 @@ static void framedata(void)
 		case 1: R_FrameData_SetMark(); break;
 		case 2: R_FrameData_ReturnToMark(); break;
 		}
+}
+
+/// enough of one kind to have all its buffers in flight
+static void flood(void)
+{
+	int n, offset;
+	for (n = rnd(10);n > 0;n--)
+	{
+		r_meshbuffer_t *b = R_BufferData_Store(150000 + rnd(100000), data + rnd(1000), R_BUFFERDATA_VERTEX, &offset);
+		puts4("flod", ptr(b), offset, 0, 0);
+	}
 }
 
 static void bufferdata(void)
@@ -383,7 +391,9 @@ static void random_entities(void)
 			for (j = CHANCE(50) ? 1 : 20;j > 0;j--)
 			{
 				unsigned char *p = (unsigned char *)&e->animcache_vertex3f;
-				p[rnd((unsigned char *)(&e->animcache_skeletaltransform3x4size + 1) - p)] = 1 + rnd(255);
+				int at = rnd((unsigned char *)(&e->animcache_skeletaltransform3x4size + 1) - p);
+				// not the padding behind the offsets of the four arrays, which has no meaning
+				if (at >= 96 || at % 24 < 20) p[at] = 1 + rnd(255);
 			}
 	}
 }
@@ -393,7 +403,6 @@ static void loops(void)
 {
 	random_entities();
 	if (CHANCE(70)) { R_AnimCache_ClearCache(); put_entities(); }
-	if (CHANCE(50)) R_AnimCache_CacheVisibleEntities();
 	if (CHANCE(70)) { R_DrawModelDecals(); put_entities(); }
 }
 
@@ -403,7 +412,7 @@ static void sky(void)
 	int i;
 	float scale = CHANCE(90) ? 1 : 1e38f;
 	skyfirst = rnd(20); skycount = 1 + rnd(CHANCE(50) ? 6 : 200);
-	for (i = 0;i < COUNT(skyvertices);i++) { rndv(skyvertices[i], 3); if (scale != 1) VectorScale(skyvertices[i], scale, skyvertices[i]); }
+	for (i = 0;i < SKYVERTICES;i++) { rndv(skyvertices[i], 3); if (scale != 1) VectorScale(skyvertices[i], scale, skyvertices[i]); }
 	rsurface.texture = &texture;
 	texture.currentmaterialflags = CHANCE(5) ? MATERIALFLAG_BLENDED : MATERIALFLAG_SKY;
 	anymatrix(&rsurface.matrix);
@@ -523,7 +532,8 @@ static void reset(uint64_t seed, unsigned char *memory, size_t size)
 	for (i = 0;i < 4;i++) { modelbuffers[i] = (r_meshbuffer_t *)test_alloc(sizeof(r_meshbuffer_t)); modelbuffers[i]->bufferobject = i < 3 ? 1000 + i : 0; }
 	surfaces = (msurface_t *)test_alloc(200 * sizeof(msurface_t));
 	for (i = 0;i < 200;i++) { surfaces[i].num_firstvertex = rnd(10000); surfaces[i].num_vertices = rnd(100); surfaces[i].num_firsttriangle = rnd(10000); surfaces[i].num_triangles = rnd(100); }
-	for (i = 0;i < COUNT(surfacelist);i++) surfacelist[i] = surfaces;
+	surfacelist = (const msurface_t **)test_alloc(SURFACELIST * sizeof(*surfacelist)); skyvertices = (float (*)[3])test_alloc(SKYVERTICES * sizeof(*skyvertices));
+	for (i = 0;i < SURFACELIST;i++) surfacelist[i] = surfaces;
 	for (i = 0;i < COUNT(entities);i++) entities[i] = (entity_render_t *)test_alloc(sizeof(entity_render_t));
 	r_refdef.scene.worldentity = (entity_render_t *)test_alloc(sizeof(entity_render_t));
 	r_refdef.scene.worldmodel = (model_t *)test_alloc(sizeof(model_t));
@@ -549,6 +559,7 @@ void TEST_NAME(run)(uint64_t seed, unsigned char *memory, size_t size, uint64_t 
 	test_log = log; log_max = logsize;
 	reset(seed, memory, size);
 	any_buffer_cvars();
+	gpubehind = CHANCE(10);
 	for (frame = 0, frames = 1 + rnd(CHANCE(90) ? 8 : 30);frame < frames;frame++)
 	{
 		put(TAG("FRAM", 0), frame);
@@ -556,6 +567,7 @@ void TEST_NAME(run)(uint64_t seed, unsigned char *memory, size_t size, uint64_t 
 		if (CHANCE(3)) { R_FrameData_Reset(); R_BufferData_Reset(); }
 		if (!frame || CHANCE(95)) R_FrameData_NewFrame();
 		R_BufferData_NewFrame();
+		if (gpubehind) { set(&r_bufferdata_persistent, 1); vid.support.arb_buffer_storage = true; flood(); }
 		for (i = 0, n = rnd(12);i < n;i++)
 			switch (rnd(12))
 			{
@@ -586,6 +598,11 @@ void TEST_NAME(bench)(int what, int loops, unsigned char *memory, size_t size)
 	static skinframe_t s;
 	static unsigned int palette[256];
 	static char names[256][64];
+	// called as from other files of the engine, not inlined
+	void *(*volatile alloc)(size_t) = R_FrameData_Alloc;
+	r_meshbuffer_t *(*volatile store)(size_t, const void *, r_bufferdata_type_t, int *) = R_BufferData_Store;
+	void (*volatile upload)(void) = RSurf_UploadBuffersForBatch;
+	void (*volatile entitymatrix)(const matrix4x4_t *) = R_EntityMatrix;
 	int i, j, offset;
 	fast = true;
 	if (prepared != what)
@@ -599,19 +616,19 @@ void TEST_NAME(bench)(int what, int loops, unsigned char *memory, size_t size)
 		r_refdef.scene.entities = entities; r_refdef.scene.numentities = 500; r_refdef.viewcache.entityvisible = visible;
 		for (i = 0;i < 500;i++) { visible[i] = i % 3 == 0; entities[i]->model = i % 4 ? (model_t *)data : NULL; }
 		for (i = 0;i < 256;i++) { sprintf(names[i], "textures/exomorphx/base_wall%i_long_name.tga", i); palette[i] = i * 0x01234567u; R_SkinFrame_Find(names[i], TEXF_MIPMAP, 0, 0, 0, true); }
-		for (i = 0;i < COUNT(surfacelist);i++) surfacelist[i] = surfaces + (i % 200) - (i % 5 == 0);
+		for (i = 0;i < SURFACELIST;i++) surfacelist[i] = surfaces + (i % 200) - (i % 5 == 0);
 		surfacelist[0] = surfaces;
 		rndv(&gl_viewmatrix.m[0][0], 16); rndv(&gl_projectionmatrix.m[0][0], 16); r_glsl_permutation = programs + 1;
-		for (i = 0;i < COUNT(skyvertices);i++) rndv(skyvertices[i], 3);
+		for (i = 0;i < SKYVERTICES;i++) rndv(skyvertices[i], 3);
 		skyfirst = 0; skycount = 256; rndv(&rsurface.matrix.m[0][0], 16);
 	}
 	switch (what)
 	{
 	case 0: // memory
-		for (i = 0;i < loops;i++) { R_FrameData_NewFrame(); for (j = 0;j < 100;j++) R_FrameData_Alloc(1000); }
+		for (i = 0;i < loops;i++) { R_FrameData_NewFrame(); for (j = 0;j < 100;j++) alloc(1000); }
 		break;
 	case 1: // small stores
-		for (i = 0;i < loops;i++) { if (i % 16 == 0) R_BufferData_NewFrame(); for (j = 0;j < 100;j++) R_BufferData_Store(48, data, R_BUFFERDATA_UNIFORM, &offset); }
+		for (i = 0;i < loops;i++) { if (i % 16 == 0) R_BufferData_NewFrame(); for (j = 0;j < 100;j++) store(48, data, R_BUFFERDATA_UNIFORM, &offset); }
 		break;
 	case 2: // batches of a map: all in the buffers of the model, the same as before
 	case 3: // two models in turn
@@ -626,23 +643,18 @@ void TEST_NAME(bench)(int what, int loops, unsigned char *memory, size_t size)
 				SET(vertex3f) SET(svector3f) SET(tvector3f) SET(normal3f) SET(texcoordtexture2f) SET(texcoordlightmap2f)
 				rsurface.batchelement3s = (unsigned short *)data; rsurface.batchelement3s_indexbuffer = b;
 				rsurface.batchnumvertices = 24; rsurface.batchnumtriangles = 12;
-				RSurf_UploadBuffersForBatch();
+				upload();
 			}
 		}
 		break;
-	case 5: // draws of many surfaces
-		rsurface.batchmultidraw = true; rsurface.batchnumtriangles = 1; rsurface.batchmultidrawnumsurfaces = 60; rsurface.batchmultidrawsurfacelist = surfacelist;
-		for (i = 0;i < loops * 100;i++) RSurf_DrawBatch();
+	case 5:
+		for (i = 0;i < loops * 100;i++) { matrix4x4_t m = identitymatrix; m.m[0][3] = i; entitymatrix(&m); }
 		break;
-	case 6:
-		for (i = 0;i < loops * 100;i++) { matrix4x4_t m = identitymatrix; m.m[0][3] = i; R_EntityMatrix(&m); }
-		break;
-	case 7: for (i = 0;i < loops;i++) R_AnimCache_ClearCache(); break;
-	case 8: for (i = 0;i < loops;i++) R_AnimCache_CacheVisibleEntities(); break;
-	case 9: for (i = 0;i < loops;i++) R_DrawModelDecals(); break;
-	case 10: { static texture_t t; rsurface.texture = &t; for (i = 0;i < loops * 10;i++) R_DrawTextureSurfaceList_Sky(1, surfacelist); break; }
-	case 11: for (i = 0;i < loops;i++) for (j = 0;j < 256;j++) R_SkinFrame_Find(names[j], TEXF_MIPMAP, 0, 0, 0, false); break;
-	case 12: for (i = 0;i < loops;i++) average(&s, data, 262144, NULL); break;
-	case 13: for (i = 0;i < loops;i++) average(&s, data, 262144, palette); break;
+	case 6: for (i = 0;i < loops;i++) R_AnimCache_ClearCache(); break;
+	case 7: for (i = 0;i < loops;i++) R_DrawModelDecals(); break;
+	case 8: { static texture_t t; rsurface.texture = &t; for (i = 0;i < loops * 10;i++) R_DrawTextureSurfaceList_Sky(1, surfacelist); break; }
+	case 9: for (i = 0;i < loops;i++) for (j = 0;j < 256;j++) R_SkinFrame_Find(names[j], TEXF_MIPMAP, 0, 0, 0, false); break;
+	case 10: for (i = 0;i < loops;i++) average(&s, data, 262144, NULL); break;
+	case 11: for (i = 0;i < loops;i++) average(&s, data, 262144, palette); break;
 	}
 }
