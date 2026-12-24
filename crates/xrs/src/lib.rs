@@ -46,6 +46,7 @@ pub mod world;
 pub mod clmain;
 pub mod clinput;
 pub mod material;
+pub mod rmain;
 pub mod draw2d;
 pub mod glstate;
 pub mod sndmain;
