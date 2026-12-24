@@ -1,0 +1,49 @@
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[92m   Compiling[0m qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 2m 30s
+[1m[92m     Running[0m tests/keys_diff.rs (target/release/build/xrs/52873c842bb21f09/out/keys_diff-52873c842bb21f09)
+
+running 11 tests
+test bench ... ignored
+test blocked_events ... ok
+test by_hand ... ok
+test bindings ... ok
+test cursor_moves ... ok
+test history_search ... ok
+test random_sessions ... ok
+test history_files ... ok
+test key_names ... ok
+test port_only ... ok
+test search_again ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.55s
+
+seed 3999
+seed 4000
+test random_sessions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 45.43s
+
+bound key, press and release     C      109.0 ns  Rust       31.1 ns  ratio 0.29
+unbound key                      C       13.9 ns  Rust       14.2 ns  ratio 1.02
+release all                      C    11302.4 ns  Rust      425.6 ns  ratio 0.04
+find keys for a command          C    45450.8 ns  Rust    17046.8 ns  ratio 0.38
+names of 1024 keys               C    84133.6 ns  Rust     2369.0 ns  ratio 0.03
+key of a name                    C      199.1 ns  Rust       30.6 ns  ratio 0.15
+write bindings                   C   115323.7 ns  Rust    92924.3 ns  ratio 0.81
+type and delete in the console   C      115.6 ns  Rust       92.1 ns  ratio 0.80
+the same in a long line          C      233.6 ns  Rust       87.7 ns  ratio 0.38
+engine build 0
+total 12704
+-rwxr-xr-x 1 runner runner 13008336 Dec 24 13:58 xonotic-defrag
+exit code 0
