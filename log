@@ -1,0 +1,63 @@
+[1m[92m   Compiling[0m arbitrary v1.5.0
+[1m[92m   Compiling[0m cranelift-entity v0.138.2
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m hashbrown v0.16.1
+[1m[92m   Compiling[0m rustc-hash v2.1.5
+[1m[92m   Compiling[0m regalloc2 v0.15.4
+[1m[92m   Compiling[0m cranelift-bforest v0.138.2
+[1m[92m   Compiling[0m cranelift-control v0.138.2
+[1m[92m   Compiling[0m gimli v0.33.0
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[92m   Compiling[0m qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 2m 32s
+[1m[92m     Running[0m tests/keys_diff.rs (target/release/build/xrs/52873c842bb21f09/out/keys_diff-52873c842bb21f09)
+
+running 11 tests
+test bench ... ignored
+test bindings ... ok
+test blocked_events ... ok
+test by_hand ... ok
+test cursor_moves ... ok
+test history_search ... ok
+test key_names ... ok
+test search_again ... ok
+test port_only ... ok
+test history_files ... ok
+test random_sessions ... ok
+
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.26s
+
+seed 1008
+seed 1009
+seed 1010
+seed 1011
+seed 1012
+seed 1013
+seed 1014
+test random_sessions has been running for over 60 seconds
+bound key, press and release     C      114.2 ns  Rust      124.2 ns  ratio 1.09
+unbound key                      C       16.8 ns  Rust       18.7 ns  ratio 1.11
+release all                      C    11929.4 ns  Rust      594.3 ns  ratio 0.05
+find keys for a command          C    83858.5 ns  Rust    17995.2 ns  ratio 0.21
+names of 1024 keys               C   149505.0 ns  Rust     2829.8 ns  ratio 0.02
+key of a name                    C      249.3 ns  Rust       33.6 ns  ratio 0.13
+write bindings                   C   231209.0 ns  Rust   193745.7 ns  ratio 0.84
+type and delete in the console   C      118.8 ns  Rust       99.1 ns  ratio 0.83
+the same in a long line          C      211.5 ns  Rust      418.3 ns  ratio 1.98
+.ci-command: line 19: $' \n    history_matchfound = false;': command not found
+MUTATION rgb: caught by 1: test cursor_moves ... FAILED 
+assertion `left == right` failed: key 130 0 true: key_linepos
+MUTATION search: caught by 1: test search_again ... FAILED 
+key 114 0 true: differs at 0 (lengths 22 0)
+exit code 0
