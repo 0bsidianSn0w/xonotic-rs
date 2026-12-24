@@ -188,7 +188,7 @@ static void clm_setup(unsigned long long seed, int plain)
 		int busy = one(8);
 		clm_state(&e->state_baseline, i); clm_state(&e->state_previous, i); clm_state(&e->state_current, i); clm_render(&e->render, i);
 		clm.active[i] = plain ? ri(3) != 0 : busy || ri(3) == 0;
-		e->render.model = c->model_precache[e->state_current.modelindex]; e->render.decalsystem.maxtriangles = ri(9);
+		e->render.model = c->model_precache[e->state_current.modelindex]; e->render.decalsystem.maxdecals = ri(9);
 		for (j = 0;j < 3;j++) { e->persistent.oldorigin[j] = rcoord(); e->persistent.neworigin[j] = rcoord(); e->persistent.oldangles[j] = rangle(); e->persistent.newangles[j] = rangle(); e->persistent.trail_origin[j] = rcoord(); }
 		e->persistent.lerpstarttime = c->time - ri(10) * 0.01; e->persistent.lerpdeltatime = ri(10) * 0.01; e->persistent.muzzleflash = one(6) ? rf(1) : 0; e->persistent.trail_allowed = ri(4) != 0;
 	}

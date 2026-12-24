@@ -75,6 +75,8 @@ pub fn build(engine: &Path, out: &Path) {
     shared += &function(&matrixlib, "double Matrix4x4_ScaleFromMatrix (");
     shared += &function(&mathlib, "void AngleVectors (");
     shared += &function(&mathlib, "float VectorNormalizeLength (");
+    shared += &function(&mathlib, "void AngleVectorsDuke3DFLU (");
+    shared += &span(&mathlib, "void AnglesFromVectors (", "\n#endif\n}\n");
     shared += &span(&protocol, "entity_state_t defaultstate =", "};\n");
     shared += &function(&clcollision, "model_t *CL_GetModelByIndex(int modelindex)");
     shared += &function(&clmain, "void CL_SetEntityColormapColors(");

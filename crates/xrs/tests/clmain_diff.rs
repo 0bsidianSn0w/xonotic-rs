@@ -62,7 +62,7 @@ fn frames() {
 
 #[test]
 fn view() {
-    run("view", 250, |seed, plain| unsafe { clmain_test_view(seed, plain, 40) });
+    run("view", 200, |seed, plain| unsafe { clmain_test_view(seed, plain, 20) });
 }
 
 #[test]

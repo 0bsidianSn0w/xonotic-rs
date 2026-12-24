@@ -11,7 +11,10 @@
 #include "cl_particles.h"
 #include "csprogs.h"
 #include "palette.h"
-#include "xrs_clmain.h"
+#undef vsnprintf
+#undef snprintf
+#undef sprintf
+#undef strcpy
 
 // The client, and all it points to that is written. One of it for both sides: the C runs, its result is kept, the
 // state from before comes back, and the Rust runs.
@@ -69,6 +72,8 @@ static qbool noclip_anglehack;
 static unsigned char palette_rgb[256][3], palette_rgb_pantscolormap[16][3], palette_rgb_shirtcolormap[16][3];
 #define vec3_origin clm_vec3_origin
 static const vec3_t vec3_origin = {0, 0, 0};
+// (its structs have members with some of these names)
+#include "xrs_clmain.h"
 static model_t clm_models[24]; static animscene_t clm_scenes[24][32]; static texture_t clm_textures[24];
 
 // the log of calls, as numbers
@@ -144,7 +149,7 @@ static void clm_trail(int effect, float count, const vec3_t omins, const vec3_t 
 #define CL_Beam_AddPolygons(b) (clm_int(4), clm_pointer(b))
 static void clm_light(rtlight_t *l, int isstatic, matrix4x4_t *m, vec3_t color, int style, const char *cube, int shadow, vec_t corona, vec_t a, vec_t b, vec_t c, vec_t d, int flags)
 {
-	char name[64]; memset(name, 0, sizeof(name)); if (cube) dpsnprintf(name, sizeof(name), "%s", cube);
+	char name[64]; memset(name, 0, sizeof(name)); if (cube) snprintf(name, sizeof(name), "%s", cube);
 	clm_int(5); clm_pointer(l); clm_int(isstatic); clm_data(m, 64); clm_data(color, 12); clm_int(style); clm_int(cube != NULL); clm_data(name, 64); clm_int(shadow);
 	clm_float(corona); clm_float(a); clm_float(b); clm_float(c); clm_float(d); clm_int(flags);
 	l->matrix_lighttoworld = *m; VectorCopy(color, l->color); l->corona_visibility += 1;
@@ -155,6 +160,10 @@ static void clm_nonsolid(const vec3_t in, vec3_t out, vec_t radius)
 	unsigned h = clm_hash3(7, in); clm_int(6); clm_data(in, 12); clm_float(radius);
 	out[0] = in[0] + (h & 7); out[1] = in[1] - (h >> 8 & 7); out[2] = in[2] + (h >> 16 & 3) * 0.3f;
 }
+#undef va
+#define va(b, n, ...) (snprintf(b, n, __VA_ARGS__), (b))
+#undef dp_strlcpy
+#define dp_strlcpy(to, from, n) snprintf(to, n, "%s", from)
 #define CL_FindNonSolidLocation clm_nonsolid
 static trace_t clm_trace(const vec3_t a, const vec3_t b, int type, prvm_edict_t *pass, int hit, int skip, int skipmaterial, float extend, qbool brush, qbool players, int *net, qbool csqc, qbool surfaces)
 {
