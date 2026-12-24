@@ -18,7 +18,6 @@
 //! Skin frames: a texture with all its layers, found by name, flags and size.
 
 use super::env::{Env, SKINFRAME_HASH};
-use crate::fsys::path::xrs_fs_stripextension;
 use crate::msg::crc::crc_block;
 use crate::sys::skinframe_s as skinframe_t;
 use core::ffi::{c_char, c_int, CStr};
@@ -30,29 +29,24 @@ const IMPORTANTBITS: c_int = 0x119E7;
 /// `TEXF_FORCE_RELOAD`
 const FORCE_RELOAD: c_int = 0x80000000u32 as c_int;
 
-/// `Image_StripImageExtension` into a buffer of `NAME` bytes; returns the length
-unsafe fn strip_extension(name: *const c_char, out: &mut [u8; NAME]) -> usize {
+/// `Image_StripImageExtension` into a buffer of `NAME` zeros; returns the length
+unsafe fn strip_extension(env: &Env, name: *const c_char, out: &mut [u8; NAME]) -> usize {
     let s = CStr::from_ptr(name).to_bytes();
+    if s.len() >= NAME {
+        // the engine's cuts it off and warns
+        (env.stripextension)(name, out.as_mut_ptr() as *mut c_char, NAME);
+        let n = out.iter().position(|&c| c == 0).unwrap_or(NAME - 1);
+        out[n..].fill(0);
+        return n;
+    }
     // FS_FileExtension
     let dot = s.iter().rposition(|&c| matches!(c, b'.' | b'/' | b'\\' | b':')).filter(|&i| s[i] == b'.');
-    match dot {
-        Some(i) if matches!(&s[i + 1..], b"tga" | b"pcx" | b"lmp" | b"png" | b"jpg" | b"wal") => {
-            if s.len() < NAME {
-                out[..i].copy_from_slice(&s[..i]);
-                return i;
-            }
-            // the C cuts the name first and then looks for a dot in what is left
-            xrs_fs_stripextension(name, out.as_mut_ptr() as *mut c_char, NAME);
-            let n = CStr::from_ptr(out.as_ptr() as *const c_char).to_bytes().len();
-            out[n..].fill(0);
-            n
-        }
-        _ => {
-            let n = s.len().min(NAME - 1);
-            out[..n].copy_from_slice(&s[..n]);
-            n
-        }
-    }
+    let n = match dot {
+        Some(i) if matches!(&s[i + 1..], b"tga" | b"pcx" | b"lmp" | b"png" | b"jpg" | b"wal") => i,
+        _ => s.len(),
+    };
+    out[..n].copy_from_slice(&s[..n]);
+    n
 }
 
 /// `R_SkinFrame_Find`: the skin frame with this name, flags and size, or a new and empty one if `add`, or null.
@@ -65,7 +59,7 @@ pub unsafe extern "C" fn xrs_rmain_skinframe_find(env: *const Env, name: *const 
     let frames = env.skinframes;
     let flags = textureflags & IMPORTANTBITS;
     let mut basename = [0u8; NAME];
-    let len = strip_extension(name, &mut basename);
+    let len = strip_extension(env, name, &mut basename);
     let bucket = &raw mut (*frames).hash[crc_block(&basename[..len]) as usize & (SKINFRAME_HASH - 1)];
 
     let mut item = *bucket;

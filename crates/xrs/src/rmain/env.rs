@@ -96,12 +96,14 @@ pub struct Env {
     pub skinframes: *mut SkinFrames,
     pub allocrecord: unsafe extern "C" fn(*mut memexpandablearray_t) -> *mut c_void,
     pub purgeskinframe: unsafe extern "C" fn(*mut skinframe_t),
+    /// Image_StripImageExtension
+    pub stripextension: unsafe extern "C" fn(*const c_char, *mut c_char, usize),
 }
 
 #[cfg(target_pointer_width = "64")]
 const _: () = {
     use core::mem::{offset_of, size_of};
-    assert!(size_of::<Env>() == 45 * 8);
+    assert!(size_of::<Env>() == 46 * 8);
     assert!(offset_of!(SkinFrames, array) == 8 && offset_of!(SkinFrames, hash) == 56);
 };
 

@@ -169,7 +169,6 @@ pub(super) unsafe fn store(env: &Env, size: usize, padsize: usize, data: *const 
             if let Some(i) = full {
                 s.list[i].retired = true;
             }
-            // (the C forgets the current one only after it looked for another)
             let next = acquire(env, s, what, padsize);
             s.current = next;
             next?

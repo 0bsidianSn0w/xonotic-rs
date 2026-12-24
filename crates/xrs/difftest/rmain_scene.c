@@ -124,6 +124,15 @@ void Con_DPrintf(const char *fmt, ...)
 	va_start(args, fmt); vsnprintf(s, sizeof(s), fmt, args); va_end(args);
 	put(TAG("warn", 0), hash(s, strlen(s))); counts[N_WARN]++;
 }
+/// only called by dp__strlcpy; the function and line are different in the two sides
+void Con_Printf(const char *fmt, ...)
+{
+	const char *s;
+	unsigned long size;
+	va_list args;
+	va_start(args, fmt); va_arg(args, const char *); va_arg(args, unsigned); size = va_arg(args, unsigned long); s = va_arg(args, const char *); va_end(args);
+	put(TAG("cutn", size), hash(s, strlen(s))); counts[N_WARN]++;
+}
 
 // OpenGL
 #undef CHECKGLERROR

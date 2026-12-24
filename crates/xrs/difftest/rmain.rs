@@ -20,14 +20,14 @@ const RENAMED: &[&str] = &[
     // cvars
     "r_framedatasize", "r_buffermegs", "r_bufferdata_persistent", "gl_paranoid", "r_showsurfaces", "r_drawdecals", "r_sky_scissor", "r_q3bsp_renderskydepth", "r_q1bsp_skymasking", "r_trippy",
     // functions
-    "Cvar_SetValueQuick", "Sys_Error", "Con_DPrintf", "R_FrameData_Reset", "R_FrameData_NewFrame", "R_FrameData_Alloc", "R_FrameData_Store", "R_FrameData_SetMark",
+    "Cvar_SetValueQuick", "Sys_Error", "Con_DPrintf", "Con_Printf", "R_FrameData_Reset", "R_FrameData_NewFrame", "R_FrameData_Alloc", "R_FrameData_Store", "R_FrameData_SetMark",
     "R_FrameData_ReturnToMark", "R_BufferData_Reset", "R_BufferData_NewFrame", "R_BufferData_Store", "R_Mesh_CreateMeshBuffer", "R_Mesh_CreateStreamBuffer",
     "R_Mesh_UpdateMeshBuffer", "R_Mesh_DestroyMeshBuffer", "R_Mesh_VertexPointer", "R_Mesh_ColorPointer", "R_Mesh_TexCoordPointer", "R_Mesh_Draw",
     "R_Mesh_PrepareVertices_Vertex3f", "R_Mesh_PrepareVertices_Generic_Arrays", "R_Mesh_ResetTextureState", "R_AnimCache_ClearCache", "R_AnimCache_CacheVisibleEntities",
     "R_AnimCache_GetEntity", "R_EntityMatrix", "RSurf_UploadBuffersForBatch", "RSurf_DrawBatch", "RSurf_SetupDepthAndCulling", "RSurf_PrepareVerticesForBatch",
     "R_SetupShader_Generic_NoTexture", "R_SetupShader_DepthOrShadow", "R_ScissorForBBox", "GL_DepthMask", "GL_ColorMask", "GL_BlendFunc", "GL_Color", "R_PurgeTexture",
     "R_SkinFrame_Find", "R_SkinFrame_FindNextByName", "R_SkinFrame_MarkUsed", "R_SkinFrame_PurgeSkinFrame", "R_SkinFrame_Purge", "R_SkinFrame_PrepareForPurge",
-    "Mem_ExpandableArray_AllocRecord", "Image_StripImageExtension", "FS_FileExtension", "FS_StripExtension", "CRC_Block",
+    "Mem_ExpandableArray_AllocRecord", "Image_StripImageExtension", "FS_FileExtension", "FS_StripExtension", "CRC_Block", "dp__strlcpy",
 ];
 
 pub fn build(engine: &Path, out: &Path) {
@@ -41,6 +41,7 @@ pub fn build(engine: &Path, out: &Path) {
     println!("cargo:rerun-if-changed=difftest/rmain_scene.c");
     let (rmain, backend, matrixlib) = (read("gl_rmain.c"), read("gl_backend.c"), read("matrixlib.c"));
     let (fs, image, crc) = (read("fs.c"), read("image.c"), read("com_crc16.c"));
+    let common = read("common.c");
     let scene = include_str!("rmain_scene.c");
 
     let types = until(&rmain, "typedef struct r_glsl_permutation_s", "#define SHADERPERMUTATION_HASHSIZE");
@@ -52,6 +53,7 @@ pub fn build(engine: &Path, out: &Path) {
     // the engine functions they call, original
     let matrix = &matrixlib[matrixlib.find("const matrix4x4_t identitymatrix").expect("identitymatrix")..];
     let mut shared = String::from(matrix);
+    shared += &function(&common, "size_t dp__strlcpy(");
     shared += &function(&fs, "const char *FS_FileExtension (");
     shared += &function(&fs, "void FS_StripExtension (");
     shared += &function(&image, "void Image_StripImageExtension (");
@@ -90,7 +92,7 @@ pub fn build(engine: &Path, out: &Path) {
         let gl = |s: &str| s.replace("qgl", &format!("{p}qgl"));
         c += &gl(stubs);
         c += &gl(&state);
-        c += after_state;
+        c += &gl(after_state);
         c += &shared;
         c += &gl(&code);
         c += &gl(tests);
