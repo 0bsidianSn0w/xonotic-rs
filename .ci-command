@@ -1,0 +1,10 @@
+set -o pipefail
+T="cargo test --release -p xrs --features difftest --test clparse_diff"
+$T 2>&1 | grep -v "^  *cargo:" | tail -40; r=$?
+$T -- --ignored --nocapture benchmark 2>&1 | grep "C/Rust\|error\|test res"
+m() { f=crates/xrs/src/clparse/$1; cp $f /tmp/keep; sed -i "s/$2/$3/" $f; cmp -s $f /tmp/keep && echo "NOT APPLIED $2"; echo "## mutation $1: $2 -> $3"; timeout 600 $T 2>&1 | grep -a "^test res\| seed \|^error"| cut -c1-150; cp /tmp/keep $f; }
+m spawn.rs 'beams.iter().position(|b| b.model.is_null())' 'beams.iter().rposition(|b| b.model.is_null())'
+m env.rs '360.0 \/ 65536.0' '360.0 \/ 65535.0'
+m nettime.rs 'lerpdeltatime = 0.0' 'lerpdeltatime = 1.0'
+git diff --stat
+exit $r
