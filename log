@@ -1,0 +1,29 @@
+test bench ... ignored
+test corrupted ... ok
+test damaged ... ok
+test installed ... ok
+test objects ... ok
+test runaway ... ok
+test valid ... ok
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.85s
+faces.rs | snap(texmaxs[j], f64::floor) 
+    test bench ... ignored
+    test corrupted ... FAILED
+    test installed ... ok
+    test objects ... ok
+    test valid ... FAILED
+    seed 0 kind 11 Settings { dedicated: 0, areaweighting: 0, maxlightmapsize: 512, maxtexturesize: 8192, stainmaps: 1, nosurftextures: 0, orientation: 1, lit: 0, skins: 1, external: 3, traceoutofsolid: 0, reporttexture: 1, zerohull: 
+    seed 0 Settings { dedicated: 0, areaweighting: 1, maxlightmapsize: 512, maxtexturesize: 8192, stainmaps: 0, nosurftextures: 0, orientation: 1, lit: 0, skins: 1, external: 0, traceoutofsolid: 1, reporttexture: 1, zerohull: 3.0, imp
+    test result: FAILED. 2 passed; 2 failed; 1 ignored; 0 measured; 2 filtered out; finished in 0.37s
+query.rs | if far != 0 { 
+    test bench ... ignored
+    test corrupted ... ok
+    test installed ... ok
+    test objects ... ok
+    test valid ... FAILED
+    seed 591, query 4, Some(Query { model: 0, start: [0.0, 0.0, 0.0], end: [671.683, -246.48303, -268.40247], mins: [-16.0, -16.0, -26.266945], maxs: [16.0, 16.0, 29.733055], hit: 1, skip: 0, skipmaterial: 64, radius: 0.0 }):  differs
+    test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 2 filtered out; finished in 3.69s
+all put back
+build 0
+0
+exit code 1
