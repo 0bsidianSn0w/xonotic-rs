@@ -1,0 +1,116 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded bumpalo v3.20.4
+  Downloaded block-buffer v0.12.2
+  Downloaded cc v1.15.0
+  Downloaded arbitrary v1.5.0
+  Downloaded cranelift-bitset v0.138.2
+  Downloaded hashbrown v0.16.1
+  Downloaded find-msvc-tools v0.1.18
+  Downloaded allocator-api2 v0.2.22
+  Downloaded fnv v1.0.7
+  Downloaded cranelift-entity v0.138.2
+  Downloaded cranelift-control v0.138.2
+  Downloaded equivalent v1.0.3
+  Downloaded rustc-hash v2.1.5
+  Downloaded cranelift-codegen-shared v0.138.2
+  Downloaded digest v0.11.3
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded cranelift-bforest v0.138.2
+  Downloaded cranelift-srcgen v0.138.2
+  Downloaded cranelift-frontend v0.138.2
+  Downloaded wasmtime-internal-core v51.0.2
+  Downloaded crypto-common v0.2.2
+  Downloaded foldhash v0.2.0
+  Downloaded heck v0.5.0
+  Downloaded smallvec v1.16.6
+  Downloaded cfg-if v1.0.5
+  Downloaded cpufeatures v0.3.2
+  Downloaded target-lexicon v0.13.6
+  Downloaded log v0.4.35
+  Downloaded sha2 v0.11.3
+  Downloaded cranelift-assembler-x64 v0.138.2
+  Downloaded cranelift-isle v0.138.2
+  Downloaded hybrid-array v0.4.16
+  Downloaded cranelift-codegen-meta v0.138.2
+  Downloaded shlex v2.0.1
+  Downloaded cranelift-assembler-x64-meta v0.138.2
+  Downloaded const-oid v0.10.3
+  Downloaded serde_core v1.0.230
+  Downloaded hashbrown v0.17.2
+  Downloaded libm v0.2.16
+  Downloaded typenum v1.20.1
+  Downloaded serde v1.0.230
+  Downloaded indexmap v2.15.0
+  Downloaded regalloc2 v0.15.4
+  Downloaded gimli v0.33.0
+  Downloaded cranelift-codegen v0.138.2
+  Downloaded libc v0.2.191
+   Compiling foldhash v0.2.0
+   Compiling cranelift-srcgen v0.138.2
+   Compiling libm v0.2.16
+   Compiling wasmtime-internal-core v51.0.2
+   Compiling hashbrown v0.17.2
+   Compiling cranelift-assembler-x64-meta v0.138.2
+   Compiling cranelift-isle v0.138.2
+   Compiling heck v0.5.0
+   Compiling typenum v1.20.1
+   Compiling cranelift-codegen-shared v0.138.2
+   Compiling cranelift-bitset v0.138.2
+   Compiling hybrid-array v0.4.16
+   Compiling cranelift-codegen-meta v0.138.2
+   Compiling cranelift-assembler-x64 v0.138.2
+   Compiling equivalent v1.0.3
+   Compiling target-lexicon v0.13.6
+   Compiling allocator-api2 v0.2.22
+   Compiling indexmap v2.15.0
+   Compiling bumpalo v3.20.4
+   Compiling cranelift-entity v0.138.2
+   Compiling fnv v1.0.7
+   Compiling hashbrown v0.16.1
+   Compiling rustc-hash v2.1.5
+   Compiling cpufeatures v0.3.2
+   Compiling smallvec v1.16.6
+   Compiling log v0.4.35
+   Compiling arbitrary v1.5.0
+   Compiling regalloc2 v0.15.4
+   Compiling gimli v0.33.0
+   Compiling cranelift-codegen v0.138.2
+   Compiling cranelift-control v0.138.2
+   Compiling cranelift-bforest v0.138.2
+   Compiling block-buffer v0.12.2
+   Compiling crypto-common v0.2.2
+   Compiling libc v0.2.191
+   Compiling const-oid v0.10.3
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling digest v0.11.3
+   Compiling cc v1.15.0
+   Compiling cfg-if v1.0.5
+   Compiling sha2 v0.11.3
+   Compiling xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+   Compiling cranelift-frontend v0.138.2
+   Compiling qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+    Finished `release` profile [optimized + debuginfo] target(s) in 3m 26s
+     Running tests/particles_diff.rs (target/release/build/xrs/c257b276971a238e/out/particles_diff-c257b276971a238e)
+
+running 3 tests
+test bench ... ignored
+test simulation_matches ... ok
+test vertices_match ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/particles_spawn_diff.rs (target/release/build/xrs/1eeb80b0e05c6b83/out/particles_spawn_diff-1eeb80b0e05c6b83)
+
+running 6 tests
+test bench ... ignored
+test damaged_effects ... ok
+test effects ... ok
+test fallback ... ok
+test font ... ok
+test full_tables ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.83s
+
+exit code 0
