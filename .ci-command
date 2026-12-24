@@ -1,0 +1,2 @@
+PORTABLE=1 engine/defrag/build.sh; echo "engine build $?"; grep "ft2.c.*warning" engine/build.log
+for t in font text draw2d console; do cargo test --release -p xrs --features difftest --test ${t}_diff 2>&1 | grep -E "^test |test result|error|panicked"; done
