@@ -1,0 +1,8 @@
+rustup component add llvm-tools >/dev/null 2>&1
+export RUSTFLAGS="-Cinstrument-coverage" LLVM_PROFILE_FILE=/tmp/p-%p.profraw
+SVSEND_SEEDS=8 cargo test --release -p xrs --features difftest --test svsend_diff 2>&1 | tail -8
+B=$(find $(rustc --print sysroot) -name llvm-cov -printf '%h\n' | head -1)
+$B/llvm-profdata merge -sparse /tmp/p-*.profraw -o /tmp/p.data
+X=$(find target/release -name 'svsend_diff-*' -type f -perm -u+x | head -1)
+$B/llvm-cov report $X -instr-profile=/tmp/p.data $(ls crates/xrs/src/svsend/*.rs) | cut -c1-160
+$B/llvm-cov show $X -instr-profile=/tmp/p.data $(ls crates/xrs/src/svsend/*.rs) --show-line-counts-or-regions=false 2>/dev/null | grep -E '^/|^ +[0-9]+\| +0\|'
