@@ -30,7 +30,7 @@ const PATCHES: [(&str, &str); 16] = [
     // the search for sounds ends with the list
     ("		for (;cl.sound_name[cls.qw_downloadnumber][0];cls.qw_downloadnumber++)\n", "		for (;cls.qw_downloadnumber < MAX_SOUNDS && cl.sound_name[cls.qw_downloadnumber][0];cls.qw_downloadnumber++)\n"),
     // svc_downloaddata: old data in place of what is missing, no memory, 0 / 0
-    ("	MSG_ReadBytes(&cl_message, size, data);\n", "	memset(data, 0, sizeof(data));\n	MSG_ReadBytes(&cl_message, size, data);\n"),
+    ("	MSG_ReadBytes(&cl_message, size, data);\n", "	i = cl_message.badread ? 0 : bound(0, cl_message.cursize - cl_message.readcount, size);\n	memset(data + i, 0, size - i);\n	MSG_ReadBytes(&cl_message, size, data);\n"),
     ("	if (start < 0 || start > cls.qw_downloadmemorymaxsize ||\n", "	if (!cls.qw_downloadmemory || start < 0 || start > cls.qw_downloadmemorymaxsize ||\n"),
     ("	cls.qw_downloadpercent = (int)floor((start+size) * 100.0 / cls.qw_downloadmemorymaxsize);\n", "	cls.qw_downloadpercent = cls.qw_downloadmemorymaxsize ? (int)floor((start+size) * 100.0 / cls.qw_downloadmemorymaxsize) : 0;\n"),
     // a player that QuakeWorld doesn't have
