@@ -17,7 +17,6 @@
 
 //! Coronas: the glow around a light that shows if the light itself can be seen.
 
-use super::simd::prefetch;
 use super::*;
 use crate::sys::dlight_t;
 use core::ffi::c_int;
@@ -55,9 +54,6 @@ pub struct Coronas {
 }
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(core::mem::size_of::<Coronas>() == 88);
-
-/// world lights to look at ahead
-const AHEAD: usize = 4;
 
 /// more visible world lights than this are looked for again
 const MAX_SEEN: usize = 128;
@@ -98,11 +94,8 @@ pub unsafe extern "C" fn xrs_shadow_coronas(c: *const Coronas) {
     // the visible ones, so that there is no second look at all the others
     let mut seen = [core::ptr::null::<rtlight_t>(); MAX_SEEN];
     let mut visible = 0usize;
-    let size = world.recordsize;
     for (i, light) in records::<dlight_t>(world) {
         let light = &raw mut (*light).rtlight;
-        prefetch((&raw const (*light).flags).wrapping_byte_add(AHEAD * size));
-        prefetch((&raw const (*light).corona_visibility).wrapping_byte_add(AHEAD * size));
         if begin(light, c.debuglight < 0 || c.debuglight == i as c_int) {
             if visible < MAX_SEEN {
                 seen[visible] = light;

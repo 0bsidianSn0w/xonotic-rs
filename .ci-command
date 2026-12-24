@@ -1,0 +1,3 @@
+cargo test --release -p xrs --features difftest --test shadow_diff > o.txt 2>&1; grep "^test \|differ\|seed\|panicked\|never came\|error:\|^error\|SIG\|shadow.c:\|test result" o.txt | grep -v "Compiling" | cut -c1-300 | tail -50
+if grep -q "SIGSEGV\|SIGABRT" o.txt; then b=$(find target/release -type f -executable -name 'shadow_diff-*' | head -1); echo $b; which gdb || (sudo apt-get install -y gdb >/dev/null 2>&1); gdb -batch -ex "run --test-threads=1" -ex "bt 12" $b 2>&1 | grep -v "New Thread\|exited" | tail -25 | cut -c1-300; fi
+cargo test --release -p xrs --features difftest --test shadow_diff -- --ignored --nocapture 2>&1 | grep -a "ns\|us\|ms\|x[0-9]\|C " | grep -v "Compiling\|Download" | tail -60
