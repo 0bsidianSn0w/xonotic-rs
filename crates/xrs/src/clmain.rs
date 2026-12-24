@@ -36,7 +36,7 @@ mod network;
 mod relink;
 mod shading;
 mod state;
-mod view;
+pub(crate) mod view;
 
 pub use flash::{xrs_v_blend, xrs_v_damage, xrs_v_fade_flashes, Blend};
 pub use lights::{xrs_cl_alloc_lightflash, xrs_cl_decay_lightflashes};

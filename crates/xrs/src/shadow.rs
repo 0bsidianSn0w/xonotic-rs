@@ -173,13 +173,13 @@ fn bound<T: PartialOrd>(lo: T, v: T, hi: T) -> T {
 
 /// `DotProduct`
 #[inline(always)]
-fn dot(a: &Vec3, b: &Vec3) -> f32 {
+pub(crate) fn dot(a: &Vec3, b: &Vec3) -> f32 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
 /// `CrossProduct`
 #[inline(always)]
-fn cross(a: &Vec3, b: &Vec3) -> Vec3 {
+pub(crate) fn cross(a: &Vec3, b: &Vec3) -> Vec3 {
     [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 
@@ -189,32 +189,32 @@ fn add(a: &Vec3, b: &Vec3) -> Vec3 {
 }
 
 #[inline(always)]
-fn sub(a: &Vec3, b: &Vec3) -> Vec3 {
+pub(crate) fn sub(a: &Vec3, b: &Vec3) -> Vec3 {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
 /// `VectorScale`
 #[inline(always)]
-fn scale(a: &Vec3, s: f32) -> Vec3 {
+pub(crate) fn scale(a: &Vec3, s: f32) -> Vec3 {
     [a[0] * s, a[1] * s, a[2] * s]
 }
 
 /// `VectorMA`: a + s * b
 #[inline(always)]
-fn ma(a: &Vec3, s: f32, b: &Vec3) -> Vec3 {
+pub(crate) fn ma(a: &Vec3, s: f32, b: &Vec3) -> Vec3 {
     [a[0] + s * b[0], a[1] + s * b[1], a[2] + s * b[2]]
 }
 
 /// `VectorMA` with a double scale: the sum is rounded once
 #[inline(always)]
-fn ma64(a: &Vec3, s: f64, b: &Vec3) -> Vec3 {
+pub(crate) fn ma64(a: &Vec3, s: f64, b: &Vec3) -> Vec3 {
     let f = |i: usize| (a[i] as f64 + s * b[i] as f64) as f32;
     [f(0), f(1), f(2)]
 }
 
 /// `VectorNormalize`: the length is rounded to float, the reciprocal is computed in double
 #[inline(always)]
-fn normalize(v: &Vec3) -> Vec3 {
+pub(crate) fn normalize(v: &Vec3) -> Vec3 {
     let mut il = dot(v, v);
     if il != 0.0 {
         il = (1.0 / (il as f64).sqrt()) as f32;
@@ -224,7 +224,7 @@ fn normalize(v: &Vec3) -> Vec3 {
 
 /// `VectorLength`, still in double
 #[inline(always)]
-fn length(v: &Vec3) -> f64 {
+pub(crate) fn length(v: &Vec3) -> f64 {
     (dot(v, v) as f64).sqrt()
 }
 

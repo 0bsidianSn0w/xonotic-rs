@@ -42,6 +42,7 @@ pub mod progs;
 pub mod q3load;
 pub mod q3shader;
 pub mod rsurf;
+pub mod screen;
 pub mod shadow;
 pub mod sndmix;
 pub mod vmstr;
@@ -75,6 +76,7 @@ pub fn build_all(engine: &Path, out: &Path) {
     q3load::build(engine, out);
     q3shader::build(engine, out);
     rsurf::build(engine, out);
+    screen::build(engine, out);
     shadow::build(engine, out);
     sndmix::build(engine, out);
     vmstr::build(engine, out);
