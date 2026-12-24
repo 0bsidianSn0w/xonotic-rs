@@ -62,13 +62,9 @@ static void *clvm_realloc(void *old, size_t size)
 #undef Mem_Alloc
 #undef Mem_Realloc
 #undef Mem_Free
-#undef Mem_AllocPool
-#undef Mem_FreePool
 #define Mem_Alloc(pool, size) clvm_realloc(NULL, size)
 #define Mem_Realloc(pool, p, size) clvm_realloc(p, size)
 #define Mem_Free(p) free((char *)(p) - 16)
-#define Mem_AllocPool(name, flags, parent) ((mempool_t *)1)
-#define Mem_FreePool(p) free((char *)vmpartspawner.themes - 16)
 
 static client_state_t clvm_cl[2]; static client_static_t clvm_cls[2]; static sizebuf_t clvm_message[2];
 static r_refdef_t clvm_refdef[2]; static host_static_t clvm_host; static viddef_t clvm_vid;
@@ -79,7 +75,6 @@ static prvm_prog_t clvm_progs[2][PRVM_PROG_MAX];
 #define cl_message clvm_message[SIDE]
 #define r_refdef clvm_refdef[SIDE]
 #define prvm_prog_list clvm_progs[SIDE]
-#define vmpartspawner clvm_spawner[SIDE]
 #define host clvm_host
 #define vid clvm_vid
 #define palette_rgb_pantscolormap clvm_pantscolormap
@@ -115,8 +110,6 @@ static double clvm_dirtytime(void) { static const double step[8] = {0.25, 0.5, 1
 #define Sys_DirtyTime clvm_dirtytime
 static void clvm_relink(int mask) { clvm_print("relink %i\n", mask); }
 #define CSQC_RelinkAllEntities clvm_relink
-static void clvm_recalcdraw(void) { clvm_print("recalc draw\n"); }
-#define DrawQ_RecalcView clvm_recalcdraw
 static void clvm_recalcview(void);
 #define CSQC_R_RecalcView clvm_recalcview
 
@@ -150,15 +143,6 @@ static texture_t *clvm_gettexture(model_t *mod, const char *name, int drawflags,
 #define R_Mod_DrawSky NULL
 #define R_Mod_DrawAddWaterPlanes NULL
 
-static particle_t clvm_particle[2]; static int clvm_noparticle;
-static particle_t *clvm_newparticle(const vec3_t o, unsigned short type, int c1, int c2, int tex, float size, float sizeinc, float alpha, float fade, float gravity, float bounce, float px, float py, float pz, float vx, float vy, float vz,
-	float air, float liquid, float oj, float vj, qbool quality, float life, float stretch, pblend_t blend, porientation_t orient, int s1, int s2, int stex, float salpha, float ssize, float angle, float spin, float tint[4])
-{
-	const float f[] = {o[0], o[1], o[2], size, sizeinc, alpha, fade, gravity, bounce, px, py, pz, vx, vy, vz, air, liquid, oj, vj, life, stretch, salpha, ssize, angle, spin};
-	clvm_print("particle %i %i %i %i %i %i %i %i %i %i %i", type, c1, c2, tex, quality, blend, orient, s1, s2, stex, tint != NULL); clvm_floats("", f, 25);
-	return clvm_noparticle ? NULL : clvm_particle + clvm_side;
-}
-#define CL_NewParticle clvm_newparticle
 "##;
 
 /// (the C, what the reference has instead): each of these uses memory that isn't there, or that it hasn't set
@@ -250,7 +234,7 @@ pub fn build(engine: &Path, out: &Path) {
     c += "#define identitymatrix clvm_identitymatrix\n";
     // the engine's names, but variables of this file
     for v in [
-        "vid_conwidth", "vid_conheight", "v_flipped", "r_drawworld", "r_fullbright", "r_lerpsprites", "r_lerpmodels", "developer_extra", "csqc_lowres", "csqc_polygons_defaultmaterial_nocullface", "cl_noplayershadow",
+        "r_fullbright", "r_lerpsprites", "r_lerpmodels", "developer_extra", "csqc_polygons_defaultmaterial_nocullface", "cl_noplayershadow",
         "sv_gameplayfix_blowupfallenzombies", "sv_gameplayfix_findradiusdistancetobox", "mod_alias_supporttagscale", "prvm_statehash",
     ] {
         c += &format!("#define {v} clvm_{v}\nstatic cvar_t {v};\n");
@@ -259,17 +243,15 @@ pub fn build(engine: &Path, out: &Path) {
         c += &format!("{head};\n");
     }
     c += &shared;
-    c += &span(&cmds, "// particle theme struct\n", "}vmparticlespawner_t;\n");
-    c += "static vmparticlespawner_t clvm_spawner[2];\n";
 
     // the port, both versions
-    let mut body = function(&cmds, "static void VM_InitParticleSpawner (") + &ported(&cmds) + &ported(&progs);
+    let mut body = ported(&cmds) + &ported(&progs);
     for (from, to) in FIXES {
         assert_eq!(body.matches(from).count(), 1, "{from}");
         body = body.replace(from, to);
     }
     let functions = defined(&body);
-    let builtins: Vec<_> = functions.keys().filter(|n| n.starts_with("VM_CL_") && !n.ends_with("Globals")).collect();
+    let builtins: Vec<_> = functions.keys().filter(|n| n.starts_with("VM_CL_")).collect();
     for (side, def) in [("C", ""), ("R", "#define XRS_RUST\n")] {
         c += &format!("#undef XRS_RUST\n{def}#undef SIDE\n#define SIDE {}\n", (side == "R") as i32);
         for (n, head) in &functions {

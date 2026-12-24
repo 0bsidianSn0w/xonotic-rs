@@ -35,10 +35,10 @@ macro_rules! keep {
 }
 struct Keep(#[allow(dead_code)] *const ());
 unsafe impl Sync for Keep {}
-keep!(xrs_clvm_addentities xrs_clvm_addentity xrs_clvm_setview xrs_clvm_unproject xrs_clvm_project xrs_clvm_polygonbegin xrs_clvm_polygonvertex xrs_clvm_polygonend
-    xrs_clvm_findradius xrs_clvm_findbox xrs_clvm_getstatf xrs_clvm_getstati xrs_clvm_getstats xrs_clvm_getinputstate xrs_clvm_getentity xrs_clvm_setattachment
-    xrs_clvm_gettagindex xrs_clvm_gettaginfo xrs_clvm_tagmatrix xrs_clvm_entitymatrix xrs_clvm_pitchsign xrs_clvm_initparticlespawner xrs_clvm_resetparticle
-    xrs_clvm_particletheme xrs_clvm_particlethemesave xrs_clvm_particlethemefree xrs_clvm_spawnparticle xrs_clvm_delayedparticle xrs_clvm_skel_build
+keep!(xrs_clvm_addentities xrs_clvm_addentity xrs_clvm_polygonbegin xrs_clvm_polygonvertex xrs_clvm_polygonend
+    xrs_clvm_findradius xrs_clvm_findbox xrs_clvm_getinputstate xrs_clvm_getentity xrs_clvm_setattachment
+    xrs_clvm_gettagindex xrs_clvm_gettaginfo xrs_clvm_tagmatrix xrs_clvm_entitymatrix xrs_clvm_pitchsign
+    xrs_clvm_skel_build
     xrs_clvm_skel_get_numbones xrs_clvm_skel_get_bonename xrs_clvm_skel_get_boneparent xrs_clvm_skel_find_bone xrs_clvm_skel_get_bonerel xrs_clvm_skel_get_boneabs
     xrs_clvm_skel_set_bone xrs_clvm_skel_mul_bone xrs_clvm_skel_mul_bones xrs_clvm_skel_copybones xrs_clvm_frameforname xrs_clvm_frameduration
     xrs_csqc_readentities xrs_csqc_setglobals);
@@ -80,10 +80,12 @@ fn calls() {
 fn bench() {
     let _guard = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let what = [
-        ("addentities, 1000 edicts, 24 drawn", 50), ("addentities, 1000 edicts, 249 drawn", 10), ("addentity", 2000), ("gettaginfo", 2000), ("setproperty", 20000), ("R_PolygonVertex", 20000), ("particle", 10000),
-        ("findradius", 200), ("getstati", 20000), ("skel_get_boneabs", 10000),
+        ("addentities, 1000 edicts, 24 drawn", 50), ("addentities, 1000 edicts, 249 drawn", 10), ("addentity", 2000), ("gettaginfo", 2000), ("R_PolygonVertex", 20000), ("findradius", 200),
     ];
-    for (i, (name, rounds)) in what.into_iter().enumerate() {
+    // then every builtin with ordinary parameters
+    let names: Vec<String> = (0..unsafe { clvm_numcalls() } - 1).map(|i| unsafe { CStr::from_ptr(clvm_count(i, &mut [0; 3])) }.to_string_lossy().into_owned()).collect();
+    let what = what.into_iter().chain(names.iter().map(|s| (s.as_str(), 1000)));
+    for (i, (name, rounds)) in what.enumerate() {
         let mut best = [f64::MAX; 2];
         for _ in 0..15 {
             for side in 0..2 {

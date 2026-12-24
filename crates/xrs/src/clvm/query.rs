@@ -16,77 +16,14 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! What the program asks the client: stats, entities the engine draws, past input, edicts in a sphere or box.
+//! What the program asks the client: entities the engine draws, past input, edicts in a sphere or box.
 
 use super::vm::*;
 use crate::matrix::Matrix4x4;
 use crate::mesh::c_uint;
 use crate::sys::prvm_edict_t;
-use core::ffi::{c_char, c_int, CStr};
+use core::ffi::{c_int, CStr};
 use core::ptr::null_mut;
-
-const MAX_CL_STATS: c_int = 256;
-
-/// #330 float(float stnum) getstatf (EXT_CSQC)
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_getstatf(prog: *mut Prog) {
-    let vm = Vm(prog);
-    parms!(vm, "VM_CL_getstatf", 1);
-    match (*env().cl).stats.get(vm.float_int(PARM0) as usize) {
-        // the bits of a float
-        Some(&stat) => vm.return_int(stat),
-        None => {
-            vm.return_float(0.0);
-            warning!(vm, c"VM_CL_getstatf: index>=MAX_CL_STATS or index<0\n");
-        }
-    }
-}
-
-/// #331 float(float stnum[, float firstbit[, float bitcount]]) getstati (EXT_CSQC)
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_getstati(prog: *mut Prog) {
-    let vm = Vm(prog);
-    parms!(vm, "VM_CL_getstati", 1, 3);
-    let index = vm.float_int(PARM0);
-    let Some(&stat) = (*env().cl).stats.get(index as usize) else {
-        vm.return_float(0.0);
-        warning!(vm, c"VM_CL_getstati: index(%i) is >=MAX_CL_STATS(%i) or <0\n", index, MAX_CL_STATS);
-        return;
-    };
-    let (first, count) = match vm.argc() {
-        1 => (0, 32),
-        2 => (vm.float_int(PARM1), 1),
-        _ => (vm.float_int(PARM1), vm.float_int(PARM2)),
-    };
-    // (shifts by more than 31 or less than 0 count modulo 32, as x86 does them)
-    vm.return_float(if count < 32 { stat.wrapping_shr(first as u32) & 1i32.wrapping_shl(count as u32).wrapping_sub(1) } else { stat } as f32);
-}
-
-/// #332 string(float firststnum) getstats (EXT_CSQC): four stats are the characters of a string
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_getstats(prog: *mut Prog) {
-    let vm = Vm(prog);
-    parms!(vm, "VM_CL_getstats", 1);
-    let index = vm.float_int(PARM0);
-    if !(0..=MAX_CL_STATS - 4).contains(&index) {
-        vm.return_int(0);
-        warning!(vm, c"VM_CL_getstats: index>MAX_CL_STATS-4 or index<0\n");
-        return;
-    }
-    let mut text = [0 as c_char; 17];
-    let stats = &(*env().cl).stats;
-    let len = (env().strlcpy)(text.as_mut_ptr(), stats.as_ptr().add(index as usize).cast(), text.len(), c"VM_CL_getstats".as_ptr(), line!());
-    vm.return_int((env().set_tempstring)(prog, text.as_ptr(), len));
-}
 
 /// #504 float(float entitynum, float whatfld) getentity, vector(float entitynum, float whatfld) getentityvec: an entity
 /// that the engine draws

@@ -22,10 +22,8 @@
 //! - `scene`: addentities and addentity: think and predraw, then from the fields of an edict to a render entity
 //! - `tags`: the matrix of an edict with all it is attached to, gettaginfo, gettagindex, setattachment
 //! - `skel`: the skeleton objects of FTE_CSQC_SKELETONOBJECTS, frames by name
-//! - `view`: setproperty and getproperty, project and unproject
 //! - `polygon`: R_BeginPolygon, R_PolygonVertex, R_EndPolygon
-//! - `particles`: particle themes and the particles spawned from them
-//! - `query`: getstat*, getentity, getinputstate, findradius, findbox
+//! - `query`: getentity, getinputstate, findradius, findbox
 //! - `entities`: CSQC entities in a network message, the globals set before a call
 //!
 //! The builtins have the C's signature, so the table of builtins points straight at them. The results (globals,
@@ -34,30 +32,24 @@
 //! QuakeC, which can move the fields, free the edict, and change any global.
 //!
 //! What stays in C: builtins that only hand their parameters to one engine function (sounds, traces, pics and text,
-//! effects by number, messages), where there is nothing to gain.
+//! effects by number, messages) or set or get one variable (setproperty, getstat*), and those of particle themes, which
+//! are all parameters of CL_NewParticle. Measured, they were slower here.
 
 mod entities;
-mod particles;
 mod polygon;
 mod query;
 mod scene;
 mod skel;
 mod tags;
-mod view;
 mod vm;
 
 pub use entities::{xrs_csqc_readentities, xrs_csqc_setglobals};
-pub use particles::{
-    xrs_clvm_delayedparticle, xrs_clvm_initparticlespawner, xrs_clvm_particletheme, xrs_clvm_particlethemefree, xrs_clvm_particlethemesave, xrs_clvm_resetparticle,
-    xrs_clvm_spawnparticle, Spawner, Theme,
-};
 pub use polygon::{xrs_clvm_polygonbegin, xrs_clvm_polygonend, xrs_clvm_polygonvertex};
-pub use query::{xrs_clvm_findbox, xrs_clvm_findradius, xrs_clvm_getentity, xrs_clvm_getinputstate, xrs_clvm_getstatf, xrs_clvm_getstati, xrs_clvm_getstats};
+pub use query::{xrs_clvm_findbox, xrs_clvm_findradius, xrs_clvm_getentity, xrs_clvm_getinputstate};
 pub use scene::{xrs_clvm_addentities, xrs_clvm_addentity};
 pub use skel::{
     xrs_clvm_frameduration, xrs_clvm_frameforname, xrs_clvm_skel_build, xrs_clvm_skel_copybones, xrs_clvm_skel_find_bone, xrs_clvm_skel_get_boneabs, xrs_clvm_skel_get_bonename,
     xrs_clvm_skel_get_boneparent, xrs_clvm_skel_get_bonerel, xrs_clvm_skel_get_numbones, xrs_clvm_skel_mul_bone, xrs_clvm_skel_mul_bones, xrs_clvm_skel_set_bone,
 };
 pub use tags::{xrs_clvm_entitymatrix, xrs_clvm_gettagindex, xrs_clvm_gettaginfo, xrs_clvm_pitchsign, xrs_clvm_setattachment, xrs_clvm_tagmatrix};
-pub use view::{xrs_clvm_project, xrs_clvm_setview, xrs_clvm_unproject};
 pub use vm::Env;

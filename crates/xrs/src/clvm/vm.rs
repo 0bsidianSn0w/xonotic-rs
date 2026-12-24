@@ -19,10 +19,9 @@
 //! Access to a program: its globals and parameters, the fields of its edicts, its strings and its errors; and the table
 //! of what these modules use from the engine.
 
-use super::particles::{Spawner, Theme};
 pub(super) use crate::cltrace::c_int as float_to_int;
 use crate::matrix::Matrix4x4;
-use crate::sys::{client_state_t, cvar_s, entity_render_t, frameblend_t, framegroupblend_t, matrix4x4_t, model_t, msurface_t, prvm_edict_t, prvm_prog_s, sizebuf_t, skeleton_t};
+use crate::sys::{client_state_t, cvar_s, entity_render_t, frameblend_t, framegroupblend_t, model_t, msurface_t, prvm_edict_t, prvm_prog_s, sizebuf_t, skeleton_t};
 use core::ffi::{c_char, c_int, c_void, CStr};
 
 pub type Prog = prvm_prog_s;
@@ -54,33 +53,15 @@ pub struct Env {
     pub numentities: *mut c_int,
     pub maxentities: *const c_int,
     pub entities: *const *mut *mut entity_render_t,
-    // r_refdef.view
+    /// r_refdef.view.matrix
     pub viewmatrix: *const Matrix4x4,
-    /// x, y, z, width, height, depth
-    pub viewrect: *mut [c_int; 6],
-    pub frustum: *mut [f32; 2],
-    pub ortho: *mut [f32; 2],
-    pub useperspective: *mut c_int,
-    pub isoverlay: *mut bool,
-    pub ismain: *const bool,
-    pub quality: *mut f32,
-    /// r_refdef: density, red, green, blue, alpha, start, end, height, fadedepth
-    pub fog: *mut [f32; 9],
-    /// vid.mode.width
-    pub vidwidth: *const c_int,
     pub pantscolormap: *const [[u8; 3]; 16],
     pub shirtcolormap: *const [[u8; 3]; 16],
-    pub spawner: *mut Spawner,
 
-    pub vid_conwidth: *const cvar_s,
-    pub vid_conheight: *const cvar_s,
-    pub v_flipped: *const cvar_s,
-    pub r_drawworld: *const cvar_s,
     pub r_fullbright: *const cvar_s,
     pub r_lerpsprites: *const cvar_s,
     pub r_lerpmodels: *const cvar_s,
     pub developer_extra: *const cvar_s,
-    pub csqc_lowres: *const cvar_s,
     pub nocullface: *const cvar_s,
     pub cl_noplayershadow: *const cvar_s,
     pub blowupfallenzombies: *const cvar_s,
@@ -113,20 +94,13 @@ pub struct Env {
     pub tagindex: unsafe extern "C" fn(*const model_t, u32, *const c_char) -> c_int,
     /// World_EntitiesInBox in cl.world
     pub entities_in_box: unsafe extern "C" fn(*const f32, *const f32, c_int, *mut *mut prvm_edict_t) -> c_int,
-    /// DrawQ_RecalcView, CSQC_R_RecalcView
-    pub recalc_draw: unsafe extern "C" fn(),
+    /// CSQC_R_RecalcView
     pub recalc_view: unsafe extern "C" fn(),
-    pub invert_full: unsafe extern "C" fn(*mut matrix4x4_t, *const matrix4x4_t) -> c_int,
     /// CL_Mesh_UI, CL_Mesh_Scene
     pub mesh_ui: unsafe extern "C" fn() -> *mut model_t,
     pub mesh_scene: unsafe extern "C" fn() -> *mut model_t,
     /// Mod_Mesh_AddSurface(Mod_Mesh_GetTexture(name, drawflags, TEXF_ALPHA, materialflags))
     pub mesh_surface: unsafe extern "C" fn(*mut model_t, *const c_char, c_int, c_int) -> *mut msurface_t,
-    /// VM_InitParticleSpawner
-    pub spawner_init: unsafe extern "C" fn(*mut Prog, c_int),
-    /// CL_NewParticle from a theme at `org` moving with `dir`, and its delayedspawn if there is one; false if there is
-    /// no room
-    pub new_particle: unsafe extern "C" fn(*const Theme, *const f32, *const f32, *const f32) -> bool,
 }
 
 extern "C" {

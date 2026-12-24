@@ -135,7 +135,6 @@ static void setup(int side, unsigned long long seed, int edicts, int maxed)
 	memset(&cl, 0, sizeof(cl)); memset(&cls, 0, sizeof(cls)); memset(&r_refdef, 0, sizeof(r_refdef)); memset(prog, 0, sizeof(*prog)); memset(&cl_message, 0, sizeof(cl_message));
 	memset(clvm_globals[side], 0, sizeof(clvm_globals[side])); memset(clvm_edicts[side], 0, sizeof(clvm_edicts[side])); memset(clvm_priv[side], 0, sizeof(clvm_priv[side]));
 	memset(clvm_renders[side], 0, sizeof(clvm_renders[side])); memset(clvm_temps[side], 0, sizeof(clvm_temps[side])); memset(clvm_drawn[side], 0, sizeof(clvm_drawn[side])); memset(clvm_functions[side], 0, sizeof(clvm_functions[side]));
-	memset(clvm_particle + side, 0, sizeof(*clvm_particle)); memset(&vmpartspawner, 0, sizeof(vmpartspawner));
 	if (!clvm_fields[side]) clvm_fields[side] = malloc((size_t)MAXED * NF * 4);
 	memset(clvm_fields[side], 0, (size_t)MAXED * NF * 4); memset(clvm_long, 'q', sizeof(clvm_long) - 1);
 	// the fields the engine reads every frame are next to each other (prvm_fieldorder.c)
@@ -184,24 +183,24 @@ static void change(prvm_prog_t *prog)
 {
 	int i; float *f;
 	#define CVAR(c, n) c.integer = below(n); c.value = c.integer
-	if (!below(4)) { CVAR(v_flipped, 2); CVAR(r_drawworld, 2); CVAR(r_lerpsprites, 2); CVAR(r_lerpmodels, 2); CVAR(csqc_lowres, 2); CVAR(csqc_polygons_defaultmaterial_nocullface, 2); CVAR(cl_noplayershadow, 2); CVAR(sv_gameplayfix_blowupfallenzombies, 2);
-		CVAR(sv_gameplayfix_findradiusdistancetobox, 2); CVAR(mod_alias_supporttagscale, 2); CVAR(prvm_statehash, 2); r_fullbright.integer = below(4) == 0; developer_extra.integer = below(4) == 0; vid_conwidth.integer = 640 + below(900); vid_conwidth.value = vid_conwidth.integer + 0.25f; vid_conheight.integer = 480 + below(500); }
+	if (!below(4)) { CVAR(r_lerpsprites, 2); CVAR(r_lerpmodels, 2); CVAR(csqc_polygons_defaultmaterial_nocullface, 2); CVAR(cl_noplayershadow, 2); CVAR(sv_gameplayfix_blowupfallenzombies, 2);
+		CVAR(sv_gameplayfix_findradiusdistancetobox, 2); CVAR(mod_alias_supporttagscale, 2); CVAR(prvm_statehash, 2); r_fullbright.integer = below(4) == 0; developer_extra.integer = below(4) == 0; }
 	if (!below(3)) { r_refdef.scene.numentities = below(4) ? 0 : below(26); r_refdef.scene.numtempentities = 0; for (i = 0;i < 26;i++) clvm_scene[clvm_side][i] = clvm_renders[clvm_side]; }
 	if (!below(3)) randomedict(prog);
 	if (!below(3)) for (i = 0;i < 9;i++) (&GLB(v_forward))[i] = below(5) ? unit() : rf();
 	if (!below(5)) for (f = &GLB(v_forward), i = below(GLOBALS - 4);i < GLOBALS && below(9);i++) { (void)f; if (128 + 3 * i != prog->globaloffsets.self) clvm_globals[clvm_side][128 + 3 * i] = below(3) ? below(70000) - 300 : rf(); }
 	if (!below(6)) { cl.time += below(3) * 0.35; GLB(time) = cl.time; }
 	if (!below(12)) cl.intermission ^= 1;
-	clvm_boxseed = rnd(); clvm_noparticle = !below(5); prog->polygonbegin_guess2d = below(2);
+	clvm_boxseed = rnd(); prog->polygonbegin_guess2d = below(2);
 }
 
 /// Parameters: e edict, v vector, V small vector, f any float, s string, m model, k skeleton, b bone, F field, p property, i small number, S stat, c command, t theme, 1 one or not
 static const struct { const char *name, *parms; int min, max, often; } clvm_calls[] = {
-	{"R_AddEntities", "i", 1, 1, 8}, {"R_AddEntity", "e", 1, 1, 8}, {"R_SetView", "pfv", 1, 3, 8}, {"unproject", "v", 1, 1, 2}, {"project", "v", 1, 1, 2},
+	{"R_AddEntities", "i", 1, 1, 8}, {"R_AddEntity", "e", 1, 1, 8}, 
 	{"R_PolygonBegin", "si1", 2, 3, 3}, {"R_PolygonVertex", "VVO1", 4, 4, 14}, {"R_PolygonEnd", "", 0, 0, 2},
-	{"findradius", "vfF", 2, 3, 3}, {"findbox", "vvF", 2, 3, 2}, {"getstatf", "S", 1, 1, 1}, {"getstati", "Sii", 1, 3, 2}, {"getstats", "S", 1, 1, 1}, {"getinputstate", "c", 1, 1, 2}, {"GetEntity", "ii", 2, 2, 4},
+	{"findradius", "vfF", 2, 3, 3}, {"findbox", "vvF", 2, 3, 2}, {"getinputstate", "c", 1, 1, 2}, {"GetEntity", "ii", 2, 2, 4},
 	{"setattachment", "ees", 3, 3, 3}, {"gettagindex", "es", 2, 2, 2}, {"gettaginfo", "ei", 2, 2, 8},
-	{"InitParticleSpawner", "t", 0, 1, 1}, {"ResetParticle", "", 0, 0, 1}, {"ParticleTheme", "t", 1, 1, 2}, {"ParticleThemeSave", "t", 0, 1, 3}, {"ParticleThemeFree", "t", 1, 1, 1}, {"SpawnParticle", "vvt", 2, 3, 3}, {"SpawnParticleDelayed", "vvfft", 4, 5, 2},
+	
 	{"skel_build", "kemfbb", 6, 6, 4}, {"skel_get_numbones", "k", 1, 1, 1}, {"skel_get_bonename", "kb", 2, 2, 1}, {"skel_get_boneparent", "kb", 2, 2, 1}, {"skel_find_bone", "ks", 2, 2, 1}, {"skel_get_bonerel", "kb", 2, 2, 2}, {"skel_get_boneabs", "kb", 2, 2, 3},
 	{"skel_set_bone", "kbV", 3, 3, 2}, {"skel_mul_bone", "kbV", 3, 3, 2}, {"skel_mul_bones", "kbbV", 4, 4, 2}, {"skel_copybones", "kkbb", 4, 4, 2}, {"frameforname", "ms", 2, 2, 1}, {"frameduration", "mi", 2, 2, 1},
 };
@@ -326,7 +325,7 @@ static int compare(int whole)
 		if (differ_render("render entity", i, clvm_renders[0] + i, clvm_renders[1] + i)) return 1;
 	}
 	for (i = 0;i < TEMPS;i++) if (differ_render("temporary entity", i, clvm_temps[0] + i, clvm_temps[1] + i)) return 1;
-	CMP("drawn", 0, clvm_drawn[0], clvm_drawn[1], sizeof(clvm_drawn[0])); CMP("functions", 0, clvm_functions[0], clvm_functions[1], sizeof(clvm_functions[0])); CMP("particle", 0, clvm_particle, clvm_particle + 1, sizeof(particle_t));
+	CMP("drawn", 0, clvm_drawn[0], clvm_drawn[1], sizeof(clvm_drawn[0])); CMP("functions", 0, clvm_functions[0], clvm_functions[1], sizeof(clvm_functions[0]));
 	CMP("skeletons", 0, clvm_skels[0][0].m, clvm_skels[1][0].m, sizeof(clvm_skels[0][0].m)); CMP("skeletons", 1, clvm_skels[0][1].m, clvm_skels[1][1].m, sizeof(clvm_skels[0][0].m)); CMP("skeletons", 2, clvm_skels[0][2].m, clvm_skels[1][2].m, sizeof(clvm_skels[0][0].m)); CMP("skeletons", 3, clvm_skels[0][3].m, clvm_skels[1][3].m, sizeof(clvm_skels[0][0].m));
 	if (clvm_refdef[0].scene.numentities != clvm_refdef[1].scene.numentities || clvm_refdef[0].scene.numtempentities != clvm_refdef[1].scene.numtempentities) { strcpy(clvm_failure, "numentities"); return 1; }
 	for (i = 0;i < clvm_refdef[0].scene.numentities;i++)
@@ -336,14 +335,6 @@ static int compare(int whole)
 	}
 	{
 		static r_refdef_t x, y; x = clvm_refdef[0]; y = clvm_refdef[1]; y.scene.entities = x.scene.entities; y.scene.tempentities = x.scene.tempentities; CMP("refdef", 0, &x, &y, sizeof(x));
-	}
-	if (clvm_spawner[0].max_themes != clvm_spawner[1].max_themes || clvm_spawner[0].verified != clvm_spawner[1].verified) { strcpy(clvm_failure, "themes"); return 1; }
-	for (i = 0;i < clvm_spawner[0].max_themes;i++)
-	{
-		// (without the padding after the two qbools)
-		vmparticletheme_t x = clvm_spawner[0].themes[i], y = clvm_spawner[1].themes[i];
-		((char *)&x)[3] = ((char *)&y)[3] = 0; memset(&x.qualityreduction + 1, 0, 3); memset(&y.qualityreduction + 1, 0, 3);
-		CMP("theme", i, &x, &y, sizeof(x));
 	}
 	if (p->polygonbegin_numvertices != q->polygonbegin_numvertices || p->polygonbegin_maxvertices != q->polygonbegin_maxvertices || p->polygonbegin_drawflags != q->polygonbegin_drawflags || strcmp(p->polygonbegin_texname, q->polygonbegin_texname)
 		|| (p->polygonbegin_model ? p->polygonbegin_model - clvm_meshes[0] : -1) != (q->polygonbegin_model ? q->polygonbegin_model - clvm_meshes[1] : -1)) { strcpy(clvm_failure, "polygon"); return 1; }
@@ -402,9 +393,10 @@ int clvm_test(unsigned long long seed, int steps, int only)
 /// seconds for `rounds` of a call as it is in the game
 double clvm_bench(int side, int what, int rounds)
 {
-	static int ready[2] = {-1, -1}; struct timespec a, b; int i, k; prvm_prog_t *prog; prvm_builtin_t f; const char *names[] = {"R_AddEntities", "R_AddEntities", "R_AddEntity", "gettaginfo", "R_SetView", "R_PolygonVertex", "SpawnParticle", "findradius", "getstati", "skel_get_boneabs"};
-	clvm_quiet = 1; if (ready[side] != what) setup(side, 7, 1000, MAXED); ready[side] = what; clvm_side = side; prog = CLVM_prog; f = builtin(find_builtin(names[what]));
-	developer_extra.integer = 0; csqc_lowres.integer = 0; r_lerpmodels.integer = 1; mod_alias_supporttagscale.integer = 1; clvm_noparticle = 0; clvm_boxseed = 5;
+	enum { FIXED = 6 }; int n;
+	static int ready[2] = {-1, -1}; struct timespec a, b; int i, k; prvm_prog_t *prog; prvm_builtin_t f; const char *names[] = {"R_AddEntities", "R_AddEntities", "R_AddEntity", "gettaginfo", "R_PolygonVertex", "findradius"};
+	clvm_quiet = 1; if (ready[side] != what) setup(side, 7, 1000, MAXED); ready[side] = what; clvm_side = side; prog = CLVM_prog; n = what < FIXED ? 0 : what - FIXED; f = builtin(find_builtin(what < FIXED ? names[what] : clvm_calls[n].name));
+	developer_extra.integer = 0; r_lerpmodels.integer = 1; mod_alias_supporttagscale.integer = 1; clvm_boxseed = 5;
 	for (i = 1;i < 1000;i++)
 	{
 		// nearly all do nothing; a few are drawn, more in the second
@@ -412,14 +404,20 @@ double clvm_bench(int side, int what, int rounds)
 		FLD(i, frame) = i % 8; FLD(i, lerpfrac) = 0.25f; FLD(i, lerpfrac3) = FLD(i, lerpfrac4) = 0;
 	}
 	for (i = 1;i < 28;i++) prog->globals.fp[i] = 1;
-	prog->argc = clvm_calls[0].min;
-	for (i = 0;i < CALLS;i++) if (!strcmp(clvm_calls[i].name, names[what])) prog->argc = clvm_calls[i].min;
-	if (what == 2 || what == 3) prog->globals.ip[OFS_PARM0] = 80; if (what == 3) prog->globals.fp[OFS_PARM1] = 2; if (what == 4) { prog->argc = 2; prog->globals.fp[OFS_PARM0] = VF_FOG_DENSITY; }
-	if (what == 5) { int s = prog->argc; prog->argc = 2; prog->globals.ip[OFS_PARM0] = 8; builtin(find_builtin("R_PolygonBegin"))(prog); prog->globals.fp[OFS_PARM0] = 1; prog->argc = s; }
-	if (what == 6) { prog->argc = 1; prog->globals.fp[OFS_PARM0] = 8; if (!vmpartspawner.verified) builtin(find_builtin("InitParticleSpawner"))(prog); prog->argc = 2; }
-	if (what == 7) prog->globals.fp[OFS_PARM1] = 100; if (what == 9) prog->globals.fp[OFS_PARM1] = 5;
+	prog->argc = clvm_calls[n].min;
+	for (i = 0;i < CALLS;i++) if (what < FIXED && !strcmp(clvm_calls[i].name, names[what])) prog->argc = clvm_calls[i].min;
+	if (what == 2 || what == 3) prog->globals.ip[OFS_PARM0] = 80; if (what == 3) prog->globals.fp[OFS_PARM1] = 2;
+	if (what == 4) { int s = prog->argc; prog->argc = 2; prog->globals.ip[OFS_PARM0] = 8; builtin(find_builtin("R_PolygonBegin"))(prog); prog->globals.fp[OFS_PARM0] = 1; prog->argc = s; }
+	if (what == 5) prog->globals.fp[OFS_PARM1] = 100;
+	if (what >= FIXED)
+	{
+		const char *q = clvm_calls[n].parms;
+		// ordinary parameters: an edict that is there, a model with bones, the first skeleton, the third bone
+		for (i = 0;q[i];i++) { float *v = prog->globals.fp + OFS_PARM0 + 3 * i; if (q[i] == 'e') *(int *)v = 80 + i; else if (q[i] == 's') *(int *)v = 3; else v[0] = q[i] == 'm' ? 2 : q[i] == 'b' ? 3 : q[i] == 'c' ? 950 : 1; }
+		if (!strcmp(clvm_calls[n].name, "R_PolygonVertex")) rounds = 0;
+	}
 	clock_gettime(CLOCK_MONOTONIC, &a);
-	for (k = 0;k < rounds;k++) { r_refdef.scene.numentities = r_refdef.scene.numtempentities = 0; if (what == 5 && !(k & 63)) prog->polygonbegin_numvertices = 0; f(prog); }
+	for (k = 0;k < rounds;k++) { r_refdef.scene.numentities = r_refdef.scene.numtempentities = 0; if (what == 4 && !(k & 63)) prog->polygonbegin_numvertices = 0; f(prog); }
 	clock_gettime(CLOCK_MONOTONIC, &b);
-	return ((b.tv_sec - a.tv_sec) + (b.tv_nsec - a.tv_nsec) * 1e-9) / rounds;
+	return !rounds ? 0 : ((b.tv_sec - a.tv_sec) + (b.tv_nsec - a.tv_nsec) * 1e-9) / rounds;
 }
