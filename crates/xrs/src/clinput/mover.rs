@@ -19,7 +19,9 @@
 //! with steps and walls. The server does the same with its own copy of this code, so any difference shows as jitter.
 
 use super::*;
+use crate::netchan::channel::PROTOCOL_QUAKEWORLD;
 use crate::sys::usercmd_t;
+use core::ptr::null_mut;
 
 /// cl_clientmovement_state_t
 #[repr(C)]
@@ -50,8 +52,7 @@ const _: () = {
     assert!(offset_of!(Mover, waterjumptime) == 68 && offset_of!(Mover, cmd) == 72);
 };
 
-/// xrs_clinput_trace_t: the part of trace_t that is used here
-#[repr(C)]
+/// the part of trace_t that is used here
 #[derive(Clone, Copy)]
 pub struct Trace {
     pub(super) fraction: f64,
@@ -60,7 +61,14 @@ pub struct Trace {
     pub(super) startsolid: bool,
 }
 
-const _: () = assert!(size_of::<Trace>() == 48 && core::mem::offset_of!(Trace, startsolid) == 44);
+impl Trace {
+    #[inline(always)]
+    fn of(t: &trace_t) -> Self {
+        // SAFETY: a union of floats
+        let normal = unsafe { t.plane.__bindgen_anon_1.normal };
+        Trace { fraction: t.fraction, endpos: t.endpos, normal, startsolid: t.startsolid }
+    }
+}
 
 const SOLID: c_int = 0x001;
 const BODY: c_int = 0x020;
@@ -92,13 +100,14 @@ const OFFSETS: [Vec3; 27] = [
     [-0.125,  0.125, -0.125], [ 0.125,  0.125, -0.125],
 ];
 
-const NO_TRACE: Trace = Trace { fraction: 0.0, endpos: [0.0; 3], normal: [0.0; 3], startsolid: false };
+const MOVE_NORMAL: c_int = 0;
+const MOVE_NOMONSTERS: c_int = 1;
 
-#[inline]
-unsafe fn trace_box(ent: *mut prvm_edict_s, start: &Vec3, mins: &Vec3, maxs: &Vec3, end: &Vec3, mask: c_int) -> Trace {
-    let mut out = NO_TRACE;
-    xrs_clinput_trace_box(&mut out, start.as_ptr(), mins.as_ptr(), maxs.as_ptr(), end.as_ptr(), ent, mask);
-    out
+#[inline(always)]
+unsafe fn trace_box(env: &Env, ent: *mut prvm_edict_s, start: &Vec3, mins: &Vec3, maxs: &Vec3, end: &Vec3, mask: c_int) -> Trace {
+    let extend = env.collision_extendmovelength().value;
+    let (start, mins, maxs, end) = (start.as_ptr(), mins.as_ptr(), maxs.as_ptr(), end.as_ptr());
+    Trace::of(&(env.trace_box)(start, mins, maxs, end, MOVE_NORMAL, ent, mask, 0, 0, extend, true, true, null_mut(), true))
 }
 
 /// a double as the C stores it into a vec3_t
@@ -115,29 +124,28 @@ impl Mover {
     }
 
     /// moves this player's box
-    unsafe fn trace(&self, start: &Vec3, end: &Vec3) -> Trace {
-        trace_box(self.ent, start, &self.mins, &self.maxs, end, WALLS)
+    #[inline(always)]
+    unsafe fn trace(&self, env: &Env, start: &Vec3, end: &Vec3) -> Trace {
+        trace_box(env, self.ent, start, &self.mins, &self.maxs, end, WALLS)
     }
 
     /// the ground below the next step: the player's box in QuakeWorld, else a line
-    pub(super) unsafe fn trace_edge(&self, start: &Vec3, end: &Vec3, quakeworld: bool) -> Trace {
-        if quakeworld {
-            return self.trace(start, end);
+    pub(super) unsafe fn trace_edge(&self, env: &Env, start: &Vec3, end: &Vec3) -> Trace {
+        if env.protocol() == PROTOCOL_QUAKEWORLD {
+            return self.trace(env, start, end);
         }
-        let mut out = NO_TRACE;
-        xrs_clinput_trace_line(&mut out, start.as_ptr(), end.as_ptr(), self.ent, WALLS);
-        out
+        let extend = env.collision_extendmovelength().value;
+        Trace::of(&(env.trace_line)(start.as_ptr(), end.as_ptr(), MOVE_NORMAL, self.ent, WALLS, 0, 0, extend, true, true, null_mut(), true, false))
     }
 
     /// what liquid is at a point, and whether it is in a wall
-    unsafe fn point(&self, p: &Vec3) -> (c_int, bool) {
-        let mut startsolid = false;
-        let contents = xrs_clinput_point(p.as_ptr(), self.ent, &mut startsolid);
-        (contents & LIQUIDS, startsolid)
+    unsafe fn point(&self, env: &Env, p: &Vec3) -> (c_int, bool) {
+        let t = (env.trace_point)(p.as_ptr(), MOVE_NOMONSTERS, self.ent, 0, 0, 0, true, false, null_mut(), false);
+        (t.startsupercontents & LIQUIDS, t.startsolid)
     }
 
-    pub(super) unsafe fn point_solid(&self, p: &Vec3) -> bool {
-        self.point(p).1
+    pub(super) unsafe fn point_solid(&self, env: &Env, p: &Vec3) -> bool {
+        self.point(env, p).1
     }
 
     /// velocity without its part along `normal` (`f` is that part)
@@ -146,11 +154,12 @@ impl Mover {
     }
 
     /// CL_ClientMovement_Unstick: the first of 27 places where the crouching box is free, if any
-    unsafe fn unstick(&mut self, cl: *const client_state_t) {
+    unsafe fn unstick(&mut self, env: &Env) {
+        let cl = env.client;
         let (mins, maxs) = ((*cl).playercrouchmins, (*cl).playercrouchmaxs);
         for o in &OFFSETS {
             let place = [o[0] + self.origin[0], o[1] + self.origin[1], o[2] + self.origin[2]];
-            if !trace_box(self.ent, &place, &mins, &maxs, &place, SOLID | PLAYERCLIP).startsolid {
+            if !trace_box(env, self.ent, &place, &mins, &maxs, &place, SOLID | PLAYERCLIP).startsolid {
                 self.origin = place;
                 return;
             }
@@ -160,23 +169,24 @@ impl Mover {
     /// CL_ClientMovement_UpdateStatus: crouching, ground and water at the place where the player is
     ///
     /// # Safety
-    /// `cl` is the client's state, with a world to trace in.
-    pub(super) unsafe fn update_status(&mut self, cl: *const client_state_t) {
-        self.unstick(cl);
+    /// The engine's globals behind `env`, with a world to trace in.
+    pub(super) unsafe fn update_status(&mut self, env: &Env) {
+        let cl = env.client;
+        self.unstick(env);
 
         if self.cmd.crouch {
             self.crouched = true;
         } else if self.crouched {
             // standing up needs room
             let (mins, maxs) = ((*cl).playerstandmins, (*cl).playerstandmaxs);
-            if !trace_box(self.ent, &self.origin, &mins, &maxs, &self.origin, WALLS).startsolid {
+            if !trace_box(env, self.ent, &self.origin, &mins, &maxs, &self.origin, WALLS).startsolid {
                 self.crouched = false;
             }
         }
         (self.mins, self.maxs) = if self.crouched { ((*cl).playercrouchmins, (*cl).playercrouchmaxs) } else { ((*cl).playerstandmins, (*cl).playerstandmaxs) };
 
         let o = self.origin;
-        let ground = self.trace(&[o[0], o[1], o[2] + 1.0], &[o[0], o[1], o[2] - 1.0]);
+        let ground = self.trace(env, &[o[0], o[1], o[2] + 1.0], &[o[0], o[1], o[2] - 1.0]);
         self.onground = ground.fraction < 1.0 && ground.normal[2] as f64 > FLOOR;
         if self.onground {
             // the impact comes in the next move: clip the velocity now, but only when falling
@@ -189,14 +199,14 @@ impl Mover {
         // water at the feet, the middle and the eyes
         let mut p = [o[0], o[1], o[2] + self.mins[2] + 1.0];
         self.waterlevel = 0;
-        self.watertype = self.point(&p).0;
+        self.watertype = self.point(env, &p).0;
         if self.watertype != 0 {
             self.waterlevel = 1;
             p[2] = o[2] + (self.mins[2] + self.maxs[2]) * 0.5;
-            if self.point(&p).0 != 0 {
+            if self.point(env, &p).0 != 0 {
                 self.waterlevel = 2;
                 p[2] = o[2] + 22.0;
-                if self.point(&p).0 != 0 {
+                if self.point(env, &p).0 != 0 {
                     self.waterlevel = 3;
                 }
             }
@@ -211,8 +221,8 @@ impl Mover {
     ///
     /// # Safety
     /// As `update_status`.
-    pub(super) unsafe fn slide(&mut self, cl: *const client_state_t) {
-        self.update_status(cl);
+    pub(super) unsafe fn slide(&mut self, env: &Env) {
+        self.update_status(env);
         let before = self.velocity;
         let mut t = self.cmd.frametime;
         for _ in 0..8 {
@@ -222,14 +232,14 @@ impl Mover {
             // in double, as t is one
             let to = |i: usize| (self.origin[i] as f64 + t * self.velocity[i] as f64) as f32;
             let end = [to(0), to(1), to(2)];
-            let mut trace = self.trace(&self.origin, &end);
+            let mut trace = self.trace(env, &self.origin, &end);
             if trace.fraction < 1.0 && trace.normal[2] == 0.0 {
                 // a wall or a step: the same move higher up, and down from there
-                let high = self.origin[2] + (*cl).movevars_stepheight;
-                let up = self.trace(&[self.origin[0], self.origin[1], high], &[end[0], end[1], high]);
+                let high = self.origin[2] + (*env.client).movevars_stepheight;
+                let up = self.trace(env, &[self.origin[0], self.origin[1], high], &[end[0], end[1], high]);
                 if !up.startsolid {
                     let from = to_vec3(&up.endpos);
-                    let down = self.trace(&from, &[from[0], from[1], self.origin[2]]);
+                    let down = self.trace(env, &from, &[from[0], from[1], self.origin[2]]);
                     // if that got anywhere else
                     if (down.endpos[0] - trace.endpos[0]).abs() >= 0.03125 || (down.endpos[1] - trace.endpos[1]).abs() >= 0.03125 {
                         trace = up;

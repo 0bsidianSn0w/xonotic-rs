@@ -1,0 +1,5 @@
+T="cargo test --release -p xrs --features difftest --test clinput_diff --"
+$T; a=$?; for i in 1 2 3; do $T --ignored bench --nocapture | grep ratio; done
+SEEDS=300 FIRST=5000000 $T --ignored more --nocapture > m 2>&1; b=$?; grep -v "^protocol" m | tail -30
+echo "warnings:"; touch crates/xrs/src/lib.rs; cargo check --release -p xrs --features difftest 2>&1 | grep -A4 "^warning" | grep -B2 -A3 "clinput"
+grep -m1 "model name" /proc/cpuinfo; echo "tests $a more $b"; exit $((a+b))

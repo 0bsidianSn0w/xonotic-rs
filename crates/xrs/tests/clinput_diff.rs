@@ -83,6 +83,13 @@ fn difference(c: &[u8], r: &[u8], nan: bool) -> Option<String> {
     (c[tail..] != r[tail..]).then(|| format!("in the last bytes: C {:02x?}, Rust {:02x?}", &c[tail..], &r[tail..]))
 }
 
+/// Whether packets differ only in the signs of NaNs. Two protocols send view angles as floats, and once those are NaN (only
+/// nonsense makes them so) the sign depends on the order in which a compiler puts the two sides of a sum.
+fn only_nan_signs(c: &[u8], r: &[u8]) -> bool {
+    let nan = |b: &[u8], last: usize| last >= 3 && f32::from_le_bytes(b[last - 3..=last].try_into().unwrap()).is_nan();
+    c.len() == r.len() && (0..c.len()).all(|i| c[i] == r[i] || c[i] ^ r[i] == 0x80 && nan(c, i) && nan(r, i))
+}
+
 unsafe fn records<'a>(rust: bool) -> Vec<(u32, &'a [u8])> {
     let mut len = 0;
     let data = log(rust, &mut len);
@@ -103,7 +110,9 @@ unsafe fn compare(packets: &mut BTreeMap<usize, u32>) -> Result<(), String> {
         if a.0 != b.0 {
             return Err(format!("call {i}: C {}, Rust {}", TAGS[a.0 as usize], TAGS[b.0 as usize]));
         }
-        if let Some(d) = difference(a.1, b.1, a.0 != PACKET) {
+        if a.0 == PACKET && a.1 != b.1 && only_nan_signs(a.1, b.1) {
+            println!("a NaN with another sign in a packet: {:02x?}", &a.1[24..]);
+        } else if let Some(d) = difference(a.1, b.1, a.0 != PACKET) {
             return Err(format!("call {i}, {}: {d}", TAGS[a.0 as usize]));
         }
         if a.0 == PACKET {

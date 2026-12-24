@@ -96,7 +96,7 @@ static trace_t clin_trace(const vec3_t start, const vec3_t mins, const vec3_t ma
 	trace_t t; int i, j, k;
 	memset(&t, 0, sizeof(t));
 	t.fraction = 1;
-	for (i = 0;i < (int)(sizeof(clin_solids) / sizeof(*clin_solids));i++)
+	for (i = 0;i < (clin_quiet ? 1 : (int)(sizeof(clin_solids) / sizeof(*clin_solids)));i++) // (only the ground for the benchmark)
 	{
 		const solid_t *s = clin_solids + i; double enter = -1, leave = 1; const float *hit = NULL; int out = false, miss = false;
 		if (!(s->contents & mask)) continue;
@@ -124,6 +124,8 @@ static trace_t clin_trace(const vec3_t start, const vec3_t mins, const vec3_t ma
 	return t;
 }
 
+// in the engine these are in another file: the compiler must not fit them to their callers
+#define ELSEWHERE __attribute__((noipa))
 static void clin_logtrace(int tag, const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int type, prvm_edict_t *self, int hit, int skip, int skipmat, float extend, int flags)
 {
 	struct { float v[4][3]; float extend; int type, hit, skip, skipmat, flags; long long self; } r;
@@ -133,18 +135,18 @@ static void clin_logtrace(int tag, const vec3_t start, const vec3_t mins, const 
 	r.extend = extend; r.type = type; r.hit = hit; r.skip = skip; r.skipmat = skipmat; r.flags = flags; r.self = (long long)(size_t)self;
 	put(tag, &r, sizeof(r));
 }
-trace_t CL_TraceBox(const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int type, prvm_edict_t *self, int hit, int skip, int skipmat, float extend, qbool brushmodels, qbool players, int *hitent, qbool csqc)
+ELSEWHERE trace_t CL_TraceBox(const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end, int type, prvm_edict_t *self, int hit, int skip, int skipmat, float extend, qbool brushmodels, qbool players, int *hitent, qbool csqc)
 {
 	clin_logtrace(L_TRACEBOX, start, mins, maxs, end, type, self, hit, skip, skipmat, extend, brushmodels | players << 1 | csqc << 2 | (hitent != NULL) << 3);
 	return clin_trace(start, mins, maxs, end, hit);
 }
-trace_t CL_TraceLine(const vec3_t start, const vec3_t end, int type, prvm_edict_t *self, int hit, int skip, int skipmat, float extend, qbool brushmodels, qbool players, int *hitent, qbool csqc, qbool surfaces)
+ELSEWHERE trace_t CL_TraceLine(const vec3_t start, const vec3_t end, int type, prvm_edict_t *self, int hit, int skip, int skipmat, float extend, qbool brushmodels, qbool players, int *hitent, qbool csqc, qbool surfaces)
 {
 	static const vec3_t none;
 	clin_logtrace(L_TRACELINE, start, NULL, NULL, end, type, self, hit, skip, skipmat, extend, brushmodels | players << 1 | csqc << 2 | (hitent != NULL) << 3 | surfaces << 4);
 	return clin_trace(start, none, none, end, hit);
 }
-trace_t CL_TracePoint(const vec3_t start, int type, prvm_edict_t *self, int hit, int skip, int skipmat, qbool brushmodels, qbool players, int *hitent, qbool csqc)
+ELSEWHERE trace_t CL_TracePoint(const vec3_t start, int type, prvm_edict_t *self, int hit, int skip, int skipmat, qbool brushmodels, qbool players, int *hitent, qbool csqc)
 {
 	static const vec3_t none; trace_t t;
 	clin_logtrace(L_TRACEPOINT, start, NULL, NULL, NULL, type, self, hit, skip, skipmat, 0, brushmodels | players << 1 | csqc << 2 | (hitent != NULL) << 3);
@@ -346,6 +348,7 @@ static void clin_csqcmove(void)
 	s.self = self[ri(2)];
 	VectorSet(s.origin, rf(1000), rf(1000), rf(150)); VectorSet(s.velocity, rf(800), rf(800), rf(300));
 	VectorCopy(cl.playerstandmins, s.mins); VectorCopy(cl.playerstandmaxs, s.maxs);
+	if (one(10)) s.velocity[2] = -180; // the limit for jumping out of water
 	s.crouched = one(4); s.waterjumptime = one(3) ? rf(2) : 0; s.cmd.canjump = one(2); s.cmd.jump = one(2); s.cmd.crouch = one(4);
 	for (i = 0;i < 3;i++) s.cmd.viewangles[i] = one(3) ? 0 : clin_chaos && one(20) ? rany() : rf(360);
 	s.cmd.forwardmove = one(3) ? 0 : rf(500); s.cmd.sidemove = one(3) ? 0 : rf(500); s.cmd.upmove = one(2) ? 0 : rf(500);
@@ -421,6 +424,14 @@ CLIN_API void CLIN(frame)(void)
 	if (one(200)) cl.time = cl.mtime[0];
 	clin_servertime += t;
 	clin_keys();
+	if (t == 0 && one(2))
+	{
+		// about when a packet is due, to the last bit
+		float due = 1.0f / bound(10.0f, cl_netfps.value, 1000.0f); int n = ri(3);
+		if (cl.movevars_ticrate) due = bound(cl.movevars_ticrate * 0.5f, due, cl.movevars_ticrate);
+		cl.timesincepacket = due * 0.999f;
+		if (n) cl.timesincepacket = nextafterf(cl.timesincepacket, n - 1);
+	}
 	if (one(clin_chaos ? 5 : 40)) { int i = ri(clin_numcvars); clin_setcvar(clin_cvars[i], one(3) ? clin_defaults[i] : clin_value(clin_defaults[i])); }
 	if (one(80)) { key_dest = one(2) ? key_game : key_menu; key_consoleactive = one(3); vid_activewindow = ri(4) != 0; }
 	if (one(100)) cl_ignoremousemoves = 2;

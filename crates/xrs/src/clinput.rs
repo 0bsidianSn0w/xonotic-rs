@@ -52,7 +52,7 @@ pub mod send;
 
 use crate::msg::Protocol;
 use crate::netchan::channel::NetConn;
-use crate::sys::{client_state_t, cvar_t, gamemode_t, matrix4x4_t, prvm_edict_s, sizebuf_t};
+use crate::sys::{client_state_t, cvar_t, gamemode_t, matrix4x4_t, prvm_edict_s, sizebuf_t, trace_t};
 use buttons::Button;
 use core::ffi::c_int;
 
@@ -70,9 +70,6 @@ extern "C" {
     fn xrs_clinput_stop_pitch_drift();
     fn xrs_clinput_csqc_event(kind: c_int, x: f32, y: f32);
     fn xrs_clinput_trace_cursor();
-    fn xrs_clinput_trace_box(out: *mut mover::Trace, start: *const f32, mins: *const f32, maxs: *const f32, end: *const f32, ent: *mut prvm_edict_s, hitsupercontentsmask: c_int);
-    fn xrs_clinput_trace_line(out: *mut mover::Trace, start: *const f32, end: *const f32, ent: *mut prvm_edict_s, hitsupercontentsmask: c_int);
-    fn xrs_clinput_point(point: *const f32, ent: *mut prvm_edict_s, startsolid: *mut bool) -> c_int;
     fn xrs_clinput_can_send() -> bool;
     fn xrs_clinput_ack_sent(framenum: c_int);
     fn xrs_clinput_send(buf: *mut sizebuf_t, rate: c_int);
@@ -92,6 +89,15 @@ pub struct DownloadAck {
     start: c_int,
     size: c_int,
 }
+
+/// CL_TraceBox: start, mins, maxs, end, MOVE_*, the edict to ignore, the contents to hit and to skip, the materials to skip,
+/// how much further to look, then whether to hit brush models and players of the network, which of those was hit, and
+/// whether to hit QuakeC's entities
+type TraceBox = unsafe extern "C" fn(*const f32, *const f32, *const f32, *const f32, c_int, *mut prvm_edict_s, c_int, c_int, c_int, f32, bool, bool, *mut c_int, bool) -> trace_t;
+/// CL_TraceLine: the same without a box, and whether to find the surface
+type TraceLine = unsafe extern "C" fn(*const f32, *const f32, c_int, *mut prvm_edict_s, c_int, c_int, c_int, f32, bool, bool, *mut c_int, bool, bool) -> trace_t;
+/// CL_TracePoint: the same at one point
+type TracePoint = unsafe extern "C" fn(*const f32, c_int, *mut prvm_edict_s, c_int, c_int, c_int, bool, bool, *mut c_int, bool) -> trace_t;
 
 macro_rules! env {
     (cvars { $($cvar:ident)* } buttons { $($button:ident)* } globals { $($global:ident: $t:ty,)* }) => {
@@ -129,7 +135,7 @@ env! {
         cl_netfps cl_netrepeatinput cl_netimmediatebuttons cl_nodelta cl_csqc_generatemousemoveevents
         v_flipped vid_conwidth vid_conheight sensitivity lookstrafe freelook
         m_pitch m_yaw m_forward m_side cl_prydoncursor cl_prydoncursor_notrace
-        sv_gravity host_timescale cl_rate developer_networkentities
+        sv_gravity host_timescale cl_rate developer_networkentities collision_extendmovelength
     }
     buttons {
         in_klook in_mlook in_left in_right in_forward in_back in_lookup in_lookdown
@@ -167,6 +173,9 @@ env! {
         downloadack: *mut [DownloadAck; 4],
         servermovesequence: *const u32,
         proquake_servermod: *const c_int,
+        trace_box: TraceBox,
+        trace_line: TraceLine,
+        trace_point: TracePoint,
     }
 }
 
@@ -189,9 +198,9 @@ impl Env {
 }
 
 const _: () = {
-    assert!(size_of::<Env>() == (64 + 31 + 29) * size_of::<usize>());
-    assert!(core::mem::offset_of!(Env, in_klook) == 64 * size_of::<usize>());
-    assert!(core::mem::offset_of!(Env, client) == (64 + 31) * size_of::<usize>());
+    assert!(size_of::<Env>() == (65 + 31 + 32) * size_of::<usize>());
+    assert!(core::mem::offset_of!(Env, in_klook) == 65 * size_of::<usize>());
+    assert!(core::mem::offset_of!(Env, client) == (65 + 31) * size_of::<usize>());
     assert!(size_of::<Mouse>() == 20 && size_of::<DownloadAck>() == 8);
 };
 
