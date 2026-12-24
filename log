@@ -1,0 +1,6 @@
+no pgo/ directory (or not gcc): building without profile data (defrag/train.sh records one)
+-rwxr-xr-x 1 runner runner 12868944 Dec 24 02:39 bin/xonotic-defrag
+make[2]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine/build-obj/release/darkplaces-sdl'
+strip darkplaces-sdl
+make[1]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine'
+exit code 0
