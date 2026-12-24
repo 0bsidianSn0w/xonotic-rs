@@ -1,0 +1,70 @@
+
+
+failures:
+    strange_numbers
+
+test result: FAILED. 3 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 401.61s
+
+[1m[91merror[0m: test failed, to rerun pass `-p xrs --test svsend_diff`
+Filename                      Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+baseline.rs                        54                 0   100.00%           1                 0   100.00%          39                 0   100.00%           0   
+clientdata.rs                     346                 3    99.13%          11                 0   100.00%         235                 2    99.15%           0   
+connect.rs                        341                 1    99.71%          15                 0   100.00%         244                 1    99.59%           0   
+edict.rs                           77                 2    97.40%          16                 0   100.00%          54                 1    98.15%           0   
+engine.rs                          18                 0   100.00%           4                 0   100.00%          12                 0   100.00%           0   
+entities.rs                       422                 4    99.05%          14                 0   100.00%         288                 3    98.96%           0   
+events.rs                         204                 4    98.04%          12                 0   100.00%         140                 0   100.00%           0   
+messages.rs                       319                 4    98.75%          12                 0   100.00%         223                 4    98.21%           0   
+moves.rs                          326                 1    99.69%          20                 0   100.00%         229                 1    99.56%           0   
+num.rs                            152                 0   100.00%          38                 0   100.00%         106                 0   100.00%           0   
+physics.rs                        336                 1    99.70%          17                 0   100.00%         202                 0   100.00%           0   
+precache.rs                       263                 0   100.00%          17                 0   100.00%         169                 0   100.00%           0   
+prepare.rs                        366                 2    99.45%          15                 0   100.00%         248                 0   100.00%           0   
+read.rs                           199                 1    99.50%          10                 0   100.00%         135                 1    99.26%           0   
+see.rs                            183                12    93.44%          12                 0   100.00%         106                 7    93.40%           0   
+signon.rs                         121                 2    98.35%           4                 0   100.00%         106                 2    98.11%           0   
+stats.rs                           53                 4    92.45%           4                 0   100.00%          38                 1    97.37%           0   
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                            3780                41    98.92%         222                 0   100.00%        2574                23    99.11%           0   
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/baseline.rs:
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/clientdata.rs:
+  227|      0|        bits |= SU_EXTEND2;
+  236|      0|        out.byte((bits >> 24) as c_int);
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/connect.rs:
+   99|      0|    }
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/edict.rs:
+  161|      0|    }
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/engine.rs:
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/entities.rs:
+   52|      0|        }
+  210|      0|                    break;
+  332|      0|            Con_Printf(c"entity %d is in sv.sendentities and marked, but not active, please breakpoint me\n".as_ptr(), s.number as c_int);
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/events.rs:
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/messages.rs:
+   67|      0|        return;
+   79|      0|    }
+  206|      0|        s = c"".as_ptr();
+  308|      0|        Sys_Error(c"SV_SendClientMessages: no quakeworld support\n".as_ptr());
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/moves.rs:
+  159|      0|    }
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/num.rs:
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/physics.rs:
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/precache.rs:
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/prepare.rs:
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/read.rs:
+  138|      0|        moves::badread(1143);
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/see.rs:
+  127|      0|            Con_Printf(c"SV_EntitiesInBox returned %i edicts, max was %i\n".as_ptr(), numtouched, MAX_EDICTS as c_int);
+  128|      0|            numtouched = MAX_EDICTS as c_int;
+  165|      0|            if let Some(o) = Occluder::new(*touched.add(i as usize), &mins, &maxs) {
+  166|      0|                if o.blocks(&start, end) {
+  167|      0|                    continue 'traces;
+  168|      0|                }
+  169|      0|            }
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/signon.rs:
+   46|      0|    }
+   94|      0|        return;
+/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/src/svsend/stats.rs:
+   90|      0|            out.byte(value);
+exit code 0
