@@ -33,7 +33,7 @@
 use crate::matrix::Matrix4x4;
 use crate::sys::{memexpandablearray_t, rtlight_t};
 
-mod atlas;
+pub(crate) mod atlas;
 mod bouncegrid;
 mod model;
 mod sides;

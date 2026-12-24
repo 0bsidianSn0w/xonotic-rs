@@ -37,6 +37,7 @@ pub mod q3shader;
 pub mod progs;
 pub mod console;
 pub mod clparse;
+pub mod bspload;
 pub mod cmdcvar;
 pub mod clvm;
 pub mod keys;
