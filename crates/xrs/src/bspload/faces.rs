@@ -120,8 +120,8 @@ unsafe fn faces<const N: usize>(l: &Loader, settings: &Settings, records: &[[u8;
         vertices += f.numedges as i64;
         triangles += (f.numedges - 2).max(0) as i64;
     }
-    // (3 indices for each triangle, and 3 floats for each vertex)
-    if vertices > c_int::MAX as i64 / 3 {
+    // (Mod_AllocSurfMesh computes with 16 numbers for each vertex in an int)
+    if vertices > c_int::MAX as i64 / 16 {
         return map_error(c"Mod_Q1BSP_LoadFaces: too many vertices in %s");
     }
 
@@ -237,6 +237,12 @@ unsafe fn faces<const N: usize>(l: &Loader, settings: &Settings, records: &[[u8;
                     info.nmapsamples = (*q1).nmaplightdata.wrapping_add(offset as usize);
                 }
             }
+        }
+
+        // (the C looks at the size before it reads any light, so also for those whose light isn't in the file)
+        let lit = f.lightofs > 0 || f.lightofs == 0 && !(*q1).lightdata.is_null();
+        if lit && special && (width > MAX_SIZE || height > MAX_SIZE) {
+            return number_error(bad, []);
         }
 
         // does this need a lightmap
