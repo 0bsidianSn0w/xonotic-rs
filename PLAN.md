@@ -292,6 +292,11 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   Latin text 1.3-1.6. Slower: Cyrillic text in one made-up font (0.86). Not measured in the game.
   Gate rs33 vs rs32: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
   runners. Review found that an empty file from the server would have disconnected the player; fixed before merging.
+- Batch 11 (24 December 2026): clmain (the client's work per frame: moving entities, lights, trails, flashes) and
+  bspload (the Quake, Half-Life, BSP2, Quake 2 and OBJ map loaders and their traces).
+  Slower than the C by 4-18 ns per call: two visibility lookups (FatPVS, BoxTouchingPVS). Not measured in the game.
+  Gate rs34 vs rs33: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
+  runners. The loaders for other games' formats have only their difftest: Xonotic's maps don't use them.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
