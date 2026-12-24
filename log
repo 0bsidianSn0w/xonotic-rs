@@ -1,0 +1,45 @@
+test bench ... ignored
+test atlas_blocks ... ok
+test choose_sides ... ok
+test bounce_grid ... ok
+test entity_visible ... ok
+test files ... ok
+test lights ... ok
+test model_shadows ... ok
+test scene ... ok
+test sides ... ok
+test view ... ok
+test result: ok. 10 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.64s
+SetFrustum                   C      0.07 us, Rust      0.07 us, C/Rust 0.99
+ScissorForBBox x256          C     26.43 us, Rust     12.66 us, C/Rust 2.09
+UpdateEntityVisible          C      1.89 us, Rust      1.51 us, C/Rust 1.25
+CalcTriangleSideMask x1024   C      9.73 us, Rust      5.39 us, C/Rust 1.80
+CullFrustumSides x24         C      1.82 us, Rust      0.70 us, C/Rust 2.61
+ShadowCasterPlanes x24       C      0.43 us, Rust      0.35 us, C/Rust 1.25
+PrepareLight x24             C     10.93 us, Rust     10.00 us, C/Rust 1.09
+  without traces             C     10.84 us, Rust      9.90 us, C/Rust 1.10
+DrawLightShadowMaps x24      C    100.76 us, Rust     39.55 us, C/Rust 2.55
+DrawLight x24                C      5.44 us, Rust      2.65 us, C/Rust 2.06
+scene lights, 600 in map     C     15.33 us, Rust     15.05 us, C/Rust 1.02
+coronas, 600 in map          C      8.43 us, Rust      7.46 us, C/Rust 1.13
+  in the cache               C      3.82 us, Rust      2.93 us, C/Rust 1.31
+RTLight_Update x100          C      2.92 us, Rust      1.92 us, C/Rust 1.52
+RTLight_Compile, 100000 triangles C    130.19 us, Rust      0.30 us, C/Rust 430.60
+load 400 rtlights            C    524.78 us, Rust    519.94 us, C/Rust 1.01
+2000 map entities            C   1261.92 us, Rust   1075.47 us, C/Rust 1.17
+save 24 rtlights             C     22.63 us, Rust     22.26 us, C/Rust 1.02
+shadow map atlas             C      7.42 us, Rust      7.38 us, C/Rust 1.01
+ChooseSides+list 4000 tris   C    108.63 us, Rust     50.95 us, C/Rust 2.13
+2990 photons, 16x33x15, 1 bands
+whole grid                   C   4802.69 us, Rust   2398.38 us, C/Rust 2.00
+  assign photons             C    156.38 us, Rust     16.87 us, C/Rust 9.27
+  slices                     C   4123.95 us, Rust   1915.43 us, C/Rust 2.15
+  blur                       C     41.19 us, Rust     26.26 us, C/Rust 1.57
+  convert                    C      5.53 us, Rust      4.44 us, C/Rust 1.25
+2989 photons, 16x33x15, 8 bands
+whole grid, directional      C   2593.39 us, Rust   1384.65 us, C/Rust 1.87
+  assign photons             C    156.19 us, Rust     23.36 us, C/Rust 6.69
+  slices                     C   1397.59 us, Rust    555.94 us, C/Rust 2.51
+  blur                       C    341.16 us, Rust    219.43 us, C/Rust 1.55
+  convert                    C     40.79 us, Rust     24.01 us, C/Rust 1.70
+exit code 0
