@@ -1,0 +1,10 @@
+caught prepare.rs (e.numlights[1] == 0) | ['prepare light seed 17: lights differs at 3508: 00000001 00000000 (shadow.c:14808)']
+caught prepare.rs if n >= 5 { | ['scene lights seed 11: dlights differs at 3256: 400027e0 400007a0 (shadow.c:14808)']
+caught draw.rs .take(2) | ['draw shadow maps seed 2: the calls differ from byte 2176 of 2200 (shadow.c:14803)']
+caught draw.rs if d.deferred && shadows { | ['draw light seed 17: 20 and 12 bytes of calls (shadow.c:14804)']
+caught corona.rs if distance < 33.0 { | ['coronas seed 6: the calls differ from byte 5464 of 9284 (shadow.c:14803)']
+caught corona.rs .skip(MAX_SEEN + 1) | ['many coronas seed 50: the calls differ from byte 116928 of 137624 (shadow.c:14803)']
+caught lights.rs l.static_shadowmap_casters = 0x3E; | ['compile light seed 1: dlights differs at 660: 0000003f 0000003e (shadow.c:14808)']
+caught lightfile.rs if found < 12 { | ['load rtlights seed 119: allocated memory differs at 2220 (shadow.c:14810)']
+caught lightfile.rs if self.kind == 1 { | ['load map lights seed 19: allocated memory differs at 1400 (shadow.c:14810)']
+exit code 0
