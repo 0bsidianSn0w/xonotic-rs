@@ -46,12 +46,15 @@ pub(super) unsafe fn slot(key: c_int, map: c_int) -> *mut *mut c_char {
     (addr_of_mut!(keybindings) as *mut *mut c_char).offset(i)
 }
 
-/// where the binding that a key now has is; what is there can be null
+/// where the binding that a key (0 <= key < MAX_KEYS) now has is; what is there can be null
 #[inline]
 pub(super) unsafe fn active(key: c_int) -> *mut *mut c_char {
-    let first = slot(key, ACTIVE[0]);
+    // the maps are always valid
+    let maps = addr_of_mut!(keybindings) as *mut *mut c_char;
+    let slot = |map: c_int| maps.add(map as usize * MAX_KEYS + key as usize);
+    let first = slot(ACTIVE[0]);
     if (*first).is_null() {
-        slot(key, ACTIVE[1])
+        slot(ACTIVE[1])
     } else {
         first
     }

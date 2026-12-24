@@ -43,7 +43,14 @@ pub fn build(engine: &Path, out: &Path) {
     for f in ["int dpsnprintf (", "int dpvsnprintf (", "char *va(", "char *dp_ustr2stp(", "size_t dp__strlcpy(", "size_t dp__strlcat("] {
         support += &function(&common, f);
     }
-    support += &function(&read("filematch.c"), "int matchpattern_with_separator(");
+    // The C's time grows exponentially with the number of stars in a pattern, and for many it doesn't end: those go to
+    // the port, which tests/fsys_diff.rs compares with the C.
+    support += "qbool xrs_matchpattern_with_separator(const char *in, const char *pattern, qbool caseinsensitive, const char *separators, qbool wildcard_least_one);\n";
+    support += &function(&read("filematch.c"), "int matchpattern_with_separator(").replacen(
+        "{\n",
+        "{\n	int stars = 0;\n	for (const char *p = pattern; *p; p++)\n		stars += *p == '*';\n	if (stars > 4)\n		return xrs_matchpattern_with_separator(in, pattern, caseinsensitive, separators, wildcard_least_one);\n",
+        1,
+    );
     support += &function(&read("cmd.c"), "qbool Cmd_QuoteString(");
     for f in ["void ConBuffer_Init(", "void ConBuffer_Clear (", "void ConBuffer_Shutdown(", "void ConBuffer_FixTimes(", "void ConBuffer_DeleteLine(", "static char *ConBuffer_BytesLeft(", "void ConBuffer_AddLine(", "const char *ConBuffer_GetLine("] {
         support += &function(&console, f);

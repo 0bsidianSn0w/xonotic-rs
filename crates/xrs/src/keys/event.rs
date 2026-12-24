@@ -25,8 +25,9 @@ use super::{input, MAX_KEYS};
 use crate::cmdcvar::types::CmdState;
 use crate::sys::gamemode_e;
 use crate::vmstr::bytes;
-use core::ffi::{c_char, c_int, c_uint};
-use core::ptr::addr_of;
+use core::ffi::{c_char, c_int, c_uint, CStr};
+use core::mem::MaybeUninit;
+use core::ptr::{addr_of, copy_nonoverlapping};
 
 // keydest_t
 pub const GAME: c_uint = 0;
@@ -114,24 +115,57 @@ pub unsafe extern "C" fn xrs_key_release_all() {
     }
 }
 
+/// Gives `f` a button command with the key as its argument: "+attack 512", or "-attack 512" with `sign`
+unsafe fn with_key(sign: &CStr, command: *const c_char, key: c_int, f: impl FnOnce(*const c_char)) {
+    const SIZE: usize = 1024;
+    let mut buf = MaybeUninit::<[c_char; SIZE]>::uninit();
+    let buf = buf.as_mut_ptr() as *mut c_char;
+    let text = bytes(command);
+    // sign, command, space, five digits, line end and terminator
+    if text.len() + 9 > SIZE {
+        // gets cut, and the terminal told
+        dpsnprintf(buf, SIZE, c"%s%s %i\n".as_ptr(), sign.as_ptr(), command, key);
+        return f(buf);
+    }
+    let to = buf as *mut u8;
+    let mut n = 0;
+    let mut put = |s: &[u8]| {
+        copy_nonoverlapping(s.as_ptr(), to.add(n), s.len());
+        n += s.len();
+    };
+    put(sign.to_bytes());
+    put(text);
+    put(b" ");
+    let mut digits = [0u8; 5]; // MAX_KEYS has five
+    let (mut i, mut left) = (digits.len(), key);
+    loop {
+        i -= 1;
+        digits[i] = b'0' + (left % 10) as u8;
+        left /= 10;
+        if left == 0 {
+            break;
+        }
+    }
+    put(&digits[i..]);
+    put(b"\n\0");
+    f(buf);
+}
+
 /// Runs what a key is bound to when it is pressed (not when it repeats). A button command like +attack gets the key as
 /// an argument, and its -attack when the key is released.
 unsafe fn run(cmd: *mut CmdState, bind: *const c_char, key: c_int, down: bool) {
     let button = *bind as u8 == b'+';
     let state = DOWN[key as usize];
-    let mut buf = [0 as c_char; 1024];
     if down && state == 1 {
         // in front of what waits: `wait` commands of others shall not delay it
         if button {
-            dpsnprintf(buf.as_mut_ptr(), buf.len(), c"%s %i\n".as_ptr(), bind, key);
-            Cbuf_InsertText(cmd, buf.as_ptr());
+            with_key(c"", bind, key, |s| Cbuf_InsertText(cmd, s));
         } else {
             Cbuf_InsertText(cmd, bind);
         }
     } else if button && !down && state == 0 {
         // at the end, so that it comes after the press if both happen in one frame
-        dpsnprintf(buf.as_mut_ptr(), buf.len(), c"-%s %i\n".as_ptr(), bind.add(1), key);
-        Cbuf_AddText(cmd, buf.as_ptr());
+        with_key(c"-", bind.add(1), key, |s| Cbuf_AddText(cmd, s));
     }
 }
 

@@ -30,6 +30,7 @@
 //! - if CSQC changes the binding of the very key it is asked about, the new one runs (the C ran the freed text)
 //! - Page Up/Down and text sizes of 0: scrolls as with size 1 (the C divided by zero)
 //! - a key can be bound to a text that is part of its old binding
+//! - saving a binding or a command of nearly MAX_INPUTLINE characters works (the C's FS_Printf used its arguments twice)
 
 /// key numbers to commands: setting, finding, listing, saving
 pub mod bindings;

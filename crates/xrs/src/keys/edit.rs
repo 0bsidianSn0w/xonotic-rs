@@ -23,14 +23,31 @@
 
 use super::LINE;
 use crate::utf8::{u8_bytelen, u8_charidx, u8_fromchar, u8_prevbyte};
-use core::ffi::{c_char, c_int};
+use core::ffi::{c_char, c_int, c_void};
+
+unsafe extern "C" {
+    /// the C library's, fast for long lines
+    fn memchr(s: *const c_void, c: c_int, n: usize) -> *const c_void;
+}
 
 pub type Buffer = [u8; LINE];
+
+/// length of a NUL-terminated text in a buffer
+#[inline]
+pub fn len(s: &[u8]) -> usize {
+    // SAFETY: within the slice
+    let end = unsafe { memchr(s.as_ptr() as *const c_void, 0, s.len()) };
+    if end.is_null() {
+        s.len()
+    } else {
+        end as usize - s.as_ptr() as usize
+    }
+}
 
 /// length of the text from `pos` on
 #[inline]
 pub fn len_from(line: &Buffer, pos: usize) -> usize {
-    line[pos..].iter().position(|c| *c == 0).unwrap_or(LINE - pos)
+    len(&line[pos..])
 }
 
 /// bytes of the character at `pos`
@@ -130,6 +147,10 @@ pub fn insert_value(line: &mut Buffer, pos: usize, text: &[u8]) -> Option<usize>
 
 /// where the character before `pos` starts; the text starts at `start` (the prompt isn't part of it)
 fn previous(line: &Buffer, start: usize, pos: usize) -> usize {
+    // u8_prevbyte goes through all characters from the start; mostly they are plain ASCII, which can be seen at once
+    if pos > start && line[start..pos].iter().fold(true, |ascii, c| ascii & (c.wrapping_sub(1) < 0x7f)) {
+        return pos - 1;
+    }
     // SAFETY: the buffer ends with a 0
     start + unsafe { u8_prevbyte(line[start..].as_ptr() as *const c_char, pos - start) }
 }

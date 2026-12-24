@@ -17,7 +17,7 @@
 
 //! What the keys do while typing: in the console (Key_Console) and in the chat line (Key_Message).
 
-use super::edit::{self, Buffer};
+use super::edit::{self, len, Buffer};
 use super::engine::*;
 use super::names::*;
 use super::{event, history as lines};
@@ -48,12 +48,6 @@ const fn ch(c: u8) -> c_int {
 const U: c_int = ch(b'u');
 const V: c_int = ch(b'v');
 const H: c_int = ch(b'h');
-
-/// length of a NUL-terminated text in a buffer
-#[inline]
-pub(super) fn len(s: &[u8]) -> usize {
-    s.iter().position(|c| *c == 0).unwrap_or(s.len())
-}
 
 /// Key_ClearEditLine: empties a line and returns where its cursor goes
 ///
