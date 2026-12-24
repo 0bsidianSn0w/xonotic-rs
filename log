@@ -1,0 +1,132 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m block-buffer v0.12.2
+[1m[92m  Downloaded[0m rustc-hash v2.1.5
+[1m[92m  Downloaded[0m cranelift-codegen-shared v0.138.2
+[1m[92m  Downloaded[0m cranelift-srcgen v0.138.2
+[1m[92m  Downloaded[0m cranelift-control v0.138.2
+[1m[92m  Downloaded[0m cpufeatures v0.3.2
+[1m[92m  Downloaded[0m arbitrary v1.5.0
+[1m[92m  Downloaded[0m log v0.4.35
+[1m[92m  Downloaded[0m crypto-common v0.2.2
+[1m[92m  Downloaded[0m cranelift-entity v0.138.2
+[1m[92m  Downloaded[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m  Downloaded[0m fnv v1.0.7
+[1m[92m  Downloaded[0m digest v0.11.3
+[1m[92m  Downloaded[0m find-msvc-tools v0.1.18
+[1m[92m  Downloaded[0m heck v0.5.0
+[1m[92m  Downloaded[0m shlex v2.0.1
+[1m[92m  Downloaded[0m indexmap v2.15.0
+[1m[92m  Downloaded[0m wasmtime-internal-core v51.0.2
+[1m[92m  Downloaded[0m cranelift-bitset v0.138.2
+[1m[92m  Downloaded[0m cranelift-frontend v0.138.2
+[1m[92m  Downloaded[0m serde_core v1.0.230
+[1m[92m  Downloaded[0m allocator-api2 v0.2.22
+[1m[92m  Downloaded[0m regalloc2 v0.15.4
+[1m[92m  Downloaded[0m cc v1.15.0
+[1m[92m  Downloaded[0m libc v0.2.191
+[1m[92m  Downloaded[0m cranelift-bforest v0.138.2
+[1m[92m  Downloaded[0m foldhash v0.2.0
+[1m[92m  Downloaded[0m smallvec v1.16.6
+[1m[92m  Downloaded[0m const-oid v0.10.3
+[1m[92m  Downloaded[0m sha2 v0.11.3
+[1m[92m  Downloaded[0m cranelift-assembler-x64 v0.138.2
+[1m[92m  Downloaded[0m target-lexicon v0.13.6
+[1m[92m  Downloaded[0m cranelift-codegen-meta v0.138.2
+[1m[92m  Downloaded[0m equivalent v1.0.3
+[1m[92m  Downloaded[0m serde v1.0.230
+[1m[92m  Downloaded[0m stable_deref_trait v1.2.1
+[1m[92m  Downloaded[0m cfg-if v1.0.5
+[1m[92m  Downloaded[0m hybrid-array v0.4.16
+[1m[92m  Downloaded[0m hashbrown v0.17.2
+[1m[92m  Downloaded[0m bumpalo v3.20.4
+[1m[92m  Downloaded[0m cranelift-codegen v0.138.2
+[1m[92m  Downloaded[0m libm v0.2.16
+[1m[92m  Downloaded[0m cranelift-isle v0.138.2
+[1m[92m  Downloaded[0m typenum v1.20.1
+[1m[92m  Downloaded[0m hashbrown v0.16.1
+[1m[92m  Downloaded[0m gimli v0.33.0
+[1m[92m   Compiling[0m foldhash v0.2.0
+[1m[92m   Compiling[0m cranelift-srcgen v0.138.2
+[1m[92m   Compiling[0m libm v0.2.16
+[1m[92m   Compiling[0m wasmtime-internal-core v51.0.2
+[1m[92m   Compiling[0m hashbrown v0.17.2
+[1m[92m   Compiling[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m   Compiling[0m cranelift-isle v0.138.2
+[1m[92m   Compiling[0m heck v0.5.0
+[1m[92m   Compiling[0m cranelift-codegen-shared v0.138.2
+[1m[92m   Compiling[0m typenum v1.20.1
+[1m[92m   Compiling[0m cranelift-assembler-x64 v0.138.2
+[1m[92m   Compiling[0m cranelift-bitset v0.138.2
+[1m[92m   Compiling[0m hybrid-array v0.4.16
+[1m[92m   Compiling[0m cranelift-codegen-meta v0.138.2
+[1m[92m   Compiling[0m allocator-api2 v0.2.22
+[1m[92m   Compiling[0m equivalent v1.0.3
+[1m[92m   Compiling[0m target-lexicon v0.13.6
+[1m[92m   Compiling[0m indexmap v2.15.0
+[1m[92m   Compiling[0m bumpalo v3.20.4
+[1m[92m   Compiling[0m cranelift-entity v0.138.2
+[1m[92m   Compiling[0m cpufeatures v0.3.2
+[1m[92m   Compiling[0m arbitrary v1.5.0
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m hashbrown v0.16.1
+[1m[92m   Compiling[0m rustc-hash v2.1.5
+[1m[92m   Compiling[0m smallvec v1.16.6
+[1m[92m   Compiling[0m log v0.4.35
+[1m[92m   Compiling[0m regalloc2 v0.15.4
+[1m[92m   Compiling[0m gimli v0.33.0
+[1m[92m   Compiling[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m cranelift-control v0.138.2
+[1m[92m   Compiling[0m cranelift-bforest v0.138.2
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[92m   Compiling[0m qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+[1m[91merror[E0425][0m[1m: cannot find function `compare` in this scope[0m
+   [1m[94m--> [0mcrates/xrs/tests/svsend_diff.rs:110:9
+    [1m[94m|[0m
+[1m[94m110[0m [1m[94m|[0m         compare(&format!("seed {seed} at the start"));
+    [1m[94m|[0m         [1m[91m^^^^^^^[0m [1m[91mnot found in this scope[0m
+    [1m[94m|[0m
+[1m[96mhelp[0m: use the `.` operator to call the method `equivalent::Comparable::compare` on `&String`
+    [1m[94m|[0m
+[1m[94m110[0m [91m- [0m        [91mcompare([0m&format!("seed {seed} at the start"));
+[1m[94m110[0m [92m+ [0m        [92m([0m&format!("seed {seed} at the start"))[92m.compare()[0m;
+    [1m[94m|[0m
+
+[1m[91merror[E0425][0m[1m: cannot find function `compare` in this scope[0m
+   [1m[94m--> [0mcrates/xrs/tests/svsend_diff.rs:117:22
+    [1m[94m|[0m
+[1m[94m117[0m [1m[94m|[0m             total += compare(&format!("seed {seed} odd {odd} cvars {cvars} frame {frame} kind {kind}"));
+    [1m[94m|[0m                      [1m[91m^^^^^^^[0m [1m[91mnot found in this scope[0m
+    [1m[94m|[0m
+[1m[96mhelp[0m: use the `.` operator to call the method `equivalent::Comparable::compare` on `&String`
+    [1m[94m|[0m
+[1m[94m117[0m [91m- [0m            total += [91mcompare([0m&format!("seed {seed} odd {odd} cvars {cvars} frame {frame} kind {kind}"));
+[1m[94m117[0m [92m+ [0m            total += [92m([0m&format!("seed {seed} odd {odd} cvars {cvars} frame {frame} kind {kind}"))[92m.compare()[0m;
+    [1m[94m|[0m
+
+[1m[91merror[E0425][0m[1m: cannot find function `compare` in this scope[0m
+   [1m[94m--> [0mcrates/xrs/tests/svsend_diff.rs:158:9
+    [1m[94m|[0m
+[1m[94m158[0m [1m[94m|[0m         compare("full tables");
+    [1m[94m|[0m         [1m[91m^^^^^^^[0m [1m[91mnot found in this scope[0m
+    [1m[94m|[0m
+[1m[96mhelp[0m: use the `.` operator to call the method `equivalent::Comparable::compare` on `&str`
+    [1m[94m|[0m
+[1m[94m158[0m [91m- [0m        [91mcompare([0m"full tables");
+[1m[94m158[0m [92m+ [0m        "full tables"[92m.compare([0m);
+    [1m[94m|[0m
+
+[1mFor more information about this error, try `rustc --explain E0425`.[0m
+[1m[91merror[0m: could not compile `xrs` (test "svsend_diff") due to 3 previous errors
+exit code 101
