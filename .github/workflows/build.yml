@@ -69,7 +69,7 @@ jobs:
         if: always()
         run: |
           [ -f test.log ] || exit 0
-          text=$( (grep -E 'Running |^test result|FAILED|panicked|^error' test.log | head -60; grep -A8 'panicked at' test.log | head -40) | awk '{ gsub(/%/, "%25"); printf "%s%%0A", $0 }')
+          text=$( (grep -aE 'Running |^test result|FAILED|panicked|^error' test.log | head -60; grep -a -A25 'panicked at' test.log | head -60) | awk '{ gsub(/%/, "%25"); printf "%s%%0A", $0 }')
           echo "::notice title=tests ${{ matrix.part }}::$text"
 
   macos:
