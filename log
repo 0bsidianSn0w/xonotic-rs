@@ -1,0 +1,20 @@
+test bench ... ignored
+test q3_grid_broken_sizes_stay_in_bounds ... ok
+test bsp_lightmap_matches ... ok
+test skel_build_matches ... ok
+test bsp_thin_lightmaps ... ok
+test complete_lightpoint_matches ... ok
+test q3_grid_matches ... ok
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.90s
+test bench ... ignored
+test odd_trees ... ok
+test valid ... ok
+test corrupted ... ok
+test damaged ... ok
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.51s
+build 0
+88:../../../fs.c:2336:17: warning: ignoring return value of ‘getcwd’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+115:../../../model_shared.c:4918:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+120:../../../model_shared.c:5005:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+135:../../../prvm_fieldorder.c:159:85: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+exit code 0
