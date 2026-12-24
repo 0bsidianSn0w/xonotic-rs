@@ -320,7 +320,8 @@ qbool NetConn_CanSend(netconn_t *conn) { put(0xD4000000); put(conn - conns); ret
 int NetConn_SendUnreliableMessage(netconn_t *conn, sizebuf_t *data, protocolversion_t protocol, int rate, int burstsize, qbool suppressreliables)
 {
 	put(0xD4000001);
-	put(conn - conns); put(protocol); put(rate); put(burstsize); put(suppressreliables); put(data->allowoverflow); put(data->overflowed); put(data->maxsize);
+	put(conn - conns); put(protocol); put(rate); put(burstsize); put(suppressreliables); put(data->allowoverflow); put(data->maxsize);
+	// (not data->overflowed: SV_SendClientDatagram leaves that uninitialised, and nobody reads it)
 	putb(data->data, data->cursize);
 	if (!suppressreliables && (quiet || rnd(3)))
 	{
