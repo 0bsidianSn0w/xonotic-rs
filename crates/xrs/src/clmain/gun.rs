@@ -62,9 +62,9 @@ pub(super) unsafe fn from_eyes(v: &View, player: &Player, origin: &mut [f32; 3],
     let (cl, c) = (v.cl, &*v.cvars);
     let time = (*cl).time;
     let frametime = ((time - (*cl).calcrefdef_prevtime) * (*cl).movevars_timescale as f64) as f32;
-    let classic = on(c.bobmodel_classic());
+    let classic = on(c.bobmodel_classic);
 
-    let (mut gunorigin, gunangles) = if on(c.followmodel()) || on(c.leanmodel()) { follow(&mut *cl, c, player.teleported, frametime, origin, angles) } else { (*origin, *angles) };
+    let (mut gunorigin, gunangles) = if on(c.followmodel) || on(c.leanmodel) { follow(&mut *cl, c, player.teleported, frametime, origin, angles) } else { (*origin, *angles) };
 
     let speed = boundd(0.0, ((player.velocity[0] * player.velocity[0] + player.velocity[1] * player.velocity[1]) as f64).sqrt(), c.bob_velocity_limit() as f64);
     // (of the last kind of bobbing that is turned on: the classic gun uses it)
@@ -178,9 +178,9 @@ fn part_of(time: f64, cycle: f32) -> f64 {
 /// cl_bob: up and down
 unsafe fn bob_up(c: &ViewCvars, time: f64, speed: f64, classic: bool, origin: &[f32; 3]) -> f64 {
     let mut limit = if classic { 4.0 } else { c.bob_limit() };
-    if on(c.bob_limit_heightcheck()) {
+    if on(c.bob_limit_heightcheck) {
         // less if there isn't the room; a bit more than the bobbing needs, for the near clip plane
-        let liquids = on(c.bob_limit_heightcheck_liquids());
+        let liquids = on(c.bob_limit_heightcheck_liquids);
         let room = |height: f32| trace(origin, &[origin[0], origin[1], origin[2] + c.bob_limit() * height], liquids).fraction as f32;
         let (up, down) = (room(1.1), room(-0.5));
         limit *= if up < down { up } else { down };

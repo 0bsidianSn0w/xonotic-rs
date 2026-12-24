@@ -20,13 +20,12 @@
 use super::*;
 use crate::clents::DEFAULT;
 
-/// Clears `cl` for a new level and sets what doesn't start as 0, sizes of the arrays to allocate included.
+/// What doesn't start as 0 in a level, with the sizes of the arrays to allocate.
 ///
 /// # Safety
-/// `cl` is the client's state; nothing it points to is in use.
+/// `cl` is the client's state, which was just cleared.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_cl_reset(cl: *mut client_state_t, drawworld: bool, nexuiz: bool) {
-    core::ptr::write_bytes(cl, 0, 1);
     let cl = &mut *cl;
     // the view zoom isn't interpolated from the last level's
     cl.mviewzoom = [1.0; 2];

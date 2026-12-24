@@ -37,6 +37,8 @@ macro_rules! cvars {
         pub struct ViewCvars {
             $(pub $name: *const cvar_t,)*
         }
+        // (those that are switches are read as integers)
+        #[allow(dead_code)]
         impl ViewCvars {
             $(
                 /// # Safety
@@ -106,10 +108,10 @@ pub(super) unsafe fn trace(start: &[f32; 3], end: &[f32; 3], liquids: bool) -> T
     Trace { end: [e[0], e[1], e[2]], fraction: e[3], normal }
 }
 
-/// `(int)` of a cvar isn't 0: how the engine sets `integer`
+/// Whether a cvar is on as an integer (0.5 isn't).
 #[inline(always)]
-pub(super) fn on(value: f32) -> bool {
-    crate::cltrace::c_int(value) != 0
+pub(super) unsafe fn on(cvar: *const cvar_t) -> bool {
+    (*cvar).integer != 0
 }
 
 /// Matrix4x4_CreateFromQuakeEntity for any scale: the zeros of its simple cases have no sign from the scale
@@ -183,7 +185,7 @@ pub unsafe extern "C" fn xrs_v_calcrefdef(v: *const View, entmatrix: *const Matr
         if c.chase_active() != 0.0 {
             chase(c, v.goodvsbad2, &mut origin, &mut angles);
         } else {
-            if dead && on(c.deathtilt()) {
+            if dead && on(c.deathtilt) {
                 angles[2] = c.deathtiltangle();
             }
             for (o, p) in origin.iter_mut().zip((*cl).punchvector) {
@@ -261,7 +263,7 @@ unsafe fn smooth_stairs(cl: *mut client_state_t, z: f32, time: f32, speed: f32, 
 /// The view from behind the player, as far back as there is room.
 unsafe fn chase(c: &ViewCvars, goodvsbad2: bool, origin: &mut [f32; 3], angles: &mut [f32; 3]) {
     let (mut back, up) = (c.chase_back(), c.chase_up());
-    if on(c.chase_overhead()) {
+    if on(c.chase_overhead) {
         angles[0] = 0.0;
         let (forward, above) = forward_up(angles);
         let behind: [f32; 3] = core::array::from_fn(|i| origin[i] - forward[i] * back + above[i] * up);
@@ -281,7 +283,7 @@ unsafe fn chase(c: &ViewCvars, goodvsbad2: bool, origin: &mut [f32; 3], angles: 
         return;
     }
     let mut forward = forward_up(angles).0;
-    if goodvsbad2 && on(c.chase_stevie()) {
+    if goodvsbad2 && on(c.chase_stevie) {
         // straight down from high above
         angles[0] = 90.0;
         back = 2048.0;

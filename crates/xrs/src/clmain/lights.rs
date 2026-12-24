@@ -133,8 +133,8 @@ pub(super) unsafe fn relink(f: &Frame) {
     }
 
     let count = ((*cl).max_lightstyle.max(0) as usize).min(MAX_LIGHTSTYLES);
-    let rtvalues = &mut (*addr_of_mut!((*scene).rtlightstylevalue))[..count];
-    let values = &mut (*addr_of_mut!((*scene).lightstylevalue))[..count];
+    let rtvalues = &mut (&mut (*scene).rtlightstylevalue)[..count];
+    let values = &mut (&mut (*scene).lightstylevalue)[..count];
     if (*cl).lightstyle.is_null() {
         rtvalues.fill(1.0);
         values.fill(256);
