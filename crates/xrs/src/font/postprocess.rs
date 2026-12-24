@@ -15,7 +15,6 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Font sizes: which loaded size a text gets, and setting the size of a FreeType face.
 //! Font_Postprocess: draws the outline, shadow and blur of a glyph below it.
 //!
 //! The outline is the glyph's alpha grown by a disk (for each pixel the highest alpha around it, weighted by the disk);

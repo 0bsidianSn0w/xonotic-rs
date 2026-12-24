@@ -15,7 +15,6 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Font sizes: which loaded size a text gets, and setting the size of a FreeType face.
 //! One glyph of a map: finding it in the font or its fallbacks, its pixels and its metrics.
 
 use super::size::{set_size, snap};

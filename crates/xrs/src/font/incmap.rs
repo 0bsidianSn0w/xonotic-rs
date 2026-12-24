@@ -15,7 +15,6 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Font sizes: which loaded size a text gets, and setting the size of a FreeType face.
 //! Incremental maps. Of a script with thousands of characters only the used ones are rendered, each into a texture of its
 //! own first. 16 of them are merged into a line (tier 1) and 16 lines into a full map (tier 2), so the list of maps is:
 //! full maps, up to 15 lines, up to 15 single glyphs.

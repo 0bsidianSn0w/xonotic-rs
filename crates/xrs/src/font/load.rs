@@ -15,7 +15,6 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Font sizes: which loaded size a text gets, and setting the size of a FreeType face.
 //! Loading fonts: the file, its fallbacks, the requested sizes, and freeing all of it.
 
 use super::render::{load_map, padding, unload_chain};

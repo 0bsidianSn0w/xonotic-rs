@@ -15,7 +15,6 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Font sizes: which loaded size a text gets, and setting the size of a FreeType face.
 //! Font_LoadMap: renders a map of 256 characters, or of one for incremental maps, and makes its texture.
 
 use super::glyph;
