@@ -29,5 +29,8 @@ mod query;
 mod tags;
 mod vm;
 
+pub(crate) use tags::entity_matrix;
+pub(crate) use vm::model_of;
+
 pub use query::{xrs_svvm_findbox, xrs_svvm_findradius, xrs_svvm_updatecustomstats};
 pub use tags::{xrs_svvm_entitymatrix, xrs_svvm_frameforname, xrs_svvm_gettaginfo, xrs_svvm_skel_build};

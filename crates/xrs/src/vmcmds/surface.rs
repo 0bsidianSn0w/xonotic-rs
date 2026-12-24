@@ -149,7 +149,7 @@ unsafe fn animated(vm: Vm, cache: &mut Cache, model: *mut model_t, ed: *mut prvm
 #[inline(always)]
 unsafe fn model_of(vm: Vm, ed: *mut prvm_edict_t) -> *mut model_t {
     if vm.0 == env().server {
-        (env().server_model)(ed)
+        crate::svvm::model_of(vm, ed)
     } else if vm.0 == env().client {
         (env().client_model)(ed)
     } else {
@@ -160,9 +160,11 @@ unsafe fn model_of(vm: Vm, ed: *mut prvm_edict_t) -> *mut model_t {
 /// getmatrix: from the model to the world. (Only for programs that have models.)
 #[inline(always)]
 unsafe fn matrix_of(vm: Vm, ed: *mut prvm_edict_t) -> Matrix4x4 {
+    if vm.0 == env().server {
+        return crate::svvm::entity_matrix(vm, ed, false);
+    }
     let mut m = Matrix4x4::IDENTITY;
-    let f = if vm.0 == env().server { env().server_matrix } else { env().client_matrix };
-    f(vm.0, ed, &mut m, false);
+    (env().client_matrix)(vm.0, ed, &mut m, false);
     m
 }
 

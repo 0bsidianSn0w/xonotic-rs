@@ -63,11 +63,9 @@ pub struct Env {
     /// opens a file for reading, in data/ or else as it is named
     pub open_data: unsafe extern "C" fn(*const c_char) -> *mut QFile,
     pub close: unsafe extern "C" fn(*mut QFile) -> c_int,
-    /// SV_GetModelFromEdict, CL_GetModelFromEdict
-    pub server_model: unsafe extern "C" fn(*mut prvm_edict_t) -> *mut model_t,
+    /// CL_GetModelFromEdict
     pub client_model: unsafe extern "C" fn(*mut prvm_edict_t) -> *mut model_t,
-    /// SV_GetEntityMatrix, CL_GetEntityMatrix
-    pub server_matrix: unsafe extern "C" fn(*mut Prog, *mut prvm_edict_t, *mut Matrix4x4, bool),
+    /// CL_GetEntityMatrix
     pub client_matrix: unsafe extern "C" fn(*mut Prog, *mut prvm_edict_t, *mut Matrix4x4, bool),
     /// VM_FrameBlendFromFrameGroupBlend, VM_UpdateEdictSkeleton
     pub frameblend: unsafe extern "C" fn(*mut frameblend_t, *const framegroupblend_t, *const model_t, f64),
@@ -100,6 +98,14 @@ impl Host for Vm {
     }
     #[inline(always)]
     unsafe fn tempstring(self, s: *const c_char, len: usize) -> c_int {
+        // the usual case, without a call
+        let temp = &raw mut (*self.0).tempstringsbuf;
+        let at = (*temp).cursize;
+        if !s.is_null() && len < TEXT && at as usize + len < (*temp).maxsize as usize && (*types::env().developer_insane).integer == 0 {
+            (*temp).cursize = at + len as c_int + 1;
+            core::ptr::copy_nonoverlapping(s.cast::<u8>(), (*temp).data.add(at as usize), len + 1);
+            return (*self.0).stringssize + at;
+        }
         let num = strings::xrs_progs_settempstring(self.0, s, len);
         if num < 0 {
             out_of_tempstrings(self, len);

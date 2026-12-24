@@ -41,7 +41,7 @@ unsafe fn pitchsign(vm: Vm, ed: *mut prvm_edict_t) -> f32 {
 
 /// SV_GetEntityMatrix: an edict's own origin, angles and scale; with `view` those of what a player sees
 #[inline(always)]
-unsafe fn entity_matrix(vm: Vm, ed: *mut prvm_edict_t, view: bool) -> Matrix4x4 {
+pub(crate) unsafe fn entity_matrix(vm: Vm, ed: *mut prvm_edict_t, view: bool) -> Matrix4x4 {
     let mut scale = *field!(vm, ed, scale);
     if scale == 0.0 {
         scale = 1.0;
