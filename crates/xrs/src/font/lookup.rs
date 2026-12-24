@@ -36,14 +36,15 @@ const BIG_BLOCKS: [(c_int, c_int); 5] = [
     (0x10000, 0x10FFFF),  // everything above
 ];
 
-/// where a character of a size was last found
+/// where a character of a size was last found, or for normal maps a block of 256, which is always one map
 #[derive(Clone, Copy)]
 struct Found {
     /// the first map of the size; null for an unused entry
     start: *const Map,
     map: *mut Map,
+    /// the character, or the first one of the block
     ch: c_int,
-    /// index in the map
+    /// index in the map; of the block's first character 0
     index: u16,
     /// searched in the incremental maps?
     incmap: bool,
@@ -62,10 +63,10 @@ pub unsafe fn forget() {
     super::kerning::forget();
 }
 
-/// neighbouring characters get different slots, and sizes (12 KB apart or more) are spread
+/// neighbouring characters and blocks get different slots, and sizes (12 KB apart or more) are spread
 #[inline(always)]
 fn slot(start: *const Map, ch: c_int) -> usize {
-    (ch as usize ^ (start as usize >> 4).wrapping_mul(0x9e37_79b1) >> 7) % SLOTS
+    (ch as usize ^ ch as usize >> 8 ^ (start as usize >> 4).wrapping_mul(0x9e37_79b1) >> 7) % SLOTS
 }
 
 #[inline]
@@ -137,10 +138,12 @@ pub unsafe extern "C" fn get_map_for_char(font: *mut Font, map_index: c_int, ch:
         return true;
     }
     let incmap = is_big_block(ch) && *env().disable_incmaps != 1;
-    let found = &mut FOUND.get()[slot(start, ch)];
-    if found.ch == ch && found.start == start as *const Map && found.incmap == incmap && !start.is_null() {
+    let offset = if incmap { 0 } else { ch % CHARS_PER_MAP as c_int };
+    let key = ch - offset;
+    let found = &FOUND.get()[slot(start, key)];
+    if found.ch == key && found.start == start as *const Map && found.incmap == incmap && !start.is_null() {
         *outmap = found.map;
-        *outmapch = found.index as c_int;
+        *outmapch = found.index as c_int + offset;
         return true;
     }
     search_or_load(font, start, ch, incmap, &mut *outmap, &mut *outmapch)
@@ -158,7 +161,8 @@ unsafe fn search_or_load(font: *mut Font, start: *mut Map, ch: c_int, incmap: bo
             (!map.is_null()).then_some((map, ch as usize % CHARS_PER_MAP))
         };
         if let Some((map, index)) = found {
-            FOUND.get()[slot(start, ch)] = Found { start, map, ch, index: index as u16, incmap };
+            let (key, first) = if incmap { (ch, index) } else { (ch - index as c_int, 0) };
+            FOUND.get()[slot(start, key)] = Found { start, map, ch: key, index: first as u16, incmap };
             *outmap = map;
             *outmapch = index as c_int;
             return true;

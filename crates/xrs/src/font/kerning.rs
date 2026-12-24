@@ -26,27 +26,46 @@ use core::ptr::null;
 /// FT_KERNING_DEFAULT: in 1/64 pixels, rounded to whole pixels
 const KERNING_DEFAULT: c_uint = 0;
 
-/// an answer of FreeType for a pair
-#[derive(Clone, Copy)]
-struct Pair {
-    /// the first map of the size; null for an unused entry
-    map: *const Map,
-    left: c_int,
-    right: c_int,
-    kerned: bool,
-    offset: [f32; 2],
+/// Pairs that FreeType was asked for and that have no kerning, which are practically all (see `ask`). An entry is the
+/// number of the size and both characters in one word, 0 if unused, so the table stays small.
+struct Unkerned {
+    /// the first maps of the sizes; their number is the index here + 1
+    maps: [*const Map; 32],
+    pairs: [u64; SLOTS],
 }
 
-const SLOTS: usize = 512;
-const UNUSED: Pair = Pair { map: null(), left: 0, right: 0, kerned: false, offset: [0.0; 2] };
-static PAIRS: MainThread<[Pair; SLOTS]> = MainThread::new([UNUSED; SLOTS]);
+const SLOTS: usize = 4096;
+/// characters need 21 bits
+const CHAR_BITS: u32 = 21;
+static UNKERNED: MainThread<Unkerned> = MainThread::new(Unkerned { maps: [null(); 32], pairs: [0; SLOTS] });
+
+impl Unkerned {
+    /// The entry for a pair; 0 if it can't be remembered.
+    #[inline(always)]
+    fn entry(&mut self, map: *const Map, left: c_int, right: c_int) -> u64 {
+        // an unused place is null and is taken
+        let Some(size) = self.maps.iter().position(|&m| m == map || m.is_null()) else { return 0 };
+        if (left | right) >> CHAR_BITS != 0 {
+            return 0;
+        }
+        self.maps[size] = map;
+        ((size as u64 + 1) << CHAR_BITS | left as u64) << CHAR_BITS | right as u64
+    }
+}
+
+#[inline(always)]
+fn slot(entry: u64) -> usize {
+    (entry.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 52) as usize % SLOTS
+}
 
 /// called by lookup::forget
 ///
 /// # Safety
 /// On the main thread.
 pub unsafe fn forget() {
-    PAIRS.get().fill(UNUSED);
+    let u = UNKERNED.get();
+    u.maps.fill(null());
+    u.pairs.fill(0);
 }
 
 /// The table for the first 256 characters. FreeType has to be set to the size.
@@ -130,18 +149,22 @@ pub unsafe extern "C" fn kerning_for_map(
         // the C reads before the table
         return false;
     }
-    let slot = (left as usize ^ (right as usize).wrapping_mul(0x9e37_79b1) >> 5 ^ map as usize >> 5) % SLOTS;
-    let pair = &mut PAIRS.get()[slot];
-    if pair.map != map as *const Map || pair.left != left || pair.right != right {
-        match ask(font, map, left, right) {
-            Some((kerned, offset)) => *pair = Pair { map, left, right, kerned, offset },
-            None => return false,
+    let known = UNKERNED.get();
+    let entry = known.entry(map, left, right);
+    if entry != 0 && known.pairs[slot(entry)] == entry {
+        return false;
+    }
+    match ask(font, map, left, right) {
+        Some((true, offset)) => {
+            put(offset, outx, outy);
+            true
         }
+        Some(_) => {
+            known.pairs[slot(entry)] = entry;
+            false
+        }
+        None => false,
     }
-    if pair.kerned {
-        put(pair.offset, outx, outy);
-    }
-    pair.kerned
 }
 
 /// Asks FreeType. None if its size can't be set.
