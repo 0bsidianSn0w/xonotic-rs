@@ -46,6 +46,7 @@ pub mod clinput;
 pub mod material;
 pub mod draw2d;
 pub mod glstate;
+pub mod sndmain;
 pub mod modload;
 pub mod msg;
 pub mod netchan;
