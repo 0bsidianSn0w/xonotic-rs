@@ -314,11 +314,11 @@ static void parameters(prvm_prog_t *prog, int n)
 static void direct(prvm_prog_t *prog, int n)
 {
 	int e = below(prog->num_edicts);
-	if (n < 3) { if (vmc_side) R_VM_SV_UpdateCustomStats(NULL, prog->edicts + e, NULL, vmc_stats[1]); else C_VM_SV_UpdateCustomStats(NULL, prog->edicts + e, NULL, vmc_stats[0]); }
+	if (n < 3) { if (vmc_side) vmc_R_VM_SV_UpdateCustomStats(NULL, prog->edicts + e, NULL, vmc_stats[1]); else vmc_C_VM_SV_UpdateCustomStats(NULL, prog->edicts + e, NULL, vmc_stats[0]); }
 	else if (n < 5)
 	{
 		matrix4x4_t m; qbool view = below(2);
-		if (vmc_side) R_SV_GetEntityMatrix(prog, prog->edicts + e, &m, view); else C_SV_GetEntityMatrix(prog, prog->edicts + e, &m, view);
+		if (vmc_side) vmc_R_SV_GetEntityMatrix(prog, prog->edicts + e, &m, view); else vmc_C_SV_GetEntityMatrix(prog, prog->edicts + e, &m, view);
 		vmc_floats("entity matrix", m.m[0], 16);
 	}
 	else

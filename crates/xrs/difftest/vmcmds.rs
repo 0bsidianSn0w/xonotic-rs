@@ -1,7 +1,7 @@
 // Copyright (C) 2026 xonotic-rs contributors (GPL v2 or later, see difftest/mod.rs)
 
 // Reference C for tests/vmcmds_diff.rs. The parts of prvm_cmds.c and svvm_cmds.c that have a port are compiled twice
-// from the same source: as the original C (C_*) and with XRS_RUST (R_*), so the glue and its tables of engine functions
+// from the same source: as the original C (vmc_C_*) and with XRS_RUST (vmc_R_*), so the glue and its tables of engine functions
 // are tested too. Each side has a program of its own (`vmc_progs[side]`) with real strings, tempstrings, string buffers
 // and open files. What the C calls is the original C again (strings, tokenizers, files, animation, tags), or logs its
 // arguments. The driver at the end (vmcmds_driver.c) gives both the same input and compares all that they leave.
@@ -21,6 +21,7 @@ const STUBS: &str = r##"
 #undef snprintf
 #undef strcpy
 
+#define PRVM_KNOWNSTRINGBASE 0x40000000
 static int vmc_side, vmc_quiet; // which side runs
 static jmp_buf vmc_jump;
 static struct { char text[1 << 20]; size_t len; } vmc_log[2];
@@ -82,7 +83,7 @@ static char vmc_tokenize_string[2][VM_TEMPSTRING_MAXSIZE], vmc_com_token[2][MAX_
 #undef va
 static const char *vmc_va(char *buf, size_t size, const char *fmt, ...) { va_list a; va_start(a, fmt); vsnprintf(buf, size, fmt, a); va_end(a); return buf; }
 #define va vmc_va
-static void vmc_truncated(const char *func, size_t size, const char *dst) { vmc_print("%s: truncated to %i\n", func[1] == '_' ? func + 2 : func, (int)size); }
+static void vmc_truncated(const char *func, size_t size, const char *dst) { vmc_print("%s: truncated to %i\n", !strncmp(func, "vmc_", 4) ? func + 6 : func, (int)size); }
 static size_t vmc_strlcpy(char *dst, const char *src, size_t size, const char *func, unsigned line)
 {
 	size_t n = strnlen(src, size), cut = n == size;
@@ -127,6 +128,8 @@ static int vmc_entitiesinbox(const float *mins, const float *maxs, int max, prvm
 }
 #define SV_EntitiesInBox vmc_entitiesinbox
 
+static prvm_eval_t vmc_badvalue;
+#define prvm_badvalue vmc_badvalue
 static gamemode_t vmc_gamemode;
 #define gamemode vmc_gamemode
 static int vmc_model_vertices[2][PRVM_PROG_MAX]; // see FIXES
@@ -206,7 +209,7 @@ pub fn build(engine: &Path, out: &Path) {
     // what both sides use: the real C, as functions of other names
     let mut shared = span(&matrixlib, "const matrix4x4_t identitymatrix =", "};\n");
     for f in [
-        "Copy (", "CreateIdentity (", "Clear (", "Concat (", "Transform (", "Transform3x3 (", "TransformPositivePlane (", "CreateFromQuakeEntity(", "Invert_Simple (", "FromVectors(", "ToVectors(", "OriginFromMatrix (", "FromBonePose7s(", "Accumulate (", "Normalize3 (",
+        "Copy (", "CreateIdentity (", "Clear (", "Concat (", "Transform (", "Transform3x3 (", "TransformPositivePlane(", "CreateFromQuakeEntity(", "Invert_Simple (", "FromVectors(", "ToVectors(", "OriginFromMatrix (", "FromBonePose7s(", "Accumulate (", "Normalize3 (",
         "Interpolate (", "FromArray12FloatGL(", "FromOriginQuat(",
     ] {
         shared += &function(&matrixlib, &format!("void Matrix4x4_{f}"));
@@ -267,7 +270,7 @@ pub fn build(engine: &Path, out: &Path) {
     for (side, def) in [("C", ""), ("R", "#define XRS_RUST\n")] {
         c += &format!("#undef XRS_RUST\n{def}#undef SIDE\n#define SIDE {}\n", (side == "R") as i32);
         for (n, head) in &functions {
-            c += &format!("#undef {n}\n#define {n} {side}_{n}\n{head};\n");
+            c += &format!("#undef {n}\n#define {n} vmc_{side}_{n}\n{head};\n");
         }
         if side == "R" {
             // (its names for the builtins replace these)

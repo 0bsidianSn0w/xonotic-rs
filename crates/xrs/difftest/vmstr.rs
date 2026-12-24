@@ -91,7 +91,7 @@ pub fn build(engine: &Path, out: &Path) {
     body += &function(&common, "size_t base64_encode(");
     body += &upto(&vm, "#ifdef XRS_RUST\n// xonotic-rs: the text part of the string builtins", "// LadyHavoc: changed this");
     body += &function(&vm, "size_t VM_VarString(");
-    body += &upto(&vm, "static int num_tokens = 0;", "void VM_tokenize (");
+    body += &upto(&vm, "static int num_tokens = 0;", "#ifndef XRS_RUST\nvoid VM_tokenize (");
     body += &upto(&vm, "#ifndef XRS_RUST\nstatic size_t stringbuffers_sortlength;", "prvm_stringbuffer_t *BufStr_FindCreateReplace");
     body += &upto(&vm, "#define MATCH_AUTO", "/*\n========================\nVM_bufstr_find");
     body += &upto(&vm, "#ifndef XRS_RUST\nstatic int chrconv_number(", "// #224 string(");
