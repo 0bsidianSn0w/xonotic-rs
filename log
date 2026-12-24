@@ -1,0 +1,155 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m arbitrary v1.5.0
+[1m[92m  Downloaded[0m const-oid v0.10.3
+[1m[92m  Downloaded[0m cfg-if v1.0.5
+[1m[92m  Downloaded[0m block-buffer v0.12.2
+[1m[92m  Downloaded[0m cranelift-srcgen v0.138.2
+[1m[92m  Downloaded[0m equivalent v1.0.3
+[1m[92m  Downloaded[0m cranelift-codegen-shared v0.138.2
+[1m[92m  Downloaded[0m fnv v1.0.7
+[1m[92m  Downloaded[0m cranelift-control v0.138.2
+[1m[92m  Downloaded[0m heck v0.5.0
+[1m[92m  Downloaded[0m stable_deref_trait v1.2.1
+[1m[92m  Downloaded[0m rustc-hash v2.1.5
+[1m[92m  Downloaded[0m crypto-common v0.2.2
+[1m[92m  Downloaded[0m shlex v2.0.1
+[1m[92m  Downloaded[0m cranelift-bitset v0.138.2
+[1m[92m  Downloaded[0m foldhash v0.2.0
+[1m[92m  Downloaded[0m target-lexicon v0.13.6
+[1m[92m  Downloaded[0m cranelift-entity v0.138.2
+[1m[92m  Downloaded[0m cpufeatures v0.3.2
+[1m[92m  Downloaded[0m sha2 v0.11.3
+[1m[92m  Downloaded[0m smallvec v1.16.6
+[1m[92m  Downloaded[0m find-msvc-tools v0.1.18
+[1m[92m  Downloaded[0m cranelift-assembler-x64 v0.138.2
+[1m[92m  Downloaded[0m digest v0.11.3
+[1m[92m  Downloaded[0m hybrid-array v0.4.16
+[1m[92m  Downloaded[0m cranelift-bforest v0.138.2
+[1m[92m  Downloaded[0m bumpalo v3.20.4
+[1m[92m  Downloaded[0m wasmtime-internal-core v51.0.2
+[1m[92m  Downloaded[0m log v0.4.35
+[1m[92m  Downloaded[0m cc v1.15.0
+[1m[92m  Downloaded[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m  Downloaded[0m allocator-api2 v0.2.22
+[1m[92m  Downloaded[0m cranelift-frontend v0.138.2
+[1m[92m  Downloaded[0m serde_core v1.0.230
+[1m[92m  Downloaded[0m serde v1.0.230
+[1m[92m  Downloaded[0m cranelift-codegen-meta v0.138.2
+[1m[92m  Downloaded[0m cranelift-isle v0.138.2
+[1m[92m  Downloaded[0m indexmap v2.15.0
+[1m[92m  Downloaded[0m typenum v1.20.1
+[1m[92m  Downloaded[0m hashbrown v0.16.1
+[1m[92m  Downloaded[0m regalloc2 v0.15.4
+[1m[92m  Downloaded[0m hashbrown v0.17.2
+[1m[92m  Downloaded[0m libm v0.2.16
+[1m[92m  Downloaded[0m gimli v0.33.0
+[1m[92m  Downloaded[0m libc v0.2.191
+[1m[92m  Downloaded[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m foldhash v0.2.0
+[1m[92m   Compiling[0m cranelift-srcgen v0.138.2
+[1m[92m   Compiling[0m libm v0.2.16
+[1m[92m   Compiling[0m wasmtime-internal-core v51.0.2
+[1m[92m   Compiling[0m hashbrown v0.17.2
+[1m[92m   Compiling[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m   Compiling[0m cranelift-isle v0.138.2
+[1m[92m   Compiling[0m typenum v1.20.1
+[1m[92m   Compiling[0m heck v0.5.0
+[1m[92m   Compiling[0m cranelift-codegen-shared v0.138.2
+[1m[92m   Compiling[0m cranelift-codegen-meta v0.138.2
+[1m[92m   Compiling[0m hybrid-array v0.4.16
+[1m[92m   Compiling[0m cranelift-assembler-x64 v0.138.2
+[1m[92m   Compiling[0m cranelift-bitset v0.138.2
+[1m[92m   Compiling[0m equivalent v1.0.3
+[1m[92m   Compiling[0m allocator-api2 v0.2.22
+[1m[92m   Compiling[0m target-lexicon v0.13.6
+[1m[92m   Compiling[0m bumpalo v3.20.4
+[1m[92m   Compiling[0m indexmap v2.15.0
+[1m[92m   Compiling[0m cranelift-entity v0.138.2
+[1m[92m   Compiling[0m rustc-hash v2.1.5
+[1m[92m   Compiling[0m log v0.4.35
+[1m[92m   Compiling[0m smallvec v1.16.6
+[1m[92m   Compiling[0m cpufeatures v0.3.2
+[1m[92m   Compiling[0m arbitrary v1.5.0
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m hashbrown v0.16.1
+[1m[92m   Compiling[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m regalloc2 v0.15.4
+[1m[92m   Compiling[0m cranelift-control v0.138.2
+[1m[92m   Compiling[0m gimli v0.33.0
+[1m[92m   Compiling[0m cranelift-bforest v0.138.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[92m   Compiling[0m qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 2m 48s
+[1m[92m     Running[0m tests/clinput_diff.rs (target/release/build/xrs/c09cfd09efc60073/out/clinput_diff-c09cfd09efc60073)
+
+running 6 tests
+test bench_all ... ignored
+test more ... ignored
+test same_layout ... ok
+test buttons_and_settings ... ok
+test games ... ok
+test nonsense ... ok
+
+test result: ok. 4 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 4.71s
+
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 0.02s
+[1m[92m     Running[0m tests/clinput_diff.rs (target/release/build/xrs/c09cfd09efc60073/out/clinput_diff-c09cfd09efc60073)
+CL_Input: C 81.9 ns, Rust 67.1 ns, ratio 1.22
+CL_ClientMovement_Replay, 20 moves: C 7019.2 ns, Rust 6899.8 ns, ratio 1.02
+CL_SendMove with a packet: C 430.3 ns, Rust 310.6 ns, ratio 1.39
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 0.02s
+[1m[92m     Running[0m tests/clinput_diff.rs (target/release/build/xrs/c09cfd09efc60073/out/clinput_diff-c09cfd09efc60073)
+CL_Input: C 81.9 ns, Rust 67.1 ns, ratio 1.22
+CL_ClientMovement_Replay, 20 moves: C 7014.7 ns, Rust 6889.3 ns, ratio 1.02
+CL_SendMove with a packet: C 428.0 ns, Rust 314.1 ns, ratio 1.36
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 0.02s
+[1m[92m     Running[0m tests/clinput_diff.rs (target/release/build/xrs/c09cfd09efc60073/out/clinput_diff-c09cfd09efc60073)
+CL_Input: C 82.3 ns, Rust 67.0 ns, ratio 1.23
+CL_ClientMovement_Replay, 20 moves: C 7014.2 ns, Rust 6890.3 ns, ratio 1.02
+CL_SendMove with a packet: C 428.1 ns, Rust 310.7 ns, ratio 1.38
+a NaN with another sign in a packet: [03, 08, f3, 9e, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 00, 00, 00, 00, 1f, 00, 32, 1a, 00, 00, 00]
+a NaN with another sign in a packet: [03, 76, a2, a0, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 00, 00, 00, 00, 1f, 00, 32, 1a, 00, 00, 00]
+a NaN with another sign in a packet: [03, f8, b0, a0, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 00, 00, 00, 00, 1f, 00, 33, cc, 92, 00, 00, 66, 02, 33, c1, ee, 00, 00, 9d, 03]
+a NaN with another sign in a packet: [03, f1, e9, a0, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 00, 00, 00, 00, 1f, 00]
+a NaN with another sign in a packet: [03, 5a, 0b, a1, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, bc, 02, 00, 00, 1f, 00, 32, 1b, 00, 00, 00, 33, 76, 68, 00, 00, 31, 03]
+a NaN with another sign in a packet: [03, 6f, 83, a1, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 0c, fe, f4, 01, 00, 00, 1f, 00, 32, 1b, 00, 00, 00, 32, 1c, 00, 00, 00]
+a NaN with another sign in a packet: [03, 59, 18, a2, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 5e, 01, 00, 00, 1f, 00, 32, 1b, 00, 00, 00, 32, 1c, 00, 00, 00, 32, 1d, 00, 00, 00]
+a NaN with another sign in a packet: [03, 68, 68, a3, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 5e, 01, 00, 00, 1f, 00, 32, 1c, 00, 00, 00, 32, 1d, 00, 00, 00]
+a NaN with another sign in a packet: [03, a0, 45, a4, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 5e, 01, 00, 00, 1f, 00, 32, 1d, 00, 00, 00]
+a NaN with another sign in a packet: [03, ba, ad, a4, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 11, ff, ef, 00, 00, 00, 1f, 00]
+a NaN with another sign in a packet: [03, fb, 75, b6, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 5e, 01, 00, 00, 1f, 00]
+a NaN with another sign in a packet: [03, 1d, 98, b6, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 5e, 01, 00, 00, 1f, 00]
+a NaN with another sign in a packet: [03, 4e, dd, b9, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 5e, 01, 00, 00, 1f, 00]
+a NaN with another sign in a packet: [03, b2, e7, bb, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 00, 00, 00, 00, 1f, 00]
+a NaN with another sign in a packet: [03, 79, f0, bb, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 00, 00, 00, 00, 00, 00, 00, 00]
+a NaN with another sign in a packet: [03, e2, 7a, bc, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, 90, 01, 00, 00, 00, 00, 00, 00]
+a NaN with another sign in a packet: [03, 82, a2, bc, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, f0, 02, 10, fd, 00, 00, 01, 00]
+a NaN with another sign in a packet: [03, a4, c4, bc, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, f0, 02, 10, fd, 00, 00, 01, 00, 32, 1e, 00, 00, 00]
+a NaN with another sign in a packet: [03, 3f, 9d, bd, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, f0, 02, 10, fd, 00, 00, 01, 00, 32, 1e, 00, 00, 00, 32, 1f, 00, 00, 00]
+a NaN with another sign in a packet: [03, 3c, ec, bd, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, f0, 02, 10, fd, 00, 00, 01, 00, 32, 1f, 00, 00, 00]
+a NaN with another sign in a packet: [03, 5f, 0e, be, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, f0, 02, 10, fd, 00, 00, 01, 00, 32, 1f, 00, 00, 00]
+a NaN with another sign in a packet: [03, 5e, 35, c1, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, f0, 02, 10, fd, 00, 00, 01, 00]
+a NaN with another sign in a packet: [03, 1b, 03, c2, 41, 00, 00, b4, 42, 00, 00, c0, ff, 00, 00, 34, 43, f0, 02, 10, fd, 00, 00, 03, 00]
+test more has been running for over 60 seconds
+calls [("packet", 848042), ("box trace", 37251597), ("line trace", 103230), ("point trace", 8075882), ("cursor trace", 321422), ("print", 139858), ("CSQC event", 1134722), ("stop drift", 4874287), ("IN_Move", 2640000), ("can send", 1262822), ("disconnect", 8069), ("state", 264034), ("start drift", 5849)]
+predicted frames 688841, CSQC moves on ground 12805, in air 251229, swimming 23787, jumping out of water 2627, crouched 75777, split 118522
+test more ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 69.78s
+
+warnings:
+model name	: Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+tests 0 more 0
+exit code 0
