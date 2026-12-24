@@ -1,0 +1,19 @@
+no pgo/ directory (or not gcc): building without profile data (defrag/train.sh records one)
+-rwxr-xr-x 1 runner runner 4986576 Dec 24 13:34 bin/xonotic-defrag
+PURE C 0
+0
+      1 ../../../fs.c:2336:17: warning: ignoring return value of ‘getcwd’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+      1 ../../../prvm_fieldorder.c:159:85: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+no pgo/ directory (or not gcc): building without profile data (defrag/train.sh records one)
+-rwxr-xr-x 1 runner runner 13008368 Dec 24 13:36 bin/xonotic-defrag
+RUST 0
+119
+      1 ../../../cl_collision.c:241:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+      1 ../../../cl_collision.c:279:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+      1 ../../../cl_collision.c:507:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+      1 ../../../cl_collision.c:738:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+      1 ../../../fs.c:2336:17: warning: ignoring return value of ‘getcwd’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+      1 ../../../model_shared.c:4918:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+      1 ../../../model_shared.c:5005:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+      1 ../../../prvm_fieldorder.c:159:85: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+exit code 0
