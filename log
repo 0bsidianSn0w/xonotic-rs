@@ -1,0 +1,62 @@
+[1m[92m   Compiling[0m cranelift-entity v0.138.2
+[1m[92m   Compiling[0m indexmap v2.15.0
+[1m[92m   Compiling[0m arbitrary v1.5.0
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m hashbrown v0.16.1
+[1m[92m   Compiling[0m rustc-hash v2.1.5
+[1m[92m   Compiling[0m cpufeatures v0.3.2
+[1m[92m   Compiling[0m smallvec v1.16.6
+[1m[92m   Compiling[0m log v0.4.35
+[1m[92m   Compiling[0m gimli v0.33.0
+[1m[92m   Compiling[0m regalloc2 v0.15.4
+[1m[92m   Compiling[0m cranelift-control v0.138.2
+[1m[92m   Compiling[0m cranelift-bforest v0.138.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[92m   Compiling[0m qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 2m 14s
+[1m[92m     Running[0m tests/clparse_diff.rs (target/release/build/xrs/472ede70f4007cad/out/clparse_diff-472ede70f4007cad)
+
+running 7 tests
+test benchmark ... ignored
+test benchmark_statistics_match ... ok
+test demos_match ... ok
+test summary_of_runs ... ok
+test downloads_match ... ok
+test messages_match ... ok
+test quakeworld_signon_matches ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 23.72s
+
+message of a game, DP7                   C     113.1 ns  Rust     100.0 ns  C/Rust 1.13
+  written to a demo and read             C     167.7 ns  Rust     122.2 ns  C/Rust 1.37
+message of a game, Quake                 C     187.6 ns  Rust     131.3 ns  C/Rust 1.43
+  written to a demo and read             C     241.4 ns  Rust     149.7 ns  C/Rust 1.61
+40 effects and sounds, DP7               C    1829.9 ns  Rust    1680.2 ns  C/Rust 1.09
+download of 1000 bytes                   C    2403.7 ns  Rust      80.8 ns  C/Rust 29.77
+serverinfo, 1800 names                   C  196051.0 ns  Rust  102152.0 ns  C/Rust 1.92
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 4.52s
+## mutation spawn.rs: beams.iter().position(|b| b.model.is_null()) -> beams.iter().rposition(|b| b.model.is_null())
+recording seed 0, byte 17880 of 63685 and 63685:
+messages seed 0, byte 70671 of 448827 and 448827:
+test result: FAILED. 4 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 13.76s
+## mutation env.rs: 360.0 \/ 65536.0 -> 360.0 \/ 65535.0
+recording seed 0, byte 7963 of 63685 and 63685:
+messages seed 0, byte 2965 of 448827 and 448827:
+test result: FAILED. 4 passed; 2 failed; 1 ignored; 0 measured; 0 filtered out; finished in 13.75s
+## mutation nettime.rs: lerpdeltatime = 0.0 -> lerpdeltatime = 1.0
+recording seed 2, byte 1108 of 61285 and 61285:
+messages seed 0, byte 19040 of 448827 and 448827:
+quakeworld seed 2, byte 247065 of 272081 and 272081:
+test result: FAILED. 3 passed; 3 failed; 1 ignored; 0 measured; 0 filtered out; finished in 11.16s
+exit code 0
