@@ -1,0 +1,2 @@
+export CARGO_TERM_COLOR=never
+cargo test --release -p xrs --features difftest --no-fail-fast --test particles_spawn_diff --test particles_diff 2>&1 | grep -v "rerun-if\|FLAGS\|= None" | cut -c1-900 | tail -170
