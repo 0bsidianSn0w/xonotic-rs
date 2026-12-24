@@ -269,9 +269,11 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   Micro-benchmarks, C time / Rust time: loading csprogs 1.85, garbage collection 2-4, shader scripts 3.1, models 1.3-2
   (IQM 5, PSK 13), entity updates mostly 1.04-1.3, finding a cvar 1.4-2.8. Slower: drawing the same entity again
   (0.96), two QuakeC string cases (0.87). In the game: no measurable fps change over batch 6 (BENCHMARKING.md).
-  Gate rs29b (batches 7 and 8 without cmdcvar) vs rs27: HASH OK, state SAME 2488 frames, pixels SAME 14 frames.
-  The full test suite was not finished on the merged tree (64 passed, 0 failed when it was stopped), and the 42 maps
-  were not run.
+  Gate rs30 (batches 7 and 8) vs rs27: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. The
+  full test suite runs on GitHub's runners for every pushed branch now (eight parts); the parts that read the
+  installed game's files were run here: 3 test files, all passed. Engine C replaced: about 19%.
+  GitHub found a test that failed only there: netchan_diff's stand-in for SV_ConnectClient left a client with a freed
+  connection. Not a fault of the port; fixed.
   Model tests that sometimes took over 9 minutes: the test's scratch memory was cleared as a whole on every call
   after one huge model. Not a fault of the port; fixed, 15 s now.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
