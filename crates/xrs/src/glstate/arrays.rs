@@ -26,13 +26,13 @@ use crate::sys::r_meshbuffer_s;
 
 /// GLSLATTRIB_*: position, color, 8 texcoords
 pub const NUM_ARRAYS: usize = 10;
-const POSITION: usize = 0;
-const COLOR: usize = 1;
-const TEXCOORD0: usize = 2;
+pub(crate) const POSITION: usize = 0;
+pub(crate) const COLOR: usize = 1;
+pub(crate) const TEXCOORD0: usize = 2;
 /// MAX_TEXTUREUNITS
 pub const MAX_TEXTUREUNITS: usize = 32;
 
-const GL_FLOAT: c_int = 0x1406;
+pub(crate) const GL_FLOAT: c_int = 0x1406;
 const GL_ARRAY_BUFFER: u32 = 0x8892;
 const GL_TEXTURE0: u32 = 0x84C0;
 /// R_BUFFERDATA_VERTEX
@@ -43,12 +43,12 @@ const BUFFERDATA_VERTEX: c_int = 0;
 #[derive(Clone, Copy, PartialEq)]
 pub struct GlArray {
     /// offset in the buffer object, or the client's pointer without one
-    pointer: *const c_void,
-    bufferobject: c_int,
+    pub(crate) pointer: *const c_void,
+    pub(crate) bufferobject: c_int,
     /// with the engine's flag 0x80000000 for unnormalized
-    gltype: c_int,
-    stride: c_int,
-    components: c_int,
+    pub(crate) gltype: c_int,
+    pub(crate) stride: c_int,
+    pub(crate) components: c_int,
 }
 
 /// `xrs_gltexunit_t`: a unit has at most one texture bound, on the target of its type
@@ -63,17 +63,17 @@ pub struct GlTexUnit {
 #[repr(C)]
 pub struct GlState {
     /// bit per enabled array
-    arraysenabled: u32,
+    pub(crate) arraysenabled: u32,
     vertexbufferobject: c_int,
     unit: u32,
     pad: c_int,
-    color4f: [f32; 4],
+    pub(crate) color4f: [f32; 4],
     // copies of the engine's qgl pointers, taken when the backend starts (after the context was made)
     bind_buffer: unsafe extern "system" fn(u32, u32),
     vertex_attrib_pointer: unsafe extern "system" fn(u32, c_int, u32, u8, c_int, *const c_void),
-    enable_vertex_attrib_array: unsafe extern "system" fn(u32),
-    disable_vertex_attrib_array: unsafe extern "system" fn(u32),
-    vertex_attrib_4f: unsafe extern "system" fn(u32, f32, f32, f32, f32),
+    pub(crate) enable_vertex_attrib_array: unsafe extern "system" fn(u32),
+    pub(crate) disable_vertex_attrib_array: unsafe extern "system" fn(u32),
+    pub(crate) vertex_attrib_4f: unsafe extern "system" fn(u32, f32, f32, f32, f32),
     active_texture: unsafe extern "system" fn(u32),
     bind_texture: unsafe extern "system" fn(u32, u32),
     /// R_BufferData_Store
@@ -84,7 +84,7 @@ pub struct GlState {
 
 impl GlState {
     #[inline(always)]
-    unsafe fn set_array(&mut self, i: usize, a: GlArray) {
+    pub(crate) unsafe fn set_array(&mut self, i: usize, a: GlArray) {
         let old = &mut self.arrays[i];
         if *old == a {
             return;
