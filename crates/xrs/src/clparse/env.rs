@@ -22,7 +22,7 @@ use crate::msg::buffer::take;
 use crate::msg::read::{xrs_msg_read_angle, xrs_msg_read_coord, xrs_msg_read_string, xrs_msg_read_vector};
 use crate::netchan::channel::NetConn;
 use crate::sys::{client_state_t, cvar_t, entity_state_t, scoreboard_t, sizebuf_t};
-use core::ffi::{c_char, c_int, c_uint, c_void, CStr};
+use core::ffi::{c_char, c_int, c_uint, CStr};
 use core::mem::MaybeUninit;
 
 /// protocolversion_t (cl_parse.c asserts the values)
@@ -206,15 +206,6 @@ impl Env {
     }
 }
 
-/// a char array of the C as bytes
-///
-/// # Safety
-/// `p` is valid and nothing else uses the array while the slice lives.
-#[inline]
-pub unsafe fn bytes<'a, const N: usize>(p: *mut [c_char; N]) -> &'a mut [u8] {
-    core::slice::from_raw_parts_mut(p as *mut u8, N)
-}
-
 /// The text in a char array, up to its NUL
 ///
 /// # Safety
@@ -266,6 +257,3 @@ pub fn bound<T: PartialOrd>(min: T, n: T, max: T) -> T {
 pub unsafe fn crc(data: *const u8, size: c_int) -> c_int {
     crate::msg::crc::xrs_crc_block(data, size as usize) as c_int
 }
-
-/// a null of any type, for the engine's optional arguments
-pub const NULL: *mut c_void = core::ptr::null_mut();

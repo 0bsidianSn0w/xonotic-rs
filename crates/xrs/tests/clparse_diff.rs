@@ -112,7 +112,7 @@ fn messages_match() {
         "Auto-recording to", "src string unterminated", "SERVERINFO:", "invalid client slot", "cd pause", "cd resume", "cd ", "File not found.", "Unknown download type.", "corrupt download message", "with no download active", "explosion2", "cube", "rain", "effect", "trail", "light", "hexdump", "inserttext", "execute 4 \"help\"",
         "hidelmp", "showlmp", "sky \"", "center \"", "vm_center ", "stuff ", "stopsound", "intermission 3", "print ", "parse particle", "parse damage", "quake entity", "frame5", "frame4", "frame ", "frameqw", "csqc ", "player ",
     ];
-    compare("messages", clpref_clp_fuzz_messages, clpxrs_clp_fuzz_messages, 90, 600, &wanted);
+    compare("messages", clpref_clp_fuzz_messages, clpxrs_clp_fuzz_messages, 150, 600, &wanted);
 }
 
 #[test]

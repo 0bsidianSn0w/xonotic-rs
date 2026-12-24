@@ -334,7 +334,7 @@ void SCR_CenterPrint(const char *s) { L("center \"%s\"", s); } int R_SetSkyBox(c
 void SCR_PushLoadingScreen(const char *s, float f) { L("push %s %a", s, f); } void SCR_PopLoadingScreen(qbool r) { L("pop %i", r); } void SCR_BeginLoadingPlaque(qbool s) { L("plaque %i", s); }
 qbool CL_VM_Event_Sound(int s, float v, int c, float a, int e, vec3_t o, int f, float sp)
 { V("vm_sound", o); L(" %i %a %i %a %i %i %a", s, v, c, a, e, f, sp); if (nextb() % 8 == 0) cl.sound_precache[s] = (sfx_t *)sounds; return nextb() % 8 == 0; }
-qbool CL_VM_Parse_TempEntity(void) { L("vm_te %i", cl_message.readcount); return nextb() % 64 == 0; }
+qbool CL_VM_Parse_TempEntity(void) { L("vm_te %i", cl_message.readcount); return !quiet && nextb() % 64 == 0; }
 void CL_VM_Parse_StuffCmd(const char *s, size_t n) { L("stuff %zu \"%s\"", n, s); } void CL_VM_Parse_CenterPrint(const char *s, size_t n) { L("vm_center %zu \"%s\"", n, s); }
 void CSQC_AddPrintText(const char *s, size_t n) { L("print %zu \"%s\"", n, s); }
 void CL_VM_UpdateIntermissionState(int i) { L("intermission %i", i); } void CSQC_UpdateNetworkTimes(double n, double o) { L("times %a %a", n, o); }
@@ -405,6 +405,7 @@ static void logstate(void)
 		S("beams", cl.beams, cl.max_beams * sizeof(beam_t));
 		S("styles", cl.lightstyle, cl.max_lightstyle * sizeof(lightstyle_t));
 		S("entities", cl.entities, 40 * sizeof(entity_t));
+		S("active", cl.entities_active, 64);
 		for (i = max(0, cl.num_static_entities - 2); i < cl.num_static_entities; i++) S("static", cl.static_entities + i, sizeof(entity_t));
 	}
 	if (++steps % 16 == 0 || clp_verbose)
@@ -469,7 +470,10 @@ static const char *consoletext(void)
 {
 	static char t[2000]; int i = max(0, min(R(6) ? cl.parsingtextplayerindex : R(8), cl.maxclients - 1));
 	const char *name = cl.scores ? cl.scores[i].name : "x";
-	switch (R(14))
+	int kind = R(14);
+	// go on with the report that has begun, mostly
+	if (R(3)) switch ((int)cl.parsingtextmode) { case CL_PARSETEXTMODE_STATUS: kind = 8; break; case CL_PARSETEXTMODE_STATUS_PLAYERID: kind = 9; break; case CL_PARSETEXTMODE_STATUS_PLAYERIP: kind = 10; break; }
+	switch (kind)
 	{
 	case 0: case 1: return "Client ping times:\n";
 	case 2: case 3: case 4: case 5: dpsnprintf(t, sizeof(t), "%*i %s%s\n", R(6), R(10) ? R(400) : R(30000) - 100, name, R(8) ? "" : " READY"); return t;
@@ -512,7 +516,7 @@ static void gen_te(int qw)
 static void gen_names(int max)
 {
 	int i, n = R(200) ? R(max) : 300;
-	if (R(600) == 0) for (n = R(2) ? 9000 : MAX_SOUNDS - 1, i = 0; i < n; i++) z("x");
+	if (R(200) == 0) for (n = R(2) ? 9000 : MAX_SOUNDS - 1, i = 0; i < n; i++) z("x");
 	else for (i = 0; i < n; i++) { const char *w = word(); z(*w ? w : "x"); }
 	b(0);
 }
@@ -528,7 +532,7 @@ static void gen_serverinfo(void)
 		for (i = 0; i < 10; i++) f(number());
 		return;
 	}
-	b(R(40) ? 1 + R(16) : byte()); b(R(2)); z(word());
+	b(R(12) ? 1 + R(16) : R(2) ? 0 : byte()); b(R(2)); z(word());
 	z("maps/dm1.bsp"); gen_names(6); gen_names(6);
 }
 static void gen_clientdata(void)
@@ -729,7 +733,7 @@ static void begin(unsigned long long seed)
 	memset(&cls, 0, sizeof(cls)); memset(&host, 0, sizeof(host)); memset(&sv, 0, sizeof(sv)); memset(&connection, 0, sizeof(connection));
 	memset(cl_readstring, 0, sizeof(cl_readstring)); message(gendata, 0);
 	cls.levelmempool = (mempool_t *)24; cls.permanentmempool = (mempool_t *)32;
-	permused = LEVELSIZE;
+	permused = LEVELSIZE; cl_iplog_items = NULL; cl_iplog_numitems = cl_iplog_maxitems = 0;
 	models = Mem_Alloc(temppool, 32 * sizeof(*models)); sounds = Mem_Alloc(temppool, 32 * sizeof(*sounds));
 	connection.message.data = replydata; connection.message.maxsize = sizeof(replydata);
 	permstart = permused; dirtytime = 100; sendtime = 1; host.realtime = 1000; steps = 0; cls.demonum = -1; cls.forcetrack = -1; sys.argc = 3; sys.argv = (void *)argv;
@@ -754,6 +758,8 @@ static void level(protocolversion_t p)
 	cl.model_bolt = models + 20; cl.model_bolt2 = models + 21; cl.model_bolt3 = models + 22; cl.model_beam = models + 23;
 	cl.sfx_tink1 = (sfx_t *)(sounds + 20); cl.sfx_ric1 = (sfx_t *)(sounds + 21); cl.sfx_ric2 = (sfx_t *)(sounds + 22); cl.sfx_ric3 = (sfx_t *)(sounds + 23); cl.sfx_r_exp3 = (sfx_t *)(sounds + 24); cl.sfx_wizhit = (sfx_t *)(sounds + 25); cl.sfx_knighthit = (sfx_t *)(sounds + 26);
 	cl.movevars_timescale = 1; cl.movevars_ticrate = R(2) ? 0.0138889f : 0; cl.mtime[0] = cl.time = sendtime; cl.mtime[1] = sendtime - 0.05; cl.worldmodel = models + 1;
+	cl.num_entities = 40;
+	for (i = 1; i < 40; i++) { cl.entities_active[i] = R(3) == 0; cl.entities[i].persistent.lerpdeltatime = 0.05; }
 	quiet = 0;
 }
 static void settings(void)
@@ -770,7 +776,7 @@ static void settings(void)
 }
 static void step(void)
 {
-	if (!cls.qw_downloadmemory && !cls.caughtcsprogsdata) permused = permstart;
+	if (!cls.qw_downloadmemory && !cls.caughtcsprogsdata) { permused = permstart; cl_iplog_items = NULL; cl_iplog_numitems = cl_iplog_maxitems = 0; } // (all that is in that pool)
 	cl.oldtime = cl.time;
 	cl.time += R(30) * 0.001;
 	host.realtime += R(30) * 0.001;

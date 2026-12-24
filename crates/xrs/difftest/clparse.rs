@@ -19,7 +19,7 @@ const MACROS: [&str; 7] = ["MSG_ReadChar", "MSG_ReadByte", "MSG_ReadByte_opt", "
 
 /// The reference, where the C's behaviour isn't defined or it never ends, made to do what the port does. Each of these
 /// is a difference between the port and the original.
-const PATCHES: [(&str, &str); 15] = [
+const PATCHES: [(&str, &str); 16] = [
     // QuakeWorld downloads: a size below 0, a buffer that doubles from 0 or beyond an int for ever
     ("	if (cl_message.readcount + (unsigned short)size > cl_message.cursize)\n", "	if (size < 0 || cl_message.readcount + size > cl_message.cursize)\n"),
     ("		unsigned char *old;\n		while (cls.qw", "		unsigned char *old;\n		long long needed = (long long)cls.qw_downloadmemorycursize + size;\n		if (needed > 1 << 30 || (needed > 0 && cls.qw_downloadmemorymaxsize <= 0)) Host_Error(\"corrupt download message\\n\");\n		while (cls.qw"),
@@ -41,6 +41,8 @@ const PATCHES: [(&str, &str); 15] = [
     ("CL_DisconnectEx(true, cls.protocol == PROTOCOL_DARKPLACES8 ?", "CL_DisconnectEx(true, \"%s\", cls.protocol == PROTOCOL_DARKPLACES8 ?"),
     // chat that doesn't fit: -1 as its length
     ("						CSQC_AddPrintText(vabuf, cl_readstring_len);", "						CSQC_AddPrintText(vabuf, strlen(vabuf));"),
+    // svc_clientdata: 1 << 200, or << -1 at the end of the message, depends on the compiler
+    ("			cl.stats[STAT_ACTIVEWEAPON] = (1<<MSG_ReadByte(&cl_message));", "		{\n			i = MSG_ReadByte(&cl_message);\n			cl.stats[STAT_ACTIVEWEAPON] = i < 0 ? 0 : (int)(1u << (i & 31));\n		}"),
     // a name and a ping report that are the same up to their ends
     ("name[charindex] == t[charindex];charindex++)", "name[charindex] == t[charindex] && t[charindex];charindex++)"),
     // a ping report for a player behind the last one
