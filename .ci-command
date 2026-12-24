@@ -1,0 +1,4 @@
+sudo apt-get install -yq libclang-dev clang >/dev/null 2>&1
+cargo install -q bindgen-cli --version 0.73.2 --locked 2>&1 | tail -3
+bash tools/bindgen.sh
+echo '=====SYS'; gzip -9c crates/xrs/src/sys.rs | base64; echo '=====END'
