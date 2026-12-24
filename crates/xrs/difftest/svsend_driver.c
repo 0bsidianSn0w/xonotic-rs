@@ -576,7 +576,7 @@ static void change(prvm_prog_t *prog, prvm_edict_t *e, int what)
 	case 28: EF(SendFlags) = rnd(2) ? 0 : number(-10, 1 << 24); EF(Version) = rnd(2) ? 0 : rnd(400); break;
 	case 29: EN(camera_transform) = rnd(12) ? 0 : 1 + rnd(FUNCS); break;
 	case 30: EF(solid) = rnd(6); break;
-	case 31: EF(dmg_take) = rnd(3) ? 0 : number(-5, 300); EF(dmg_save) = rnd(3) ? 0 : number(-5, 300); ED(dmg_inflictor) = anyedict(prog); break;
+	case 31: EF(dmg_take) = rnd(3) ? 0 : number(-5, 300); EF(dmg_save) = rnd(3) ? 0 : number(-5, 300); ED(dmg_inflictor) = oddness && rnd(200) == 0 ? (int)rnd(3) * 100000 - 5 : anyedict(prog); break;
 	case 32: EF(fixangle) = rnd(3) == 0; numbers(EV(v_angle), -200, 200); break;
 	case 33: EF(items) = number(-1000, 1e7); EF(items2) = rnd(600); break;
 	case 34: ES(weaponmodel) = rnd(3) ? 8 + rnd(3) : rnd(TEXTS); EF(weaponframe) = rnd(3) ? 0 : number(-2, 300); break;
@@ -986,7 +986,7 @@ static void direct_calls(prvm_prog_t *prog)
 		return;
 	host_client = c;
 	for (i = 0;i < 8;i++)
-		switch (rnd(9))
+		switch (rnd(13))
 		{
 		case 0: SV_PlayerPhysics(); break;
 		case 1: SV_ApplyClientMove(); break;
@@ -1017,6 +1017,21 @@ static void direct_calls(prvm_prog_t *prog)
 				puthf((float *)stats, MAX_CL_STATS);
 			}
 			break;
+		case 9: SV_FlushBroadcastMessages(); break;
+		case 10: if (sv.numsendentities && c->netconnection) SV_MarkWriteEntityStateToClient(sv.sendentities + rnd(sv.numsendentities), c); break;
+		case 11: if (sv.writeentitiestoclient_numeyes == 1) SV_AddCameraEyes(); break;
+		case 12:
+			if (c->netconnection && c->edict)
+			{
+				sizebuf_t m;
+				unsigned char data[2000];
+				memset(&m, 0, sizeof(m));
+				m.data = data;
+				m.maxsize = sizeof(data);
+				SV_WriteEntitiesToClient(c, c->edict, &m, rnd(1400));
+				putbuf(&m);
+			}
+			break;
 		}
 }
 
@@ -1042,7 +1057,10 @@ static void any_cvar(void)
 #undef X
 	};
 	cvar_t *c = list[rnd(sizeof(list) / sizeof(list[0]))];
-	setcvar(c, rnd(3) ? (int)rnd(4) - 1 : c->value * range(0, 2));
+	if (c == &developer_networkentities && rnd(2))
+		setcvar(c, 10);
+	else
+		setcvar(c, rnd(3) ? (int)rnd(4) - 1 : c->value * range(0, 2));
 }
 
 /// odd: one number in this many is a strange one (0: none), cvars: how many of those to change
@@ -1134,7 +1152,7 @@ void T(new)(unsigned long long s, int odd, int cvars, int entities, int calm)
 			m->yawmins[j] = -r * 1.4f; m->yawmaxs[j] = r * 1.4f;
 			m->rotatedmins[j] = -r * 1.7f; m->rotatedmaxs[j] = r * 1.7f;
 		}
-		if (i < 6 && i != 4)
+		if (i < 9 && i != 4)
 			m->brush.TraceLineOfSight = test_lineofsight;
 		if (i && i != 9)
 			sv.models[i] = m;
@@ -1195,6 +1213,13 @@ void T(new)(unsigned long long s, int odd, int cvars, int entities, int calm)
 		e->free = i > CLIENTS && rnd(20) == 0;
 		for (j = 0;j < CHANGES;j++)
 			change(prog, e, j);
+		if (!calm && s % 20 == 7)
+		{
+			// many that can be in the way
+			EF(solid) = SOLID_BSP;
+			EF(modelindex) = 2 + i % 2;
+			EF(alpha) = EF(effects) = 0;
+		}
 		if (calm)
 		{
 			// as in a match
