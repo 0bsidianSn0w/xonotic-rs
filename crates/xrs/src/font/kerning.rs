@@ -84,7 +84,7 @@ pub unsafe fn load_table(font: *const Font, map: *const Map, table: &mut Kerning
                 }
             };
             table.kerning[l][r] = offset;
-            table.nonzero[l][r >> 6] |= (offset[0].to_bits() | offset[1].to_bits() != 0) as u64 & 1 << (r & 63);
+            table.nonzero[l][r >> 6] |= ((offset[0].to_bits() | offset[1].to_bits() != 0) as u64) << (r & 63);
         }
     }
 }

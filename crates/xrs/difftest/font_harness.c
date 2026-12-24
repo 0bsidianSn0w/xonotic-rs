@@ -618,6 +618,14 @@ void run(unsigned long long seed, int ops)
 		}
 		operation();
 	}
+	// more than two full incremental maps of one size
+	for (i = 0; ops > 1000 && i < 600 && dp_fonts.f[0].ft2 && Font_MapForIndex(dp_fonts.f[0].ft2, 0); i++)
+	{
+		ft2_font_map_t *map = NULL;
+		int mapch = -1, ch = 0x5000 + i * 7 % 600;
+		qbool ok = Font_GetMapForChar(dp_fonts.f[0].ft2, 0, ch, &map, &mapch);
+		out("fill %x: %i %i %x %s\n", ch, ok, mapch, map ? map->start : -1, map && map->pic ? map->pic->name : "-");
+	}
 	finish();
 }
 

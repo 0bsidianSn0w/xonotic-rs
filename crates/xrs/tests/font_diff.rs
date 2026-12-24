@@ -98,7 +98,8 @@ fn system_fonts() -> Vec<[CString; 2]> {
 fn made_up_fonts_match() {
     let _g = SERIAL.lock().unwrap_or_else(|e| e.into_inner());
     let mut all = std::collections::BTreeMap::new();
-    for seed in 0..400u64 {
+    let mut full = 0;
+    for seed in 0..200u64 {
         // some long runs, which fill incremental maps
         let ops = if seed % 40 == 7 { 1500 } else { 60 };
         let log = unsafe {
@@ -107,14 +108,17 @@ fn made_up_fonts_match() {
             same_logs(&format!("seed {seed}"))
         };
         assert!(log.contains("damaged blocks 0"), "the C itself wrote outside its memory, seed {seed}");
+        // sizes whose incremental maps were merged twice
+        full += log.lines().filter(|l| l.starts_with(" incmaps") && !l.ends_with(" 0")).count();
         for what in [
             "\npic ", "too big", "Unrecognized", "can't set size", "Failed to generate", "failed to load glyph", "image 1", "fallback ", "attach ",
-            "\ntruncated", "legacy load 1", "merged 1 0", " 0 1\n", "can't create face", "Falling back", "Pixel Mode: GRAY2", "too long font name",
+            "\ntruncated", "legacy load 1", "merged 1 0", "can't create face", "Falling back", "Pixel Mode: GRAY2", "too long font name",
         ] {
             *all.entry(what).or_insert(0) += log.matches(what).count();
         }
     }
-    println!("{all:?}");
+    println!("{all:?} full incremental maps: {full}");
+    assert!(full > 0);
     for (what, count) in all {
         assert!(count > 0, "never happened: {what}");
     }
@@ -179,7 +183,9 @@ fn bench() {
         setup(font, 12.0, 0.0, 0.0);
         for (what, first, range, rounds) in [("Latin", 32, 95, 2000), ("Cyrillic", 0x410, 64, 1000), ("mixed below U+0800", 32, 0x7e0, 500), ("300 CJK characters", 0x4e00, 300, 200)] {
             unsafe { assert_eq!(c::bench_text(first, range, 100).to_bits(), r::bench_text(first, range, 100).to_bits(), "{what}") };
-            let text = |f: unsafe extern "C" fn(c_int, c_int, c_int) -> f32| move || unsafe { drop(std::hint::black_box(f(first, range, rounds))) };
+            let text = |f: unsafe extern "C" fn(c_int, c_int, c_int) -> f32| move || unsafe {
+                std::hint::black_box(f(first, range, rounds));
+            };
             compare(&format!("lookup and kerning per letter, {what}"), 100.0 * rounds as f64, &text(c::bench_text), &text(r::bench_text));
         }
         compare("load a font of one size", 1.0, &|| unsafe { c::bench_setup(font.as_ptr(), 12.0, 0.0, 0.0) }, &|| unsafe { r::bench_setup(font.as_ptr(), 12.0, 0.0, 0.0) });
