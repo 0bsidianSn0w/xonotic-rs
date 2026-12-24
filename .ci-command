@@ -1,0 +1,2 @@
+PORTABLE=1 timeout 1200 engine/defrag/build.sh > /tmp/b1 2>&1 </dev/null; echo "engine build $?"; tail -4 engine/build.log; tail -4 /tmp/b1; echo ---; grep -n -A6 "keys\.c.*\(warning\|error\)\|xrs_key" engine/build.log | grep -v "^.*gcc\|^.*cc -" | cut -c1-300 | head -40; ls -la engine/bin
+cd engine; rm -rf bin; make clean >/dev/null 2>&1; XRS_DIR= PORTABLE=1 timeout 1200 defrag/build.sh > /tmp/b2 2>&1 </dev/null; echo "C only build $?"; tail -3 build.log; grep -n "keys\.c.*\(warning\|error\)" build.log | cut -c1-300 | head; ls -la bin
