@@ -1,0 +1,56 @@
+engine build 0
+cl_particles.c [] 0
+cl_particles.c [-DXRS_RUST] 0
+all tests 0
+2 0 passed; failed; 0
+1 9 passed; failed; 1
+1 9 passed; failed; 1
+1 9 passed; failed; 1
+1 8 passed; failed; 1
+1 8 passed; failed; 1
+1 7 passed; failed; 1
+1 7 passed; failed; 1
+1 7 passed; failed; 1
+1 7 passed; failed; 1
+1 7 passed; failed; 1
+1 6 passed; failed; 1
+1 6 passed; failed; 1
+1 5 passed; failed; 1
+1 5 passed; failed; 1
+1 5 passed; failed; 1
+1 5 passed; failed; 1
+1 5 passed; failed; 1
+1 5 passed; failed; 1
+1 4 passed; failed; 1
+1 3 passed; failed; 1
+1 3 passed; failed; 1
+1 3 passed; failed; 0
+1 2 passed; failed; 1
+1 2 passed; failed; 1
+1 2 passed; failed; 1
+1 2 passed; failed; 0
+1 13 passed; failed; 1
+1 12 passed; failed; 1
+1 10 passed; failed; 1
+1 1 passed; failed; 0
+1 1 passed; failed; 0
+1 1 passed; failed; 0
+1 1 passed; failed; 0
+1 1 passed; failed; 0
+1 1 passed; failed; 0
+1 1 passed; failed; 0
+1 1 passed; failed; 0
+1 1 passed; failed; 0
+test effects has been running for over 60 seconds
+test fallback has been running for over 60 seconds
+test font has been running for over 60 seconds
+test damaged_effects ... ok
+test full_tables has been running for over 60 seconds
+test effects ... ok
+test fallback ... ok
+test font ... ok
+test full_tables ... ok
+
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 469.33s
+
+exit code 0
