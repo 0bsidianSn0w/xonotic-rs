@@ -94,7 +94,7 @@ pub unsafe extern "C" fn xrs_q3load_brushsides(loader: *const Loader, lump: *con
 }
 
 /// Collision_NewBrushFromPlanes fails from this many planes on, before it looks at them
-const MAXPLANES: usize = 256;
+pub(crate) const MAXPLANES: usize = 256;
 
 /// Mod_Q3BSP_LoadBrushes: the brushes, and a collision brush built from the planes of each
 ///
