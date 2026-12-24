@@ -48,6 +48,6 @@ pub mod list;
 pub mod lookup;
 /// splitting a command into its arguments
 pub mod tokenize;
-mod types;
+pub(crate) mod types;
 /// writing cvars to the config file
 pub mod write;
