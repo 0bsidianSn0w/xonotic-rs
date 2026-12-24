@@ -1,0 +1,15 @@
+test bench ... ignored
+test frames ... ok
+test events ... ok
+test view ... ok
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 22.33s
+== network.rs s/103..=106 => 6,/103..=106 => 7,/
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+frames, seed 2: CL_UpdateNetworkEntities: temporary entity 3: byte 12 of 808: C 451493bb (2377.23), Rust 45148d1c (2376.82)
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.41s
+== network.rs s/33 | 36 | 37 => 10,/33 | 36 => 10,/
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+frames, seed 9: CL_UpdateNetworkEntities: temporary entity 5: byte 12 of 808: C 44e01f32 (1792.97), Rust 44e34f34 (1818.48)
+test result: FAILED. 2 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 10.81s
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 37.35s
+exit code 0
