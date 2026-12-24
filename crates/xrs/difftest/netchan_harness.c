@@ -115,7 +115,8 @@ void CL_DisconnectEx(qbool k, const char *r, ...) { L("CL_DisconnectEx"); }
 void CL_ForwardToServer(const char *s) { L("CL_ForwardToServer %s", s); }
 void CL_ParseServerMessage(void) { logdata("CL_Parse", cl_message.data, cl_message.cursize); }
 void SV_ReadClientMessage(void) { logdata("SV_Read", sv_message.data, sv_message.cursize); }
-void SV_ConnectClient(int n, netconn_t *c) { L("SV_ConnectClient %i", n); NetConn_Close(c); }
+// (the client must not keep the closed connection: the next packets would be compared with freed memory)
+void SV_ConnectClient(int n, netconn_t *c) { L("SV_ConnectClient %i", n); if (svs.clients[n].netconnection == c) svs.clients[n].netconnection = NULL; NetConn_Close(c); }
 void SV_SendServerinfo(client_t *c) { L("SV_SendServerinfo"); }
 void Cmd_AddCommand(unsigned f, const char *n, xcommand_t x, const char *d) {}
 void Cmd_PreprocessAndExecuteString(cmd_state_t *c, const char *t, size_t n, cmd_source_t s, qbool l) { L("exec %.*s", (int)n, t); }

@@ -70,7 +70,9 @@ fn compare(name: &str, reference: Fuzz, port: Fuzz, seeds: u64, rounds: c_int, w
         };
         if a != b {
             let at = a.iter().zip(b).position(|(x, y)| x != y).unwrap_or(a.len().min(b.len()));
-            let show = |s: &[u8]| String::from_utf8_lossy(&s[at.saturating_sub(1500)..(at + 500).min(s.len())]).into_owned();
+            // a few whole lines before the difference, then what each side has
+            let from = a[..at].iter().rev().enumerate().filter(|(_, &c)| c == b'\n').nth(4).map_or(0, |(n, _)| at - n);
+            let show = |s: &[u8]| String::from_utf8_lossy(&s[from..(at + 200).min(s.len())]).into_owned();
             panic!("{name} seed {seed}, byte {at} of {} and {}:\n--- C\n{}\n--- Rust\n{}", a.len(), b.len(), show(a), show(b));
         }
         assert!(!a.is_empty());
