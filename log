@@ -1,0 +1,24 @@
+[1m[92m     Running[0m tests/rmain_diff.rs (target/release/build/xrs/b64d61550339c490/out/rmain_diff-b64d61550339c490)
+test bench ... ignored
+test sizes ... ok
+test random_scenes ... ok
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.98s
+
+running 1 test
+R_FrameData_Alloc x100: C 0.155 us, port 0.148 us, 1.05 times as fast
+R_BufferData_Store x100, 48 bytes: C 0.423 us, port 0.470 us, 0.90 times as fast
+Upload x100, same arrays: C 2.007 us, port 0.879 us, 2.28 times as fast
+Upload x100, two models: C 3.077 us, port 1.615 us, 1.91 times as fast
+Upload x100, generated: C 7.858 us, port 6.447 us, 1.22 times as fast
+R_EntityMatrix x100: C 4.478 us, port 2.763 us, 1.62 times as fast
+ClearCache, 500 entities: C 0.801 us, port 0.851 us, 0.94 times as fast
+R_DrawModelDecals, 500 without: C 0.444 us, port 0.202 us, 2.20 times as fast
+sky x10, 256 vertices: C 10.675 us, port 2.267 us, 4.71 times as fast
+R_SkinFrame_Find x256: C 31.004 us, port 11.505 us, 2.69 times as fast
+average color, 512x512: C 251.548 us, port 116.956 us, 2.15 times as fast
+the same with a palette: C 418.069 us, port 50.776 us, 8.23 times as fast
+test bench ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 1.17s
+
+exit code 0
