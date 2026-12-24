@@ -1,0 +1,16 @@
+test bench ... ignored
+test explosions ... ok
+test pixels ... ok
+test sky ... ok
+test sprites ... ok
+test text ... ok
+test view ... ok
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 12.27s
+caught (1, 0 compile errors): crates/xrs/src/screen/frame.rs s/if key != last.0/if key[..9] != last.0[..9]/
+caught (1, 0 compile errors): crates/xrs/src/screen/frame.rs s/if key != last.0/if key[2..] != last.0[2..]/
+caught (1, 0 compile errors): crates/xrs/src/screen/frame.rs s/width as f64 \* 1.5/width as f64 * 1.4/
+caught (1, 0 compile errors): crates/xrs/src/screen/frame.rs s/y = y.wrapping_add(height)/y = y.wrapping_add(width)/
+caught (1, 0 compile errors): crates/xrs/src/screen/frame.rs s/(3.0 \/ 4.0)/(3.0000001 \/ 4.0)/
+caught (1, 0 compile errors): crates/xrs/src/screen/frame.rs s/bound(0.0, s.letterbox, 100.0)/s.letterbox/
+SURVIVED: crates/xrs/src/screen/frame.rs s/(s.viewsize as f64 \* (1.0 \/ 100.0)) as f32/s.viewsize \/ 100.0/
+exit code 0
