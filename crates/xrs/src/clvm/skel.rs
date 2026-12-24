@@ -23,7 +23,7 @@ use super::vm::*;
 use crate::matrix::Matrix4x4;
 use crate::skelbuild::xrs_skel_build;
 use crate::sys::{animscene_t, frameblend_t, model_t, skeleton_t};
-use core::ffi::{c_char, c_int, CStr};
+use core::ffi::{c_int, CStr};
 
 /// the skeleton whose number is in a parameter
 #[inline(always)]
@@ -80,53 +80,6 @@ pub unsafe extern "C" fn xrs_clvm_skel_build(prog: *mut Prog) {
     let m = &*model;
     xrs_skel_build((*s).relativetransforms, bones.start as c_int, bones.end as c_int - 1, m.data_poses7s, m.num_poses, m.num_bones, m.num_posescale, blend.as_ptr(), count as c_int, retain);
     vm.return_float(number as f32);
-}
-
-/// #265 float(float skel) skel_get_numbones
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_skel_get_numbones(prog: *mut Prog) {
-    let vm = Vm(prog);
-    vm.return_float(skeleton(vm, PARM0).map_or(0, |s| (*(*s).model).num_bones) as f32);
-}
-
-/// #266 string(float skel, float bonenum) skel_get_bonename
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_skel_get_bonename(prog: *mut Prog) {
-    let vm = Vm(prog);
-    let found = skeleton(vm, PARM0).and_then(|s| Some((s, bone(vm, PARM1, s)?)));
-    vm.return_int(0);
-    if let Some((s, bone)) = found {
-        let name: *const c_char = (&raw const (*(*(*s).model).data_bones.add(bone)).name).cast();
-        vm.return_int((env().set_tempstring)(prog, name, CStr::from_ptr(name).count_bytes()));
-    }
-}
-
-/// #267 float(float skel, float bonenum) skel_get_boneparent
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_skel_get_boneparent(prog: *mut Prog) {
-    let vm = Vm(prog);
-    let parent = skeleton(vm, PARM0).and_then(|s| Some((*(*(*s).model).data_bones.add(bone(vm, PARM1, s)?)).parent.wrapping_add(1)));
-    vm.return_float(parent.unwrap_or(0) as f32);
-}
-
-/// #268 float(float skel, string tagname) skel_find_bone
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_skel_find_bone(prog: *mut Prog) {
-    let vm = Vm(prog);
-    let name = vm.string(PARM1);
-    vm.return_float(skeleton(vm, PARM0).map_or(0, |s| (env().tagindex)((*s).model, 0, name)) as f32);
 }
 
 /// a matrix (none is all 0) to v_forward, v_right, v_up and the return value
@@ -216,22 +169,6 @@ pub unsafe extern "C" fn xrs_clvm_skel_mul_bones(prog: *mut Prog) {
     }
 }
 
-/// #274 void(float skeldst, float skelsrc, float startbone, float endbone) skel_copybones
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_skel_copybones(prog: *mut Prog) {
-    let vm = Vm(prog);
-    let Some(to) = skeleton(vm, PARM0) else { return };
-    let Some(from) = skeleton(vm, PARM1) else { return };
-    let bones = bones(vm, PARM2, PARM3, &[(*to).model, (*from).model]);
-    if !bones.is_empty() {
-        // (it can be the same skeleton)
-        core::ptr::copy(relative(from, bones.start), relative(to, bones.start), bones.len());
-    }
-}
-
 /// the frames of a model; none if there is no model or it isn't animated
 #[inline(always)]
 unsafe fn scenes<'a>(model: *const model_t) -> &'a [animscene_t] {
@@ -257,19 +194,4 @@ pub unsafe extern "C" fn xrs_clvm_frameforname(prog: *mut Prog) {
         name.len() < own.len() && own[name.len()] == 0 && own[..name.len()].eq_ignore_ascii_case(name)
     };
     vm.return_float(scenes(model).iter().position(matches).map_or(-1.0, |i| i as f32));
-}
-
-/// #277 float(float modlindex, float framenum) frameduration: in seconds
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_clvm_frameduration(prog: *mut Prog) {
-    let vm = Vm(prog);
-    let model = model_by_index(vm.float_int(PARM0));
-    let duration = match scenes(model).get(vm.float_int(PARM1) as usize) {
-        Some(s) if s.framerate != 0.0 => s.framecount as f32 / s.framerate,
-        _ => 0.0,
-    };
-    vm.return_float(duration);
 }

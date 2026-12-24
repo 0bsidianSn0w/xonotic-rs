@@ -1,0 +1,1 @@
+for x in rust c; do if [ $x = c ]; then export XRS_DIR=; fi; touch /tmp/before; PORTABLE=1 engine/defrag/build.sh; echo "BUILD $x exit $?"; find engine -type f -perm -100 -size +1M -newer /tmp/before -not -path "*/target/*" | xargs ls -l; tail -3 engine/build.log | cut -c1-200; grep -nE "warning:|error:|undefined" engine/build.log | cut -c1-250; done

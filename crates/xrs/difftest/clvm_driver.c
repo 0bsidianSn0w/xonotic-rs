@@ -196,13 +196,13 @@ static void change(prvm_prog_t *prog)
 
 /// Parameters: e edict, v vector, V small vector, f any float, s string, m model, k skeleton, b bone, F field, p property, i small number, S stat, c command, t theme, 1 one or not
 static const struct { const char *name, *parms; int min, max, often; } clvm_calls[] = {
-	{"R_AddEntities", "i", 1, 1, 8}, {"R_AddEntity", "e", 1, 1, 8}, 
+	{"R_AddEntities", "i", 1, 1, 8}, {"R_AddEntity", "e", 1, 1, 8},
 	{"R_PolygonBegin", "si1", 2, 3, 3}, {"R_PolygonVertex", "VVO1", 4, 4, 14}, {"R_PolygonEnd", "", 0, 0, 2},
 	{"findradius", "vfF", 2, 3, 3}, {"findbox", "vvF", 2, 3, 2}, {"getinputstate", "c", 1, 1, 2}, {"GetEntity", "ii", 2, 2, 4},
-	{"setattachment", "ees", 3, 3, 3}, {"gettagindex", "es", 2, 2, 2}, {"gettaginfo", "ei", 2, 2, 8},
+	{"gettaginfo", "ei", 2, 2, 8},
 	
-	{"skel_build", "kemfbb", 6, 6, 4}, {"skel_get_numbones", "k", 1, 1, 1}, {"skel_get_bonename", "kb", 2, 2, 1}, {"skel_get_boneparent", "kb", 2, 2, 1}, {"skel_find_bone", "ks", 2, 2, 1}, {"skel_get_bonerel", "kb", 2, 2, 2}, {"skel_get_boneabs", "kb", 2, 2, 3},
-	{"skel_set_bone", "kbV", 3, 3, 2}, {"skel_mul_bone", "kbV", 3, 3, 2}, {"skel_mul_bones", "kbbV", 4, 4, 2}, {"skel_copybones", "kkbb", 4, 4, 2}, {"frameforname", "ms", 2, 2, 1}, {"frameduration", "mi", 2, 2, 1},
+	{"skel_build", "kemfbb", 6, 6, 4}, {"skel_get_bonerel", "kb", 2, 2, 2}, {"skel_get_boneabs", "kb", 2, 2, 3},
+	{"skel_set_bone", "kbV", 3, 3, 2}, {"skel_mul_bone", "kbV", 3, 3, 2}, {"skel_mul_bones", "kbbV", 4, 4, 2}, {"frameforname", "ms", 2, 2, 1},
 };
 enum { CALLS = sizeof(clvm_calls) / sizeof(*clvm_calls), DIRECT = 14 };
 
