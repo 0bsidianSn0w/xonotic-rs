@@ -1,0 +1,6 @@
+t="cargo test --release -p xrs --features difftest --test world_diff"
+$t 2>&1 | grep -v "^warning" | tail -40; r=${PIPESTATUS[0]}
+f=crates/xrs/src/world/links.rs; cp $f /tmp/l
+sed -i 's/ |= 1 << (x % 64);/ = 1 << (x % 64);/' $f; cmp $f /tmp/l && echo "MUTATION NOT APPLIED"
+echo "== mutation: used bits overwritten"; $t 2>&1 | grep "^test \|^error"; cp /tmp/l $f
+exit $r

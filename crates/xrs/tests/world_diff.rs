@@ -300,7 +300,7 @@ fn run(seed: u64, steps: usize, k: &Kind, seen: &mut Seen) {
         let heads = step % 32 == 0 || step == steps - 1 || what == 61 || what == 63;
         p.compare(heads, &format!("seed {seed} step {step} operation {what} entity {n}"));
         if what <= 39 {
-            // world 63 ints before the entities, 7 + 16 * 3 each
+            // 7 + 16 * 3 ints per entity
             let links = &p.dumps[0][WORLD_INTS + n * 55 + 7..][..48];
             seen.several_cells += (links[4] != -1) as usize;
             seen.not_linked += (links[1] == -1) as usize;
