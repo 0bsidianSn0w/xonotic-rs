@@ -1,0 +1,5 @@
+export CARGO_TERM_COLOR=never
+PORTABLE=1 engine/defrag/build.sh > /tmp/o 2>&1; echo "engine build $?"; grep "cl_particles.c:.*\(warning\|error\)" engine/build.log /tmp/o
+for d in "" "-DXRS_RUST"; do (cd engine; cc -std=gnu11 -Wall -Wdeclaration-after-statement -Wmissing-prototypes -Wstrict-prototypes $(sdl2-config --cflags) -D_FILE_OFFSET_BITS=64 -D__KERNEL_STRICT_NAMES -DCONFIG_MENU -DCONFIG_VIDEO_CAPTURE $d -O2 -c cl_particles.c -o /tmp/x.o 2>&1 | grep "cl_particles.c.*\(warning\|error\)"; echo "cl_particles.c [$d] ${PIPESTATUS[0]}"); done
+cargo test --release -p xrs --features difftest --no-fail-fast > /tmp/all 2>&1; echo "all tests $?"; grep "^test result" /tmp/all | sort | uniq -c | sort -rn | cut -c1-110 | awk '{print $1,$5,$6,$8,$9}' | head -50; grep "FAILED\|panicked\|^error" /tmp/all | head -20
+XRS_FUZZ=40 cargo test --release -p xrs --features difftest --test particles_spawn_diff 2>&1 | tail -12 | cut -c1-900
