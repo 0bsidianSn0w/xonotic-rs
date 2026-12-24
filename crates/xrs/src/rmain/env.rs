@@ -148,7 +148,7 @@ impl<T> Global<T> {
 }
 
 /// `(size_t)f` as x86-64 has it, also for what C leaves undefined: a negative size wraps around, and is then a large one
-pub(super) fn c_size(f: f32) -> usize {
+pub fn c_size(f: f32) -> usize {
     const HALF: f32 = 9_223_372_036_854_775_808.0;
     let signed = |f: f32| if (-HALF..HALF).contains(&f) { f as i64 } else { i64::MIN };
     if f >= HALF {
