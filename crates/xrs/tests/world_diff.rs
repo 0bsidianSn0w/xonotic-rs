@@ -252,6 +252,13 @@ fn run(seed: u64, steps: usize, k: &Kind, seen: &mut Seen) {
                 p.each(|s, w| unsafe { (s.unlinkall)(w) });
             }
             62 if p.entities < limit - 1 => {
+                if k.stale {
+                    // UnlinkAll doesn't find everyone then, and in the C too they would keep pointers into the old memory
+                    for ent in 0..p.entities as c_int {
+                        p.each(|s, w| unsafe { (s.unlink)(w, ent) });
+                    }
+                    setsize(&p, r);
+                }
                 p.entities += 1 + r.below(limit - 1 - p.entities);
                 p.each(|s, w| unsafe { (s.grow)(w, p.entities as c_int) });
             }
