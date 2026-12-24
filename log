@@ -1,0 +1,93 @@
+dejavu
+lato
+liberation
+noto
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 1m 42s
+[1m[92m     Running[0m tests/font_diff.rs (target/release/build/xrs/6fa2987fa51fa44e/out/font_diff-6fa2987fa51fa44e)
+
+running 4 tests
+test bench ... ignored
+test broken_fonts_stay_in_bounds ... ok
+{"\npic ": 16955, "\ntruncated": 69, "Failed to generate": 858, "Falling back": 25, "Pixel Mode: GRAY2": 693, "Unrecognized": 462, "attach ": 88, "can't create face": 55, "can't set size": 652, "failed to load glyph": 54518, "fallback ": 215, "image 1": 25, "legacy load 1": 73, "merged 1 0": 107, "too big": 17111, "too long font name": 6} full incremental maps: 1
+test made_up_fonts_match ... ok
+"/usr/share/fonts/truetype/dejavu/DejaVuSans" matches
+"/usr/share/fonts/truetype/liberation/LiberationSans-Regular" matches
+test system_fonts_match ... ok
+
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.86s
+
+tests exit 0
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 0.02s
+[1m[92m     Running[0m tests/font_diff.rs (target/release/build/xrs/6fa2987fa51fa44e/out/font_diff-6fa2987fa51fa44e)
+
+running 1 test
+font ""
+map of 256 glyphs, outline 0 blur 0            C   115665.0 ns  Rust   114202.0 ns  C/Rust 1.01
+map of 256 glyphs, outline 1 blur 1            C  1683303.0 ns  Rust   682091.0 ns  C/Rust 2.47
+map of 256 glyphs, outline 3 blur 2            C  4287849.0 ns  Rust  1425915.0 ns  C/Rust 3.01
+lookup and kerning per letter, Latin           C        7.0 ns  Rust        5.3 ns  C/Rust 1.32
+lookup and kerning per letter, Cyrillic        C       17.1 ns  Rust       19.8 ns  C/Rust 0.86
+lookup and kerning per letter, mixed below U+0800 C       27.3 ns  Rust       22.5 ns  C/Rust 1.22
+lookup and kerning per letter, 300 CJK characters C       63.4 ns  Rust       21.0 ns  C/Rust 3.01
+load a font of one size                        C   887240.0 ns  Rust   368346.0 ns  C/Rust 2.41
+font "/usr/share/fonts/truetype/dejavu/DejaVuSans"
+map of 256 glyphs, outline 0 blur 0            C   671675.0 ns  Rust   671795.0 ns  C/Rust 1.00
+map of 256 glyphs, outline 1 blur 1            C  2370101.0 ns  Rust  1406966.0 ns  C/Rust 1.68
+map of 256 glyphs, outline 3 blur 2            C  5112375.0 ns  Rust  2322860.0 ns  C/Rust 2.20
+lookup and kerning per letter, Latin           C        5.0 ns  Rust        3.1 ns  C/Rust 1.59
+lookup and kerning per letter, Cyrillic        C       36.7 ns  Rust       31.6 ns  C/Rust 1.16
+lookup and kerning per letter, mixed below U+0800 C       65.0 ns  Rust       62.0 ns  C/Rust 1.05
+lookup and kerning per letter, 300 CJK characters C       84.6 ns  Rust       41.1 ns  C/Rust 2.06
+load a font of one size                        C  3510234.0 ns  Rust  1429040.0 ns  C/Rust 2.46
+test bench ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.72s
+
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 41.64s
+[1m[92m  Executable[0m tests/font_diff.rs (target/release/build/xrs/6fa2987fa51fa44e/out/font_diff-6fa2987fa51fa44e)
+target/release/build/xrs/6fa2987fa51fa44e/out/font_diff-6fa2987fa51fa44e
+== mutant 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 4.76s
+exit 0
+== mutant 1
+seed 1, line 2992, after
+   C pic 30 _24_font1map0_1024 896 896 2 21 f5b0eb468ecf97ea
+Rust pic 30 _24_font1map0_1024 896 896 2 21 26049cd63e0b2f1c
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.08s
+exit 101
+== mutant 2
+seed 1, line 267, after
+   C pic 0 _24_temp_0 896 896 2 21 f22381a30469f872
+Rust pic 0 _24_temp_0 896 896 2 21 f4e4cc8a261c9515
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.08s
+exit 101
+== mutant 3
+exit 139
+== mutant 4
+seed 127, line 11152, after
+   C char 4e35: 1 255 start 110000 fake5226_21_font0map0_1114112 glyph 0 d3617515be54b2d in -1
+Rust char 4e35: 1 255 start 110000 fake5226_21_font0map0_1114112 glyph 0 66e1a34d176a2ea8 in -1
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 3.29s
+exit 101
+== mutant 5
+seed 1, line 1309, after
+   C kerning fc 4be: 0 40e00000 40e00000
+Rust kerning fc 4be: 1 3d924925 0
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.08s
+exit 101
+== mutant 6
+seed 5, line 273, after
+   C pic 0 fake1529_15_temp_0 656 656 2 21 96fb785389c89548
+Rust pic 0 fake1529_15_temp_0 656 656 2 21 ab7079139263d6ab
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.15s
+exit 101
+== mutant 7
+seed 1, line 1050, after
+   C index 2 41d6a130 4113a79a
+Rust index 0 41d6a130 4113a79a
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.08s
+exit 101
+exit code 0
