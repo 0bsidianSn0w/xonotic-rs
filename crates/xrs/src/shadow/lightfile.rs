@@ -209,8 +209,8 @@ pub unsafe extern "C" fn xrs_shadow_writertlights(world: &memexpandablearray_t, 
 #[repr(C)]
 pub struct MapEntities {
     pub data: *const c_char,
-    pub com_token: *mut c_char,
-    pub com_token_len: *mut c_uint,
+    pub token: *mut c_char,
+    pub token_len: *mut c_uint,
     /// dp_strlcpy of a key, 256 bytes
     pub copykey: unsafe extern "C" fn(*mut c_char, *const c_char),
     /// sscanf for up to 4 floats
@@ -348,13 +348,13 @@ impl Entity {
 #[no_mangle]
 pub unsafe extern "C" fn xrs_shadow_readmaplights(m: &MapEntities) {
     let mut data = m.data;
-    let mut token = || xrs_com_parsetoken_simple(&mut data, false, false, true, m.com_token, m.com_token_len);
-    while token() && *m.com_token as u8 == b'{' {
+    let mut token = || xrs_com_parsetoken_simple(&mut data, false, false, true, m.token, m.token_len);
+    while token() && *m.token as u8 == b'{' {
         let mut e = Entity::NEW;
         // until the end of the entity, or of the text
-        while token() && *m.com_token as u8 != b'}' {
+        while token() && *m.token as u8 != b'}' {
             let mut key = [0; 256];
-            (m.copykey)(key.as_mut_ptr(), m.com_token.add((*m.com_token as u8 == b'_') as usize));
+            (m.copykey)(key.as_mut_ptr(), m.token.add((*m.token as u8 == b'_') as usize));
             let mut key = CStr::from_ptr(key.as_ptr()).to_bytes();
             // remove trailing spaces
             while let [rest @ .., b' '] = key {
@@ -363,7 +363,7 @@ pub unsafe extern "C" fn xrs_shadow_readmaplights(m: &MapEntities) {
             if !token() {
                 break;
             }
-            e.set(m, key, m.com_token);
+            e.set(m, key, m.token);
         }
         if e.islight {
             if let Some(l) = e.light(m.sizescale) {

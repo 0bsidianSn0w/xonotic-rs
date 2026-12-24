@@ -15,7 +15,6 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! The orthographic shadow view of r_shadows 2: one direction for all models, centered in front of the view.
 //! Coronas: the glow around a light that shows if the light itself can be seen.
 
 use super::simd::prefetch;
@@ -60,6 +59,9 @@ const _: () = assert!(core::mem::size_of::<Coronas>() == 88);
 /// world lights to look at ahead
 const AHEAD: usize = 4;
 
+/// more visible world lights than this are looked for again
+const MAX_SEEN: usize = 128;
+
 /// The part of R_Shadow_DrawCoronas that goes through the lights: finds out which coronas are visible, then draws them.
 ///
 /// # Safety
@@ -93,12 +95,20 @@ pub unsafe extern "C" fn xrs_shadow_coronas(c: *const Coronas) {
         (*light).corona_visibility > 0.0
     };
 
+    // the visible ones, so that there is no second look at all the others
+    let mut seen = [core::ptr::null::<rtlight_t>(); MAX_SEEN];
     let mut visible = 0usize;
     let size = world.recordsize;
     for (i, light) in records::<dlight_t>(world) {
-        prefetch((&raw const (*light).rtlight.flags).wrapping_byte_add(AHEAD * size));
-        prefetch((&raw const (*light).rtlight.corona_visibility).wrapping_byte_add(AHEAD * size));
-        visible += begin(&raw mut (*light).rtlight, c.debuglight < 0 || c.debuglight == i as c_int) as usize;
+        let light = &raw mut (*light).rtlight;
+        prefetch((&raw const (*light).flags).wrapping_byte_add(AHEAD * size));
+        prefetch((&raw const (*light).corona_visibility).wrapping_byte_add(AHEAD * size));
+        if begin(light, c.debuglight < 0 || c.debuglight == i as c_int) {
+            if visible < MAX_SEEN {
+                seen[visible] = light;
+            }
+            visible += 1;
+        }
     }
     let dynamic = (0..c.numdynamic.max(0) as usize).map(|i| *c.dynamic.add(i));
     for light in dynamic.clone() {
@@ -106,15 +116,12 @@ pub unsafe extern "C" fn xrs_shadow_coronas(c: *const Coronas) {
     }
     (c.queried)();
 
-    if visible > 0 {
-        for (_, light) in records::<dlight_t>(world) {
-            if (*light).rtlight.corona_visibility > 0.0 {
-                draw(c, &raw const (*light).rtlight);
-                visible -= 1;
-                if visible == 0 {
-                    break;
-                }
-            }
+    for &light in &seen[..visible.min(MAX_SEEN)] {
+        draw(c, light);
+    }
+    if visible > MAX_SEEN {
+        for (_, light) in records::<dlight_t>(world).filter(|l| (*l.1).rtlight.corona_visibility > 0.0).skip(MAX_SEEN) {
+            draw(c, &raw const (*light).rtlight);
         }
     }
     for light in dynamic {

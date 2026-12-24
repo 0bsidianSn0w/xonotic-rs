@@ -75,6 +75,7 @@ fn lights() {
 #[test]
 fn scene() {
     run(C_shadow_test_scene, 3000, 32..39);
+    covered(46..47);
 }
 
 #[test]

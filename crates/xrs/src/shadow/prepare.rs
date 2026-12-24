@@ -44,7 +44,8 @@ pub struct LightFrame {
     pub leafvisible: *const u8,
     /// r_refdef.scene.rtlightstylevalue and lightstylevalue, 256 each
     pub rtstylevalue: *const f32,
-    pub stylevalue: *const f32,
+    /// 256 is full brightness here
+    pub stylevalue: *const u16,
     /// r_refdef.stats[r_stat_lights]
     pub stat_lights: *mut c_int,
     pub whitecube: *mut rtexture_t,
@@ -110,9 +111,9 @@ fn length2(v: &Vec3) -> f32 {
 
 /// The value of a light style, 1 for lights without (style -1) and styles there can't be.
 #[inline(always)]
-unsafe fn style_value(values: *const f32, style: c_int) -> f32 {
+unsafe fn style_value<T: Copy + Into<f32>>(values: *const T, style: c_int) -> f32 {
     if (0..256).contains(&style) {
-        *values.add(style as usize)
+        (*values.add(style as usize)).into()
     } else {
         1.0
     }

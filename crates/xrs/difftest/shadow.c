@@ -13,7 +13,7 @@
 // engine names: r_drawviewmodel r_drawexteriormodel r_novis r_trippy chase_active r_lockvisibility v_flipped collision_extendmovelength developer
 // engine names: r_shadows r_shadows_darken r_shadows_throwdistance r_shadows_throwdirection r_shadows_focus r_shadows_shadowmapscale r_shadows_shadowmapbias r_shadows_castfrombmodels
 // engine names: CL_TraceLine CL_TracePoint CL_Cache_TraceLineSurfaces R_FreeTexture R_UpdateTexture R_LoadTexture3D R_TimeReport R_FrameData_Store R_AnimCache_GetEntity R_GetCubemap R_SetViewport GL_Scissor
-// engine names: RSurf_ActiveModelEntity R_Shadow_RenderMode_ActiveLight R_Shadow_RenderMode_ShadowMap R_Shadow_DrawWorldShadow_ShadowMap R_Shadow_DrawEntityShadow Mod_ShadowMesh_AddMesh Mod_ShadowMesh_Free R_FrameData_SetMark R_FrameData_ReturnToMark FS_LoadFile FS_WriteFile developer_extra com_token com_token_len Con_Print Con_DPrintf Mem_ExpandableArray_AllocRecord tempmempool
+// engine names: RSurf_ActiveModelEntity R_Shadow_RenderMode_ActiveLight R_Shadow_RenderMode_ShadowMap R_Shadow_DrawWorldShadow_ShadowMap R_Shadow_DrawEntityShadow Mod_ShadowMesh_AddMesh Mod_ShadowMesh_Free R_FrameData_SetMark R_FrameData_ReturnToMark FS_LoadFile FS_WriteFile va developer_extra com_token com_token_len Con_Print Con_DPrintf Mem_ExpandableArray_AllocRecord tempmempool
 // engine names: R_Shadow_RenderMode_Lighting R_Shadow_RenderMode_VisibleLighting R_Shadow_RenderMode_DrawDeferredLight R_EntityMatrix GL_ColorMask GL_BlendFunc GL_CullFace GL_DepthMask GL_DepthRange GL_PolygonOffset GL_DepthTest GL_DepthFunc GL_BlendEquationSubtract
 // engine names: R_Mesh_ResetTextureState R_SetupShader_Generic R_SetupShader_Generic_NoTexture R_CalcSprite_Vertex3f R_Mesh_PrepareVertices_Vertex3f R_Mesh_Draw RSurf_ActiveCustomEntity R_DrawCustomSurface
 // engine names: r_queries r_numqueries r_maxqueries polygonelement3i polygonelement3s r_showlighting qglBeginQuery qglEndQuery qglGenQueries qglGenBuffers qglBindBuffer qglBufferData qglGetQueryObjectiv qglBindBufferBase qglGetError GL_PrintError gl_paranoid
@@ -179,7 +179,8 @@ void R_SetViewport(const r_viewport_t *v) { logi(12); lograw(v, sizeof(*v)); r_r
 void GL_Scissor(int x, int y, int w, int h) { logi(13); logi(x); logi(y); logi(w); logi(h); }
 void RSurf_ActiveModelEntity(const entity_render_t *ent, qbool a, qbool b, qbool c) { logi(14); lograw(&ent, 8); }
 void R_Shadow_RenderMode_ActiveLight(const rtlight_t *rtlight) { logi(15); rsurface.rtlight = rtlight; }
-static void R_Shadow_RenderMode_ShadowMap(int side, int size, int x, int y) { logi(16); logi(side); logi(size); logi(x); logi(y); }
+int r_shadow_shadowmapside;
+static void R_Shadow_RenderMode_ShadowMap(int side, int size, int x, int y) { r_shadow_shadowmapside = side; logi(16); logi(side); logi(size); logi(x); logi(y); }
 static void R_Shadow_DrawWorldShadow_ShadowMap(int num, int *list, const unsigned char *trispvs, const unsigned char *sides) { logi(17); if (sides) lograw(sides, num); }
 void R_Shadow_RenderMode_Lighting(qbool a, qbool b, qbool c) { logi(23); logi(a | b << 1 | c << 2); }
 void R_Shadow_RenderMode_VisibleLighting(qbool a) { logi(24); logi(a); }
@@ -255,6 +256,8 @@ static int logtext(const char *f, va_list ap) { char b[2048]; vsnprintf(b, sizeo
 int Con_Printf(const char *f, ...) { va_list ap; va_start(ap, f); logtext(f, ap); va_end(ap); return 0; }
 void Con_DPrintf(const char *f, ...) { va_list ap; va_start(ap, f); logtext(f, ap); va_end(ap); }
 void Con_Print(const char *s) { Con_Printf("%s", s); }
+
+char *va(char *buf, size_t size, const char *f, ...) { va_list ap; va_start(ap, f); vsnprintf(buf, size, f, ap); va_end(ap); return buf; }
 
 // files, world lights
 mempool_t *tempmempool;
@@ -756,8 +759,8 @@ void C_shadow_test_lights(unsigned long long seed, int w)
 	for (i = 0;i < 256;i++) lightinfo_surfaces[i] = rndi(256);
 	cvarset(r_shadow_bouncegrid, rndi(12) ? 1 : 2);
 	r_refdef.viewcache.entityvisible = entvisible;
-	// (the lists only have entities with a model)
-	for (i = k = 0;k < 90;i = (i + 1) % NUMENTS) if (ents[i].model) modelents[k++] = ents + i;
+	// (casters always have a model with DrawShadowMap)
+	for (i = k = 0;k < 90;i = (i + 1) % NUMENTS) if (ents[i].model && ents[i].model->DrawShadowMap) modelents[k++] = ents + i;
 	for (k = 0;k < NUMLIGHTS + NUMDLIGHTS;k++)
 	{
 		curlight = k < NUMLIGHTS ? &lights[k].rtlight : dlights + k - NUMLIGHTS;
@@ -820,6 +823,8 @@ void C_shadow_test_lights(unsigned long long seed, int w)
 
 // ---- the lights of a frame, coronas ----
 
+static int logged(int what) { int i, n = 0; for (i = 0;i + 4 <= (int)loglen;i += 4) n += *(int *)(logbuf + i) == what; return n; }
+
 static void afterscene(void) { int i; for (i = 0;i < NUMLIGHTS;i++) clearplanes(&lights[i].rtlight); for (i = 0;i < NUMDLIGHTS;i++) clearplanes(dlights + i); }
 static void c_scene(void) { C_shadow_shadow_scenelights(); }
 static void r_scene(void) { R_shadow_shadow_scenelights(); }
@@ -841,7 +846,7 @@ void C_shadow_test_scene(unsigned long long seed, int w)
 	cvarset(r_shadow_bouncegrid, 0);
 	cvarset(gl_flashblend, rndi(2));
 	r_refdef.scene.rtdlight = rndi(3) != 0;
-	for (i = 0;i < 256;i++) r_refdef.scene.lightstylevalue[i] = rndf(0, 2);
+	for (i = 0;i < 256;i++) r_refdef.scene.lightstylevalue[i] = rndi(600);
 	r_shadow_scenelightlist = NULL; r_shadow_scenemaxlights = r_shadow_scenenumlights = 0;
 	if (rndi(2)) { r_shadow_scenemaxlights = 1 + rndi(20); r_shadow_scenelightlist = shadow_alloc(r_shadow_scenemaxlights * sizeof(rtlight_t *)); }
 	memset(&rsurface, 0, sizeof(rsurface));
@@ -877,6 +882,19 @@ void C_shadow_test_scene(unsigned long long seed, int w)
 	}
 	REGION(r_queries); REGION(r_numqueries); REGION(r_maxqueries); REGION(r_shadow_occlusion_buf);
 	compare_run("coronas", seed, c_coronas, r_coronas_, NULL);
+	if (seed % 50 == 0)
+	{
+		static dlight_t crowd[200]; static unsigned char used[200];
+		memexpandablearray_array_t old = lightarray;
+		for (i = 0;i < 200;i++) { crowd[i] = lights[rndi(NUMLIGHTS)]; used[i] = true; crowd[i].rtlight.corona_visibility = 0; VectorMA(r_refdef.view.origin, 40 + i, r_refdef.view.forward, crowd[i].rtlight.shadoworigin); VectorSet(crowd[i].rtlight.currentcolor, 1, 1, 1); crowd[i].rtlight.corona = 1; crowd[i].rtlight.flags = 3; }
+		lightarray.data = (unsigned char *)crowd; lightarray.allocflags = used; lightarray.numflaggedrecords = 200;
+		r_shadow_worldlightsarray.numrecordsperarray = 200; r_shadow_worldlightsarray.numarrays = 1;
+		cvarset(r_shadow_debuglight, -1);
+		REGION(crowd);
+		compare_run("many coronas", seed, c_coronas, r_coronas_, NULL);
+		lightarray = old;
+		covered[46] += logged(46) > 128;
+	}
 	covered[35] += r_numqueries;
 	for (i = 0;i + 4 <= (int)loglen;i += 4) { covered[36] += *(int *)(logbuf + i) == 46; covered[37] += *(int *)(logbuf + i) == 53; covered[38] += *(int *)(logbuf + i) == 39; }
 }
@@ -973,7 +991,6 @@ static void rndtext(int kind)
 		}
 	}
 }
-static int logged(int what) { int i, n = 0; for (i = 0;i + 4 <= (int)loglen;i += 4) n += *(int *)(logbuf + i) == what; return n; }
 void C_shadow_test_files(unsigned long long seed, int w)
 {
 	int i;

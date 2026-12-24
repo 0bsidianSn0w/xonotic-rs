@@ -15,7 +15,6 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! The orthographic shadow view of r_shadows 2: one direction for all models, centered in front of the view.
 //! Drawing a light prepared by `prepare`: what is rendered into which of its shadow maps, then what it shines on.
 
 use super::*;
