@@ -1,0 +1,5 @@
+engine build: 0
+ls: cannot access 'engine/darkplaces-sdl': No such file or directory
+cl_main.c without XRS_RUST: ok
+view.c without XRS_RUST: ok
+exit code 0
