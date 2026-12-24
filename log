@@ -1,0 +1,1896 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m cfg-if v1.0.5
+[1m[92m  Downloaded[0m cranelift-entity v0.138.2
+[1m[92m  Downloaded[0m equivalent v1.0.3
+[1m[92m  Downloaded[0m stable_deref_trait v1.2.1
+[1m[92m  Downloaded[0m allocator-api2 v0.2.22
+[1m[92m  Downloaded[0m serde v1.0.230
+[1m[92m  Downloaded[0m hashbrown v0.16.1
+[1m[92m  Downloaded[0m cranelift-srcgen v0.138.2
+[1m[92m  Downloaded[0m sha2 v0.11.3
+[1m[92m  Downloaded[0m cranelift-assembler-x64 v0.138.2
+[1m[92m  Downloaded[0m cranelift-frontend v0.138.2
+[1m[92m  Downloaded[0m fnv v1.0.7
+[1m[92m  Downloaded[0m indexmap v2.15.0
+[1m[92m  Downloaded[0m cpufeatures v0.3.2
+[1m[92m  Downloaded[0m cranelift-codegen-meta v0.138.2
+[1m[92m  Downloaded[0m regalloc2 v0.15.4
+[1m[92m  Downloaded[0m block-buffer v0.12.2
+[1m[92m  Downloaded[0m rustc-hash v2.1.5
+[1m[92m  Downloaded[0m serde_core v1.0.230
+[1m[92m  Downloaded[0m cranelift-bitset v0.138.2
+[1m[92m  Downloaded[0m cranelift-codegen-shared v0.138.2
+[1m[92m  Downloaded[0m heck v0.5.0
+[1m[92m  Downloaded[0m crypto-common v0.2.2
+[1m[92m  Downloaded[0m cranelift-control v0.138.2
+[1m[92m  Downloaded[0m foldhash v0.2.0
+[1m[92m  Downloaded[0m shlex v2.0.1
+[1m[92m  Downloaded[0m hybrid-array v0.4.16
+[1m[92m  Downloaded[0m target-lexicon v0.13.6
+[1m[92m  Downloaded[0m cc v1.15.0
+[1m[92m  Downloaded[0m find-msvc-tools v0.1.18
+[1m[92m  Downloaded[0m arbitrary v1.5.0
+[1m[92m  Downloaded[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m  Downloaded[0m smallvec v1.16.6
+[1m[92m  Downloaded[0m cranelift-bforest v0.138.2
+[1m[92m  Downloaded[0m digest v0.11.3
+[1m[92m  Downloaded[0m log v0.4.35
+[1m[92m  Downloaded[0m typenum v1.20.1
+[1m[92m  Downloaded[0m const-oid v0.10.3
+[1m[92m  Downloaded[0m wasmtime-internal-core v51.0.2
+[1m[92m  Downloaded[0m cranelift-isle v0.138.2
+[1m[92m  Downloaded[0m bumpalo v3.20.4
+[1m[92m  Downloaded[0m libm v0.2.16
+[1m[92m  Downloaded[0m hashbrown v0.17.2
+[1m[92m  Downloaded[0m gimli v0.33.0
+[1m[92m  Downloaded[0m libc v0.2.191
+[1m[92m  Downloaded[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m foldhash v0.2.0
+[1m[92m   Compiling[0m cranelift-srcgen v0.138.2
+[1m[92m   Compiling[0m libm v0.2.16
+[1m[92m   Compiling[0m wasmtime-internal-core v51.0.2
+[1m[92m   Compiling[0m hashbrown v0.17.2
+[1m[92m   Compiling[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m   Compiling[0m cranelift-isle v0.138.2
+[1m[92m   Compiling[0m heck v0.5.0
+[1m[92m   Compiling[0m cranelift-codegen-shared v0.138.2
+[1m[92m   Compiling[0m typenum v1.20.1
+[1m[92m   Compiling[0m cranelift-codegen-meta v0.138.2
+[1m[92m   Compiling[0m cranelift-assembler-x64 v0.138.2
+[1m[92m   Compiling[0m hybrid-array v0.4.16
+[1m[92m   Compiling[0m cranelift-bitset v0.138.2
+[1m[92m   Compiling[0m allocator-api2 v0.2.22
+[1m[92m   Compiling[0m equivalent v1.0.3
+[1m[92m   Compiling[0m target-lexicon v0.13.6
+[1m[92m   Compiling[0m bumpalo v3.20.4
+[1m[92m   Compiling[0m indexmap v2.15.0
+[1m[92m   Compiling[0m cranelift-entity v0.138.2
+[1m[92m   Compiling[0m cpufeatures v0.3.2
+[1m[92m   Compiling[0m arbitrary v1.5.0
+[1m[92m   Compiling[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m hashbrown v0.16.1
+[1m[92m   Compiling[0m rustc-hash v2.1.5
+[1m[92m   Compiling[0m smallvec v1.16.6
+[1m[92m   Compiling[0m log v0.4.35
+[1m[92m   Compiling[0m regalloc2 v0.15.4
+[1m[92m   Compiling[0m cranelift-control v0.138.2
+[1m[92m   Compiling[0m gimli v0.33.0
+[1m[92m   Compiling[0m cranelift-bforest v0.138.2
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:181:20: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_lookspring'
+[1m[33mwarning[0m: xrs@0.1.0:   181 | #define lookspring clinref_lookspring
+[1m[33mwarning[0m: xrs@0.1.0:       |                    ^~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:11: note: in expansion of macro 'lookspring'
+[1m[33mwarning[0m: xrs@0.1.0:  3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+[1m[33mwarning[0m: xrs@0.1.0:       |           ^~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_lookspring.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:182:20: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_lookstrafe'
+[1m[33mwarning[0m: xrs@0.1.0:   182 | #define lookstrafe clinref_lookstrafe
+[1m[33mwarning[0m: xrs@0.1.0:       |                    ^~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:28: note: in expansion of macro 'lookstrafe'
+[1m[33mwarning[0m: xrs@0.1.0:  3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                            ^~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_lookstrafe.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:203:21: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_sensitivity'
+[1m[33mwarning[0m: xrs@0.1.0:   203 | #define sensitivity clinref_sensitivity
+[1m[33mwarning[0m: xrs@0.1.0:       |                     ^~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:45: note: in expansion of macro 'sensitivity'
+[1m[33mwarning[0m: xrs@0.1.0:  3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                             ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_sensitivity.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:136:18: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_freelook'
+[1m[33mwarning[0m: xrs@0.1.0:   136 | #define freelook clinref_freelook
+[1m[33mwarning[0m: xrs@0.1.0:       |                  ^~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:63: note: in expansion of macro 'freelook'
+[1m[33mwarning[0m: xrs@0.1.0:  3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                               ^~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_freelook.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:196:17: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_m_pitch'
+[1m[33mwarning[0m: xrs@0.1.0:   196 | #define m_pitch clinref_m_pitch
+[1m[33mwarning[0m: xrs@0.1.0:       |                 ^~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:78: note: in expansion of macro 'm_pitch'
+[1m[33mwarning[0m: xrs@0.1.0:  3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                              ^~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_m_pitch.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:198:15: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_m_yaw'
+[1m[33mwarning[0m: xrs@0.1.0:   198 | #define m_yaw clinref_m_yaw
+[1m[33mwarning[0m: xrs@0.1.0:       |               ^~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:97: note: in expansion of macro 'm_yaw'
+[1m[33mwarning[0m: xrs@0.1.0:  3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                                                 ^~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_m_yaw.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:195:19: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_m_forward'
+[1m[33mwarning[0m: xrs@0.1.0:   195 | #define m_forward clinref_m_forward
+[1m[33mwarning[0m: xrs@0.1.0:       |                   ^~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:114: note: in expansion of macro 'm_forward'
+[1m[33mwarning[0m: xrs@0.1.0:  3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                                                                  ^~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_m_forward.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:197:16: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_m_side'
+[1m[33mwarning[0m: xrs@0.1.0:   197 | #define m_side clinref_m_side
+[1m[33mwarning[0m: xrs@0.1.0:       |                ^~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:130: note: in expansion of macro 'm_side'
+[1m[33mwarning[0m: xrs@0.1.0:  3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                                                                                  ^~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_m_side.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:205:19: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_v_flipped'
+[1m[33mwarning[0m: xrs@0.1.0:   205 | #define v_flipped clinref_v_flipped
+[1m[33mwarning[0m: xrs@0.1.0:       |                   ^~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:11: note: in expansion of macro 'v_flipped'
+[1m[33mwarning[0m: xrs@0.1.0:  3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+[1m[33mwarning[0m: xrs@0.1.0:       |           ^~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_v_flipped.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:209:22: error: 'struct cvar_s' has no member named 'clinref_vid_conwidth'
+[1m[33mwarning[0m: xrs@0.1.0:   209 | #define vid_conwidth clinref_vid_conwidth
+[1m[33mwarning[0m: xrs@0.1.0:       |                      ^~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:27: note: in expansion of macro 'vid_conwidth'
+[1m[33mwarning[0m: xrs@0.1.0:  3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                           ^~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_vid_conwidth.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:208:23: error: 'struct cvar_s' has no member named 'clinref_vid_conheight'
+[1m[33mwarning[0m: xrs@0.1.0:   208 | #define vid_conheight clinref_vid_conheight
+[1m[33mwarning[0m: xrs@0.1.0:       |                       ^~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:48: note: in expansion of macro 'vid_conheight'
+[1m[33mwarning[0m: xrs@0.1.0:  3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                ^~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_vid_conheight.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:125:25: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_cl_prydoncursor'
+[1m[33mwarning[0m: xrs@0.1.0:   125 | #define cl_prydoncursor clinref_cl_prydoncursor
+[1m[33mwarning[0m: xrs@0.1.0:       |                         ^~~~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:70: note: in expansion of macro 'cl_prydoncursor'
+[1m[33mwarning[0m: xrs@0.1.0:  3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                      ^~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_cl_prydoncursor.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:126:33: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_cl_prydoncursor_notrace'
+[1m[33mwarning[0m: xrs@0.1.0:   126 | #define cl_prydoncursor_notrace clinref_cl_prydoncursor_notrace
+[1m[33mwarning[0m: xrs@0.1.0:       |                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:92: note: in expansion of macro 'cl_prydoncursor_notrace'
+[1m[33mwarning[0m: xrs@0.1.0:  3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                                            ^~~~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_cl_prydoncursor_notrace.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:91:22: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_chase_active'
+[1m[33mwarning[0m: xrs@0.1.0:    91 | #define chase_active clinref_chase_active
+[1m[33mwarning[0m: xrs@0.1.0:       |                      ^~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:122: note: in expansion of macro 'chase_active'
+[1m[33mwarning[0m: xrs@0.1.0:  3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                                                                          ^~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_chase_active.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:133:36: error: 'struct cvar_s' has no member named 'clinref_collision_extendmovelength'
+[1m[33mwarning[0m: xrs@0.1.0:   133 | #define collision_extendmovelength clinref_collision_extendmovelength
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:11: note: in expansion of macro 'collision_extendmovelength'
+[1m[33mwarning[0m: xrs@0.1.0:  3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+[1m[33mwarning[0m: xrs@0.1.0:       |           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_collision_extendmovelength.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:204:20: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_sv_gravity'
+[1m[33mwarning[0m: xrs@0.1.0:   204 | #define sv_gravity clinref_sv_gravity
+[1m[33mwarning[0m: xrs@0.1.0:       |                    ^~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:45: note: in expansion of macro 'sv_gravity'
+[1m[33mwarning[0m: xrs@0.1.0:  3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+[1m[33mwarning[0m: xrs@0.1.0:       |                                             ^~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_sv_gravity.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:139:24: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_host_timescale'
+[1m[33mwarning[0m: xrs@0.1.0:   139 | #define host_timescale clinref_host_timescale
+[1m[33mwarning[0m: xrs@0.1.0:       |                        ^~~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:64: note: in expansion of macro 'host_timescale'
+[1m[33mwarning[0m: xrs@0.1.0:  3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                ^~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_host_timescale.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:134:35: error: 'struct cvar_s' has no member named 'clinref_developer_networkentities'
+[1m[33mwarning[0m: xrs@0.1.0:   134 | #define developer_networkentities clinref_developer_networkentities
+[1m[33mwarning[0m: xrs@0.1.0:       |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:85: note: in expansion of macro 'developer_networkentities'
+[1m[33mwarning[0m: xrs@0.1.0:  3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                                     ^~~~~~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_developer_networkentities.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:127:17: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_cl_rate'
+[1m[33mwarning[0m: xrs@0.1.0:   127 | #define cl_rate clinref_cl_rate
+[1m[33mwarning[0m: xrs@0.1.0:       |                 ^~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:117: note: in expansion of macro 'cl_rate'
+[1m[33mwarning[0m: xrs@0.1.0:  3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                                                                     ^~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_cl_rate.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:128:27: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_cl_rate_burstsize'
+[1m[33mwarning[0m: xrs@0.1.0:   128 | #define cl_rate_burstsize clinref_cl_rate_burstsize
+[1m[33mwarning[0m: xrs@0.1.0:       |                           ^~~~~~~~~~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                    ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:135: note: in expansion of macro 'cl_rate_burstsize'
+[1m[33mwarning[0m: xrs@0.1.0:  3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+[1m[33mwarning[0m: xrs@0.1.0:       |                                                                                                                                       ^~~~~~~~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_cl_rate_burstsize.flags')
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       |              ^
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+[1m[33mwarning[0m: xrs@0.1.0:  3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+[1m[33mwarning[0m: xrs@0.1.0:       |                                            ^~~~
+[1m[33mwarning[0m: xrs@0.1.0: /home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+[1m[33mwarning[0m: xrs@0.1.0:  3623 | OTHER_CVARS(X)
+[1m[33mwarning[0m: xrs@0.1.0:       | ^~~~~~~~~~~
+[1m[91merror[0m: failed to run custom build command for `xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)`
+
+Caused by:
+  process didn't exit successfully: `/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/ae679da606fd5bae/out/build_script_build` (exit status: 1)
+  --- stdout
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/bih.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/collision.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/collision.h
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/model_shared.h
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/model_brush.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/matrixlib.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/polygon.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cl_collision.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/model_shared.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/gl_rsurf.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/utf8lib.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/common.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/gl_draw.c
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+  CC_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+  CC_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_CC
+  HOST_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CPPFLAGS
+  HOST_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CFLAGS
+  HOST_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CPPFLAGS = None
+  HOST_CPPFLAGS = None
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  CFLAGS = None
+  HOST_CFLAGS = None
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=AR_x86_64-unknown-linux-gnu
+  AR_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=AR_x86_64_unknown_linux_gnu
+  AR_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_AR
+  HOST_AR = None
+  cargo:rerun-if-env-changed=AR
+  AR = None
+  cargo:rerun-if-env-changed=ARFLAGS
+  ARFLAGS = None
+  cargo:rerun-if-env-changed=HOST_ARFLAGS
+  HOST_ARFLAGS = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64_unknown_linux_gnu
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64-unknown-linux-gnu
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rustc-link-lib=static=xrs_c_bih
+  cargo:rustc-link-search=native=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+  CC_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+  CC_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_CC
+  HOST_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CPPFLAGS
+  HOST_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CFLAGS
+  HOST_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CPPFLAGS = None
+  HOST_CPPFLAGS = None
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  CFLAGS = None
+  HOST_CFLAGS = None
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=AR_x86_64-unknown-linux-gnu
+  AR_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=AR_x86_64_unknown_linux_gnu
+  AR_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_AR
+  HOST_AR = None
+  cargo:rerun-if-env-changed=AR
+  AR = None
+  cargo:rerun-if-env-changed=ARFLAGS
+  ARFLAGS = None
+  cargo:rerun-if-env-changed=HOST_ARFLAGS
+  HOST_ARFLAGS = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64_unknown_linux_gnu
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64-unknown-linux-gnu
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rustc-link-lib=static=xrs_c_collision
+  cargo:rustc-link-search=native=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/model_alias.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/mod_skeletal_animatevertices_generic.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/mod_skeletal_animatevertices_sse.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/mathlib.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/matrixlib.c
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+  CC_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+  CC_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_CC
+  HOST_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CPPFLAGS
+  HOST_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CFLAGS
+  HOST_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CPPFLAGS = None
+  HOST_CPPFLAGS = None
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  CFLAGS = None
+  HOST_CFLAGS = None
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=AR_x86_64-unknown-linux-gnu
+  AR_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=AR_x86_64_unknown_linux_gnu
+  AR_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_AR
+  HOST_AR = None
+  cargo:rerun-if-env-changed=AR
+  AR = None
+  cargo:rerun-if-env-changed=ARFLAGS
+  ARFLAGS = None
+  cargo:rerun-if-env-changed=HOST_ARFLAGS
+  HOST_ARFLAGS = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64_unknown_linux_gnu
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64-unknown-linux-gnu
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rustc-link-lib=static=xrs_anim_ref
+  cargo:rustc-link-search=native=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out
+  cargo:rerun-if-changed=difftest/clents_driver.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/protocol.h
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/xrs_ents.h
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/common.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/com_msg.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/matrixlib.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/mathlib.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/protocol.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cl_main.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cl_parse.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/prvm_cmds.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/sv_ents.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/com_ents.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/com_ents4.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cl_ents.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cl_ents4.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cl_ents5.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cl_ents_nq.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cl_ents_qw.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/sv_ents4.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/sv_ents5.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/sv_ents_csqc.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/sv_ents_nq.c
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+  CC_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+  CC_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_CC
+  HOST_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CPPFLAGS
+  HOST_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CFLAGS
+  HOST_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CPPFLAGS = None
+  HOST_CPPFLAGS = None
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  CFLAGS = None
+  HOST_CFLAGS = None
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=AR_x86_64-unknown-linux-gnu
+  AR_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=AR_x86_64_unknown_linux_gnu
+  AR_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_AR
+  HOST_AR = None
+  cargo:rerun-if-env-changed=AR
+  AR = None
+  cargo:rerun-if-env-changed=ARFLAGS
+  ARFLAGS = None
+  cargo:rerun-if-env-changed=HOST_ARFLAGS
+  HOST_ARFLAGS = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64_unknown_linux_gnu
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64-unknown-linux-gnu
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rustc-link-lib=static=xrs_c_clents
+  cargo:rustc-link-search=native=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/difftest/cmdcvar_harness.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cmd.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cvar.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/common.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/com_crc16.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cmd.h
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cvar.h
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/filematch.c
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+  CC_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+  CC_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_CC
+  HOST_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CPPFLAGS
+  HOST_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CFLAGS
+  HOST_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CPPFLAGS = None
+  HOST_CPPFLAGS = None
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  CFLAGS = None
+  HOST_CFLAGS = None
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=AR_x86_64-unknown-linux-gnu
+  AR_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=AR_x86_64_unknown_linux_gnu
+  AR_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_AR
+  HOST_AR = None
+  cargo:rerun-if-env-changed=AR
+  AR = None
+  cargo:rerun-if-env-changed=ARFLAGS
+  ARFLAGS = None
+  cargo:rerun-if-env-changed=HOST_ARFLAGS
+  HOST_ARFLAGS = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64_unknown_linux_gnu
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64-unknown-linux-gnu
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rustc-link-lib=static=xrs_c_cmdref
+  cargo:rustc-link-search=native=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+  CC_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+  CC_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_CC
+  HOST_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CPPFLAGS
+  HOST_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CFLAGS
+  HOST_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CPPFLAGS = None
+  HOST_CPPFLAGS = None
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  CFLAGS = None
+  HOST_CFLAGS = None
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=AR_x86_64-unknown-linux-gnu
+  AR_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=AR_x86_64_unknown_linux_gnu
+  AR_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_AR
+  HOST_AR = None
+  cargo:rerun-if-env-changed=AR
+  AR = None
+  cargo:rerun-if-env-changed=ARFLAGS
+  ARFLAGS = None
+  cargo:rerun-if-env-changed=HOST_ARFLAGS
+  HOST_ARFLAGS = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64_unknown_linux_gnu
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=ARFLAGS_x86_64-unknown-linux-gnu
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  AR_x86_64-unknown-linux-gnu = None
+  AR_x86_64_unknown_linux_gnu = None
+  HOST_AR = None
+  AR = None
+  ARFLAGS = None
+  HOST_ARFLAGS = None
+  ARFLAGS_x86_64_unknown_linux_gnu = None
+  ARFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rustc-link-lib=static=xrs_c_cmdxrs
+  cargo:rustc-link-search=native=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out
+  cargo:rerun-if-changed=difftest/clinput_harness.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/client.h
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/xrs_clinput.h
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/cl_input.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/common.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/mathlib.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/matrixlib.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/com_msg.c
+  cargo:rerun-if-changed=/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine/com_crc16.c
+  cargo:rerun-if-env-changed=CC_FORCE_DISABLE
+  CC_FORCE_DISABLE = None
+  cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+  CC_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+  CC_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=HOST_CC
+  HOST_CC = None
+  cargo:rerun-if-env-changed=CC
+  CC = None
+  cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+  cargo:rerun-if-env-changed=CPATH
+  cargo:rerun-if-env-changed=C_INCLUDE_PATH
+  cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+  cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+  cargo:rerun-if-env-changed=COMPILER_PATH
+  cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+  cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+  cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+  CRATE_CC_NO_DEFAULTS = None
+  CRATE_CC_NO_DEFAULTS = None
+  cargo:rerun-if-env-changed=CPPFLAGS
+  CPPFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CPPFLAGS
+  HOST_CPPFLAGS = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:rerun-if-env-changed=CFLAGS
+  CFLAGS = None
+  cargo:rerun-if-env-changed=HOST_CFLAGS
+  HOST_CFLAGS = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  CPPFLAGS = None
+  HOST_CPPFLAGS = None
+  CPPFLAGS_x86_64_unknown_linux_gnu = None
+  CPPFLAGS_x86_64-unknown-linux-gnu = None
+  CFLAGS = None
+  HOST_CFLAGS = None
+  CFLAGS_x86_64_unknown_linux_gnu = None
+  CFLAGS_x86_64-unknown-linux-gnu = None
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:181:20: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_lookspring'
+  cargo:warning=  181 | #define lookspring clinref_lookspring
+  cargo:warning=      |                    ^~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:11: note: in expansion of macro 'lookspring'
+  cargo:warning= 3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+  cargo:warning=      |           ^~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_lookspring.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:182:20: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_lookstrafe'
+  cargo:warning=  182 | #define lookstrafe clinref_lookstrafe
+  cargo:warning=      |                    ^~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:28: note: in expansion of macro 'lookstrafe'
+  cargo:warning= 3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+  cargo:warning=      |                            ^~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_lookstrafe.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:203:21: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_sensitivity'
+  cargo:warning=  203 | #define sensitivity clinref_sensitivity
+  cargo:warning=      |                     ^~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:45: note: in expansion of macro 'sensitivity'
+  cargo:warning= 3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+  cargo:warning=      |                                             ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_sensitivity.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:136:18: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_freelook'
+  cargo:warning=  136 | #define freelook clinref_freelook
+  cargo:warning=      |                  ^~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:63: note: in expansion of macro 'freelook'
+  cargo:warning= 3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+  cargo:warning=      |                                                               ^~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_freelook.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:196:17: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_m_pitch'
+  cargo:warning=  196 | #define m_pitch clinref_m_pitch
+  cargo:warning=      |                 ^~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:78: note: in expansion of macro 'm_pitch'
+  cargo:warning= 3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+  cargo:warning=      |                                                                              ^~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_m_pitch.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:198:15: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_m_yaw'
+  cargo:warning=  198 | #define m_yaw clinref_m_yaw
+  cargo:warning=      |               ^~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:97: note: in expansion of macro 'm_yaw'
+  cargo:warning= 3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+  cargo:warning=      |                                                                                                 ^~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_m_yaw.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:195:19: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_m_forward'
+  cargo:warning=  195 | #define m_forward clinref_m_forward
+  cargo:warning=      |                   ^~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:114: note: in expansion of macro 'm_forward'
+  cargo:warning= 3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+  cargo:warning=      |                                                                                                                  ^~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_m_forward.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:197:16: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_m_side'
+  cargo:warning=  197 | #define m_side clinref_m_side
+  cargo:warning=      |                ^~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3619:130: note: in expansion of macro 'm_side'
+  cargo:warning= 3619 |         X(lookspring, 0) X(lookstrafe, 0) X(sensitivity, 3) X(freelook, 1) X(m_pitch, 0.022f) X(m_yaw, 0.022f) X(m_forward, 1) X(m_side, 0.8f) \
+  cargo:warning=      |                                                                                                                                  ^~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_m_side.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:205:19: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_v_flipped'
+  cargo:warning=  205 | #define v_flipped clinref_v_flipped
+  cargo:warning=      |                   ^~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:11: note: in expansion of macro 'v_flipped'
+  cargo:warning= 3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+  cargo:warning=      |           ^~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_v_flipped.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:209:22: error: 'struct cvar_s' has no member named 'clinref_vid_conwidth'
+  cargo:warning=  209 | #define vid_conwidth clinref_vid_conwidth
+  cargo:warning=      |                      ^~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:27: note: in expansion of macro 'vid_conwidth'
+  cargo:warning= 3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+  cargo:warning=      |                           ^~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_vid_conwidth.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:208:23: error: 'struct cvar_s' has no member named 'clinref_vid_conheight'
+  cargo:warning=  208 | #define vid_conheight clinref_vid_conheight
+  cargo:warning=      |                       ^~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:48: note: in expansion of macro 'vid_conheight'
+  cargo:warning= 3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+  cargo:warning=      |                                                ^~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_vid_conheight.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:125:25: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_cl_prydoncursor'
+  cargo:warning=  125 | #define cl_prydoncursor clinref_cl_prydoncursor
+  cargo:warning=      |                         ^~~~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:70: note: in expansion of macro 'cl_prydoncursor'
+  cargo:warning= 3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+  cargo:warning=      |                                                                      ^~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_cl_prydoncursor.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:126:33: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_cl_prydoncursor_notrace'
+  cargo:warning=  126 | #define cl_prydoncursor_notrace clinref_cl_prydoncursor_notrace
+  cargo:warning=      |                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:92: note: in expansion of macro 'cl_prydoncursor_notrace'
+  cargo:warning= 3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+  cargo:warning=      |                                                                                            ^~~~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_cl_prydoncursor_notrace.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:91:22: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_chase_active'
+  cargo:warning=   91 | #define chase_active clinref_chase_active
+  cargo:warning=      |                      ^~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3620:122: note: in expansion of macro 'chase_active'
+  cargo:warning= 3620 |         X(v_flipped, 0) X(vid_conwidth, 640) X(vid_conheight, 480) X(cl_prydoncursor, 0) X(cl_prydoncursor_notrace, 1) X(chase_active, 0) \
+  cargo:warning=      |                                                                                                                          ^~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_chase_active.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:133:36: error: 'struct cvar_s' has no member named 'clinref_collision_extendmovelength'
+  cargo:warning=  133 | #define collision_extendmovelength clinref_collision_extendmovelength
+  cargo:warning=      |                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:11: note: in expansion of macro 'collision_extendmovelength'
+  cargo:warning= 3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+  cargo:warning=      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_collision_extendmovelength.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:204:20: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_sv_gravity'
+  cargo:warning=  204 | #define sv_gravity clinref_sv_gravity
+  cargo:warning=      |                    ^~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:45: note: in expansion of macro 'sv_gravity'
+  cargo:warning= 3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+  cargo:warning=      |                                             ^~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_sv_gravity.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:139:24: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_host_timescale'
+  cargo:warning=  139 | #define host_timescale clinref_host_timescale
+  cargo:warning=      |                        ^~~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:64: note: in expansion of macro 'host_timescale'
+  cargo:warning= 3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+  cargo:warning=      |                                                                ^~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_host_timescale.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:134:35: error: 'struct cvar_s' has no member named 'clinref_developer_networkentities'
+  cargo:warning=  134 | #define developer_networkentities clinref_developer_networkentities
+  cargo:warning=      |                                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:85: note: in expansion of macro 'developer_networkentities'
+  cargo:warning= 3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+  cargo:warning=      |                                                                                     ^~~~~~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_developer_networkentities.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:127:17: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_cl_rate'
+  cargo:warning=  127 | #define cl_rate clinref_cl_rate
+  cargo:warning=      |                 ^~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:117: note: in expansion of macro 'cl_rate'
+  cargo:warning= 3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+  cargo:warning=      |                                                                                                                     ^~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_cl_rate.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:128:27: error: 'cvar_t' {aka 'struct cvar_s'} has no member named 'clinref_cl_rate_burstsize'
+  cargo:warning=  128 | #define cl_rate_burstsize clinref_cl_rate_burstsize
+  cargo:warning=      |                           ^~~~~~~~~~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:36: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                    ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3621:135: note: in expansion of macro 'cl_rate_burstsize'
+  cargo:warning= 3621 |         X(collision_extendmovelength, 16) X(sv_gravity, 800) X(host_timescale, 1) X(developer_networkentities, 0) X(cl_rate, 20000) X(cl_rate_burstsize, 1024)
+  cargo:warning=      |                                                                                                                                       ^~~~~~~~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: error: initializer element is not computable at load time
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:14: note: (near initialization for 'clinref_cl_rate_burstsize.flags')
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      |              ^
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3622:44: note: in definition of macro 'X'
+  cargo:warning= 3622 | #define X(name, v) cvar_t name = {.name = #name, .value = v, .integer = (int)(v)};
+  cargo:warning=      |                                            ^~~~
+  cargo:warning=/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c:3623:1: note: in expansion of macro 'OTHER_CVARS'
+  cargo:warning= 3623 | OTHER_CVARS(X)
+  cargo:warning=      | ^~~~~~~~~~~
+
+  --- stderr
+
+
+  error occurred in cc-rs: command did not execute successfully (status code exit status: 1): "cc" "-O3" "-ffunction-sections" "-fdata-sections" "-fPIC" "-g" "-gdwarf-4" "-fno-omit-frame-pointer" "-mno-omit-leaf-frame-pointer" "-m64" "-march=x86-64" "-I" "/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs/../../engine" "-Wall" "-Wextra" "-w" "-fno-math-errno" "-fno-trapping-math" "-mno-avx" "-ffp-contract=off" "-fno-strict-aliasing" "-I/usr/include/SDL2" "-D_REENTRANT" "-DXRS_QC" "-DCONFIG_MENU" "-DCONFIG_VIDEO_CAPTURE" "-D_FILE_OFFSET_BITS=64" "-D__KERNEL_STRICT_NAMES" "-o" "/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/574d5a55758aae73-xrs_c_clinref.o" "-c" "/home/runner/work/xonotic-rs/xonotic-rs/target/release/build/xrs/4459fdc96d97a7e9/out/xrs_c_clinref.c"
+
+
+[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
+exit code 101
