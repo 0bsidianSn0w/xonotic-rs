@@ -1,0 +1,2 @@
+XRS_DIR= PORTABLE=1 engine/defrag/build.sh; r=$?; echo "PURE C $r"; grep -c DXRS_RUST engine/build.log; grep -E "warning:|error:" engine/build.log | sort | uniq -c | head -20
+(cd engine && git clean -fdxq .); PORTABLE=1 engine/defrag/build.sh; s=$?; echo "RUST $s"; grep -c DXRS_RUST engine/build.log; grep -E "warning:|error:|undefined" engine/build.log | sort | uniq -c | head -20; exit $((r+s))
