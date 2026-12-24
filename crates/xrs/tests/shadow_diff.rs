@@ -24,6 +24,8 @@ extern "C" {
     fn C_shadow_test_view(seed: c_ulonglong, wild: c_int);
     fn C_shadow_test_visible(seed: c_ulonglong, wild: c_int);
     fn C_shadow_test_lights(seed: c_ulonglong, wild: c_int);
+    fn C_shadow_test_scene(seed: c_ulonglong, wild: c_int);
+    fn C_shadow_test_files(seed: c_ulonglong, wild: c_int);
     fn C_shadow_test_blocks(seed: c_ulonglong, wild: c_int);
     fn C_shadow_test_models(seed: c_ulonglong, wild: c_int);
     fn C_shadow_test_sides(seed: c_ulonglong, wild: c_int);
@@ -37,13 +39,18 @@ extern "C" {
 static LOCK: Mutex<()> = Mutex::new(());
 
 /// Runs seeds both ways, then checks that the cases counted in `covered` did come up.
-fn run(test: unsafe extern "C" fn(c_ulonglong, c_int), seeds: u64, covered: std::ops::Range<c_int>) {
-    let _lock = LOCK.lock();
+fn run(test: unsafe extern "C" fn(c_ulonglong, c_int), seeds: u64, cases: std::ops::Range<c_int>) {
+    let lock = LOCK.lock();
     for seed in 1..=seeds {
         // SAFETY: the harness aborts on a difference, and the lock keeps other tests out of its globals
         unsafe { test(seed, (seed % 3 == 0) as c_int) };
     }
-    for i in covered {
+    drop(lock);
+    covered(cases);
+}
+
+fn covered(cases: std::ops::Range<c_int>) {
+    for i in cases {
         // SAFETY: a counter
         assert!(unsafe { C_shadow_covered(i) } > 0, "case {i} never came up");
     }
@@ -62,6 +69,17 @@ fn entity_visible() {
 #[test]
 fn lights() {
     run(C_shadow_test_lights, 600, 8..17);
+    covered(31..32);
+}
+
+#[test]
+fn scene() {
+    run(C_shadow_test_scene, 3000, 32..39);
+}
+
+#[test]
+fn files() {
+    run(C_shadow_test_files, 6000, 39..46);
 }
 
 #[test]
