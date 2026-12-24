@@ -1,0 +1,16 @@
+[1m[92m     Running[0m tests/svphys_diff.rs (target/release/build/xrs/61e8104a9fbb511e/out/svphys_diff-61e8104a9fbb511e)
+
+running 5 tests
+test bench ... ignored
+test random_cvars has been running for over 60 seconds
+test some_cvars has been running for over 60 seconds
+test strange_numbers has been running for over 60 seconds
+test usual_cvars has been running for over 60 seconds
+test random_cvars ... ok
+test strange_numbers ... ok
+test usual_cvars ... ok
+test some_cvars ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1496.46s
+
+exit code 0
