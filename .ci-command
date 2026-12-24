@@ -1,0 +1,1 @@
+cargo test --release -p xrs --features difftest --test screen_diff --no-fail-fast 2>&1 | grep -v "Compiling\|Downloaded" | cut -c1-900 | tail -230; cargo test --release -p xrs --features difftest --test screen_diff -- --ignored --nocapture 2>&1 | grep "C / Rust"
