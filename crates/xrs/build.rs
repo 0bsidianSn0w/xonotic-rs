@@ -268,7 +268,7 @@ mod difftest {
         // world visibility: the frustum test and the three functions of gl_rsurf.c that vis.rs replaces
         let rs = std::fs::read_to_string(engine.join("gl_rsurf.c")).unwrap();
         {
-            let a = rs.find("#ifdef __SSE__\n#include <xmmintrin.h>").unwrap();
+            let a = rs.find("#ifndef XRS_RUST\n#ifdef __SSE__\n#include <xmmintrin.h>").unwrap();
             let b = rs.find("void R_View_WorldVisibility_CullSurfacesFrustum(model_t *model").unwrap();
             c += "mempool_t *tempmempool;\n";
             c += &rs[a..b];

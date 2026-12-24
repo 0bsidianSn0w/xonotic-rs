@@ -134,7 +134,7 @@ impl Env {
 }
 
 /// State of the renderer, which only the main thread touches, one function at a time.
-pub(super) struct Global<T>(UnsafeCell<T>);
+pub(crate) struct Global<T>(UnsafeCell<T>);
 // SAFETY: see above
 unsafe impl<T> core::marker::Sync for Global<T> {}
 impl<T> Global<T> {
