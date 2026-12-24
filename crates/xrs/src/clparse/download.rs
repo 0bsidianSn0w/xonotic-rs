@@ -135,16 +135,20 @@ pub unsafe fn data(e: &Env) {
         }
         return;
     }
-    // (without memory: a QuakeWorld download has a name before its first piece arrives, and the C wrote to null)
-    if start < 0 || start > (*d).maxsize || size > (*d).maxsize - start || (*d).memory.is_null() {
+    // An empty file has no memory, and that is fine. (Otherwise: a QuakeWorld download has a name before its first piece
+    // arrives, and the C wrote to null.)
+    if start < 0 || start > (*d).maxsize || size > (*d).maxsize - start || size > 0 && (*d).memory.is_null() {
         corrupt();
     }
-    let to = (*d).memory.add(start as usize);
-    if got > 0 {
-        to.copy_from_nonoverlapping(message.data.add(from as usize), got as usize);
+    if size > 0 {
+        let to = core::slice::from_raw_parts_mut((*d).memory.add(start as usize), size as usize);
+        let (there, missing) = to.split_at_mut(got as usize);
+        if got > 0 {
+            there.copy_from_slice(core::slice::from_raw_parts(message.data.add(from as usize), got as usize));
+        }
+        // a message that ends too early: zeros (the C put pieces of older messages there), and an error right after this
+        missing.fill(0);
     }
-    // a message that ends too early: zeros (the C put pieces of older messages there), and an error right after this
-    to.add(got as usize).write_bytes(0, (size - got) as usize);
     let end = start + size;
     (*d).cursize = end;
     // (an empty file: 0 / 0, which became 0)

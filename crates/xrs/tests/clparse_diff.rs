@@ -119,7 +119,7 @@ fn messages_match() {
 fn downloads_match() {
     let wanted = [
         "Downloaded \"dlcache/", "Downloaded \"x.pk3\"", "rescan", "is corrupt (", "is corrupt (see above!)", "Inflated download", "Cannot inflate", "Buffered \"dlcache/csprogs.dat", "aborted", "bogus information", "Malformed cl_downloadfinished", "corrupt download message",
-        "forward sv_startdownload", "write file dlcache/",
+        "forward sv_startdownload", "write file dlcache/", "empty file",
     ];
     compare("download", clpref_clp_fuzz_download, clpxrs_clp_fuzz_download, 60, 200, &wanted);
 }
