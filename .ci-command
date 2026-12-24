@@ -1,0 +1,1 @@
+cargo test --release -p xrs --features difftest --test svsend_diff
