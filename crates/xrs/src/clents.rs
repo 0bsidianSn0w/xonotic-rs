@@ -34,7 +34,7 @@
 //! The engine keeps the globals, allocates, and calls QuakeC; engine/xrs_ents.h is the interface. Its error function
 //! leaves by longjmp, so nothing in these modules holds anything to drop when calling back.
 
-mod angles;
+pub(crate) mod angles;
 mod csqc;
 mod frame;
 mod frame4;
