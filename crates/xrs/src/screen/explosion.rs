@@ -145,6 +145,26 @@ pub unsafe extern "C" fn xrs_explosion_new(e: *mut Explosion, index: c_int, org:
     }
 }
 
+/// whether no velocity is 0
+fn all_moving(vel: &[[f32; 3]; VERTS]) -> bool {
+    #[cfg(target_arch = "x86_64")]
+    // Safety: SSE2 is part of x86-64; reads the 4 floats up to the end of each vector, so the first one is separate
+    unsafe {
+        use core::arch::x86_64::*;
+        let zero = _mm_setzero_ps();
+        let flat = vel.as_flattened().as_ptr();
+        // negative once there was one without a component that isn't 0
+        let mut still = 0;
+        for i in 1..VERTS {
+            let moves = _mm_movemask_ps(_mm_cmpneq_ps(_mm_loadu_ps(flat.add(i * 3 - 1)), zero)) & 14;
+            still |= moves - 1;
+        }
+        still >= 0 && vel[0] != [0.0; 3]
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    vel.iter().all(|v| *v != [0.0; 3])
+}
+
 /// R_MoveExplosion: fades, grows, slides along walls.
 ///
 /// # Safety
@@ -157,6 +177,13 @@ pub unsafe extern "C" fn xrs_explosion_move(e: *mut Explosion, time: f64, trace:
     e.alpha -= e.fade * frametime;
     if e.alpha < 0.0 || time > e.endtime as f64 {
         e.alpha = 0.0;
+        return;
+    }
+    if !e.clipping && all_moving(&e.vertvel) {
+        // the usual case, 4 numbers at a time
+        for (x, v) in e.vert.as_flattened_mut().iter_mut().zip(e.vertvel.as_flattened()) {
+            *x += frametime * v;
+        }
         return;
     }
     for (vert, vel) in e.vert.iter_mut().zip(&mut e.vertvel) {

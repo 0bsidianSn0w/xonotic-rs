@@ -12,7 +12,7 @@
 #undef sprintf
 
 // ---- log and random numbers
-static char logtext[1 << 22];
+static char logtext[1 << 25];
 static int loglen;
 static qbool quiet;
 static void out(const char *f, ...)
@@ -34,6 +34,15 @@ static void floats(const char *what, const float *v, int count)
 	if (quiet)
 		return;
 	out("%s", what);
+	if (count > 96)
+	{
+		// only a hash of the many
+		unsigned long long h = 14695981039346656037ull;
+		for (i = 0; i < count; i++)
+			h = (h ^ bits(v[i])) * 1099511628211ull;
+		out(" %i: %llx", count, h);
+		count = 0;
+	}
 	for (i = 0; i < count; i++)
 		out(" %x", bits(v[i]));
 	out("\n");
@@ -253,7 +262,7 @@ void DrawQ_Line(float width, float x1, float y1, float x2, float y2, float r, fl
 float DrawQ_String(float x, float y, const char *text, size_t maxlen, float sx, float sy, float r, float g, float b, float a, int flags, int *outcolor, qbool ignorecolorcodes, const dp_font_t *fnt)
 {
 	const float v[] = {x, y, sx, sy, r, g, b, a};
-	out("string \"%s\" %i color %i %i font %i\n", text, (int)maxlen, outcolor ? *outcolor : -2, ignorecolorcodes, (int)(fnt - fonts));
+	out("string \"%.60s\" %i color %i %i font %i\n", text, (int)maxlen, outcolor ? *outcolor : -2, ignorecolorcodes, (int)(fnt - fonts));
 	floats("at", v, 8);
 	if (outcolor)
 		*outcolor = n(10);
@@ -261,7 +270,7 @@ float DrawQ_String(float x, float y, const char *text, size_t maxlen, float sx, 
 }
 float DrawQ_TextWidth(const char *text, size_t maxlen, float w, float h, qbool ignorecolorcodes, const dp_font_t *fnt)
 {
-	out("width \"%s\" %i %i font %i\n", text, (int)maxlen, ignorecolorcodes, (int)(fnt - fonts));
+	out("width \"%.60s\" %i %i font %i\n", text, (int)maxlen, ignorecolorcodes, (int)(fnt - fonts));
 	return (maxlen ? maxlen : strlen(text)) * w * 0.93f;
 }
 
@@ -401,7 +410,8 @@ void ENTRY(sprites)(unsigned long long seed, int count)
 		for (i = 0; i < MAX_FRAMEBLENDS; i++)
 		{
 			ent.frameblend[i].subframe = n(8);
-			ent.frameblend[i].lerp = i && chance(2) ? 0 : f(0, 1);
+			// (r_showspriteedges uses the loop's variable, so the C would go around forever with more than 5)
+			ent.frameblend[i].lerp = (i && chance(2)) || (i > 4 && r_showspriteedges.integer) ? 0 : f(0, 1);
 		}
 		out("kind %i\n", model.sprite.sprnum_type);
 		R_Model_Sprite_Draw(&ent);

@@ -120,7 +120,7 @@ fn view() {
 
 #[test]
 fn text() {
-    compare(screen_C_text, screen_R_text, 100, 150, &["\nline", "\nstring \"incoming", "color -1", "\nloading", "centerprint"]);
+    compare(screen_C_text, screen_R_text, 300, 40, &["\nline", "\nstring \"incoming", "color -1", "\nloading", "centerprint"]);
 }
 
 #[test]

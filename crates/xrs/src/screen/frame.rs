@@ -22,9 +22,11 @@ use crate::msg::write::c_int_f64;
 use crate::shadow::View;
 use crate::v4::c_int;
 use core::f64::consts::{E, PI};
+use core::ptr::addr_of_mut;
 
 /// `xrs_screen_size_t`: what the size of the view depends on
 #[repr(C)]
+#[derive(Clone, Copy)]
 pub struct Size {
     /// of the window
     width: i32,
@@ -32,7 +34,7 @@ pub struct Size {
     /// 0: one view, 1: side by side, 2: halves next to each other, 3: halves over each other
     stereo: i32,
     /// the second of the two views
-    second: bool,
+    second: i32,
     viewsize: f32,
     letterbox: f32,
     pixelheight: f32,
@@ -43,62 +45,88 @@ pub struct Size {
 }
 const _: () = assert!(size_of::<Size>() == 44);
 
-/// The view's rectangle and field of view (from SCR_DrawScreen).
+/// what comes out
+#[derive(Clone, Copy)]
+struct Area {
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+    /// horizontal and vertical
+    frustum: [f32; 2],
+    ortho: [f32; 2],
+}
+
+/// The view's rectangle and field of view (from SCR_DrawScreen). It is the same as in the last frame unless the
+/// window or the zoom changes.
 ///
 /// # Safety
-/// `view` and `s` valid.
+/// `view` and `s` valid; main thread.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_screen_view(view: *mut View, s: *const Size) {
-    let (view, s) = (&mut *view, &*s);
+    static mut LAST: ([u32; 11], Area) = ([0; 11], Area { x: 0, y: 0, width: 0, height: 0, frustum: [0.0; 2], ortho: [0.0; 2] });
+    let last = &mut *addr_of_mut!(LAST);
+    let key: [u32; 11] = core::mem::transmute(*s);
+    // (a window has a width, so the first one differs)
+    if key != last.0 {
+        *last = (key, area(&*s));
+    }
+    let (view, a) = (&mut *view, &last.1);
+    (view.x, view.y, view.z) = (a.x, a.y, 0);
+    (view.width, view.height, view.depth) = (a.width, a.height, 1);
+    view.useperspective = 1;
+    [view.frustum_x, view.frustum_y] = a.frustum;
+    [view.ortho_x, view.ortho_y] = a.ortho;
+}
+
+fn area(s: &Size) -> Area {
     let size = min((s.viewsize as f64 * (1.0 / 100.0)) as f32, 1.0);
     let (w, h) = (s.width as f32 * size, s.height as f32 * size);
     let open = 1.0 - bound(0.0, s.letterbox, 100.0) / 100.0;
+    let (mut x, mut y);
+    let (width, height);
     match s.stereo {
         1 => {
-            view.width = c_int_f64(w as f64 / 2.5);
-            view.height = c_int_f64(h as f64 / 2.5 * open as f64);
-            view.x = c_int_f64((s.width as f64 - view.width as f64 * 2.5) * 0.5);
-            view.y = s.height.wrapping_sub(view.height) / 2;
-            if s.second {
-                view.x = view.x.wrapping_add(c_int_f64(view.width as f64 * 1.5));
+            width = c_int_f64(w as f64 / 2.5);
+            height = c_int_f64(h as f64 / 2.5 * open as f64);
+            x = c_int_f64((s.width as f64 - width as f64 * 2.5) * 0.5);
+            y = s.height.wrapping_sub(height) / 2;
+            if s.second != 0 {
+                x = x.wrapping_add(c_int_f64(width as f64 * 1.5));
             }
         }
         2 => {
-            view.width = c_int(w / 2.0);
-            view.height = c_int(h * open);
-            view.x = c_int_f64((s.width as f64 - view.width as f64 * 2.0) / 2.0);
-            view.y = s.height.wrapping_sub(view.height) / 2;
-            if s.second {
-                view.x = view.x.wrapping_add(view.width);
+            width = c_int(w / 2.0);
+            height = c_int(h * open);
+            x = c_int_f64((s.width as f64 - width as f64 * 2.0) / 2.0);
+            y = s.height.wrapping_sub(height) / 2;
+            if s.second != 0 {
+                x = x.wrapping_add(width);
             }
         }
         3 => {
-            view.width = c_int(w);
-            view.height = c_int(h * open / 2.0);
-            view.x = s.width.wrapping_sub(view.width) / 2;
-            view.y = c_int_f64((s.height as f64 - view.height as f64 * 2.0) / 2.0);
-            if s.second {
-                view.y = view.y.wrapping_add(view.height);
+            width = c_int(w);
+            height = c_int(h * open / 2.0);
+            x = s.width.wrapping_sub(width) / 2;
+            y = c_int_f64((s.height as f64 - height as f64 * 2.0) / 2.0);
+            if s.second != 0 {
+                y = y.wrapping_add(height);
             }
         }
         _ => {
-            view.width = c_int(w);
-            view.height = c_int(h * open);
-            view.x = s.width.wrapping_sub(view.width) / 2;
-            view.y = s.height.wrapping_sub(view.height) / 2;
+            width = c_int(w);
+            height = c_int(h * open);
+            x = s.width.wrapping_sub(width) / 2;
+            y = s.height.wrapping_sub(height) / 2;
         }
     }
-    view.depth = 1;
-    view.z = 0;
 
     // the fov is the vertical one of a 4:3 screen, so wide screens see more
-    view.useperspective = 1;
-    let y = ((s.fov as f64 * PI / 360.0).tan() * (3.0 / 4.0) * s.viewzoom as f64) as f32;
-    view.frustum_x = y * view.width as f32 / view.height as f32 / s.pixelheight * s.scale_x;
-    view.frustum_y = y * s.scale_y;
+    let fov = ((s.fov as f64 * PI / 360.0).tan() * (3.0 / 4.0) * s.viewzoom as f64) as f32;
+    let frustum = [fov * width as f32 / height as f32 / s.pixelheight * s.scale_x, fov * s.scale_y];
     // used as angles by VM_CL_R_SetView
     let angle = |t: f32| ((t as f64).atan() * (360.0 / PI)) as f32;
-    (view.ortho_x, view.ortho_y) = (angle(view.frustum_x), angle(view.frustum_y));
+    Area { x, y, width, height, frustum, ortho: frustum.map(angle) }
 }
 
 /// `xrs_screen_minfps_t`: the cl_minfps cvars
