@@ -1,0 +1,9 @@
+no pgo/ directory (or not gcc): building without profile data (defrag/train.sh records one)
+-rwxr-xr-x 1 runner runner 13346768 Dec 24 22:59 bin/xonotic-defrag
+rust exit 0
+total 13052
+drwxr-xr-x 2 runner runner     4096 Dec 24 22:59 .
+drwxr-xr-x 9 runner runner    12288 Dec 24 22:59 ..
+-rwxr-xr-x 1 runner runner 13346768 Dec 24 22:59 xonotic-defrag
+plain exit 0
+exit code 1
