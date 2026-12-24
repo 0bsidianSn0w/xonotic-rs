@@ -1,0 +1,7 @@
+t() { cargo test --release -p xrs --features difftest --test clmain_diff "$@" 2>&1; }
+t | grep -E "^test |error|warning: unus|seed" 
+for i in 1 2; do t -- --ignored --nocapture | grep -E " ns|error"; done
+m() { sed -i "$2" crates/xrs/src/clmain/$1; echo "== $1 $2"; git diff --stat -- crates | tail -1; t | grep -aE "seed|test result|^error" | cut -c1-260 | head -5; git checkout -q -- crates; }
+m network.rs 's/103..=106 => 6,/103..=106 => 7,/'
+m network.rs "s/b'0' + n % 10/b'0' + n % 9/"
+m network.rs 's/number > 99/number > 199/'
