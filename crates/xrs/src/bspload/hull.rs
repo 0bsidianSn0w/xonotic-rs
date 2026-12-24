@@ -394,8 +394,12 @@ unsafe fn hits_surface(l: &mut Line, model: *const model_t, node: *const mnode_s
             continue;
         }
         l.trace.plane.__bindgen_anon_1.normal = normal;
-        l.trace.plane.__bindgen_anon_1.dist = dotf(&normal, &p);
-        l.impact();
+        let dist = dotf(&normal, &p);
+        l.trace.plane.__bindgen_anon_1.dist = dist;
+        // nudged off the surface as in Line::impact, but the C stores these in floats
+        let t1 = (dot(&normal, &l.start) - dist as f64) as f32;
+        let t2 = (dot(&normal, &l.end) - dist as f64) as f32;
+        l.trace.fraction = bound(0.0, ((t1 - l.settings.impactnudge) / (t1 - t2)) as f64, 1.0);
         let frame = texture.currentframe;
         l.trace.hittexture = frame;
         l.trace.hitq3surfaceflags = (*frame).surfaceflags;

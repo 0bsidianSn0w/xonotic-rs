@@ -527,6 +527,7 @@ fn make(rng: &mut Rng, format: usize, size: Size) -> Map {
     let textures = if format == Q2 || rng.chance(10) { 0 } else { textures(rng, &mut m) };
     // edge 0 can't be used backwards, so no map uses it
     m.put(EDGES, &[0, 0]);
+    floats(&mut m.lumps[VERTEXES], &[0.0; 3]);
 
     let clusters = if rng.chance(5) { 0 } else { 1 + rng.n(1 << (size.depth + 1)) as i32 };
     let bytes = (clusters as usize).div_ceil(8);
@@ -550,8 +551,8 @@ fn make(rng: &mut Rng, format: usize, size: Size) -> Map {
         }
     }
 
-    // brushes: boxes, with a few more planes
-    for _ in 0..if format == Q2 { size.brushes } else { 0 } {
+    // brushes: boxes, with a few more planes (the C needs at least one)
+    for _ in 0..if format == Q2 { size.brushes.max(1) } else { 0 } {
         let first = m.count(SIDES);
         let n = 6 + rng.n(4) as i32;
         for _ in 0..n {
@@ -656,8 +657,13 @@ fn queries(rng: &mut Rng, m: &Map, n: usize) -> Vec<Query> {
             let c = rng.vec(LIMIT);
             // the box is for traces, and somewhere in the map for lookups; both are fine for either
             let c = if i % 2 == 0 { [0.0, 0.0, rng.range(-8.0, 8.0)] } else { c };
+            // (the C looks before the first node if a model of Quake 2 is only a leaf)
+            let mut model = rng.pick(&[0, 0, 0, rng.0 as c_int & 15]) % models as c_int;
+            if m.format == Q2 && m.count(MODELS) > 0 && m.at(MODELS, model as usize, 36) < 0 {
+                model = 0;
+            }
             Query {
-                model: rng.pick(&[0, 0, 0, rng.0 as c_int & 15]) % models as c_int,
+                model,
                 start, end,
                 mins: std::array::from_fn(|k| c[k] - half[k]),
                 maxs: std::array::from_fn(|k| c[k] + half[k]),
@@ -735,7 +741,8 @@ fn corrupted() {
                 m.lumps[lump].push(0);
             }
             3 => m.version += 1 + r.n(20) as i32,
-            4 => header = Some((r.n(15), r.pick(&[0, 4]), r.pick(&[1 << 28, -5, i32::MIN]))),
+            // (the C takes negative sizes)
+            4 => header = Some(if r.chance(2) { (r.n(15), 4, 1 << 28) } else { (r.n(15), 0, r.pick(&[1 << 28, -5, i32::MIN])) }),
             5 => if let Some(i) = any(r, &m, EDGES) { m.setn(EDGES, i, 2 * r.n(2), 4 * r.n(2), bad) },
             6 => if let Some(i) = any(r, &m, FACES) { m.set(FACES, i, if wide { 8 } else { 4 }, bad32) },
             7 => if let Some(i) = any(r, &m, FACES) { m.setn(FACES, i, 10, 16, bad) },

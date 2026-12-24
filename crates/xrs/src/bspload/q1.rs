@@ -326,7 +326,8 @@ unsafe fn leafs<const N: usize>(l: &Loader, records: &[[u8; N]], read: impl Fn(&
         }
         let e = read(r);
         (out.mins, out.maxs) = (e.mins, e.maxs);
-        if in_range(e.first, e.count, num_leafsurfaces) {
+        // (BSP2 has room for negative numbers, which the C accepts, with a pointer to nowhere)
+        if e.count >= 0 && in_range(e.first, e.count, num_leafsurfaces) {
             out.firstleafsurface = (*brush).data_leafsurfaces.wrapping_add(e.first as usize);
             out.numleafsurfaces = e.count;
         } else {

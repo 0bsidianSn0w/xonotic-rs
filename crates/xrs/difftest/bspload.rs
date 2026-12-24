@@ -47,6 +47,22 @@ pub fn build(engine: &Path, out: &Path) {
     add(&ms, "void Mod_AllocLightmap_Init(", "Mod_AllocLightmap_Init");
     add(&ms, "qbool Mod_AllocLightmap_Block(", "Mod_AllocLightmap_Block");
 
+    // a face can be as high as the lightmap or higher, for which the C has no row and uses the memory behind them
+    helpers += "static qbool bspl_allocblock(mod_alloclightmap_state_t *s, int w, int h, int *x, int *y)
+{
+	if (h < s->height)
+		return Mod_AllocLightmap_Block(s, w, h, x, y);
+	if (s->currentY + h > s->height)
+		return false;
+	*x = 0;
+	*y = s->currentY;
+	s->currentY += h;
+	return true;
+}
+#undef Mod_AllocLightmap_Block
+#define Mod_AllocLightmap_Block bspl_allocblock
+";
+
     // the global names of the file itself: its functions and cvars
     let mut names = Vec::new();
     for line in mb.lines() {
