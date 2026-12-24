@@ -140,11 +140,11 @@ static void clm_setup(unsigned long long seed, int plain)
 	{
 		model_t *m = clm_models + i;
 		memset(m, 0, sizeof(*m)); memset(clm_textures + i, 0, sizeof(texture_t));
-		m->type = i % 4 == 0 ? mod_sprite : i % 4 == 1 ? mod_brushq3 : mod_alias; m->numframes = plain ? 32 : ri(33); m->numskins = ri(5); m->effects = one(3) ? 1 << ri(31) : 0; m->num_bones = ri(6);
+		m->type = i % 4 == 0 ? mod_sprite : i % 4 == 1 ? mod_brushq3 : mod_alias; m->numframes = i % 3 == 0 ? 130 : plain ? 32 : ri(33); m->numskins = ri(5); m->effects = one(3) ? 1 << ri(31) : 0; m->num_bones = ri(6);
 		m->name[0] = one(3) ? '*' : 'm'; m->name[1] = '1'; if (ri(3)) m->TraceBox = (void *)&clm_models; m->lit = ri(2); m->soundfromcenter = one(4); m->animscenes = one(8) ? NULL : clm_scenes[i];
 		m->data_textures = clm_textures + i; clm_textures[i].basematerialflags = one(2) ? 0 : rnd(); m->sprite.sprnum_type = ri(8); m->brush.isq2bsp = one(2); if (ri(2)) m->brush.LightPoint = (void *)&clm_models; if (ri(2)) m->brushq3.lightgridtexture = (void *)&clm_models;
 		for (j = 0;j < 3;j++) { m->normalmins[j] = rf(100); m->normalmaxs[j] = rf(100); m->yawmins[j] = rf(100); m->yawmaxs[j] = rf(100); m->rotatedmins[j] = rf(100); m->rotatedmaxs[j] = rf(100); }
-		for (j = 0;j < 32;j++) { animscene_t *a = clm_scenes[i] + j; a->firstframe = ri(500); a->framecount = one(3) ? 1 : 1 + ri(30); a->loop = ri(2); a->framerate = one(5) ? 10 : rf(30) + 31; }
+		for (j = 0;j < 130;j++) { animscene_t *a = clm_scenes[i] + j; a->firstframe = ri(500); a->framecount = one(3) ? 1 : 1 + ri(30); a->loop = ri(2); a->framerate = one(5) ? 10 : rf(30) + 31; }
 	}
 	clm_setcvars(0);
 	gamemode = plain ? GAME_XONOTIC : one(4) ? GAME_TENEBRAE : one(3) ? GAME_TRANSFUSION : one(3) ? GAME_NEXUIZ : one(2) ? GAME_GOODVSBAD2 : GAME_NORMAL;
@@ -189,6 +189,7 @@ static void clm_setup(unsigned long long seed, int plain)
 		clm_state(&e->state_baseline, i); clm_state(&e->state_previous, i); clm_state(&e->state_current, i); clm_render(&e->render, i);
 		clm.active[i] = plain ? ri(3) != 0 : busy || ri(3) == 0;
 		e->render.model = c->model_precache[e->state_current.modelindex]; e->render.decalsystem.maxdecals = ri(9);
+		e->render.internaleffects = one(6) ? rnd() : 0; // (the engine never sets this, so its QuakeWorld flags don't show)
 		for (j = 0;j < 3;j++) { e->persistent.oldorigin[j] = rcoord(); e->persistent.neworigin[j] = rcoord(); e->persistent.oldangles[j] = rangle(); e->persistent.newangles[j] = rangle(); e->persistent.trail_origin[j] = rcoord(); }
 		e->persistent.lerpstarttime = c->time - ri(10) * 0.01; e->persistent.lerpdeltatime = ri(10) * 0.01; e->persistent.muzzleflash = one(6) ? rf(1) : 0; e->persistent.trail_allowed = ri(4) != 0;
 	}

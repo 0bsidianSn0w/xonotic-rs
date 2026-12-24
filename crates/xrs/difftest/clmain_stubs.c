@@ -74,7 +74,7 @@ static unsigned char palette_rgb[256][3], palette_rgb_pantscolormap[16][3], pale
 static const vec3_t vec3_origin = {0, 0, 0};
 // (its structs have members with some of these names)
 #include "xrs_clmain.h"
-static model_t clm_models[24]; static animscene_t clm_scenes[24][32]; static texture_t clm_textures[24];
+static model_t clm_models[24]; static animscene_t clm_scenes[24][130]; static texture_t clm_textures[24];
 
 // the log of calls, as numbers
 #define CLM_LOG (1 << 20)
