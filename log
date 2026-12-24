@@ -1,0 +1,163 @@
+
+running 2 tests
+test bench ... ignored
+R_AddEntities            6835 calls,  1185 errors,   6835 logged
+R_AddEntity              6897 calls,   241 errors,    487 logged
+R_PolygonBegin           3347 calls,    25 errors,    295 logged
+R_PolygonVertex         11145 calls,    79 errors,   5480 logged
+R_PolygonEnd             2593 calls,    22 errors,   2593 logged
+findradius               3365 calls,    85 errors,   3365 logged
+findbox                  2676 calls,    78 errors,   2676 logged
+getinputstate            2700 calls,    22 errors,     22 logged
+GetEntity                4065 calls,    32 errors,     32 logged
+gettaginfo               6879 calls,   251 errors,   5856 logged
+skel_build               4074 calls,    90 errors,    222 logged
+skel_get_bonerel         2628 calls,     0 errors,      0 logged
+skel_get_boneabs         3383 calls,     0 errors,      0 logged
+skel_set_bone            2652 calls,     0 errors,      0 logged
+skel_mul_bone            2605 calls,     0 errors,      0 logged
+skel_mul_bones           2654 calls,     0 errors,      0 logged
+frameforname             1943 calls,     0 errors,      0 logged
+(not builtins)           9959 calls,   630 errors,   9660 logged
+test calls ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.40s
+
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m cranelift-assembler-x64 v0.138.2
+[1m[92m  Downloaded[0m arbitrary v1.5.0
+[1m[92m  Downloaded[0m cfg-if v1.0.5
+[1m[92m  Downloaded[0m cpufeatures v0.3.2
+[1m[92m  Downloaded[0m bumpalo v3.20.4
+[1m[92m  Downloaded[0m block-buffer v0.12.2
+[1m[92m  Downloaded[0m allocator-api2 v0.2.22
+[1m[92m  Downloaded[0m libm v0.2.16
+[1m[92m  Downloaded[0m sha2 v0.11.3
+[1m[92m  Downloaded[0m cc v1.15.0
+[1m[92m  Downloaded[0m log v0.4.35
+[1m[92m  Downloaded[0m rustc-hash v2.1.5
+[1m[92m  Downloaded[0m crypto-common v0.2.2
+[1m[92m  Downloaded[0m const-oid v0.10.3
+[1m[92m  Downloaded[0m smallvec v1.16.6
+[1m[92m  Downloaded[0m cranelift-entity v0.138.2
+[1m[92m  Downloaded[0m fnv v1.0.7
+[1m[92m  Downloaded[0m stable_deref_trait v1.2.1
+[1m[92m  Downloaded[0m hashbrown v0.17.2
+[1m[92m  Downloaded[0m hybrid-array v0.4.16
+[1m[92m  Downloaded[0m heck v0.5.0
+[1m[92m  Downloaded[0m equivalent v1.0.3
+[1m[92m  Downloaded[0m cranelift-srcgen v0.138.2
+[1m[92m  Downloaded[0m foldhash v0.2.0
+[1m[92m  Downloaded[0m shlex v2.0.1
+[1m[92m  Downloaded[0m cranelift-bitset v0.138.2
+[1m[92m  Downloaded[0m cranelift-bforest v0.138.2
+[1m[92m  Downloaded[0m cranelift-codegen-shared v0.138.2
+[1m[92m  Downloaded[0m serde_core v1.0.230
+[1m[92m  Downloaded[0m wasmtime-internal-core v51.0.2
+[1m[92m  Downloaded[0m find-msvc-tools v0.1.18
+[1m[92m  Downloaded[0m cranelift-frontend v0.138.2
+[1m[92m  Downloaded[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m  Downloaded[0m digest v0.11.3
+[1m[92m  Downloaded[0m serde v1.0.230
+[1m[92m  Downloaded[0m target-lexicon v0.13.6
+[1m[92m  Downloaded[0m typenum v1.20.1
+[1m[92m  Downloaded[0m cranelift-control v0.138.2
+[1m[92m  Downloaded[0m cranelift-codegen-meta v0.138.2
+[1m[92m  Downloaded[0m indexmap v2.15.0
+[1m[92m  Downloaded[0m cranelift-isle v0.138.2
+[1m[92m  Downloaded[0m hashbrown v0.16.1
+[1m[92m  Downloaded[0m regalloc2 v0.15.4
+[1m[92m  Downloaded[0m gimli v0.33.0
+[1m[92m  Downloaded[0m libc v0.2.191
+[1m[92m  Downloaded[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m foldhash v0.2.0
+[1m[92m   Compiling[0m cranelift-srcgen v0.138.2
+[1m[92m   Compiling[0m libm v0.2.16
+[1m[92m   Compiling[0m wasmtime-internal-core v51.0.2
+[1m[92m   Compiling[0m hashbrown v0.17.2
+[1m[92m   Compiling[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m   Compiling[0m cranelift-isle v0.138.2
+[1m[92m   Compiling[0m typenum v1.20.1
+[1m[92m   Compiling[0m cranelift-codegen-shared v0.138.2
+[1m[92m   Compiling[0m heck v0.5.0
+[1m[92m   Compiling[0m cranelift-assembler-x64 v0.138.2
+[1m[92m   Compiling[0m cranelift-codegen-meta v0.138.2
+[1m[92m   Compiling[0m hybrid-array v0.4.16
+[1m[92m   Compiling[0m cranelift-bitset v0.138.2
+[1m[92m   Compiling[0m equivalent v1.0.3
+[1m[92m   Compiling[0m target-lexicon v0.13.6
+[1m[92m   Compiling[0m allocator-api2 v0.2.22
+[1m[92m   Compiling[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m indexmap v2.15.0
+[1m[92m   Compiling[0m bumpalo v3.20.4
+[1m[92m   Compiling[0m cranelift-entity v0.138.2
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m arbitrary v1.5.0
+[1m[92m   Compiling[0m hashbrown v0.16.1
+[1m[92m   Compiling[0m smallvec v1.16.6
+[1m[92m   Compiling[0m rustc-hash v2.1.5
+[1m[92m   Compiling[0m log v0.4.35
+[1m[92m   Compiling[0m cpufeatures v0.3.2
+[1m[92m   Compiling[0m regalloc2 v0.15.4
+[1m[92m   Compiling[0m gimli v0.33.0
+[1m[92m   Compiling[0m cranelift-control v0.138.2
+[1m[92m   Compiling[0m cranelift-bforest v0.138.2
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[92m   Compiling[0m qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 2m 24s
+[1m[92m     Running[0m tests/clvm_diff.rs (target/release/build/xrs/e98b9b3653ec1895/out/clvm_diff-e98b9b3653ec1895)
+
+
+running 1 test
+addentities, 1000 edicts, 24 drawn     C    8073.4 ns, Rust    5433.8 ns: 1.49x
+addentities, 1000 edicts, 249 drawn    C   37654.9 ns, Rust   27178.0 ns: 1.39x
+addentity                              C     141.1 ns, Rust     112.2 ns: 1.26x
+gettaginfo                             C     148.9 ns, Rust      86.4 ns: 1.72x
+R_PolygonVertex                        C       4.6 ns, Rust       3.5 ns: 1.30x
+findradius                             C    3388.9 ns, Rust    2993.2 ns: 1.13x
+R_AddEntities                          C    8116.1 ns, Rust    5464.8 ns: 1.49x
+R_AddEntity                            C     140.4 ns, Rust     113.2 ns: 1.24x
+R_PolygonBegin                         C       8.1 ns, Rust       8.5 ns: 0.96x
+R_PolygonVertex                        C       0.0 ns, Rust       0.0 ns: NaNx
+R_PolygonEnd                           C      10.2 ns, Rust      10.3 ns: 1.00x
+findradius                             C    3389.3 ns, Rust    2992.3 ns: 1.13x
+findbox                                C    2009.7 ns, Rust    1953.4 ns: 1.03x
+getinputstate                          C      76.1 ns, Rust      24.1 ns: 3.16x
+GetEntity                              C       5.2 ns, Rust       4.5 ns: 1.14x
+gettaginfo                             C     146.2 ns, Rust      86.8 ns: 1.68x
+skel_build                             C      89.0 ns, Rust      76.8 ns: 1.16x
+skel_get_bonerel                       C      16.8 ns, Rust       6.3 ns: 2.67x
+skel_get_boneabs                       C      38.8 ns, Rust      19.1 ns: 2.03x
+skel_set_bone                          C      11.5 ns, Rust       5.9 ns: 1.93x
+skel_mul_bone                          C      30.5 ns, Rust      17.7 ns: 1.73x
+skel_mul_bones                         C      31.5 ns, Rust      17.2 ns: 1.83x
+frameforname                           C      30.4 ns, Rust      16.2 ns: 1.88x
+test bench ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.47s
+
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 0.02s
+[1m[92m     Running[0m tests/clvm_diff.rs (target/release/build/xrs/e98b9b3653ec1895/out/clvm_diff-e98b9b3653ec1895)
+
+caught scene.rs 'alpha >= 1.0' seed 0: step 6, R_AddEntities (argc 1): render entity 5 at byte 192 of 808: C 00010000 (9.18355e-41), Rust 00000000 (0)
+caught tags.rs 'None if depth == 0 =>' seed 0: step 6, R_AddEntities (argc 1): render entity 5 at byte 0 of 808: C 3f969856 (1.17652), Rust 3fe16096 (1.76076)
+caught skel.rs '*m = from_columns(vm.directions(), vm.ve' seed 0: step 86, skel_mul_bone (argc 3): skeletons 1 at byte 256 of 1024: C bf5b0d43 (-0.855671), Rust 4288bc30 (68.3676)
+caught query.rs '.iter().rev().find' seed 0: step 25, getinputstate (argc 1): globals 0 at byte 776 of 2168: C 4320cd50 (160.802), Rust 00000000 (0)
+caught polygon.rs 'if i >= 2' seed 0: step 74, R_PolygonEnd (argc 0): mesh 1: sizes
+caught vm.rs 'skeletonindex)) <= 0' seed 13: step 205, R_AddEntities (argc 1): edict 25 skeleton
+caught entities.rs '                *edict = 0;\n' seed 0: step 16, R_AddEntity (argc 1): cl 0 at byte 1800628 of 2276264: C 00000000 (0), Rust 000e0000 (1.2857e-39)
+caught tags.rs '        m.m[2][1] = 0.0;\n' seed 1: step 146, not a builtin (argc 1): log:
+caught scene.rs '        if (*ed).free {\n            cont' seed 0: step 243, R_AddEntities (argc 1): log:
+exit code 0
