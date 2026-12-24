@@ -20,9 +20,9 @@
 //!
 //! - `vm`: access to a program's globals, parameters, edicts and strings, and the engine's table `xrs_clvm_env`
 //! - `scene`: addentities and addentity: think and predraw, then from the fields of an edict to a render entity
-//! - `tags`: the matrix of an edict with all it is attached to, gettaginfo, gettagindex, setattachment
+//! - `tags`: the matrix of an edict with all it is attached to, gettaginfo
 //! - `skel`: the skeleton objects of FTE_CSQC_SKELETONOBJECTS, frames by name
-//! - `polygon`: R_BeginPolygon, R_PolygonVertex, R_EndPolygon
+//! - `polygon`: R_PolygonVertex, R_EndPolygon
 //! - `query`: getentity, getinputstate, findradius, findbox
 //! - `entities`: CSQC entities in a network message, the globals set before a call
 //!
@@ -33,7 +33,8 @@
 //!
 //! What stays in C: builtins that only hand their parameters to one engine function (sounds, traces, pics and text,
 //! effects by number, messages) or set or get one variable (setproperty, getstat*), and those of particle themes, which
-//! are all parameters of CL_NewParticle. Measured, they were slower here.
+//! are all parameters of CL_NewParticle. So do a few of 3 to 30 ns that were slower here: R_BeginPolygon, setattachment,
+//! gettagindex, frameduration, and those that copy bones, find one, or say its name, parent or number.
 
 mod entities;
 mod polygon;
@@ -44,12 +45,9 @@ mod tags;
 mod vm;
 
 pub use entities::{xrs_csqc_readentities, xrs_csqc_setglobals};
-pub use polygon::{xrs_clvm_polygonbegin, xrs_clvm_polygonend, xrs_clvm_polygonvertex};
+pub use polygon::{xrs_clvm_polygonend, xrs_clvm_polygonvertex};
 pub use query::{xrs_clvm_findbox, xrs_clvm_findradius, xrs_clvm_getentity, xrs_clvm_getinputstate};
 pub use scene::{xrs_clvm_addentities, xrs_clvm_addentity};
-pub use skel::{
-    xrs_clvm_frameduration, xrs_clvm_frameforname, xrs_clvm_skel_build, xrs_clvm_skel_copybones, xrs_clvm_skel_find_bone, xrs_clvm_skel_get_boneabs, xrs_clvm_skel_get_bonename,
-    xrs_clvm_skel_get_boneparent, xrs_clvm_skel_get_bonerel, xrs_clvm_skel_get_numbones, xrs_clvm_skel_mul_bone, xrs_clvm_skel_mul_bones, xrs_clvm_skel_set_bone,
-};
-pub use tags::{xrs_clvm_entitymatrix, xrs_clvm_gettagindex, xrs_clvm_gettaginfo, xrs_clvm_pitchsign, xrs_clvm_setattachment, xrs_clvm_tagmatrix};
+pub use skel::{xrs_clvm_frameforname, xrs_clvm_skel_build, xrs_clvm_skel_get_boneabs, xrs_clvm_skel_get_bonerel, xrs_clvm_skel_mul_bone, xrs_clvm_skel_mul_bones, xrs_clvm_skel_set_bone};
+pub use tags::{xrs_clvm_entitymatrix, xrs_clvm_gettaginfo, xrs_clvm_pitchsign, xrs_clvm_tagmatrix};
 pub use vm::Env;

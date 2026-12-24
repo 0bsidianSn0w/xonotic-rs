@@ -1,0 +1,27 @@
+cat > /tmp/mut.py <<'EOF'
+import subprocess
+import os
+W=os.getcwd()+'/'
+S=W+'crates/xrs/src/clvm/'
+T=['cargo','test','--release','-p','xrs','--features','difftest','--test','clvm_diff','--']
+def run(*a):
+    r=subprocess.run(T+list(a),cwd=W,capture_output=True,text=True,errors='replace'); return r.returncode,r.stdout+r.stderr
+c,o=run('--nocapture'); print(o[-6000:],flush=True)
+if c: raise SystemExit(1)
+print(run('--ignored','--nocapture')[1][-4000:],flush=True)
+M=[('scene.rs','alpha >= 1.0','alpha > 1.0'),('tags.rs','None if depth == 0 =>','None if depth <= 1 =>'),('skel.rs','*m = from_columns(vm.directions(), vm.vector(PARM2)).concat(&*m);','*m = (*m).concat(&from_columns(vm.directions(), vm.vector(PARM2)));'),
+('query.rs','.iter().rev().find','.iter().find'),('polygon.rs','if i >= 2','if i >= 3'),('vm.rs','skeletonindex)) <= 0','skeletonindex)) <= 1'),('entities.rs','                *edict = 0;\n',''),
+('tags.rs','        m.m[2][1] = 0.0;\n',''),('scene.rs','        if (*ed).free {\n            continue;\n        }\n        // (for RF','        // (for RF')]
+for f,a,b in M:
+    if a==b: continue
+    s=open(S+f).read()
+    if s.count(a)!=1: print('BAD',f,a,s.count(a),flush=True); continue
+    try:
+        open(S+f,'w').write(s.replace(a,b))
+        c,o=run()
+    finally: open(S+f,'w').write(s)
+    l=[x for x in o.split('\n') if x.startswith(('seed','error['))]
+    print('caught' if c and l and l[0][:4]=='seed' else 'NOT CAUGHT' if not c else 'OTHER '+o[-300:],f,repr(a[:40]),l[0][:150] if l else '',flush=True)
+
+EOF
+python3 /tmp/mut.py
