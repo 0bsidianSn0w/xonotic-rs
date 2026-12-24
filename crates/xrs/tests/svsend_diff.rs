@@ -68,7 +68,10 @@ fn show(log: &[u32], at: usize) -> String {
         let mark = if from + i == at { " >>" } else { "" };
         match char::from_u32(v) {
             Some(c) if (' '..='~').contains(&c) => format!("{mark}{c}"),
-            _ => format!("{mark} {v:x}({}) ", f32::from_bits(v)),
+            // tags of the driver begin with C, D, E or F; numbers that look like floats are shown as such
+            _ if v >> 28 >= 12 && v < 0xff000000 => format!("{mark}\n   {v:x} "),
+            _ if (1e-6..1e9).contains(&f32::from_bits(v & 0x7fffffff)) => format!("{mark} {v:x}({}) ", f32::from_bits(v)),
+            _ => format!("{mark} {v:x} "),
         }
     }).collect()
 }
@@ -105,7 +108,7 @@ fn run(seeds: std::ops::Range<u64>, odd: c_int, cvars: c_int, frames: usize) {
     let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let n = seeds.end - seeds.start;
     let failures: Vec<String> = seeds.filter_map(|seed| run_one(seed, odd, cvars, frames).err()).collect();
-    let first: String = failures.iter().take(6).cloned().collect();
+    let first: String = failures.iter().take(4).cloned().collect();
     assert!(failures.is_empty(), "{} of {n} seeds differ\n{first}", failures.len());
 }
 

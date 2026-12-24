@@ -60,7 +60,7 @@ unsafe fn reset_networking(client: *mut Client) {
     // CSQC entities
     let count = (*prog()).max_edicts.clamp(0, MAX_EDICTS as c_int) as usize;
     (&raw mut (*client).csqcentityscope).cast::<u8>().write_bytes(0, count);
-    (&raw mut (*client).csqcentitysendflags).cast::<u32>().write_bytes(0xFF, count);
+    core::slice::from_raw_parts_mut((&raw mut (*client).csqcentitysendflags).cast::<u32>(), count).fill(0xFFFFFF);
     for frame in &mut (*client).csqcentityframehistory {
         frame.num = 0;
         frame.framenum = -1;
