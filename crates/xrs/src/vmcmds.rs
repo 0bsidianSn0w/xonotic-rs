@@ -20,12 +20,12 @@
 //! parameters on (the text part of the string builtins is `vmstr`).
 //!
 //! - `vm`: access to strings and edicts, and the engine's table `xrs_vmcmds_env`
-//! - `find`: find, findfloat, findflags, their chained variants, nextent
+//! - `find`: find, findfloat, findflags, their chained variants
 //! - `tokens`: tokenize, tokenize_console
 //! - `text`: strcat, strlen, cvar, cvar_string, cvar_defstring, cvar_description, and VM_VarString for the C
 //! - `buffers`: strings in string buffers
 //! - `files`: fgets
-//! - `surface`: getsurface*
+//! - `surface`: getsurface* that look at vertices or triangles
 //!
 //! The builtins have the C's signature and the tables of builtins point straight at them. Results, messages and their
 //! order are the C's. Errors leave by longjmp, so nothing here holds anything to drop while it calls the engine.
@@ -38,12 +38,11 @@ mod text;
 mod tokens;
 pub(crate) mod vm;
 
-pub use buffers::{xrs_vm_buf_cvarlist, xrs_vm_buf_loadfile, xrs_vm_bufstr_add, xrs_vm_bufstr_free, xrs_vm_bufstr_get, xrs_vm_bufstr_set};
+pub use buffers::{xrs_vm_buf_cvarlist, xrs_vm_buf_loadfile, xrs_vm_bufstr_add, xrs_vm_bufstr_free, xrs_vm_bufstr_set};
 pub use files::xrs_vm_fgets;
-pub use find::{xrs_vm_find, xrs_vm_findchain, xrs_vm_findchainflags, xrs_vm_findchainfloat, xrs_vm_findflags, xrs_vm_findfloat, xrs_vm_nextent};
+pub use find::{xrs_vm_find, xrs_vm_findchain, xrs_vm_findchainflags, xrs_vm_findchainfloat, xrs_vm_findflags, xrs_vm_findfloat};
 pub use surface::{
-    xrs_vm_getsurfaceclippedpoint, xrs_vm_getsurfacenearpoint, xrs_vm_getsurfacenormal, xrs_vm_getsurfacenumpoints, xrs_vm_getsurfacenumtriangles, xrs_vm_getsurfacepoint, xrs_vm_getsurfacepointattribute,
-    xrs_vm_getsurfacetexture, xrs_vm_getsurfacetriangle,
+    xrs_vm_getsurfaceclippedpoint, xrs_vm_getsurfacenearpoint, xrs_vm_getsurfacenormal, xrs_vm_getsurfacepoint, xrs_vm_getsurfacepointattribute, xrs_vm_getsurfacetriangle,
 };
 pub use text::{xrs_vm_cvar, xrs_vm_cvar_defstring, xrs_vm_cvar_description, xrs_vm_cvar_string, xrs_vm_strcat, xrs_vm_strlen, xrs_vm_varstring};
 pub use tokens::{xrs_vm_tokenize, xrs_vm_tokenize_console};

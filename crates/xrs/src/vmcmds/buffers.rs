@@ -16,8 +16,8 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! String buffers: bufstr_get, bufstr_set, bufstr_add, bufstr_free, buf_loadfile and buf_cvarlist. Making, deleting and
-//! sorting them is C, which does nothing or little itself there.
+//! String buffers: bufstr_set, bufstr_add, bufstr_free, buf_loadfile and buf_cvarlist. The rest (bufstr_get, making,
+//! deleting and sorting them) is C, which does nothing or little itself there.
 
 use super::files::{next_line, Line};
 use super::vm::*;
@@ -105,30 +105,6 @@ unsafe fn put(vm: Vm, b: &mut StringBuffer, index: c_int, s: *const c_char, len:
     // the memory is zeroed: that's the terminator
     copy_nonoverlapping(s, copy, len);
     *b.strings.add(index as usize) = copy;
-}
-
-/// #465 string(float bufhandle, float string_index) bufstr_get
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_vm_bufstr_get(prog: *mut Prog) {
-    let vm = Vm(prog);
-    parms!(vm, "VM_bufstr_get", 2);
-    vm.return_int(0);
-    let b = buffer(vm, PARM0);
-    if b.is_null() {
-        warning!(vm, c"VM_bufstr_get: invalid buffer %i\n", vm.float_int(PARM0));
-        return;
-    }
-    let index = vm.float_int(PARM1);
-    if index < 0 || index >= (*b).num_strings {
-        return;
-    }
-    let s = *(*b).strings.add(index as usize);
-    if !s.is_null() {
-        vm.return_int(vm.tempstring(s, strlen(s)));
-    }
 }
 
 /// #466 void(float bufhandle, float string_index, string str) bufstr_set

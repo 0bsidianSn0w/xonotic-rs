@@ -263,11 +263,11 @@ static void change(prvm_prog_t *prog)
 /// Parameters: e edict, v vector, V small vector, f any float, s string, t text of tokens, m model, k skeleton, b bone, F a chain field, i small number, c g l what is searched for in fields (string, number, flags) and its field,
 /// h file, B string buffer, I index in it, n file name, C cvar name, P part of one, S surface, 1 one or not
 static const struct { const char *name, *parms; int min, max, often; } vmc_calls[] = {
-	{"find", "ec", 3, 3, 4}, {"findfloat", "eg", 3, 3, 3}, {"findflags", "el", 3, 3, 3}, {"findchain", "cF", 2, 3, 2}, {"findchainfloat", "gF", 2, 3, 2}, {"findchainflags", "lF", 2, 3, 2}, {"nextent", "e", 1, 1, 3},
+	{"find", "ec", 3, 3, 4}, {"findfloat", "eg", 3, 3, 3}, {"findflags", "el", 3, 3, 3}, {"findchain", "cF", 2, 3, 2}, {"findchainfloat", "gF", 2, 3, 2}, {"findchainflags", "lF", 2, 3, 2},
 	{"tokenize", "t", 1, 1, 4}, {"tokenize_console", "t", 1, 1, 4}, {"strcat", "ssssssss", 1, 8, 5}, {"strlen", "s", 1, 1, 2},
 	{"cvar", "Csssssss", 1, 2, 2}, {"cvar_string", "Csssssss", 1, 2, 2}, {"cvar_defstring", "Csssssss", 1, 2, 2}, {"cvar_description", "Csssssss", 1, 2, 2},
-	{"fgets", "h", 1, 1, 4}, {"bufstr_get", "BI", 2, 2, 4}, {"bufstr_set", "BIs", 3, 3, 5}, {"bufstr_add", "Bsi", 3, 3, 5}, {"bufstr_free", "BI", 2, 2, 3}, {"buf_loadfile", "nB", 2, 2, 2}, {"buf_cvarlist", "BPP", 2, 3, 2},
-	{"getsurfacenumpoints", "eS", 2, 2, 1}, {"getsurfacenumtriangles", "eS", 2, 2, 1}, {"getsurfacepoint", "eSi", 3, 3, 4}, {"getsurfacepointattribute", "eSii", 4, 4, 5}, {"getsurfacenormal", "eS", 2, 2, 3}, {"getsurfacetexture", "eS", 2, 2, 1}, {"getsurfacenearpoint", "ev", 2, 2, 4}, {"getsurfaceclippedpoint", "eSv", 3, 3, 4}, {"getsurfacetriangle", "eSi", 3, 3, 1},
+	{"fgets", "h", 1, 1, 4}, {"bufstr_set", "BIs", 3, 3, 5}, {"bufstr_add", "Bsi", 3, 3, 5}, {"bufstr_free", "BI", 2, 2, 3}, {"buf_loadfile", "nB", 2, 2, 2}, {"buf_cvarlist", "BPP", 2, 3, 2},
+	{"getsurfacepoint", "eSi", 3, 3, 4}, {"getsurfacepointattribute", "eSii", 4, 4, 5}, {"getsurfacenormal", "eS", 2, 2, 3}, {"getsurfacenearpoint", "ev", 2, 2, 4}, {"getsurfaceclippedpoint", "eSv", 3, 3, 4}, {"getsurfacetriangle", "eSi", 3, 3, 1},
 	{"SV_findradius", "vfF", 2, 3, 3}, {"SV_findbox", "vvF", 2, 3, 2}, {"SV_gettaginfo", "ei", 2, 2, 8},
 	{"SV_skel_build", "kemfbb", 6, 6, 4}, {"SV_skel_get_bonerel", "kb", 2, 2, 2}, {"SV_skel_get_boneabs", "kb", 2, 2, 3}, {"SV_skel_set_bone", "kbV", 3, 3, 2}, {"SV_skel_mul_bone", "kbV", 3, 3, 2}, {"SV_skel_mul_bones", "kbbV", 4, 4, 2}, {"SV_frameforname", "ms", 2, 2, 1},
 };

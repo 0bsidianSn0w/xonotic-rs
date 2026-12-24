@@ -20,9 +20,9 @@
 //! edicts of the server or client; other programs have no models.
 
 use super::vm::*;
-use crate::glstate::viewport::invert_full;
 use crate::matrix::Matrix4x4;
 use crate::sys::{frameblend_t, model_t, msurface_t, prvm_edict_t, skeleton_t};
+use crate::v4::{self, V4};
 use core::ffi::c_int;
 use core::ptr::{null, null_mut};
 
@@ -191,28 +191,6 @@ unsafe fn surface(vm: Vm) -> Option<(*mut prvm_edict_t, *mut model_t, *const msu
     Some((ed, model, (*model).data_surfaces.add((num + start) as usize)))
 }
 
-/// #434 float(entity e, float s) getsurfacenumpoints
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_vm_getsurfacenumpoints(prog: *mut Prog) {
-    let vm = Vm(prog);
-    parms!(vm, "VM_getsurfacenumpoints", 2);
-    vm.return_float(surface(vm).map_or(0.0, |(_, _, s)| (*s).num_vertices as f32));
-}
-
-/// #628 float(entity e, float s) getsurfacenumtriangles
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_vm_getsurfacenumtriangles(prog: *mut Prog) {
-    let vm = Vm(prog);
-    parms!(vm, "VM_getsurfacenumtriangles", 2);
-    vm.return_float(surface(vm).map_or(0.0, |(_, _, s)| (*s).num_triangles as f32));
-}
-
 /// a vertex of `n` floats, or null if the model doesn't have them
 #[inline(always)]
 unsafe fn vertex(data: *const f32, index: c_int, n: usize) -> *const f32 {
@@ -290,11 +268,6 @@ fn sub(a: Vec3, b: Vec3) -> Vec3 {
 fn dot(a: Vec3, b: Vec3) -> f32 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
-/// VectorMA
-#[inline(always)]
-fn along(a: Vec3, scale: f32, b: Vec3) -> Vec3 {
-    [a[0] + scale * b[0], a[1] + scale * b[1], a[2] + scale * b[2]]
-}
 /// VectorNormalize: the root and the division are done in double
 #[inline(always)]
 fn normalize(v: Vec3) -> Vec3 {
@@ -310,11 +283,6 @@ fn normalize(v: Vec3) -> Vec3 {
 fn triangle_normal(a: Vec3, b: Vec3, c: Vec3) -> Vec3 {
     let (a, c) = (sub(a, b), sub(c, b));
     [a[1] * c[2] - a[2] * c[1], a[2] * c[0] - a[0] * c[2], a[0] * c[1] - a[1] * c[0]]
-}
-/// CrossProduct
-#[inline(always)]
-fn cross(a: Vec3, b: Vec3) -> Vec3 {
-    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 }
 
 /// #436 vector(entity e, float s) getsurfacenormal: of the first three points
@@ -337,55 +305,64 @@ pub unsafe extern "C" fn xrs_vm_getsurfacenormal(prog: *mut Prog) {
     vm.return_vector(normalize([x, y, z]));
 }
 
-/// #437 string(entity e, float s) getsurfacetexture
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_vm_getsurfacetexture(prog: *mut Prog) {
-    let vm = Vm(prog);
-    parms!(vm, "VM_getsurfacetexture", 2);
-    vm.return_int(0);
-    let Some((_, _, s)) = surface(vm) else { return };
-    let name = (&raw const (*(*s).texture).name).cast();
-    vm.return_int(vm.tempstring(name, strlen(name)));
-}
-
 /// clippointtosurface: the point of a surface's triangles that is nearest to `p`, roughly
 #[inline(always)]
 unsafe fn clip_to_surface(model: *const model_t, s: &msurface_t, vertices: *const f32, p: Vec3) -> Vec3 {
+    if vertices.is_null() {
+        return p;
+    }
+    let p = V4::new([p[0], p[1], p[2], 0.0]);
     let mut best = 1000000000.0f32;
     let mut out = p;
-    if vertices.is_null() {
-        return out;
-    }
     let elements = (*model).surfmesh.data_element3i.wrapping_offset(3 * s.num_firsttriangle as isize).cast::<[c_int; 3]>();
     for i in 0..s.num_triangles.max(0) as usize {
-        let v = (*elements.add(i)).map(|e| get3(vertices.offset(e as isize * 3)));
-        // onto its plane, then inside of each edge
-        let normal = normalize(triangle_normal(v[0], v[1], v[2]));
-        let mut at = along(p, dot(v[0], normal) - dot(p, normal), normal);
-        for (from, to) in [(v[2], v[0]), (v[0], v[1]), (v[1], v[2])] {
-            let side = normalize(cross(sub(from, to), normal));
-            let distance = dot(from, side) - dot(at, side);
-            if distance < 0.0 {
-                at = along(at, distance, side);
+        let [a, b, c] = *elements.add(i);
+        let [a, b, c] = [a, b, c].map(|e| V4::load3(vertices.offset(e as isize * 3)));
+        // onto its plane
+        let ba = a - b;
+        let mut normal = ba.cross(c - b);
+        let length2 = normal.dot(normal);
+        normal = if length2 != 0.0 { v4::normalize(normal) } else { normal.scale(length2) };
+        let mut at = p + normal.scale(a.dot(normal) - p.dot(normal));
+        // then inside of each edge. (A triangle without area has no normal and moves nothing: no need for the roots)
+        if length2 != 0.0 {
+            let sides = [(c - a).cross(normal), ba.cross(normal), (b - c).cross(normal)];
+            let (ca, ab) = v4::ilength2(sides[0].dot(sides[0]), sides[1].dot(sides[1]));
+            for (from, side) in [(c, sides[0].scale(ca)), (a, sides[1].scale(ab)), (b, v4::normalize(sides[2]))] {
+                let distance = from.dot(side) - at.dot(side);
+                if distance < 0.0 {
+                    at = at + side.scale(distance);
+                }
             }
         }
-        let d = sub(at, p);
-        let distance = dot(d, d);
+        let d = at - p;
+        let distance = d.dot(d);
         if best > distance {
             best = distance;
             out = at;
         }
     }
-    out
+    out.xyz()
 }
 
-/// applytransform_inverted: only turns the point, it doesn't move it
+/// applytransform_inverted: only turns the point, it doesn't move it. Of Matrix4x4_Invert_Full just what that needs.
 #[inline(always)]
 unsafe fn into_model(vm: Vm, ed: *mut prvm_edict_t, v: Vec3) -> Vec3 {
-    turn(&invert_full(&matrix_of(vm, ed)), v)
+    let m = matrix_of(vm, ed).m.map(V4::new);
+    // the adjoint's column from three rows, of which these are the parts to combine
+    let parts = m.map(|r| (r.shuffle::<0b11_00_00_01>(), r.shuffle::<0b11_01_10_10>(), r.shuffle::<0b11_11_11_11>()));
+    let column = |[p, q, r]: [usize; 3], signs: V4| {
+        let (p, q, r) = (parts[p], parts[q], parts[r]);
+        (p.0 * (q.1 * r.2 - q.2 * r.1) - q.0 * (p.1 * r.2 - p.2 * r.1) + r.0 * (p.1 * q.2 - p.2 * q.1)).neg_where_negative(signs)
+    };
+    let (even, odd) = (V4::new([1.0, -1.0, 1.0, 1.0]), V4::new([-1.0, 1.0, -1.0, 1.0]));
+    let mut o = [column([1, 2, 3], even), column([0, 2, 3], odd), column([0, 1, 3], even)];
+    let last = column([0, 1, 2], odd);
+    let det = m[0].x() * o[0].x() + m[1].x() * o[1].x() + m[2].x() * o[2].x() + m[3].x() * last.x();
+    if det != 0.0 {
+        o = o.map(|c| c.scale(1.0 / det));
+    }
+    (o[0].scale(v[0]) + o[1].scale(v[1]) + o[2].scale(v[2])).xyz()
 }
 
 /// #438 float(entity e, vector p) getsurfacenearpoint

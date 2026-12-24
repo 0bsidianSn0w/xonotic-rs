@@ -243,6 +243,8 @@ pub fn build(engine: &Path, out: &Path) {
     shared += &function(&cmds, "void BufStr_Set(");
     shared += "static model_t *CL_GetModelFromEdict(prvm_edict_t *ed)\n{\n\treturn SV_GetModelFromEdict(ed);\n}\n";
     shared += "static void CL_GetEntityMatrix(prvm_prog_t *prog, prvm_edict_t *ent, matrix4x4_t *out, qbool viewmatrix)\n{\n\tMatrix4x4_CreateFromQuakeEntity(out, PRVM_clientedictvector(ent, origin)[0], 1, 2, 3, PRVM_clientedictvector(ent, angles)[1], 5, 0.5f);\n}\n";
+    shared += &function(&cmds, "static model_t *getmodel(");
+    shared += &function(&cmds, "static msurface_t *getsurface(");
 
     let mut c = STUBS.replace("static customstat_t vm_customstats", &format!("{}\nstatic customstat_t vm_customstats", span(&svvm, "typedef struct\n{\n\tunsigned char\ttype;", "}customstat_t;")));
     let functions = defined(&shared);

@@ -36,12 +36,12 @@ macro_rules! keep {
 struct Keep(#[allow(dead_code)] *const ());
 unsafe impl Sync for Keep {}
 keep!(
-    vmcmds: xrs_vm_find xrs_vm_findfloat xrs_vm_findflags xrs_vm_findchain xrs_vm_findchainfloat xrs_vm_findchainflags xrs_vm_nextent
+    vmcmds: xrs_vm_find xrs_vm_findfloat xrs_vm_findflags xrs_vm_findchain xrs_vm_findchainfloat xrs_vm_findchainflags
         xrs_vm_tokenize xrs_vm_tokenize_console xrs_vm_varstring xrs_vm_strcat xrs_vm_strlen
         xrs_vm_cvar xrs_vm_cvar_string xrs_vm_cvar_defstring xrs_vm_cvar_description xrs_vm_fgets
-        xrs_vm_bufstr_get xrs_vm_bufstr_set xrs_vm_bufstr_add xrs_vm_bufstr_free xrs_vm_buf_loadfile xrs_vm_buf_cvarlist
-        xrs_vm_getsurfacenumpoints xrs_vm_getsurfacepoint xrs_vm_getsurfacepointattribute xrs_vm_getsurfacenormal xrs_vm_getsurfacetexture
-        xrs_vm_getsurfacenearpoint xrs_vm_getsurfaceclippedpoint xrs_vm_getsurfacenumtriangles xrs_vm_getsurfacetriangle;
+        xrs_vm_bufstr_set xrs_vm_bufstr_add xrs_vm_bufstr_free xrs_vm_buf_loadfile xrs_vm_buf_cvarlist
+        xrs_vm_getsurfacepoint xrs_vm_getsurfacepointattribute xrs_vm_getsurfacenormal
+        xrs_vm_getsurfacenearpoint xrs_vm_getsurfaceclippedpoint xrs_vm_getsurfacetriangle;
     svvm: xrs_svvm_findradius xrs_svvm_findbox xrs_svvm_updatecustomstats xrs_svvm_entitymatrix xrs_svvm_gettaginfo xrs_svvm_skel_build xrs_svvm_frameforname;
     clvm: xrs_clvm_skel_get_bonerel xrs_clvm_skel_get_boneabs xrs_clvm_skel_set_bone xrs_clvm_skel_mul_bone xrs_clvm_skel_mul_bones;
 );

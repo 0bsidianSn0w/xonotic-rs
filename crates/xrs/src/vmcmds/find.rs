@@ -16,7 +16,7 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Searches through all edicts: find, findfloat, findflags, the three that chain what they find, and nextent.
+//! Searches through all edicts: find, findfloat, findflags, and the three that chain what they find.
 //!
 //! The fields of an edict are 3 to 4 KB from those of the next one, where the CPU's own prefetching doesn't follow, so
 //! the loops ask for them some edicts ahead.
@@ -191,28 +191,4 @@ pub unsafe extern "C" fn xrs_vm_findchainflags(prog: *mut Prog) {
     let to = chain_field!(vm, "VM_findchainflags");
     let s = vm.float_int(PARM1);
     chain(vm, to, |v| has_flags(v, s));
-}
-
-/// #47 entity(entity ent) nextent
-///
-/// # Safety
-/// Called as a builtin.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_vm_nextent(prog: *mut Prog) {
-    let vm = Vm(prog);
-    parms!(vm, "VM_nextent", 1);
-    let mut e = vm.num_for(edict!(vm, vm.int(PARM0)));
-    loop {
-        (*(*prog).xfunction).builtinsprofile += 1.0;
-        e += 1;
-        if e == (*prog).num_edicts {
-            vm.return_int(0);
-            return;
-        }
-        // from an edict behind the last one this goes on to the error of a bad number
-        if !(*edict!(vm, e)).free {
-            vm.return_int(e);
-            return;
-        }
-    }
 }
