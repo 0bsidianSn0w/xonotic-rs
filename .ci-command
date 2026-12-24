@@ -1,0 +1,22 @@
+sudo apt-get install -y libfreetype6 fonts-dejavu fonts-liberation >/dev/null 2>&1; ls /usr/share/fonts/truetype
+cargo test --release -p xrs --features difftest --test font_diff -- --nocapture 2>&1 | grep -v 'Compiling\|Downloaded' | tail -60 | cut -c1-1500
+echo "tests exit ${PIPESTATUS[0]}"
+cargo test --release -p xrs --features difftest --test font_diff -- --nocapture --ignored bench 2>&1 | tail -40
+python3 - <<'EOF'
+b='crates/xrs/src/font/'
+def sub(f,a,c):
+    s=open(b+f).read(); assert s.count(a)==1,(f,a,s.count(a)); open(b+f,'w').write(s.replace(a,c))
+s=open(b+'types.rs').read()
+s+='\npub fn mutant(n: i32) -> bool {\n    static M: std::sync::OnceLock<i32> = std::sync::OnceLock::new();\n    *M.get_or_init(|| std::env::var("MUT").ok().and_then(|v| v.parse().ok()).unwrap_or(0)) == n\n}\n'
+open(b+'types.rs','w').write(s)
+sub('postprocess.rs','gauss[R + i - at] as u32','gauss[if super::types::mutant(1) { R } else { R + i - at }] as u32')
+sub('glyph.rs','& 0xA0) >> 6','& if mutant(2) { 0xC0 } else { 0xA0 }) >> 6')
+sub('lookup.rs','pub unsafe fn forget() {\n','pub unsafe fn forget() {\n    if mutant(3) {\n        return;\n    }\n')
+sub('incmap.rs','move_glyph(target, i * N + j, map, j, i, true)','move_glyph(target, i * N + j, map, j, i, !mutant(4))')
+sub('kerning.rs','KERNING_DEFAULT, &mut v) != 0;\n    let snapped','KERNING_DEFAULT, &mut v) != 0 || mutant(5);\n    let snapped')
+sub('postprocess.rs','let taps = R - self.blur_rb..=R + self.blur_lt;','let taps = if super::types::mutant(6) { R - self.blur_lt..=R + self.blur_rb } else { R - self.blur_rb..=R + self.blur_lt };')
+sub('size.rs','(matchsize as f32) < s)','((matchsize as f32) < s) != mutant(7))')
+EOF
+cargo test --release -p xrs --features difftest --test font_diff --no-run 2>&1 | tail -30
+b=$(find target -name 'font_diff-*' -type f -executable -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2); echo $b
+for m in 0 1 2 3 4 5 6 7; do echo "== mutant $m"; MUT=$m timeout 200 $b --nocapture made_up 2>&1 | grep -E "test result|seed|^   C|^Rust|signal" | cut -c1-300; echo "exit ${PIPESTATUS[0]}"; done
