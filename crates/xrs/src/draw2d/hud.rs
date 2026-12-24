@@ -17,8 +17,8 @@
 // (LICENSE) for more details.
 
 //! 2D drawing: pictures by name, the shapes made of them, font settings, and the classic HUD (engine/gl_draw.c and
-//! The classic HUD: numbers, inventory, frags, face, gauges, and the score and clock next to the status bar. What is
-//! only a list of pictures to draw stays in sbar.c (Sbar_Draw), and so do loading and the cvars.
+//! The classic HUD: numbers, inventory, frags, face, gauges, and the score and clock next to the status bar. The bars
+//! themselves are in `bars`; loading, the cvars and the overlays between levels stay in sbar.c.
 //!
 //! Where the C would index outside its tables on strange state (an item picked up in the future, a view entity that is
 //! no player) this draws the first flash picture, or nothing.
@@ -72,8 +72,8 @@ pub struct Env {
     pub scorerank: *const cvar_t,
     pub gametime: *const cvar_t,
     /// where the status bar is
-    x: *mut c_int,
-    y: *mut c_int,
+    pub x: *mut c_int,
+    pub y: *mut c_int,
     pub fragsort: *mut [c_int; MAX_SCOREBOARD],
     pub scoreboardlines: *mut c_int,
     pub teams: *mut [scoreboard_t; MAX_SCOREBOARD],
@@ -83,8 +83,8 @@ pub struct Env {
     pub shirt: *const [[u8; 3]; 16],
     pub fonts: *const *mut dp_font_t,
     nums: *const [[*mut Pic; 11]; 2],
-    weapons: *const [[*mut Pic; 9]; 7],
-    items: *const [*mut Pic; 32],
+    pub weapons: *const [[*mut Pic; 9]; 7],
+    pub items: *const [*mut Pic; 32],
     sigil: *const [*mut Pic; 4],
     faces: *const [[*mut Pic; 2]; 5],
     /// invisible, quad, invulnerable, invisible and invulnerable
@@ -129,7 +129,7 @@ impl Env {
     pub unsafe fn font_sbar(&self) -> *const dp_font_t {
         (*self.fonts).add(2)
     }
-    unsafe fn stat(&self, i: usize) -> c_int {
+    pub unsafe fn stat(&self, i: usize) -> c_int {
         (*self.cl).stats[i]
     }
     /// the player list, as long as it really is
@@ -141,11 +141,11 @@ impl Env {
         core::slice::from_raw_parts((*cl).scores, ((*cl).maxclients as usize).min(MAX_SCOREBOARD))
     }
     /// a picture in its own size, relative to the status bar
-    unsafe fn own_size(&self, x: c_int, y: c_int, pic: *mut Pic, alpha: f32) {
+    pub unsafe fn own_size(&self, x: c_int, y: c_int, pic: *mut Pic, alpha: f32) {
         (self.pic)((*self.x + x) as f32, (*self.y + y) as f32, pic, 0.0, 0.0, 1.0, 1.0, 1.0, alpha, 0);
     }
     /// Sbar_DrawPic
-    unsafe fn draw(&self, x: c_int, y: c_int, pic: *mut Pic) {
+    pub unsafe fn draw(&self, x: c_int, y: c_int, pic: *mut Pic) {
         self.own_size(x, y, pic, (*self.alpha_fg).value);
     }
     /// Sbar_DrawCharacter
