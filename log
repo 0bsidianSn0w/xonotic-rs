@@ -1,0 +1,25 @@
+no pgo/ directory (or not gcc): building without profile data (defrag/train.sh records one)
+-rwxr-xr-x 1 runner runner 12920112 Dec 24 13:37 bin/xonotic-defrag
+BUILD rust exit 0
+-rwxr-xr-x 1 runner runner 12920112 Dec 24 13:37 engine/bin/xonotic-defrag
+make[2]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine/build-obj/release/darkplaces-sdl'
+strip darkplaces-sdl
+make[1]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine'
+40:../../../cl_collision.c:241:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+44:../../../cl_collision.c:279:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+48:../../../cl_collision.c:507:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+52:../../../cl_collision.c:738:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+88:../../../fs.c:2336:17: warning: ignoring return value of ‘getcwd’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+115:../../../model_shared.c:4918:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+119:../../../model_shared.c:5005:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+134:../../../prvm_fieldorder.c:159:85: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+no pgo/ directory (or not gcc): building without profile data (defrag/train.sh records one)
+-rwxr-xr-x 1 runner runner 4986576 Dec 24 13:38 bin/xonotic-defrag
+BUILD c exit 0
+-rwxr-xr-x 1 runner runner 4986576 Dec 24 13:38 engine/bin/xonotic-defrag
+make[2]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine/build-obj/release/darkplaces-sdl'
+strip darkplaces-sdl
+make[1]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine'
+73:../../../fs.c:2336:17: warning: ignoring return value of ‘getcwd’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+110:../../../prvm_fieldorder.c:159:85: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+exit code 0
