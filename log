@@ -1,0 +1,47 @@
+test bench ... ignored
+test command_lines_match ... ok
+test installed_configs_match ... ok
+test limits_match ... ok
+test names_and_expansion_match ... ok
+test random_commands_match ... ok
+test unsafe_cases_are_safe ... ok
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.75s
+test bench ... ignored
+test windows_names ... ok
+test deflating ... ok
+test file_system ... ok
+test wads ... ok
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 42.02s
+test bench ... ignored
+test archives ... ok
+test many_files_and_duplicates ... ok
+test paths ... ok
+test patterns ... ok
+test reading ... ok
+test searches ... ok
+test string_lists ... ok
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.23s
+info: downloading 2 components
+check x86_64-pc-windows-gnu: 0
+check x86_64-apple-darwin: 0
+linux fs [] 0
+windows fs [] 0
+linux fs [-DXRS_RUST -DXRS_QC] 0
+windows fs [-DXRS_RUST -DXRS_QC] 0
+linux cmd [] 0
+windows cmd [] 0
+linux cmd [-DXRS_RUST -DXRS_QC] 0
+windows cmd [-DXRS_RUST -DXRS_QC] 0
+linux cvar [] 0
+windows cvar [] 0
+linux cvar [-DXRS_RUST -DXRS_QC] 0
+windows cvar [-DXRS_RUST -DXRS_QC] 0
+linux wad [] 0
+windows wad [] 0
+linux wad [-DXRS_RUST -DXRS_QC] 0
+windows wad [-DXRS_RUST -DXRS_QC] 0
+linux utf8lib [] 0
+windows utf8lib [] 0
+linux utf8lib [-DXRS_RUST -DXRS_QC] 0
+windows utf8lib [-DXRS_RUST -DXRS_QC] 0
+exit code 0
