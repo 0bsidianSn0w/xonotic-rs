@@ -28,20 +28,20 @@ use core::ptr::null_mut;
 #[derive(Clone, Copy)]
 pub struct Mover {
     /// the edict that traces ignore, null for the player (CSQC may predict others)
-    ent: *mut prvm_edict_s,
-    pub(super) origin: Vec3,
-    pub(super) velocity: Vec3,
-    pub(super) mins: Vec3,
-    maxs: Vec3,
-    pub(super) onground: bool,
-    pub(super) crouched: bool,
+    pub(crate) ent: *mut prvm_edict_s,
+    pub(crate) origin: Vec3,
+    pub(crate) velocity: Vec3,
+    pub(crate) mins: Vec3,
+    pub(crate) maxs: Vec3,
+    pub(crate) onground: bool,
+    pub(crate) crouched: bool,
     /// SUPERCONTENTS_*
-    pub(super) watertype: c_int,
+    pub(crate) watertype: c_int,
     /// waterlevel_t: 0 none, 1 feet, 2 swimming, 3 submerged
-    pub(super) waterlevel: c_int,
+    pub(crate) waterlevel: c_int,
     /// seconds left of a jump out of water, in which nothing changes the velocity
-    pub(super) waterjumptime: f32,
-    pub(super) cmd: usercmd_t,
+    pub(crate) waterjumptime: f32,
+    pub(crate) cmd: usercmd_t,
 }
 
 const _: () = {
@@ -118,7 +118,7 @@ fn to_vec3(v: &[f64; 3]) -> Vec3 {
 
 impl Mover {
     /// no player yet
-    pub(super) fn zeroed() -> Self {
+    pub(crate) fn zeroed() -> Self {
         // SAFETY: numbers, bools and a pointer: all zero is valid
         unsafe { core::mem::zeroed() }
     }

@@ -34,6 +34,8 @@ pub const PARM2: usize = 10;
 pub const PARM3: usize = 13;
 pub const PARM4: usize = 16;
 pub const PARM5: usize = 19;
+pub const PARM6: usize = 22;
+pub const PARM7: usize = 25;
 pub const MAX_EDICTS: usize = 32768;
 
 /// A program while one of its builtins runs. All of its functions read or write where the program's offsets say, so

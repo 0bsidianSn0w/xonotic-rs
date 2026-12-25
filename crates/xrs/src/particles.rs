@@ -45,7 +45,7 @@ mod env;
 mod fallback;
 mod font;
 mod parse;
-mod random;
+pub(crate) mod random;
 mod sim;
 mod spawn;
 pub(crate) use crate::v4;

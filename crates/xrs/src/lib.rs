@@ -40,6 +40,7 @@ pub mod clparse;
 pub mod bspload;
 pub mod cmdcvar;
 pub mod clvm;
+pub mod clvm2;
 pub mod keys;
 pub mod font;
 pub mod world;

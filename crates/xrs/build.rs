@@ -16,6 +16,11 @@
 fn main() {
     #[cfg(feature = "difftest")]
     {
+        // `cargo check` only needs the Rust: work with XRS_CHECK=1 set doesn't compile the C (minutes of work)
+        println!("cargo:rerun-if-env-changed=XRS_CHECK");
+        if std::env::var_os("XRS_CHECK").is_some() {
+            return;
+        }
         difftest::build();
         let engine = std::path::PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../engine");
         let out = std::path::PathBuf::from(std::env::var("OUT_DIR").unwrap());

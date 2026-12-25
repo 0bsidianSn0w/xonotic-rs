@@ -130,7 +130,7 @@ pub(crate) fn place(origin: [f32; 3], angles: [f32; 3], scale: f32) -> Matrix4x4
 }
 
 /// Matrix4x4_CreateScale
-fn scaling(s: f32) -> Matrix4x4 {
+pub(crate) fn scaling(s: f32) -> Matrix4x4 {
     Matrix4x4 { m: [[s, 0.0, 0.0, 0.0], [0.0, s, 0.0, 0.0], [0.0, 0.0, s, 0.0], [0.0, 0.0, 0.0, 1.0]] }
 }
 

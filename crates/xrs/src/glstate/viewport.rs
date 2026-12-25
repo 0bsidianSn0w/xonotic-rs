@@ -68,7 +68,7 @@ fn from_gl(a: &[f32; 16]) -> Matrix4x4 {
 }
 
 /// `Matrix4x4_Invert_Full`; of a singular matrix, the adjoint
-fn invert_full(m: &Matrix4x4) -> Matrix4x4 {
+pub(crate) fn invert_full(m: &Matrix4x4) -> Matrix4x4 {
     let [[m00, m01, m02, m03], [m10, m11, m12, m13], [m20, m21, m22, m23], [m30, m31, m32, m33]] = m.m;
     let mut o = [
         [
