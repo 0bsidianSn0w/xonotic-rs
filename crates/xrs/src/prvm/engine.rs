@@ -164,6 +164,8 @@ unsafe fn bad_edict(prog: *mut Prog, n: c_int) -> ! {
     error!(prog, c"PRVM_EDICT_NUM: %s: bad number %i (called at %s:%i)", (*prog).name, n, c"prvm.rs".as_ptr(), line!())
 }
 
+// (qcvm.rs has these macros too, for the engine's calls into programs with all the fields it requires. Here a program
+// can be any, or one that failed to load, so they check as the C's do.)
 /// PRVM_EDICTFIELDVALUE, PRVM_GLOBALFIELDVALUE: the value at one of fieldoffsets or globaloffsets, which is negative
 /// if the program doesn't have it
 #[inline(always)]
@@ -195,7 +197,7 @@ pub(super) use {field, global};
 /// PRVM_NUM_FOR_EDICT
 #[inline(always)]
 pub unsafe fn num_for(prog: *const Prog, ed: *const Edict) -> c_int {
-    ed.offset_from((*prog).edicts) as c_int
+    crate::qcvm::Vm(prog.cast_mut()).num_for(ed)
 }
 
 /// is it the name of a vector's component (_x, _y or _z)? These defs come with that of the vector.
