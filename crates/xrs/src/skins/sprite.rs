@@ -262,8 +262,8 @@ fn halflife_palette(file: File, at: usize, rendermode: i32) -> Option<Palette> {
         if rendermode == HL_INDEXALPHA {
             // Only the last color should count here, but the C moves on, into the pixels of the first frame. That
             // stays, so sprites look the same.
-            *out = file.record(at + 765 + 3 * i, 3).map_or([0; 4], |c| [c.0[2], c.0[1], c.0[0], 0]);
-            out[3] = i as u8;
+            let byte = |k: usize| file.record(at + 765 + 3 * i + k, 1).map_or(0, |b| b.0[0]);
+            *out = [byte(2), byte(1), byte(0), i as u8];
         }
     }
     if rendermode == HL_ALPHATEST {

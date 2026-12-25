@@ -424,7 +424,7 @@ static void dynamicmesh(void)
 {
 	static const char *const names[] = {"gfx/a", "gfx/b", "gfx/conchars", "gfx/b2", "", "gfx/colors/col1", "gfx/hud/luma/health"};
 	int i, n, before = texturesloaded;
-	if (!meshmodel) { meshmodel = (model_t *)test_alloc(sizeof(model_t)); Mod_Mesh_Create(meshmodel, CHANCE(50) ? "@ui" : "@polygons"); if (CHANCE(30)) { meshmodel->max_textures = 1 + rnd(5); meshmodel->data_textures = (texture_t *)Mem_Alloc(meshmodel->mempool, meshmodel->max_textures * sizeof(texture_t)); } }
+	if (!meshmodel) { meshmodel = (model_t *)test_alloc(sizeof(model_t)); Mod_Mesh_Create(meshmodel, CHANCE(50) ? "@ui" : "@polygons"); if (CHANCE(30)) { meshmodel->max_textures = 1 + rnd(5); meshmodel->data_textures = (texture_t *)Mem_Alloc(meshmodel->mempool, meshmodel->max_textures * sizeof(texture_t)); } else if (CHANCE(10)) { meshmodel->max_textures = 600; meshmodel->num_textures = 598; meshmodel->data_textures = (texture_t *)Mem_Alloc(meshmodel->mempool, 600 * sizeof(texture_t)); } }
 	Mod_Mesh_Reset(meshmodel);
 	for (i = 0, n = rnd(CHANCE(10) ? 300 : 20);i < n;i++)
 	{
