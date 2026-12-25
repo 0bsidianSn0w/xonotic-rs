@@ -77,7 +77,7 @@ extern "C" {
 
 fn fontenv() -> &'static FontEnv {
     // SAFETY: a constant of gl_draw.c
-    unsafe { &*(&raw const xrs_draw2d_fontenv) }
+    unsafe { &xrs_draw2d_fontenv }
 }
 
 unsafe fn copy<const N: usize>(to: &mut [c_char; N], from: *const c_char, who: &CStr) {

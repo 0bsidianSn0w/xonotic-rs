@@ -332,7 +332,9 @@ pub unsafe extern "C" fn xrs_draw2d_isloaded(pic: *mut Pic) -> bool {
     p.loaded()
 }
 
-unsafe fn all(e: &Env) -> &mut [Pic] {
+/// the whole table
+unsafe fn all() -> &'static mut [Pic] {
+    let e = env();
     core::slice::from_raw_parts_mut(e.pics, *e.numpics as usize)
 }
 
@@ -348,7 +350,7 @@ pub unsafe extern "C" fn xrs_draw2d_frame(next: &mut f64, realtime: f64) {
     *next = realtime + 0.05;
     let e = env();
     let frame = *e.frame;
-    for p in all(e) {
+    for p in all() {
         if p.autoload != 0 && p.lastusedframe < frame - 3 && p.loaded() {
             (e.con_dprintf)(c"Draw_Frame(%i): Unloading \"%s\"\n".as_ptr(), frame, p.name.as_ptr());
             (e.purge)(p.skinframe);
@@ -364,7 +366,7 @@ pub unsafe extern "C" fn xrs_draw2d_frame(next: &mut f64, realtime: f64) {
 #[no_mangle]
 pub unsafe extern "C" fn xrs_draw2d_newmap() {
     let e = env();
-    for p in all(e) {
+    for p in all() {
         if p.autoload == 0 && !p.skinframe.is_null() {
             (e.mark_used)(p.skinframe);
         }
