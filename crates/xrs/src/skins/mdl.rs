@@ -137,9 +137,12 @@ unsafe fn external(env: &Env, m: &mut model_t, mut count: usize) {
 #[no_mangle]
 pub unsafe extern "C" fn xrs_skins_mdl(env: *const Env, model: *mut model_t, skins: *const u8, bufferend: *const u8, count: c_int, width: c_int, height: c_int) -> bool {
     let env = &*env;
-    if from_skin_files(env, model) {
+    // this sets the number of skins if there are any
+    let files = (env.loadskinfiles)();
+    if !files.is_null() {
         let m = &mut *model;
         m.skinscenes = env.array::<animscene_t>(m, m.numskins.max(0) as usize);
+        from_skin_files(env, m, files);
         single_scenes(m);
         return true;
     }

@@ -19,7 +19,8 @@ const ENVIRONMENT: &[&str] = &[
     "Matrix4x4_Accumulate", "Matrix4x4_Clear", "Matrix4x4_Concat", "Matrix4x4_FromArray12FloatD3D", "Matrix4x4_FromArray12FloatGL",
     "Matrix4x4_FromBonePose7s", "Matrix4x4_FromDoom3Joint", "Matrix4x4_FromOriginQuat", "Matrix4x4_Invert_Simple", "Matrix4x4_Normalize3",
     "Matrix4x4_ToArray12FloatD3D", "Matrix4x4_ToBonePose7s", "Matrix4x4_ToOrigin3Quat4Float", "R_ConcatTransforms", "identitymatrix",
-    "BuffBigFloat", "BuffBigLong", "BuffBigShort", "BuffLittleFloat", "BuffLittleLong", "BuffLittleShort",
+    "cls", "gl_texturecompression", "gl_texturecompression_sprites", "Image_Copy8bitBGRA", "Mod_CreateShaderPass", "palette_bgra_transparent",
+    "R_Model_Sprite_Draw", "R_SkinFrame_LoadInternalBGRA", "xrs_vmstr_truncated", "BuffBigFloat", "BuffBigLong", "BuffBigShort", "BuffLittleFloat", "BuffLittleLong", "BuffLittleShort",
 ];
 
 /// originals in the other reference libraries
@@ -30,7 +31,7 @@ const ELSEWHERE: &[&str] = &[
 
 const LOADERS: &[&str] = &[
     "Mod_IDP0_Load", "Mod_IDP2_Load", "Mod_IDP3_Load", "Mod_ZYMOTICMODEL_Load", "Mod_DARKPLACESMODEL_Load", "Mod_PSKMODEL_Load",
-    "Mod_INTERQUAKEMODEL_Load",
+    "Mod_INTERQUAKEMODEL_Load", "Mod_IDSP_Load", "Mod_IDS2_Load",
 ];
 
 /// what model_alias.c defines
@@ -40,6 +41,10 @@ const OWN: &[&str] = &[
     "mod_alias_force_animated", "mod_alias_supporttagscale", "mod_md3_sin", "r_skeletal_use_sse", "r_skeletal_debugbone",
     "r_skeletal_debugbonecomponent", "r_skeletal_debugbonevalue", "r_skeletal_debugtranslatex", "r_skeletal_debugtranslatey",
     "r_skeletal_debugtranslatez",
+    // model_sprite.c
+    "Mod_SpriteInit", "r_mipsprites", "r_labelsprites_scale", "r_labelsprites_roundtopixels", "r_overheadsprites_perspective",
+    "r_overheadsprites_pushback", "r_overheadsprites_scalex", "r_overheadsprites_scaley", "r_track_sprites", "r_track_sprites_flags",
+    "r_track_sprites_scalew", "r_track_sprites_scaleh",
 ];
 
 pub fn build(engine: &Path, out: &Path) {
@@ -47,7 +52,7 @@ pub fn build(engine: &Path, out: &Path) {
         println!("cargo:rerun-if-changed={}", engine.join(name).display());
         std::fs::read_to_string(engine.join(name)).unwrap()
     };
-    for h in ["model_alias.h", "model_iqm.h", "model_dpmodel.h", "model_zymotic.h", "model_psk.h", "modelgen.h"] {
+    for h in ["model_alias.h", "model_iqm.h", "model_dpmodel.h", "model_zymotic.h", "model_psk.h", "modelgen.h", "spritegn.h", "xrs_skins.h"] {
         println!("cargo:rerun-if-changed={}", engine.join(h).display());
     }
     // renamed before the headers declare them
@@ -58,7 +63,7 @@ pub fn build(engine: &Path, out: &Path) {
     for n in ELSEWHERE {
         names += &format!("#define {n} C_{n}\n");
     }
-    let alias = read("model_alias.c");
+    let (alias, sprite) = (read("model_alias.c"), read("model_sprite.c"));
     for prefix in ["C_mlt_", "R_mlt_"] {
         let mut c = names.clone();
         for n in LOADERS.iter().chain(OWN) {
@@ -70,6 +75,8 @@ pub fn build(engine: &Path, out: &Path) {
                   #define Mod_Skeletal_AnimateVertices_Generic xrs_anim_skeletal_vertices\n#define Mod_Skeletal_AnimateVertices_SSE xrs_anim_skeletal_vertices\n";
             c += "#define XRS_RUST\n";
         }
+        let sprite = format!("{c}{sprite}\nvoid {prefix}mipsprites(int on) {{ r_mipsprites.integer = on; }}\n");
+        compile_engine_c(engine, out, &format!("xrs_modload_sprite_{}", if prefix == "C_mlt_" { "c" } else { "r" }), &sprite);
         c += &alias;
         // the static functions a model can point to, by number
         c += &format!("\nint {prefix}function(const void *p)\n{{\n\tconst void *f[] = {{(void *)Mod_MDLMD2MD3_TraceBox, (void *)Mod_MDLMD2MD3_TraceLine, (void *)Mod_MDL_AnimateVertices, (void *)Mod_MD3_AnimateVertices, (void *)Mod_Skeletal_AnimateVertices}};\n\tint i;\n\tfor (i = 0;i < 5;i++)\n\t\tif (p == f[i])\n\t\t\treturn i + 1;\n\treturn 0;\n}}\n");
@@ -105,7 +112,7 @@ pub fn build(engine: &Path, out: &Path) {
             c += &format!("void {prefix}{l}(model_t *, void *, void *);\n");
         }
     }
-    c += "int mlt_run(int rust, int format, model_t *model, void *buffer, void *bufferend)\n{\n\tstatic void (*const loaders[2][7])(model_t *, void *, void *) = {\n";
+    c += "int mlt_run(int rust, int format, model_t *model, void *buffer, void *bufferend)\n{\n\tstatic void (*const loaders[2][9])(model_t *, void *, void *) = {\n";
     for prefix in ["C_mlt_", "R_mlt_"] {
         c += &format!("\t\t{{{}}},\n", LOADERS.iter().map(|l| format!("{prefix}{l}")).collect::<Vec<_>>().join(", "));
     }
@@ -276,7 +283,7 @@ void mlt_release(unsigned char *p) { mlt_return(p); }
 
 // --- skins and shaders
 static unsigned mlt_hash(const char *s) { unsigned h = 2166136261u; while (*s) h = (h ^ (unsigned char)*s++) * 16777619u; return h ^ h >> 15; }
-static skinframe_t mlt_frames[1];
+static skinframe_t mlt_frames[2] = {{.hasalpha = false}, {.hasalpha = true}};
 qbool Mod_LoadTextureFromQ3Shader(struct mempool_s *pool, const char *modelname, texture_t *t, const char *name, qbool warn, qbool fallback, int texflags, int materialflags)
 {
 	unsigned h = mlt_hash(name);
@@ -308,6 +315,30 @@ skinframe_t *R_SkinFrame_LoadInternalQuake(const char *name, int flags, int pant
 	return mlt_frames;
 }
 skinframe_t *R_SkinFrame_LoadMissing(void) { return mlt_frames; }
+// sprites
+client_static_t cls;
+cvar_t gl_texturecompression, gl_texturecompression_sprites;
+void mlt_sprites(int dedicated, int compress) { cls.state = dedicated ? ca_dedicated : ca_disconnected; gl_texturecompression.integer = compress & 1; gl_texturecompression_sprites.integer = compress >> 1; }
+unsigned int palette_bgra_transparent[256] = {0xFF010203, 0xFF040506, 0x80070809};
+void Image_Copy8bitBGRA(const unsigned char *in, unsigned char *out, int pixels, const unsigned int *pal) { while (pixels-- > 0) { memcpy(out, pal + *in++, 4); out += 4; } }
+skinframe_t *R_SkinFrame_LoadInternalBGRA(const char *name, int flags, const unsigned char *data, int width, int height, int cw, int ch, int crc, qbool sRGB)
+{
+	unsigned h = 0;
+	int i;
+	for (i = 0;i < width * height * 4;i++)
+		h = h * 31 + data[i];
+	mlt_log("bgra '%s' %x %ix%i %i %i %i %i %x\n", name, flags, width, height, cw, ch, crc, sRGB, h);
+	return mlt_frames + (h >> 7 & 1);
+}
+texture_shaderpass_t *Mod_CreateShaderPass(struct mempool_s *pool, struct skinframe_s *frame)
+{
+	texture_shaderpass_t *pass = (texture_shaderpass_t *)_Mem_Alloc(pool, NULL, sizeof(*pass), alignof(max_align_t), "", 0);
+	pass->skinframes[0] = frame;
+	return pass;
+}
+void R_Model_Sprite_Draw(entity_render_t *ent) { }
+// (as dp__strlcpy above)
+void xrs_vmstr_truncated(const char *func, size_t size, const char *dst) { mlt_log("%s: truncated to %u: %s\n", func, (unsigned)size - 1, dst); }
 skinfile_t *Mod_LoadSkinFiles(void)
 {
 	static skinfile_t files[4];

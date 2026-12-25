@@ -51,6 +51,9 @@ extern "C" {
     fn mlt_release(p: *mut u8);
     fn mlt_developer(on: c_int);
     fn mlt_areaweighting(on: c_int);
+    fn mlt_sprites(dedicated: c_int, compress: c_int);
+    fn C_mlt_mipsprites(on: c_int);
+    fn R_mlt_mipsprites(on: c_int);
     fn C_mlt_function(p: *const c_void) -> c_int;
     fn R_mlt_function(p: *const c_void) -> c_int;
     fn C_mlt_cvars(force_animated: c_int, supporttagscale: c_int);
@@ -186,6 +189,9 @@ const ZYM: c_int = 3;
 const DPM: c_int = 4;
 const PSK: c_int = 5;
 const IQM: c_int = 6;
+/// sprites of Quake and Half-Life
+const SPR: c_int = 7;
+const SP2: c_int = 8;
 
 /// sizes of what a file contains
 #[derive(Clone, Copy, Debug)]
@@ -549,6 +555,58 @@ fn md2(r: &mut Rng, s: Size) -> Vec<u8> {
     o.b
 }
 
+fn spr(r: &mut Rng, s: Size) -> Vec<u8> {
+    let mut o = Out { b: Vec::new(), big: false };
+    let version = [1, 2, 32][r.n(3)];
+    o.b.extend(b"IDSP");
+    o.i(version);
+    o.i(r.n(8) as i32);
+    if version == 2 {
+        o.i(r.n(4) as i32 + r.chance(30) as i32 * 9);
+    }
+    [30, 64, 64, s.frames as i32].into_iter().for_each(|v| o.i(v));
+    o.f(0.0);
+    o.i(r.n(2) as i32);
+    if version == 2 {
+        o.s(256 - r.chance(30) as u16);
+        (0..768).for_each(|_| o.b.push(r.u() as u8));
+    }
+    for _ in 0..s.frames {
+        let group = r.chance(3);
+        o.i(group as i32);
+        let n = if group { r.n(4) } else { 1 };
+        if group {
+            o.i(n as i32);
+            (0..n.max(1)).for_each(|_| o.f(r.f(0.5).abs() + if r.chance(50) { 0.0 } else { 0.01 }));
+            if n == 0 {
+                // only looked at, not skipped
+                o.b.truncate(o.b.len() - 4);
+            }
+        }
+        for _ in 0..n {
+            let (width, height) = if r.chance(9) { (0, 0) } else { (r.n(20), 1 + r.n(20)) };
+            [r.n(99) as i32 - 50, r.n(99) as i32 - 20, width as i32, height as i32].into_iter().for_each(|v| o.i(v));
+            (0..width * height * if version == 32 { 4 } else { 1 }).for_each(|_| o.b.push(r.u() as u8));
+        }
+    }
+    // (an empty group at the end has no interval)
+    o.i(0x3f80_0000);
+    o.b
+}
+
+fn sp2(r: &mut Rng, s: Size) -> Vec<u8> {
+    let mut o = Out { b: Vec::new(), big: false };
+    o.b.extend(b"IDS2");
+    o.i(2);
+    o.i(s.frames as i32);
+    for i in 0..s.frames {
+        [r.n(99), r.n(99), r.n(99), r.n(99)].into_iter().for_each(|v| o.i(v as i32 - 9));
+        let n = name(r, i, 64);
+        o.text(&n, 64);
+    }
+    o.b
+}
+
 fn dpm(r: &mut Rng, s: Size) -> Vec<u8> {
     let mut o = Out { b: Vec::new(), big: true };
     o.text("DARKPLACESMODEL", 16);
@@ -773,6 +831,8 @@ fn file(r: &mut Rng, format: c_int, s: Size) -> (Vec<u8>, Option<Vec<u8>>) {
         DPM => (dpm(r, s), None),
         PSK => psk(r, s),
         IQM => (iqm(r, s), None),
+        SPR => (spr(r, s), None),
+        SP2 => (sp2(r, s), None),
         _ => unreachable!(),
     }
 }
@@ -810,6 +870,10 @@ struct Options {
     supporttagscale: bool,
     developer: bool,
     nolerp: bool,
+    dedicated: bool,
+    compress: c_int,
+    mipsprites: bool,
+    longname: bool,
 }
 
 fn options(r: &mut Rng) -> Options {
@@ -821,13 +885,22 @@ fn options(r: &mut Rng) -> Options {
         supporttagscale: r.chance(2),
         developer: r.chance(5),
         nolerp: r.chance(5),
+        dedicated: r.chance(8),
+        compress: r.n(4) as c_int,
+        mipsprites: r.chance(2),
+        longname: r.chance(8),
     }
 }
 
 fn load(rust: bool, format: c_int, file: &[u8], anim: Option<&[u8]>, o: Options) -> Loaded {
     unsafe {
         let mut m: Box<model_s> = Box::new(zeroed());
-        let name: &[u8] = if o.nolerp { b"models/nolerp.mdl" } else { b"models/test.iqm" };
+        let name: &[u8] = match (format, o.nolerp) {
+            (SPR | SP2, true) => b"models/not!fullbright.spr",
+            (_, true) => b"models/nolerp.mdl",
+            _ if o.longname => b"models/a/name/that/is/too/long/for/scenes.mdl",
+            _ => b"models/test.iqm",
+        };
         m.name.iter_mut().zip(name).for_each(|(o, &b)| *o = b as c_char);
         mlt_config = Config {
             skinfiles: o.skinfiles,
@@ -838,6 +911,8 @@ fn load(rust: bool, format: c_int, file: &[u8], anim: Option<&[u8]>, o: Options)
         };
         mlt_areaweighting(o.areaweighting as c_int);
         mlt_developer(o.developer as c_int);
+        mlt_sprites(o.dedicated as c_int, o.compress);
+        (if rust { R_mlt_mipsprites } else { C_mlt_mipsprites })(o.mipsprites as c_int);
         (if rust { R_mlt_cvars } else { C_mlt_cvars })(o.force_animated, o.supporttagscale as c_int);
         // zeros after the end, where the C sometimes reads; 16-aligned, as from the engine
         let mut buffer = vec![0u128; (file.len() + 65536) / 16 + 1];
@@ -1096,12 +1171,12 @@ fn compare_traces(r: &mut Rng, c: &Loaded, x: &Loaded, what: &str, count: usize)
     hits / 2
 }
 
-const NAMES: [&str; 7] = ["mdl", "md2", "md3", "zym", "dpm", "psk", "iqm"];
+const NAMES: [&str; 9] = ["mdl", "md2", "md3", "zym", "dpm", "psk", "iqm", "spr", "sp2"];
 
 #[test]
 fn valid_files() {
     let _guard = start();
-    for format in 0..7 {
+    for format in 0..9 {
         let (mut hits, mut animated) = (0, 0);
         for seed in 0..300 {
             let r = &mut Rng(seed * 7919 + format as u64);
@@ -1120,7 +1195,7 @@ fn valid_files() {
             }
         }
         println!("{}: {animated} animated, {hits} traces hit", NAMES[format as usize]);
-        assert!(hits > 50 && animated > 100);
+        assert!((hits > 50 || format >= SPR) && animated > 100);
     }
 }
 
@@ -1129,8 +1204,8 @@ fn valid_files() {
 fn broken_files() {
     let _guard = start();
     // all formats, even if one fails
-    let good = [0, 1, 2, 3, 4, 5, 6].map(|format| std::panic::catch_unwind(|| broken_format(format)).is_ok());
-    assert_eq!(good, [true; 7]);
+    let good = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(|format| std::panic::catch_unwind(|| broken_format(format)).is_ok());
+    assert_eq!(good, [true; 9]);
 }
 
 fn broken_format(format: c_int) {

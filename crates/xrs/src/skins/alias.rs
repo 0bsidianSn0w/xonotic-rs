@@ -99,18 +99,11 @@ pub(super) unsafe fn single_scenes(m: &mut model_t) {
     }
 }
 
-/// The skins of a model with one mesh from its skin files, if it has any
-pub(super) unsafe fn from_skin_files(env: &Env, model: *mut model_t) -> bool {
-    // this sets the number of skins
-    let files = (env.loadskinfiles)();
-    if files.is_null() {
-        return false;
-    }
-    let m = &mut *model;
+/// The skins of a model with one mesh from its skin files
+pub(super) unsafe fn from_skin_files(env: &Env, m: &mut model_t, files: *mut SkinFile) {
     alloc_textures(env, m, m.numskins);
     build_skins(env, m, m.data_textures, files, c"default".as_ptr(), c"".as_ptr());
     (env.freeskinfiles)(files);
-    true
 }
 
 /// The skins of a Quake 2 model, `offset` is where their names are in the file. False if the file is broken.
@@ -121,8 +114,12 @@ pub(super) unsafe fn from_skin_files(env: &Env, model: *mut model_t) -> bool {
 #[no_mangle]
 pub unsafe extern "C" fn xrs_skins_md2(env: *const Env, model: *mut model_t, buffer: *const u8, bufferend: *const u8, offset: c_int) -> bool {
     let env = &*env;
-    if !from_skin_files(env, model) {
-        let m = &mut *model;
+    // this sets the number of skins if there are any
+    let files = (env.loadskinfiles)();
+    let m = &mut *model;
+    if !files.is_null() {
+        from_skin_files(env, m, files);
+    } else {
         if m.numskins != 0 {
             // skins found (most likely not a player model)
             let Some(names) = File::new(buffer, bufferend).and_then(|f| f.records(offset, m.numskins, SKINNAME)) else { return false };
@@ -138,7 +135,6 @@ pub unsafe extern "C" fn xrs_skins_md2(env: *const Env, model: *mut model_t, buf
             (env.loadmaterial)(m.mempool, m.data_textures, m.name.as_ptr(), SUPERCONTENTS_SOLID, mf::WALL, (env.loadmissing)());
         }
     }
-    let m = &mut *model;
     m.skinscenes = env.array::<animscene_t>(m, m.numskins.max(0) as usize);
     single_scenes(m);
     true

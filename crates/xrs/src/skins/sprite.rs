@@ -41,7 +41,7 @@ type Palette = [[u8; 4]; 256];
 
 /// where a sprite file is broken in a way that the C doesn't notice
 unsafe fn broken(env: &Env, m: *const model_t) {
-    (env.error)(c"%s: invalid size or offset information".as_ptr(), (*m).name.as_ptr());
+    (env.error)(c"model %s is broken (data out of bounds)".as_ptr(), (*m).name.as_ptr());
 }
 
 /// `Mod_SpriteSetupTexture`
