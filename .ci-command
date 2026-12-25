@@ -1,0 +1,22 @@
+export CARGO_PROFILE_RELEASE_DEBUG=0
+T="cargo test --release -p xrs --features difftest --test backend_diff --test glstate_diff --test draw2d_diff --test text_diff --no-fail-fast"
+$T >/dev/null 2>&1; echo "unchanged: $?"
+m() { # name file from to
+	cp "$2" /tmp/save
+	F="$3" R="$4" python3 - "$2" <<'P'
+import os,sys
+s=open(sys.argv[1]).read(); f=os.environ['F']
+print('  matches', s.count(f))
+open(sys.argv[1],'w').write(s.replace(f, os.environ['R'], 1))
+P
+	if $T >/tmp/out 2>&1; then echo "MISSED $1"; else echo "caught $1: $(grep -h -m1 -E '^seed|^error(\[|:)|panicked' /tmp/out) $(grep -E 'FAILED$' /tmp/out | tr '\n' ' ')"; fi
+	cp /tmp/save "$2"
+}
+B=crates/xrs/src/backend; D=crates/xrs/src/draw2d
+m clamp $B/textures.rs 'TEXF_CLAMP != 0 { GL_CLAMP' 'TEXF_CLAMP == 0 { GL_CLAMP'
+m viewport-not-set $B/state.rs '|| r.viewport != [x, y, width, height]' ''
+m wrong-row $B/textures.rs 'x: 0, y: from,' 'x: 0, y: 0,'
+m latency $B/latency.rs 'as usize - 1;' 'as usize;'
+m fbo $B/targets.rs 'if gl.raster.framebufferobject == fbo {' 'if false {'
+m maxwidth $D/fonts.rs 'if a > b' 'if a < b'
+m anisotropy $B/pool.rs 'wanted.min(*env.max_anisotropy)' 'wanted'
