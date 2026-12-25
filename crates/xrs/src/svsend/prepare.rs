@@ -28,8 +28,9 @@ use core::ptr::null_mut;
 const PFLAGS_FULLDYNAMIC: u32 = 128;
 
 /// A copy of an entity's box and map clusters, one for each of sv.sendentities: every client needs them, and in the
-/// entity's private data they are far apart.
+/// entity's private data they are far apart. The box and the first 9 clusters are in one cache line.
 #[derive(Clone, Copy)]
+#[repr(C, align(64))]
 pub(super) struct Cull {
     pub mins: V3,
     pub maxs: V3,
@@ -48,7 +49,17 @@ impl Cull {
     /// after prepare_entity, for the state's place in sv.sendentities
     #[inline(always)]
     pub(super) unsafe fn remember(index: usize, ent: Ed) {
-        CULL[index] = Cull::read(ent);
+        let p = ent.private();
+        let cull = &mut *(&raw mut CULL).cast::<Cull>().add(index);
+        cull.mins = (*p).cullmins;
+        cull.maxs = (*p).cullmaxs;
+        cull.numclusters = (*p).pvs_numclusters;
+        // mostly one or two
+        let mut i = 0;
+        while i < cull.numclusters && i < MAX_ENTITYCLUSTERS {
+            cull.clusters[i as usize] = (*p).pvs_clusterlist[i as usize];
+            i += 1;
+        }
     }
     /// that of a state of sv.sendentities; good until the next call of `remember` or `of`
     #[inline(always)]
@@ -106,6 +117,19 @@ fn special_radius(lightpflags: u32, light: u32, glowsize: u32, trail: bool, effe
     radius
 }
 
+/// (mut only because it has pointers; nothing writes to it)
+static mut DEFAULT: entity_state_t = crate::clents::DEFAULT;
+
+/// Copies a state in two parts, which are small enough for the compiler to do it without calling memcpy
+#[inline(always)]
+unsafe fn copy_state(to: *mut entity_state_t, from: *const entity_state_t) {
+    const WORDS: usize = core::mem::size_of::<entity_state_t>() / 8;
+    const FIRST: usize = 14;
+    let (to, from) = (to.cast::<u64>(), from.cast::<u64>());
+    *to.cast::<[u64; FIRST]>() = *from.cast();
+    *to.add(FIRST).cast::<[u64; WORDS - FIRST]>() = *from.add(FIRST).cast();
+}
+
 /// SV_PrepareEntityForSending: false if no client needs the entity. `number` is the entity's, and below MAX_EDICTS.
 pub(super) unsafe fn prepare_entity(ent: Ed, cs: *mut entity_state_t, number: c_int) -> bool {
     let sendentity = *ent.SendEntity();
@@ -158,7 +182,7 @@ pub(super) unsafe fn prepare_entity(ent: Ed, cs: *mut entity_state_t, number: c_
         return false;
     }
 
-    *cs = crate::clents::DEFAULT;
+    copy_state(cs, &raw const DEFAULT);
     let cs = &mut *cs;
     let angles = *ent.angles();
     let colormap = *ent.colormap();

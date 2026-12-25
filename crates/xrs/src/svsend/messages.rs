@@ -287,12 +287,14 @@ unsafe fn update_reliable() {
 
 /// SV_CleanupEnts: muzzle flashes last one frame
 unsafe fn clear_muzzleflashes() {
-    let ents = (*prog()).edicts;
-    for e in 1..(*prog()).num_edicts.max(1) as usize {
-        let effects = Ed(ents.add(e)).effects();
-        let new = (int(*effects) & !(EF_MUZZLEFLASH as c_int)) as f32;
+    let (ents, count) = ((*prog()).edicts, (*prog()).num_edicts.max(1) as usize);
+    let offset = (*prog()).fieldoffsets.effects as isize;
+    for e in 1..count {
+        let effects = (*ents.add(e)).fields.fp.offset(offset);
+        let old = *effects;
+        let new = (int(old) & !(EF_MUZZLEFLASH as c_int)) as f32;
         // only the few that change are written
-        if new.to_bits() != (*effects).to_bits() {
+        if new.to_bits() != old.to_bits() {
             *effects = new;
         }
     }

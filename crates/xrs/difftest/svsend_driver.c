@@ -1346,7 +1346,7 @@ void T(frame)(int kind)
 
 const unsigned int *T(log)(int *n) { *n = numlogged; return logged; }
 
-/// kind 0: messages to all clients, 1: messages from them, 2: player movement, 3: sounds
+/// kind 0: messages to all clients, 1: messages from them, 2: player movement, 3: sounds, 4: as 0 without traces, 5: to one client
 void T(bench)(int kind, int n)
 {
 	prvm_prog_t *prog = SVVM_prog;
@@ -1366,6 +1366,11 @@ void T(bench)(int kind, int n)
 		MSG_WriteByte(&sv_message, clc_ackframe);
 		MSG_WriteLong(&sv_message, 1);
 	}
+	if (kind == 4 || kind == 5)
+		setcvar(&sv_cullentities_trace, 0);
+	if (kind == 5)
+		for (i = 1;i < CLIENTS;i++)
+			svs.clients[i].active = false;
 	if (kind == 2)
 	{
 		prvm_edict_t *e = host_client->edict;
@@ -1383,7 +1388,7 @@ void T(bench)(int kind, int n)
 		sv.time += 0.0139;
 		switch (kind)
 		{
-		case 0: SV_SendClientMessages(); break;
+		case 0: case 4: case 5: SV_SendClientMessages(); break;
 		case 1: sv_message.readcount = 0; sv_message.badread = false; host_client->movesequence = 0; SV_ReadClientMessage(); break;
 		case 2: SV_PlayerPhysics(); break;
 		case 3: SV_StartSound(prog->edicts + 1 + i % 50, 1, "models/13.md3", 255, 1, false, 1); break;

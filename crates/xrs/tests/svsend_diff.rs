@@ -166,7 +166,7 @@ fn full_tables() {
 #[ignore]
 fn bench() {
     let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    for (kind, name, n) in [(0, "send", 20), (1, "read", 2000), (2, "movement", 5000), (3, "sounds", 20000)] {
+    for (kind, name, n) in [(0, "send", 20), (1, "read", 2000), (2, "movement", 5000), (3, "sounds", 20000), (4, "send without traces", 20), (5, "send to one", 50)] {
         // SVSEND_BENCH=send: only that one, and long enough for a profile
         let only = std::env::var("SVSEND_BENCH").ok();
         if only.as_ref().is_some_and(|o| o != name) {
