@@ -1,0 +1,1 @@
+cargo test --release -p xrs --features difftest --test vmcmds_diff --test glstate_diff 2>&1 | grep "test result\|^error\|^warning"
