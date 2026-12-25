@@ -292,6 +292,24 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   Latin text 1.3-1.6. Slower: Cyrillic text in one made-up font (0.86). Not measured in the game.
   Gate rs33 vs rs32: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
   runners. Review found that an empty file from the server would have disconnected the player; fixed before merging.
+- Batch 11 (24 December 2026): clmain (the client's work per frame: moving entities, lights, trails, flashes) and
+  bspload (the Quake, Half-Life, BSP2, Quake 2 and OBJ map loaders and their traces).
+  Slower than the C by 4-18 ns per call: two visibility lookups (FatPVS, BoxTouchingPVS). Not measured in the game.
+  Gate rs34 vs rs33: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
+  runners. The loaders for other games' formats have only their difftest: Xonotic's maps don't use them.
+- Batch 12 (24 December 2026): clinput (the client's input, movement commands and prediction replay), clvm (CSQC's own
+  builtins; some thin ones stay C because Rust was slower) and keys (bindings, line editing, command history).
+  clvm's entity functions take about 1/1.4 of the C's time in micro-benchmarks. Not measured in the game.
+  Gate rs35 vs rs34: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
+  runners. Not tried by hand: typing in the console and rebinding keys with a real keyboard.
+- Batch 13 (24 December 2026): rmain (frame data, streaming, batch upload, entity matrices, decal loops of gl_rmain.c),
+  svphys (all of the server's physics and monster movement) and particles (effectinfo.txt, spawning, built-in effects,
+  the particle font).
+  Micro-benchmarks: server frames take 0.96 of the C's time, effects 0.85, loading effectinfo.txt 0.29. Slower than the
+  C: R_BufferData_Store and ClearCache by 6-10% on the last runner, and the particle simulation (from an earlier batch)
+  on short lists, up to 1.4 times the time at 512 particles: to do. Not measured in the game.
+  Gate rs36 vs rs35: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
+  runners. Not tried: physics with ODE, Xonotic's own effectinfo.txt in the difftest.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
