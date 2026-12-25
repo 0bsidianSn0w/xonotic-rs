@@ -1,0 +1,35 @@
+export CARGO_TERM_COLOR=never; cat > /tmp/mut.py <<'PYEOF'
+# (file, old, new, test)
+import subprocess,sys
+M=[
+("src/prvm/edict.rs","now > freetime + 1.0","now >= freetime + 1.0","prvm_diff"),
+("src/prvm/edict.rs","    note_free(prog, ed);\n    forget_origin(ed);","    forget_origin(ed);","prvm_diff"),
+("src/prvm/edict.rs","num_for(prog, ed) <= (*prog).reserved_edicts","num_for(prog, ed) < (*prog).reserved_edicts","prvm_diff"),
+("src/prvm/edict.rs","+ 256).min","+ 255).min","prvm_diff"),
+("src/prvm/print.rs","if text.len() > 256 {","if text.len() > 255 {","prvm_diff"),
+("src/prvm/profile.rs","b.0.total_cmp(&a.0)","a.0.total_cmp(&b.0)","prvm_diff"),
+("src/prvm/trace.rs","s > first).fold","s >= first).fold","prvm_diff"),
+("../../engine/prvm_exec.c","for (i = 0;i + 4 < n;i += 4)","for (i = 0;i + 5 < n;i += 4)","prvm_diff"),
+("../../engine/prvm_exec.c","if (used + locals > PRVM_LOCALSTACK_SIZE)","if (used + locals >= PRVM_LOCALSTACK_SIZE)","prvm_diff"),
+("../../engine/prvm_exec.c","\tif (!f->recursion)\n\t{\n\t\tf->profile_total += profile;","\t{\n\t\tf->profile_total += profile;","prvm_diff"),
+("src/csqc.rs","0..(*prog).num_edicts - 1","0..(*prog).num_edicts","csqc_diff"),
+("src/csqc.rs","used + len + 1 < MAX_INPUTLINE","used + len < MAX_INPUTLINE","csqc_diff"),
+("src/csqc.rs","(*message).badread = false;","","csqc_diff"),
+("src/csqc.rs","n == packets.wrapping_add(1)","n == packets","csqc_diff"),
+("src/csqc.rs","left.map(|x| -x)","left","csqc_diff"),
+("src/csqc.rs","speed * 100.0","speed","csqc_diff"),
+("src/menuvm.rs","nr as c_uint >= *env().viewcount","nr as c_uint > *env().viewcount","csqc_diff"),
+("src/menuvm.rs","index(512)","index(511)","csqc_diff"),
+("src/menuvm.rs","field::PING if info.ping == 0 => f32::INFINITY,","","csqc_diff"),
+]
+import re
+for f,a,b,t in M:
+    s=open(f).read(); assert s.count(a)==1,(f,a)
+    open(f,"w").write(s.replace(a,b))
+    r=subprocess.run(["timeout","900","cargo","test","--release","-p","xrs","--features","difftest","--test",t],capture_output=True,text=True)
+    out=r.stdout+r.stderr
+    st="BUILD FAILED" if "could not compile" in out else "caught" if r.returncode else "NOT CAUGHT"
+    print(st,"|",f,"|",b.strip()[:60].replace("\n"," "),"|"," ".join(re.findall(r"test (\w+) \.\.\. FAILED",out)),flush=True)
+    open(f,"w").write(s)
+PYEOF
+cd crates/xrs && python3 /tmp/mut.py
