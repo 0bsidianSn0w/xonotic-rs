@@ -16,6 +16,7 @@
 // (LICENSE) for more details.
 //! Textures that are computed when the renderer starts or the fog changes.
 
+use crate::v4::c_int as c_int_f32;
 use core::ffi::c_int;
 
 /// width of the cube map that normalizes a vector
@@ -26,29 +27,32 @@ const FOGWIDTH: usize = 256;
 
 type Pixel = [u8; 4];
 
-/// `R_BuildNormalizationCube`: each pixel is the direction it is in, as a color
-fn normalization_cube(pixels: &mut [[[Pixel; NORMSIZE]; NORMSIZE]; 6]) {
+/// One side: `direction` says where a place on it is.
+#[inline(always)]
+fn normalization_side(rows: &mut [[Pixel; NORMSIZE]; NORMSIZE], direction: impl Fn(f32, f32) -> [f32; 3]) {
     // from the middle of a side, -1 to 1
     let place = |i: usize| (i as f32 + 0.5) * (2.0 / NORMSIZE as f32) - 1.0;
-    for (side, rows) in pixels.iter_mut().enumerate() {
-        for (y, row) in rows.iter_mut().enumerate() {
-            let t = place(y);
-            for (x, pixel) in row.iter_mut().enumerate() {
-                let s = place(x);
-                let v = match side {
-                    0 => [1.0, -t, -s],
-                    1 => [-1.0, -t, s],
-                    2 => [s, 1.0, t],
-                    3 => [s, -1.0, -t],
-                    4 => [s, -t, 1.0],
-                    _ => [-s, -t, -1.0],
-                };
-                let intensity = (127.0 / ((v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) as f64).sqrt()) as f32;
-                let color = |v: f32| (128.0 + intensity * v) as u8;
-                *pixel = [color(v[2]), color(v[1]), color(v[0]), 255];
-            }
+    for (y, row) in rows.iter_mut().enumerate() {
+        let t = place(y);
+        for (x, pixel) in row.iter_mut().enumerate() {
+            let v = direction(place(x), t);
+            let intensity = (127.0 / ((v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) as f64).sqrt()) as f32;
+            // always 1 to 255
+            let color = |v: f32| c_int_f32(128.0 + intensity * v) as u8;
+            *pixel = [color(v[2]), color(v[1]), color(v[0]), 255];
         }
     }
+}
+
+/// `R_BuildNormalizationCube`: each pixel is the direction it is in, as a color
+fn normalization_cube(pixels: &mut [[[Pixel; NORMSIZE]; NORMSIZE]; 6]) {
+    let [right, left, front, back, up, down] = pixels;
+    normalization_side(right, |s, t| [1.0, -t, -s]);
+    normalization_side(left, |s, t| [-1.0, -t, s]);
+    normalization_side(front, |s, t| [s, 1.0, t]);
+    normalization_side(back, |s, t| [s, -1.0, -t]);
+    normalization_side(up, |s, t| [s, -t, 1.0]);
+    normalization_side(down, |s, t| [-s, -t, -1.0]);
 }
 
 /// The first loop of `R_BuildFogTexture`: how much is left of a color after a part of the range of the fog.

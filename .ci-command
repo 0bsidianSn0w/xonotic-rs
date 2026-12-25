@@ -1,0 +1,1 @@
+cargo test --release -p xrs --features difftest --test rmain2_diff -- --include-ignored --nocapture
