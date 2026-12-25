@@ -1,0 +1,1 @@
+cargo test --release -p xrs --features difftest --test net_diff --test netchan_diff --no-fail-fast 2>&1 | grep -a "^test \|warning: unused\|error" ; for i in 1 2; do cargo test --release -p xrs --features difftest --test net_diff --test netchan_diff -- --ignored --nocapture --test-threads=1 2>&1 | grep -a "ns \|^test "; done
