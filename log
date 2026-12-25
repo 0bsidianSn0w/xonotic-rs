@@ -1,0 +1,91 @@
+100 frames of 60 pictures by name: C 0.887 ms, Rust 0.252 ms, C/Rust 3.52
+100 frames of 300 pictures by name: C 5.650 ms, Rust 1.302 ms, C/Rust 4.34
+200 sorts of 8 players: C 0.005 ms, Rust 0.003 ms, C/Rust 1.43
+200 sorts of 24 players: C 0.035 ms, Rust 0.013 ms, C/Rust 2.80
+200 sorts of 64 players: C 0.314 ms, Rust 0.046 ms, C/Rust 6.87
+200 sorts of 255 players: C 4.230 ms, Rust 0.241 ms, C/Rust 17.58
+50 frames of HUD text, TrueType: C 9.705 ms, Rust 1.695 ms, C/Rust 5.72
+50 frames of HUD text, conchars: C 8.760 ms, Rust 1.532 ms, C/Rust 5.72
+50 frames of HUD text, TrueType with shadow: C 19.251 ms, Rust 2.835 ms, C/Rust 6.79
+frame                    C    64.2959 us  Rust    57.7996 us  1.11x
+unchanged state          C     3.6044 us  Rust     3.3768 us  1.07x
+streamed quad            C     2.1347 us  Rust     0.7816 us  2.73x
+viewport                 C     9.0141 us  Rust     2.4294 us  3.71x
+mipmapped 256x256        C    36.3308 us  Rust     7.7478 us  4.69x
+premultiplied 256x256    C    75.9395 us  Rust    16.5970 us  4.58x
+palette 256x256          C    27.7859 us  Rust    14.4818 us  1.92x
+DXT5 512x512             C  1341.9228 us  Rust   102.1680 us  13.13x
+DXT1 512x512             C  1296.9322 us  Rust    78.8376 us  16.45x
+lightmap update          C     0.0405 us  Rust     0.0313 us  1.29x
+index check              C     0.3994 us  Rust     0.1398 us  2.86x
+100 frames of 60 pictures by name: C 0.876 ms, Rust 0.248 ms, C/Rust 3.53
+100 frames of 300 pictures by name: C 5.712 ms, Rust 1.297 ms, C/Rust 4.40
+200 sorts of 8 players: C 0.004 ms, Rust 0.003 ms, C/Rust 1.43
+200 sorts of 24 players: C 0.034 ms, Rust 0.013 ms, C/Rust 2.71
+200 sorts of 64 players: C 0.311 ms, Rust 0.046 ms, C/Rust 6.80
+200 sorts of 255 players: C 4.186 ms, Rust 0.237 ms, C/Rust 17.67
+50 frames of HUD text, TrueType: C 9.681 ms, Rust 1.710 ms, C/Rust 5.66
+50 frames of HUD text, conchars: C 8.746 ms, Rust 1.571 ms, C/Rust 5.57
+50 frames of HUD text, TrueType with shadow: C 19.130 ms, Rust 2.806 ms, C/Rust 6.82
+frame                    C    63.7160 us  Rust    57.1802 us  1.11x
+unchanged state          C     3.5871 us  Rust     3.3657 us  1.07x
+streamed quad            C     2.1529 us  Rust     0.7713 us  2.79x
+viewport                 C     8.9301 us  Rust     2.4210 us  3.69x
+mipmapped 256x256        C    36.4248 us  Rust     7.7598 us  4.69x
+premultiplied 256x256    C    75.1002 us  Rust    16.4749 us  4.56x
+palette 256x256          C    27.8670 us  Rust    14.5189 us  1.92x
+DXT5 512x512             C  1331.5610 us  Rust   101.1566 us  13.16x
+DXT1 512x512             C  1319.9856 us  Rust    79.5008 us  16.60x
+lightmap update          C     0.0406 us  Rust     0.0318 us  1.28x
+index check              C     0.4090 us  Rust     0.1415 us  2.89x
+test functions ... ok
+test backend ... ok
+test textures ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.96s
+test bench ... ignored
+test all_colors ... ok
+test centered ... ok
+test completion ... ok
+test drawing ... ok
+test input_line ... ok
+test line_buffer ... ok
+test map_list ... ok
+test only_a_chat_code ... ok
+test printing ... ok
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.18s
+test bench ... ignored
+test pictures_and_shapes_match ... ok
+test hud_matches ... ok
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.85s
+test bench ... ignored
+test broken_fonts_stay_in_bounds ... ok
+test made_up_fonts_match ... ok
+test system_fonts_match ... ok
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 15.33s
+test bench ... ignored
+test counts ... ok
+test hostile ... ok
+test state_and_textures ... ok
+test dds ... ok
+test viewports ... ok
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.74s
+test bench ... ignored
+test sizes ... ok
+test random_scenes ... ok
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 7.12s
+test bench ... ignored
+test atlas_blocks ... ok
+test bounce_grid ... ok
+test choose_sides ... ok
+test entity_visible ... ok
+test lights ... ok
+test model_shadows ... ok
+test sides ... ok
+test view ... ok
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.30s
+test drawstring_matches ... ok
+test textwidth_matches ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+engine with Rust: 0
+engine without: 0
+exit code 0
