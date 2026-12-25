@@ -76,8 +76,8 @@ pub fn build(engine: &Path, out: &Path) {
     }
     body += "#define time(t) log_time(t)\n";
     body += span(&harness, "//@HUDMOCKS\n", "//@HUDMOCKS_END\n").as_str();
-    body += &upto(&sbar, "cachepic_t *sb_disc;", "static void Sbar_MiniDeathmatchOverlay (int x, int y);");
-    body += "static void Sbar_MiniDeathmatchOverlay (int x, int y);\nstatic void Sbar_IntermissionOverlay (void);\nstatic void Sbar_FinaleOverlay (void);\n";
+    body += &upto(&sbar, "cachepic_t *sb_disc;", "static void Sbar_IntermissionOverlay (void);");
+    body += "static void Sbar_IntermissionOverlay (void);\nstatic void Sbar_FinaleOverlay (void);\n";
     body += &sbar[sbar.find("int sbar_x, sbar_y;").unwrap()..];
 
     let mocks = mocks.replace(&span(&harness, "//@HUDMOCKS\n", "//@HUDMOCKS_END\n"), "");
@@ -93,6 +93,15 @@ pub fn build(engine: &Path, out: &Path) {
         c += &body;
         for (n, _) in LOGGED {
             c += &format!("#undef {n}\n#define {n} draw2d_{side}_{n}\n");
+        }
+        if side == "R" {
+            // the parts that only Rust calls now
+            c += "#define Sbar_DrawInventory xrs_sbar_inventory\n#define Sbar_DrawFrags xrs_sbar_frags\n#define Sbar_DrawXNum xrs_sbar_drawxnum\n";
+            c += "#define Sbar_DrawFace() xrs_sbar_face(vid_conheight.integer - SBAR_HEIGHT)\n#define Sbar_MiniDeathmatchOverlay xrs_sbar_miniscoreboard\n";
+            c += "#undef Sbar_Score\n#define Sbar_Score xrs_sbar_score\n";
+            // a function, so that the random arguments are evaluated in the same order
+            c += "static void Sbar_DrawGauge(float x, float y, cachepic_t *pic, float w, float h, float ry, float rh, float c1, float c2, float r1, float g1, float b1, float a1, float r2, float g2, float b2, float a2, float r3, float g3, float b3, float a3, int flags)\n";
+            c += "{\n\tconst float colors[3][4] = {{r1, g1, b1, a1}, {r2, g2, b2, a2}, {r3, g3, b3, a3}};\n\txrs_sbar_gauge(x, y, pic, w, h, ry, rh, c1, c2, colors, flags);\n}\n";
         }
         c += drivers;
         compile_engine_c(engine, out, &format!("xrs_c_draw2d_{side}"), &c);

@@ -57,6 +57,7 @@ pub mod netchan;
 pub mod particles;
 pub mod q3load;
 pub mod rsurf;
+pub mod screen;
 pub mod shadow;
 pub mod skelbuild;
 pub mod sndmix;
