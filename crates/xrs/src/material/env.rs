@@ -114,10 +114,10 @@ pub struct FogHeight {
 /// `r_glsl_permutation_t`: a shader program
 #[repr(C)]
 pub struct Permutation {
-    hashnext: *mut Permutation,
-    mode: c_uint,
-    permutation: u64,
-    compiled: bool,
+    pub(crate) hashnext: *mut Permutation,
+    pub(crate) mode: c_uint,
+    pub(crate) permutation: u64,
+    pub(crate) compiled: bool,
     /// 0 if the compilation failed
     pub program: c_int,
     /// the texture unit of each sampler, or -1
