@@ -51,13 +51,14 @@ pub fn build(engine: &Path, out: &Path) {
         s.replace(a, b)
     };
     let client = function(&netconn, "static int NetConn_ClientParsePacket(");
-    let zeroed = once(client.clone(), "		stringbuf[length] = 0;\n", "		memset(stringbuf + length, 0, sizeof(stringbuf) - length);\n");
+    // (not in the benchmarks, whose times would be those of the memset)
+    let zeroed = once(client.clone(), "		stringbuf[length] = 0;\n", "		stringbuf[length] = 0; if (!quiet) memset(stringbuf + length, 0, sizeof(stringbuf) - length);\n");
     // the "challenge " that crypto.c puts in the packet's place is in the buffer where the connect request, with that
     // challenge at its end, is written (which reads its own start, and what is behind it)
     let zeroed = once(zeroed, "				string = senddata+4;\n", "				{ static char replaced[sizeof(senddata)]; memset(replaced, 0, sizeof(replaced)); memcpy(replaced, senddata+4, sendlength); string = replaced; }\n");
     let server = function(&netconn, "static int NetConn_ServerParsePacket(");
     // here also behind what crypto.c puts in the packet's place
-    let zeroed_server = once(once(server.clone(), "		stringbuf[length] = 0;\n", "		memset(stringbuf + length, 0, sizeof(stringbuf) - length);\n"), "	if (!sv.active)\n", "	memset(senddata, 0, sizeof(senddata));\n	if (!sv.active)\n");
+    let zeroed_server = once(once(server.clone(), "		stringbuf[length] = 0;\n", "		stringbuf[length] = 0; if (!quiet) memset(stringbuf + length, 0, sizeof(stringbuf) - length);\n"), "	if (!sv.active)\n", "	if (!quiet) memset(senddata, 0, sizeof(senddata));\n	if (!sv.active)\n");
     let netconn = netconn.replace(&server, &zeroed_server);
     let netconn = once(netconn.replace(&client, &zeroed), "		char ipstring [128];\n", "		static char ipstring [128];\n");
     let netconn = netconn.replace("strtol(s, NULL, 0)", "(strtol)(s, NULL, 0)");
@@ -66,7 +67,8 @@ pub fn build(engine: &Path, out: &Path) {
     let b = lhnet.find("#ifndef XRS_RUST\ntypedef struct lhnetpacket_s").unwrap();
     // names are looked up without the system's resolver
     let mut body = String::from(
-        "static struct { struct addrinfo info; struct sockaddr_storage address; } fake_info;\n\
+        "static int quiet;\n\
+         static struct { struct addrinfo info; struct sockaddr_storage address; } fake_info;\n\
          static int fake_getaddrinfo(const char *name, const char *port, const struct addrinfo *hints, struct addrinfo **out) {\n\
            struct sockaddr_in6 *a6 = (void *)&fake_info.address; struct sockaddr_in *a4 = (void *)&fake_info.address;\n\
            memset(&fake_info, 0, sizeof(fake_info)); fake_info.info.ai_addr = (void *)&fake_info.address;\n\
