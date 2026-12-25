@@ -50,11 +50,16 @@ impl Cull {
     pub(super) unsafe fn remember(index: usize, ent: Ed) {
         CULL[index] = Cull::read(ent);
     }
-    /// that of a state of sv.sendentities
+    /// that of a state of sv.sendentities; good until the next call of `remember` or `of`
     #[inline(always)]
-    pub(super) unsafe fn of(index: usize, number: c_int) -> Cull {
-        // (a state left from an older frame, when there were more entities)
-        if index < sv.numsendentities as usize { CULL[index] } else { Cull::read(Ed::of(number)) }
+    pub(super) unsafe fn of(index: usize, number: c_int) -> *const Cull {
+        if index < sv.numsendentities as usize {
+            return &raw const CULL[index];
+        }
+        // a state left from an older frame, when there were more entities
+        static mut OLD: Cull = Cull { mins: [0.0; 3], maxs: [0.0; 3], numclusters: 0, clusters: [0; 16] };
+        OLD = Cull::read(Ed::of(number));
+        &raw const OLD
     }
 }
 

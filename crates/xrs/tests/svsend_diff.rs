@@ -167,6 +167,12 @@ fn full_tables() {
 fn bench() {
     let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     for (kind, name, n) in [(0, "send", 20), (1, "read", 2000), (2, "movement", 5000), (3, "sounds", 20000)] {
+        // SVSEND_BENCH=send: only that one, and long enough for a profile
+        let only = std::env::var("SVSEND_BENCH").ok();
+        if only.as_ref().is_some_and(|o| o != name) {
+            continue;
+        }
+        let n = if only.is_some() { n * 100 } else { n };
         let mut best = [f64::MAX; 2];
         for round in 0..60 {
             for side in [round % 2, 1 - round % 2] {

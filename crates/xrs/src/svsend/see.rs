@@ -95,7 +95,7 @@ const BATCH: usize = 32;
 
 /// SV_CanSeeBox: `numtraces` lines from around `eye` to random points in the box, which is made larger by `enlarge`
 /// times its size and by `expand` units
-pub(super) unsafe fn can_see_box(numtraces: c_int, eyejitter: f32, enlarge: f32, expand: f32, eye: V3, entmins: V3, entmaxs: V3) -> bool {
+pub(super) unsafe fn can_see_box(numtraces: c_int, eyejitter: f32, enlarge: f32, expand: f32, eye: &V3, entmins: &V3, entmaxs: &V3) -> bool {
     let numtraces = numtraces.min(MAX_TRACES as c_int);
     let eyemins = eye.map(|e| e - eyejitter);
     let eyemaxs = eye.map(|e| e + eyejitter);
@@ -104,11 +104,14 @@ pub(super) unsafe fn can_see_box(numtraces: c_int, eyejitter: f32, enlarge: f32,
 
     let mut ends = [MaybeUninit::<V3>::uninit(); MAX_TRACES];
     ends[0].write(middle(&mins, &maxs));
-    for end in ends.iter_mut().take(numtraces.max(0) as usize).skip(1) {
-        end.write(random_point(&mins, &maxs));
+    let count = numtraces.max(0) as usize;
+    let mut i = 1;
+    while i < count {
+        ends[i].write(random_point(&mins, &maxs));
+        i += 1;
     }
     // SAFETY: those have been written
-    let ends = core::slice::from_raw_parts(ends.as_ptr().cast::<V3>(), numtraces.max(0) as usize);
+    let ends = core::slice::from_raw_parts(ends.as_ptr().cast::<V3>(), count);
 
     // entities in the box around all lines
     static mut TOUCHED: [MaybeUninit<Ed>; MAX_EDICTS] = [MaybeUninit::uninit(); MAX_EDICTS];
@@ -179,5 +182,5 @@ pub(super) unsafe fn can_see_box(numtraces: c_int, eyejitter: f32, enlarge: f32,
 /// A server is running; the vectors are valid.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_svsend_canseebox(numtraces: c_int, eyejitter: f32, enlarge: f32, expand: f32, eye: *const V3, mins: *const V3, maxs: *const V3) -> bool {
-    can_see_box(numtraces, eyejitter, enlarge, expand, *eye, *mins, *maxs)
+    can_see_box(numtraces, eyejitter, enlarge, expand, &*eye, &*mins, &*maxs)
 }

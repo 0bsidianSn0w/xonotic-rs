@@ -47,15 +47,18 @@ pub(super) type Stats = [c_int; MAX_CL_STATS];
 pub(super) unsafe fn update(stats: &Stats) {
     let client = &mut *host();
     for (i, new) in stats.chunks_exact(8).enumerate() {
-        let old = &mut client.stats[i * 8..][..8];
+        let new: &[c_int; 8] = new.try_into().unwrap();
+        let old: &mut [c_int; 8] = (&mut client.stats[i * 8..][..8]).try_into().unwrap();
+        // as most are, most of the time
+        if old == new {
+            continue;
+        }
         let mut changed = 0;
         for j in 0..8 {
             changed |= ((old[j] != new[j]) as u8) << j;
         }
-        if changed != 0 {
-            client.statsdeltabits[i] |= changed;
-            old.copy_from_slice(new);
-        }
+        client.statsdeltabits[i] |= changed;
+        *old = *new;
     }
 }
 

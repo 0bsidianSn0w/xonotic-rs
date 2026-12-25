@@ -26,6 +26,7 @@ use super::stats::write_reliable;
 use super::types::{Client, MAX_CLIENTNETWORKEYES, MAX_EDICTS};
 use super::*;
 use crate::sys::{entity_state_t, sizebuf_t};
+use core::mem::MaybeUninit;
 use core::ptr::null_mut;
 
 const MAX_LEVELNETWORKEYES: usize = 512;
@@ -52,7 +53,12 @@ unsafe fn touches_pvs(cull: &Cull) -> bool {
         }
         return true;
     }
-    cull.clusters.iter().take(cull.numclusters as usize).any(|&c| in_pvs(pvs, c))
+    for &c in &cull.clusters[..(cull.numclusters as usize).min(cull.clusters.len())] {
+        if in_pvs(pvs, c) {
+            return true;
+        }
+    }
+    false
 }
 
 /// SV_MarkWriteEntityStateToClient: marks the state in sv.sententities if the client gets it. `s` is one of
@@ -133,8 +139,8 @@ unsafe fn wanted(s: &entity_state_t, index: usize, client: *mut Client) -> bool 
 #[inline(always)]
 unsafe fn visible(s: &entity_state_t, index: usize, isbmodel: bool, client: *mut Client) -> bool {
     let number = s.number as c_int;
-    let cull = Cull::of(index, number);
-    if sv_cullentities_pvs.integer != 0 && r_novis.integer == 0 && r_trippy.integer == 0 && !sv.writeentitiestoclient_pvs.is_null() && !touches_pvs(&cull) {
+    let cull = &*Cull::of(index, number);
+    if sv_cullentities_pvs.integer != 0 && r_novis.integer == 0 && r_trippy.integer == 0 && !sv.writeentitiestoclient_pvs.is_null() && !touches_pvs(cull) {
         sv.writeentitiestoclient_stats_culled_pvs += 1;
         return false;
     }
@@ -161,7 +167,13 @@ unsafe fn visible(s: &entity_state_t, index: usize, isbmodel: bool, client: *mut
         return true;
     }
     let (jitter, enlarge, expand) = (sv_cullentities_trace_eyejitter.value, sv_cullentities_trace_enlarge.value, sv_cullentities_trace_expand.value);
-    let seen = (0..sv.writeentitiestoclient_numeyes as usize).any(|i| can_see_box(samples, jitter, enlarge, expand, sv.writeentitiestoclient_eyes[i], cull.mins, cull.maxs));
+    let mut seen = false;
+    let mut i = 0;
+    while !seen && i < sv.writeentitiestoclient_numeyes as usize {
+        let eye = sv.writeentitiestoclient_eyes[i];
+        seen = can_see_box(samples, jitter, enlarge, expand, &eye, &cull.mins, &cull.maxs);
+        i += 1;
+    }
     // it stays for a moment after it was last seen
     let until = &raw mut (*svs.clients.add(sv.writeentitiestoclient_clientnumber as usize)).visibletime[number as usize];
     if seen {
@@ -176,8 +188,8 @@ unsafe fn visible(s: &entity_state_t, index: usize, isbmodel: bool, client: *mut
 
 /// SV_AddCameraEyes: asks the portals in sight where they lead to, and looks from there too
 pub(super) unsafe fn add_camera_eyes() {
-    let mut cameras = [0 as c_int; MAX_LEVELNETWORKEYES];
-    let mut origins = [[0.0f32; 3]; MAX_LEVELNETWORKEYES];
+    // (not cleared: 8 KB for every client, and most maps have no portals)
+    let mut found = [MaybeUninit::<(c_int, V3)>::uninit(); MAX_LEVELNETWORKEYES];
     let mut count = 0;
 
     let mut e = 1;
@@ -203,8 +215,7 @@ pub(super) unsafe fn add_camera_eyes() {
             execute(*ed.camera_transform(), c"QC function e.camera_transform is missing");
             let through = *global::trace_endpos();
             if through != sv.writeentitiestoclient_eyes[0] {
-                origins[count] = through;
-                cameras[count] = e;
+                found[count].write((e, through));
                 count += 1;
                 if count >= MAX_LEVELNETWORKEYES {
                     break;
@@ -219,27 +230,29 @@ pub(super) unsafe fn add_camera_eyes() {
 
     // goes round the cameras until none has been added for a whole round (or, as the count starts at 1 again after
     // adding one, not quite)
+    // SAFETY: the first `count` have been written
+    let cameras = core::slice::from_raw_parts_mut(found.as_mut_ptr().cast::<(c_int, V3)>(), count);
     let client = svs.clients.add(sv.writeentitiestoclient_clientnumber as usize);
     let mut levels = [0 as c_int; MAX_CLIENTNETWORKEYES];
     let (mut i, mut j) = (0, 0);
     while (sv.writeentitiestoclient_numeyes as usize) < MAX_CLIENTNETWORKEYES && i < count {
-        if cameras[j] != 0 {
-            let ed = Ed::of(cameras[j]);
+        if cameras[j].0 != 0 {
+            let ed = Ed::of(cameras[j].0);
             let (mins, maxs) = (add(&*ed.origin(), &*ed.mins()), add(&*ed.origin(), &*ed.maxs()));
-            let until = &raw mut (*client).visibletime[cameras[j] as usize];
+            let until = &raw mut (*client).visibletime[cameras[j].0 as usize];
             for k in 0..sv.writeentitiestoclient_numeyes as usize {
                 if levels[k] > MAX_EYE_RECURSION {
                     continue;
                 }
-                if can_see_box(sv_cullentities_trace_samples_extra.integer, sv_cullentities_trace_eyejitter.value, sv_cullentities_trace_enlarge.value, sv_cullentities_trace_expand.value, sv.writeentitiestoclient_eyes[k], mins, maxs) {
+                if can_see_box(sv_cullentities_trace_samples_extra.integer, sv_cullentities_trace_eyejitter.value, sv_cullentities_trace_enlarge.value, sv_cullentities_trace_expand.value, &{ sv.writeentitiestoclient_eyes[k] }, &mins, &maxs) {
                     *until = (realtime() + sv_cullentities_trace_delay.value as f64) as f32;
                 }
                 if realtime() as f32 <= *until {
                     let n = sv.writeentitiestoclient_numeyes as usize;
                     levels[n] = levels[k] + 1;
-                    sv.writeentitiestoclient_eyes[n] = origins[j];
+                    sv.writeentitiestoclient_eyes[n] = cameras[j].1;
                     sv.writeentitiestoclient_numeyes += 1;
-                    cameras[j] = 0;
+                    cameras[j].0 = 0;
                     i = 0;
                     break;
                 }
@@ -290,7 +303,7 @@ pub(super) unsafe fn write_entities(client: *mut Client, clent: Ed, msg: *mut si
     if sv_cullentities_trace_prediction.integer != 0 {
         let time = boundf(0.0, (*host()).ping, sv_cullentities_trace_prediction_time.value);
         let predicted = ma(&eye, time, &*camera.velocity());
-        if can_see_box(1, 0.0, 0.0, 0.0, eye, predicted, predicted) {
+        if can_see_box(1, 0.0, 0.0, 0.0, &eye, &predicted, &predicted) {
             sv.writeentitiestoclient_eyes[1] = predicted;
             sv.writeentitiestoclient_numeyes = 2;
         }
