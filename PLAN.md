@@ -306,8 +306,9 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   svphys (all of the server's physics and monster movement) and particles (effectinfo.txt, spawning, built-in effects,
   the particle font).
   Micro-benchmarks: server frames take 0.96 of the C's time, effects 0.85, loading effectinfo.txt 0.29. Slower than the
-  C: R_BufferData_Store and ClearCache by 6-10% on the last runner, and the particle simulation (from an earlier batch)
-  on short lists, up to 1.4 times the time at 512 particles: to do. Not measured in the game.
+  C: R_BufferData_Store and ClearCache by 6-10% on the last runner. Not measured in the game. (The particle simulation
+  looked slower on short lists, too, but only because the benchmark repeated them: with other particles every round it
+  is 1.5 to 1.7 times as fast as the C, on lists of mostly free slots 0.94 to 1.28.)
   Gate rs36 vs rs35: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
   runners. Not tried: physics with ODE, Xonotic's own effectinfo.txt in the difftest.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
