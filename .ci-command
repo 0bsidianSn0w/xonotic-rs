@@ -1,0 +1,10 @@
+cd crates/xrs/src
+m() { # file, sed expression, test
+  cp "$1" /tmp/keep; sed -i "$2" "$1"
+  if cmp -s "$1" /tmp/keep; then echo "MUTATION $1 '$2': NOT APPLIED"; return; fi
+  if (cd ../../..; timeout 900 cargo test --release -p xrs --features difftest --test $3 > /tmp/out 2>&1); then r="SURVIVED"; elif grep -q "test result: FAILED\|signal" /tmp/out; then r="caught"; else r="OTHER"; tail -20 /tmp/out; fi
+  echo "MUTATION $1 '$2': $r"; cp /tmp/keep "$1"
+}
+m fsys/load.rs "s/            _ => return false,/            _ => return true,/" core_diff
+m wtf8.rs "s/0xf0..=0xf7 => (byte as i8 as u16, 0)/0xf0..=0xf7 => (byte as u16, 0)/" core_diff
+true
