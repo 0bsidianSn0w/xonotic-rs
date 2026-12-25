@@ -262,7 +262,7 @@ unsafe fn parse(packet: &[u8], peer: &Address, out: &mut Output) -> c_int {
     if packet.len() > 8 && packet.starts_with(b"connect\\") && can_encrypt() && g.aeslevel.integer() >= 3 {
         // The challenge is checked here too, so that nobody can make us send rejects to others.
         // (Meant to be. The original looks for it in "ect\\protocol...", which doesn't start with a backslash and so has
-        // no values: it always ends here, and netconn.c is what turns clients without encryption away.)
+        // no values: it always ends here, and a client without encryption gets in with crypto_aeslevel 3 too.)
         let Some(challenge) = info_value(&packet[4..], "challenge") else { return NOMATCH };
         if !challenged(peer, challenge) {
             return out.nothing(b"missing challenge in connect\0");
