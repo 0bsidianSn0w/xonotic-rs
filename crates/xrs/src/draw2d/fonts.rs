@@ -166,14 +166,18 @@ unsafe fn load_picture(e: &FontEnv, f: &mut dp_font_t) -> *const c_char {
     if xrs_draw2d_isloaded(pic) {
         return name;
     }
-    for fallback in &f.fallbacks {
-        if fallback[0] == 0 {
-            break;
-        }
+    let mut fallbacks = f.fallbacks.iter();
+    let mut next = fallbacks.next();
+    while let Some(fallback) = next.filter(|n| n[0] != 0) {
         pic = load(fallback.as_ptr(), optional);
         if xrs_draw2d_isloaded(pic) {
             return fallback.as_ptr();
         }
+        next = fallbacks.next();
+    }
+    // As in the C, the last one gets another try, but has no name then.
+    if xrs_draw2d_isloaded(pic) {
+        return c"".as_ptr();
     }
     load(c"gfx/conchars".as_ptr(), NOCOMPRESSION);
     c"gfx/conchars".as_ptr()

@@ -306,7 +306,7 @@ static void dumpfont(const dp_font_t *font)
 			for (i = 0; i < 256; i++)
 				h = h * 31 + bits(font->width_of_ft2[k][i]);
 	out("font %s %s pic %i ft2 %i widths %x max %x scale %x voffset %x token %s %u\n", font->title, font->texpath, picindex(font->pic), font->ft2 != NULL, h, bits(font->maxwidth), bits(font->settings.scale), bits(font->settings.voffset), com_token, com_token_len);
-	out("face %i outline %x blur %x shadow %x %x %x hinting %i %i cmdline %s rewrap %i generation %u\n", font->req_face, bits(font->settings.outline), bits(font->settings.blur), bits(font->settings.shadowx), bits(font->settings.shadowy), bits(font->settings.shadowz), font->settings.hinting, font->settings.antialias, font->cmdline, con_linewidth, xrs_font_generation);
+	out("face %i outline %x blur %x shadow %x %x %x hinting %i %i cmdline %s rewrap %i\n", font->req_face, bits(font->settings.outline), bits(font->settings.blur), bits(font->settings.shadowx), bits(font->settings.shadowy), bits(font->settings.shadowz), font->settings.hinting, font->settings.antialias, font->cmdline, con_linewidth);
 }
 
 static void loadfont(void)

@@ -132,7 +132,7 @@ static void backendop(int op)
 		break;
 	case 16:
 	{
-		unsigned char out[64 * 4 + 1];
+		unsigned char out[64 * 4 + 1] = {0};
 		out[sizeof(out) - 1] = 77;
 		GL_ReadPixelsBGRA(rnd(100), rnd(100), 8, rnd(9), out);
 		if (out[sizeof(out) - 1] != 77) abort();
