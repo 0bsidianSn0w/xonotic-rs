@@ -1,0 +1,1 @@
+SVSEND_SEEDS=8 cargo test --release -p xrs --features difftest --test svsend_diff 2>&1 | tail -12 | cut -c1-2000; sed -i "s/const BATCH: usize = 32/const BATCH: usize = 1/" crates/xrs/src/svsend/see.rs; grep -n "const BATCH" crates/xrs/src/svsend/see.rs; cargo test --release -p xrs --features difftest --test svsend_diff 2>&1 | tail -12 | cut -c1-2000
