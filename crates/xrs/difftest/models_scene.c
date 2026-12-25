@@ -377,7 +377,7 @@ static float component(void) { static const float odd[] = {0, -0.0f, 1e30f, -1e3
 static void shadowmesh(void)
 {
 	float vertices[64 * 3], mins[3], maxs[3], center[3], radius;
-	int elements[40 * 3], i, k, triangles = 1 + rnd(40), room = max(1, triangles - (CHANCE(20) ? (int)rnd(20) : 0));
+	int elements[40 * 3], i, k, triangles = 1 + rnd(40), room = triangles - (CHANCE(20) ? (int)rnd(triangles) : 0);
 	shadowmesh_t *mesh = Mod_ShadowMesh_Begin(mod_mempool, triangles * 3, room);
 	for (i = 0;i < COUNT(vertices);i++) vertices[i] = component();
 	for (i = 0;i < COUNT(elements);i++) elements[i] = rnd(64);
