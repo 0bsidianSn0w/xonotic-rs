@@ -1,0 +1,26 @@
+test bench ... ignored
+test csqc ... ok
+test darkplaces1_to_3 ... ok
+test darkplaces5_and_up ... ok
+test blend_and_lerp ... ok
+test darkplaces4 ... ok
+test quake ... ok
+test quakeworld ... ok
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 37.39s
+test bench ... ignored
+test frames ... ok
+test events ... ok
+test view ... ok
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 22.38s
+test benchmark ... ignored
+test demos_match ... ok
+test benchmark_statistics_match ... ok
+test summary_of_runs ... ok
+test downloads_match ... ok
+test messages_match ... ok
+test quakeworld_signon_matches ... ok
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 30.76s
+no pgo/ directory (or not gcc): building without profile data (defrag/train.sh records one)
+-rwxr-xr-x 1 runner runner 13330384 Dec 25 04:24 bin/xonotic-defrag
+build 0
+exit code 0
