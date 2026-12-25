@@ -68,6 +68,8 @@ pub mod utf8;
 pub(crate) mod v4;
 pub mod vis;
 pub mod vmstr;
+pub mod wad;
+pub mod wtf8;
 
 // native QuakeC (its extern "C" API is part of this library)
 pub use qcjit;

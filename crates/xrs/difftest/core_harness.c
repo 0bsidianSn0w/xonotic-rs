@@ -16,11 +16,9 @@ void *_Mem_Alloc(mempool_t *pool, void *old, size_t size, size_t alignment, cons
 }
 void _Mem_Free(void *data, const char *filename, int fileline)
 {
+	// (the engine tells developers the line in the C, which the port doesn't have)
 	if (!data)
-	{
-		Con_Printf("[free of NULL]");
 		return;
-	}
 	C_fsys_live--;
 	(free)(data);
 }

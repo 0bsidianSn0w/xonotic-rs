@@ -49,6 +49,22 @@ pub fn build(engine: &Path, out: &Path) {
          #define qz_inflate core_inflate\n",
     );
 
+    // The C believes what a wad says. Where that makes it read or write outside of its memory: a table outside of
+    // gfx.wad, lumps outside of it, a size that is larger than the buffer or negative, names of 16 characters.
+    let wad_ref = once(
+        &wad,
+        "wad.gfx.lumps = (lumpinfo_t *)(wad.gfx_base + infotableofs);\n",
+        "core_gfxsize = filesize;\n\
+         if (filesize < 12 || infotableofs < 0 || infotableofs > filesize) wad.gfx.numlumps = infotableofs = 0;\n\
+         wad.gfx.numlumps = bound(0, wad.gfx.numlumps, (int)((filesize - infotableofs) / 32));\n\
+         wad.gfx.lumps = (lumpinfo_t *)(wad.gfx_base + infotableofs);\n",
+    );
+    let wad_ref = once(&wad_ref, "static wadstate_t wad;\n", "static wadstate_t wad;\nstatic fs_offset_t core_gfxsize;\n");
+    let wad_ref = once(&wad_ref, "if (!strcmp(clean, lump->name))\n\t\t{\n", "if (!strncmp(clean, lump->name, 16))\n\t\t{\n if (lump->filepos < 0 || lump->size < 0 || (fs_offset_t)lump->filepos + lump->size > core_gfxsize) return NULL;\n");
+    let wad_ref = once(&wad_ref, "!strcmp(texname, w->lumps[i].name)", "!strncmp(texname, w->lumps[i].name, 16)");
+    let wad_ref = once(&wad_ref, "MSG_InitReadBuffer(&sb, (unsigned char *)Mem_Alloc", "if (w->lumps[i].disksize < 0) {Con_Print(\"W_GetTexture: corrupt WAD3 file\\n\");return NULL;}\nMSG_InitReadBuffer(&sb, (unsigned char *)Mem_Alloc");
+    let wad_ref = once(&wad_ref, "FS_Read(w->file, sb.data, w->lumps[i].size)", "FS_Read(w->file, sb.data, bound(0, w->lumps[i].size, w->lumps[i].disksize))");
+
     // the engine's own code around them, the same for both
     let mut support = String::from("#undef XRS_RUST\n#undef snprintf\n#undef vsnprintf\nint vsnprintf(char *s, size_t n, const char *f, va_list a);\nint snprintf(char *s, size_t n, const char *f, ...);\n");
     let i = crc.find("#ifndef XRS_RUST\n").unwrap();
@@ -67,7 +83,7 @@ pub fn build(engine: &Path, out: &Path) {
 
     for (prefix, name, xrs) in [("coreref_", "xrs_c_coreref", false), ("corexrs_", "xrs_c_corexrs", true)] {
         let side = if xrs { "#define XRS_RUST\n" } else { "" };
-        let all = format!("{support}\n{side}{}\n{filematch}\n{wad}\n#undef snprintf\n#undef vsnprintf\n#undef strcpy\n{harness}", if xrs { &fs } else { &fs_ref });
+        let all = format!("{support}\n{side}{}\n{filematch}\n{}\n#undef snprintf\n#undef vsnprintf\n#undef strcpy\n{harness}", if xrs { &fs } else { &fs_ref }, if xrs { &wad } else { &wad_ref });
         let mut names: std::collections::BTreeSet<&str> = NAMES.split_whitespace().collect();
         for n in all.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_')) {
             let capitals = !n.contains(|ch: char| ch.is_ascii_lowercase());
@@ -87,4 +103,12 @@ pub fn build(engine: &Path, out: &Path) {
         c += &all;
         compile_engine_c(engine, out, name, &c);
     }
+
+    // towtf8 and fromwtf8, which only Windows has
+    let utf8 = read("utf8lib.c");
+    let mut c = String::from("typedef unsigned short wchar;\n#define WTF8U32 0\n#define WTF8CHECKS 1\n#define towtf8 coreref_towtf8\n#define fromwtf8 coreref_fromwtf8\n");
+    c += "int towtf8(const wchar *wstr, int wlen, char *str, int maxlen);\nint fromwtf8(const char *str, int len, wchar *wstr, int maxwlen);\n";
+    c += &function(&utf8, "int towtf8(");
+    c += &function(&utf8, "int fromwtf8(");
+    compile_engine_c(engine, out, "xrs_c_corewtf8", &c);
 }

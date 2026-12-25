@@ -80,6 +80,8 @@ extern "C" {
     fn corexrs_Core_H_Api() -> *const Api;
     static mut coreref_Core_hang: c_int;
     static mut C_fsys_live: c_long;
+    fn coreref_towtf8(wstr: *const u16, wlen: c_int, str: *mut c_char, maxlen: c_int) -> c_int;
+    fn coreref_fromwtf8(str: *const c_char, len: c_int, wstr: *mut u16, maxwlen: c_int) -> c_int;
     fn xrs_test_log_take(out: *mut u8, max: usize) -> usize;
     fn C_fsys_deflate(input: *const u8, n: usize, out: *mut u8, max: usize) -> c_long;
 }
@@ -159,6 +161,10 @@ struct Pair {
     sides: [Side; 2],
     top: PathBuf,
     what: String,
+    /// compare how much stays allocated
+    memory: bool,
+    /// how much both have allocated since the start
+    totals: std::cell::Cell<[c_long; 2]>,
     _lock: MutexGuard<'static, ()>,
 }
 impl Pair {
@@ -173,7 +179,7 @@ impl Pair {
         };
         let sides = unsafe { [side(b'A', coreref_Core_H_Api()), side(b'B', corexrs_Core_H_Api())] };
         log();
-        Pair { sides, top, what: String::new(), _lock: lock }
+        Pair { sides, top, what: String::new(), memory: true, totals: Default::default(), _lock: lock }
     }
     fn write(&self, name: &str, data: &[u8]) {
         for s in &self.sides {
@@ -194,11 +200,13 @@ impl Pair {
         unsafe { coreref_Core_hang = 0 };
         let a = run(&self.sides[0]);
         let b = run(&self.sides[1]);
+        let t = self.totals.get();
+        self.totals.set([t[0] + a.2, t[1] + b.2]);
         let hang = unsafe { coreref_Core_hang != 0 };
         assert!(a.0 == b.0, "{what}: C {:.300?}\nRust {:.300?}\nC printed {}", a.0, b.0, String::from_utf8_lossy(&a.1));
         // (stopping the endless loop makes the C print something)
         assert!(hang || a.1 == b.1, "{what}: C printed\n{}\nRust printed\n{}", String::from_utf8_lossy(&a.1), String::from_utf8_lossy(&b.1));
-        assert_eq!(a.2, b.2, "{what}: allocations");
+        assert!(!self.memory || a.2 == b.2, "{what}: allocations {} {}, printed\n{}", a.2, b.2, String::from_utf8_lossy(&a.1));
         a.0
     }
     fn set(&self, r: &mut Rng, parm: Option<&'static CStr>) {
@@ -702,6 +710,198 @@ fn deflating() {
         good += (x.1.as_ref() == Some(&data)) as u32;
     }
     assert!(good > 1000);
+}
+
+// ---- wad files
+
+fn wad(id: &[u8], lumps: &[(Vec<u8>, Vec<u8>)]) -> Vec<u8> {
+    let mut out = id.to_vec();
+    out.resize(12, 0);
+    let mut table = Vec::new();
+    for (name, data) in lumps {
+        table.extend((out.len() as u32).to_le_bytes());
+        table.extend((data.len() as u32).to_le_bytes());
+        table.extend((data.len() as u32).to_le_bytes());
+        table.extend([0x43, 0, 0, 0]);
+        let mut n = name.clone();
+        n.resize(16, 0);
+        table.extend(n);
+        out.extend(data);
+    }
+    let at = out.len() as u32;
+    out[4..8].copy_from_slice(&(lumps.len() as u32).to_le_bytes());
+    out[8..12].copy_from_slice(&at.to_le_bytes());
+    out.extend(table);
+    out
+}
+/// a texture of Half-Life
+fn miptex(r: &mut Rng, name: &[u8]) -> Vec<u8> {
+    let (w, h) = (r.pick(&[0, 1, 7, 16, 17, 64, 128]), r.pick(&[1, 8, 16, 33, 64]));
+    let mut out = name.to_vec();
+    out.resize(16, 0);
+    let mut at = 40;
+    out.extend((w as u32).to_le_bytes());
+    out.extend((h as u32).to_le_bytes());
+    for i in 0..4 {
+        out.extend((at as u32).to_le_bytes());
+        at += (w >> i) * h >> i;
+    }
+    let size = (at + 2 + 768).max(40);
+    out.extend((40..size).map(|_| if r.one_in(5) { 255 } else { r.u() as u8 }));
+    out
+}
+fn damage(r: &mut Rng, data: &mut Vec<u8>) {
+    match r.n(5) {
+        0 => {
+            for _ in 0..r.pick(&[1, 4]) {
+                let i = r.n(data.len());
+                data[i] = r.pick(&[0, 1, 0x7f, 0x80, 0xff, 0x20]);
+            }
+        }
+        1 => {
+            // the numbers of the header and the table (which is at the end)
+            let i = if r.one_in(3) { 4 + r.n(8) } else { data.len().saturating_sub(1 + r.n(400)) };
+            if let Some(b) = data.get_mut(i) {
+                *b = r.pick(&[0, 1, 3, 0x7f, 0x80, 0xff]);
+            }
+        }
+        2 if r.one_in(3) => data.truncate(r.n(data.len() + 1)),
+        _ => {}
+    }
+}
+
+#[test]
+fn wads() {
+    const NAMES: &[&[u8]] = &[b"conchars", b"CONCHARS", b"{Fence", b"{fence", b"exactly16letters", b"EXACTLY16letters", b"exactly16letterz", b"a", b"", b"sky", b"x\xc4\xe4", b"@[`{Z"];
+    let mut r = Rng(4);
+    let mut stats = [0u32; 3];
+    for round in 0..1500 {
+        let mut p = Pair::new("wads");
+        // the C keeps its buffer if a texture is damaged
+        p.memory = false;
+        p.write("base/data/x.txt", b"x");
+        if !r.one_in(6) {
+            let id: &[u8] = if r.one_in(9) { b"WAD3" } else { b"WAD2" };
+            let lumps: Vec<_> = (0..r.n(9)).map(|_| (r.pick(NAMES).to_vec(), { let n = r.n(300); r.data(n) })).collect();
+            let mut data = wad(id, &lumps);
+            damage(&mut r, &mut data);
+            p.write("base/data/gfx.wad", &data);
+        }
+        for i in 0..3 {
+            let id: &[u8] = if r.one_in(15) { b"WAD2" } else { b"WAD3" };
+            let lumps: Vec<_> = (0..r.n(9))
+                .map(|_| {
+                    let name = r.pick(NAMES);
+                    (name.to_vec(), miptex(&mut r, name))
+                })
+                .collect();
+            let mut data = wad(id, &lumps);
+            damage(&mut r, &mut data);
+            p.write(&format!("base/data/t{i}.wad"), &data);
+        }
+        p.what = format!("round {round}");
+        p.both(|s| unsafe {
+            (s.init)(s.path("base/").as_ptr(), c"".as_ptr(), c"data".as_ptr(), null());
+            (s.set)(0, 0, 0, 0, 1, 78, null());
+            (s.rescan)();
+            (s.image_size)(&mut 5, &mut 6, true);
+        });
+        for step in 0..40 {
+            let name = c(r.pick(NAMES));
+            let longer = c(&[name.as_bytes(), b"longer than sixteen"].concat());
+            let name = if r.one_in(8) { longer } else { name };
+            let op = r.n(12);
+            p.what = format!("round {round} step {step} op {op} {name:?}");
+            let picture = |s: &Side, d: *mut u8| unsafe {
+                let (mut w, mut h) = (0, 0);
+                (s.image_size)(&mut w, &mut h, false);
+                let v = (!d.is_null()).then(|| std::slice::from_raw_parts(d, (w * h * 4) as usize).to_vec());
+                if !d.is_null() {
+                    (s.free)(d as _);
+                }
+                (w, h, v)
+            };
+            unsafe {
+                match op {
+                    0 if r.one_in(3) => p.both(|s| (s.wad_unload)()),
+                    0 | 1 => {
+                        let file = c(r.pick(&["t0.wad", "t1.wad", "t2.wad", "gfx.wad", "no.wad", "x.txt"]).as_bytes());
+                        let complain = r.n(2) as c_int;
+                        p.both(|s| (s.wad_load)(file.as_ptr() as _, complain));
+                    }
+                    2 => {
+                        let n = r.pick(NAMES);
+                        let mut data = miptex(&mut r, n);
+                        if r.one_in(3) {
+                            let i = r.n(data.len().min(44));
+                            data[i] = r.u() as u8;
+                        } else if r.one_in(3) {
+                            let less = if r.one_in(2) { r.n(3) } else { r.n(data.len() + 1) };
+                            data.truncate(data.len() - less.min(data.len()));
+                        }
+                        let x = p.both(|s| picture(s, (s.convert_wad3)(data.as_ptr() as _, data.len() as c_int)));
+                        stats[0] += x.2.is_some() as u32;
+                    }
+                    3..=6 => {
+                        let x = p.both(|s| {
+                            let mut size = -7;
+                            let d = (s.wad_lump)(name.as_ptr(), &mut size);
+                            (size, (!d.is_null()).then(|| std::slice::from_raw_parts(d, size as usize).to_vec()))
+                        });
+                        stats[1] += x.1.is_some() as u32;
+                    }
+                    _ => {
+                        let x = p.both(|s| picture(s, (s.wad_texture)(name.as_ptr() as _)));
+                        stats[2] += x.2.is_some() as u32;
+                    }
+                }
+            }
+        }
+        p.what = format!("round {round}: end");
+        p.both(|s| unsafe { (s.shutdown)() });
+        assert_eq!(p.totals.get()[1], 0, "round {round}: the port leaves memory");
+    }
+    println!("{stats:?}");
+    assert!(stats.iter().all(|&n| n > 1000), "{stats:?}");
+}
+
+#[test]
+fn windows_names() {
+    let mut r = Rng(5);
+    let mut valid = 0;
+    for round in 0..300000 {
+        let n = r.n(12);
+        let wide: Vec<u16> = (0..n).map(|_| match r.n(5) { 0 => r.u() as u16, 1 => r.pick(&[0x7f, 0x80, 0x7ff, 0x800, 0xd800, 0xdfff, 0xffff]), _ => r.u() as u16 & 0x7f }).collect();
+        let max = r.n(40);
+        let narrow = [coreref_towtf8, xrs::wtf8::xrs_towtf8].map(|f: unsafe extern "C" fn(_, _, _, _) -> _| unsafe {
+            let mut b = vec![0x55 as c_char; max + 2];
+            (f(wide.as_ptr(), n as c_int, b.as_mut_ptr(), max as c_int), b)
+        });
+        assert_eq!(narrow[0], narrow[1], "round {round} {wide:x?} {max}");
+        let mut text: Vec<u8> = narrow[0].1[..narrow[0].0 as usize].iter().map(|&c| c as u8).collect();
+        if r.one_in(2) && !text.is_empty() {
+            let i = r.n(text.len());
+            text[i] = r.u() as u8;
+        }
+        let text = CString::new(text.split(|&c| c == 0).next().unwrap()).unwrap();
+        let len = text.as_bytes().len();
+        let max = if r.one_in(3) { r.n(12) } else { len };
+        let [(a, a_out), (b, b_out)] = [coreref_fromwtf8, xrs::wtf8::xrs_fromwtf8].map(|f: unsafe extern "C" fn(_, _, _, _) -> _| unsafe {
+            let mut b = vec![0x5555u16; max + 2];
+            (f(text.as_ptr(), len as c_int, b.as_mut_ptr(), max as c_int), b)
+        });
+        assert_eq!(a, b, "round {round} {text:?} {max}");
+        if a >= 0 {
+            assert_eq!(a_out, b_out, "round {round} {text:?} {max}");
+            valid += 1;
+        } else {
+            // the port also terminates it
+            let end = b_out.iter().position(|&c| c == 0).unwrap();
+            assert_eq!(a_out[..end], b_out[..end]);
+            assert!(a_out[end..] == b_out[end..] || a_out[end] == 0x5555);
+        }
+    }
+    assert!(valid > 100000, "{valid}");
 }
 
 // ---- speed: cargo test ... --test core_diff -- --ignored --nocapture bench
