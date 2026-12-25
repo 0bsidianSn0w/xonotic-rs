@@ -1,0 +1,165 @@
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m hashbrown v0.16.1
+[1m[92m   Compiling[0m regalloc2 v0.15.4
+[1m[92m   Compiling[0m gimli v0.33.0
+[1m[92m   Compiling[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m cranelift-control v0.138.2
+[1m[92m   Compiling[0m cranelift-bforest v0.138.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[92m   Compiling[0m qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 2m 54s
+[1m[92m     Running[0m tests/progs_diff.rs (target/release/build/xrs/7ae1b77b379b83dd/out/progs_diff-7ae1b77b379b83dd)
+
+running 13 tests
+test bench ... ignored
+test broken_files ... ok
+test leak_test ... ok
+test loading ... ok
+test parsing ... ok
+test po_strings ... ok
+test real_files ... ok
+test reused_addresses ... ok
+test strange_names ... ok
+test strings ... ok
+test translations ... ok
+test unterminated_and_out_of_range ... ok
+test values ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.81s
+
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 36.64s
+[1m[92m  Executable[0m tests/prvm_diff.rs (target/release/build/xrs/16e9aadab0709a46/out/prvm_diff-16e9aadab0709a46)
+=== entities
+
+running 1 test
+timeout: the monitored command dumped core
+#5  call_once<prvm_diff::entities::{closure_env#0}, ()> () at /rustc/4fe83d837d4fb63f0c49e9bf5c74ea07cb8ced25/library/core/src/ops/function.rs:250
+#6  0x00005555556395bb in core::ops::function::FnOnce::call_once<fn() -> core::result::Result<(), alloc::string::String>, ()> () at library/core/src/ops/function.rs:250
+#7  test::__rust_begin_short_backtrace<core::result::Result<(), alloc::string::String>, fn() -> core::result::Result<(), alloc::string::String>> () at library/test/src/lib.rs:703
+#8  0x00005555556476a0 in test::types::RunnableTest::run () at library/test/src/types.rs:147
+#9  test::run_test_in_process::{closure#0} () at library/test/src/lib.rs:726
+#10 core::panic::unwind_safe::{impl#22}::call_once<core::result::Result<(), alloc::string::String>, test::run_test_in_process::{closure_env#0}> () at library/core/src/panic/unwind_safe.rs:272
+#11 std::panicking::catch_unwind::do_call<core::panic::unwind_safe::AssertUnwindSafe<test::run_test_in_process::{closure_env#0}>, core::result::Result<(), alloc::string::String>> () at library/std/src/panicking.rs:573
+#12 std::panicking::catch_unwind<core::result::Result<(), alloc::string::String>, core::panic::unwind_safe::AssertUnwindSafe<test::run_test_in_process::{closure_env#0}>> () at library/std/src/panicking.rs:541
+#13 std::panic::catch_unwind<core::panic::unwind_safe::AssertUnwindSafe<test::run_test_in_process::{closure_env#0}>, core::result::Result<(), alloc::string::String>> () at library/std/src/panic.rs:359
+#14 test::run_test_in_process () at library/test/src/lib.rs:726
+#15 test::run_test::{closure#0} () at library/test/src/lib.rs:646
+#16 0x00005555556419c4 in test::run_test::{closure#1} () at library/test/src/lib.rs:677
+#17 std::sys::backtrace::__rust_begin_short_backtrace<test::run_test::{closure_env#1}, ()> () at library/std/src/sys/backtrace.rs:166
+#18 0x000055555564b272 in std::thread::lifecycle::spawn_unchecked::{closure#1}::{closure#0}<test::run_test::{closure_env#1}, ()> () at library/std/src/thread/lifecycle.rs:70
+#19 core::panic::unwind_safe::{impl#22}::call_once<(), std::thread::lifecycle::spawn_unchecked::{closure#1}::{closure_env#0}<test::run_test::{closure_env#1}, ()>> () at library/core/src/panic/unwind_safe.rs:272
+#20 std::panicking::catch_unwind::do_call<core::panic::unwind_safe::AssertUnwindSafe<std::thread::lifecycle::spawn_unchecked::{closure#1}::{closure_env#0}<test::run_test::{closure_env#1}, ()>>, ()> () at library/std/src/panicking.rs:573
+#21 std::panicking::catch_unwind<(), core::panic::unwind_safe::AssertUnwindSafe<std::thread::lifecycle::spawn_unchecked::{closure#1}::{closure_env#0}<test::run_test::{closure_env#1}, ()>>> () at library/std/src/panicking.rs:541
+#22 std::panic::catch_unwind<core::panic::unwind_safe::AssertUnwindSafe<std::thread::lifecycle::spawn_unchecked::{closure#1}::{closure_env#0}<test::run_test::{closure_env#1}, ()>>, ()> () at library/std/src/panic.rs:359
+#23 std::thread::lifecycle::spawn_unchecked::{closure#1}<test::run_test::{closure_env#1}, ()> () at library/std/src/thread/lifecycle.rs:68
+#24 core::ops::function::FnOnce::call_once<std::thread::lifecycle::spawn_unchecked::{closure_env#1}<test::run_test::{closure_env#1}, ()>, ()> () at library/core/src/ops/function.rs:250
+#25 0x0000555555632654 in alloc::boxed::{impl#40}::call_once<(), (dyn core::ops::function::FnOnce<(), Output=()> + core::marker::Send), alloc::alloc::Global> () at library/alloc/src/boxed.rs:2466
+#26 std::sys::thread::unix::{impl#2}::new::thread_start () at library/std/src/sys/thread/unix.rs:127
+#27 0x00007ffff7c9c8a4 in start_thread (arg=<optimized out>) at ./nptl/pthread_create.c:447
+#28 0x00007ffff7d29b0c in clone3 () at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+rip            0x555555714c69      0x555555714c69 <Rprogs_t_shrink+41>
+=== maps
+
+running 1 test
+test maps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.34s
+
+=== commands
+
+running 1 test
+test commands ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.38s
+
+=== long_tables
+---- long_tables stdout ----
+
+thread 'long_tables' (7708) panicked at crates/xrs/tests/prvm_diff.rs:27:14:
+edict ["prvm_edict", "server", "0"]: line 0 of 58 and 58, C printed
+^3PRVM_ValueString: src string unterminated or truncated to 16383 bytes: "value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value valu
+server EDICT 0:
+dotranslate_11 value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value valu...
+GameCommand    x_44()
+name_48        .name_9
+takedamage     x_44()
+Rust printed
+^3PRVM_ValueString: src string unterminated or truncated to 16383 bytes: "value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value valu
+server EDICT 0:
+dotranslate_11 value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value value valu...
+GameCommand    x_44()
+name_48        .name_9
+takedamage     x_44()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    long_tables
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+=== running
+
+running 1 test
+test running ... FAILED
+
+failures:
+
+---- running stdout ----
+
+thread 'running' (7713) panicked at crates/xrs/tests/progs_common/mod.rs:154:42:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    running
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+=== overflows
+
+running 1 test
+test overflows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+=== leaks
+
+running 1 test
+test leaks ... FAILED
+
+failures:
+
+---- leaks stdout ----
+
+thread 'leaks' (7723) panicked at crates/xrs/tests/progs_common/mod.rs:154:42:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    leaks
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+=== global_strings
+
+running 1 test
+test global_strings ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.05s
+
+exit code 0
