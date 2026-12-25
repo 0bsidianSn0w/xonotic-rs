@@ -92,7 +92,7 @@ void *_Mem_Alloc(mempool_t *pool, void *data, size_t size, size_t alignment, con
 	if (!pool) abort();
 	put(TAG("allo", 0), ptr(pool)); put(TAG("allo", 1), size); put(TAG("allo", 2), ptr(data));
 	b = (block_t *)test_alloc(sizeof(*b) + size);
-	b->size = size; b->pool = pool; b->next = blocks; blocks = b;
+	b->size = size; b->freed = 0; b->pool = pool; b->next = blocks; blocks = b;
 	pool->totalsize += size;
 	if (data) { memcpy(b + 1, data, min(size, header(data)->size)); release(header(data)); }
 	return b + 1;

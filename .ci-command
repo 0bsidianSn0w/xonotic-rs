@@ -1,0 +1,14 @@
+export CARGO_TERM_COLOR=never; (cat > /tmp/mut.sh <<'EOF'
+# mutate.sh TEST FILE SEDEXPR ...: each must make TEST fail
+t=$1; shift
+while [ $# -gt 0 ]; do
+  f=crates/xrs/src/$1; cp $f /tmp/keep; sed -i "$2" $f
+  if cmp -s $f /tmp/keep; then echo "NOCHANGE $1 $2"; else
+    if timeout 900 cargo test --release -p xrs --features difftest --test $t > /tmp/out 2>&1; then echo "SURVIVED $1 $2"; else grep -q "could not compile" /tmp/out && echo "NOBUILD $1 $2" || echo "caught $1 $2"; fi; fi
+  cp /tmp/keep $f; shift 2
+done
+EOF
+export XRS_SCENES=1500
+bash /tmp/mut.sh surf_diff surf/lightinfo.rs 's/3 if infront => stack.push_both(back, front)/3 if infront => stack.push_both(front, back)/' surf/lightinfo.rs 's/\& mf::NOCULLFACE != 0 || t.faces/\& mf::NOCULLFACE == 0 || t.faces/' surf/lightinfo.rs 's/let front = self.lightmaxs\[axis\] >= /let front = self.lightmaxs[axis] > /' surf/lightinfo.rs 's/sort_by_texture((/if false {} else if true {} else { sort_by_texture((/; s/info.outnumsurfaces as usize));/info.outnumsurfaces as usize)) };/'
+bash /tmp/mut.sh modload_diff skins/sprite.rs 's/i as u8\];/255];/' skins/sprite.rs 's/up.wrapping_sub(height)/up.wrapping_add(height)/' skins/alias.rs 's/scene.framerate = 10.0/scene.framerate = 11.0/' skins/mdl.rs 's/for j in 0..images {/for j in 1..images {/'
+bash /tmp/mut.sh models_diff models/dynamic.rs 's/max_textures \* 2/max_textures * 3/') > /tmp/log 2>&1; echo "status $?" >> /tmp/log; grep -vE '^ +(cargo:(rerun|rustc)|[A-Za-z0-9_-]+ = )|^ +(Compiling|Downloaded)' /tmp/log | tail -60

@@ -21,6 +21,7 @@ use crate::matrix::Matrix4x4;
 use crate::sys::{model_t, mnode_t, msurface_lightmapinfo_t, msurface_t};
 use crate::v4::c_int as float_to_int;
 use core::ffi::c_int;
+use core::mem::MaybeUninit;
 
 extern "C" {
     fn rand() -> c_int;
@@ -33,9 +34,17 @@ const RAND_MAX: f64 = 2147483647.0;
 /// texels that are worked on at a time: their sums fit into the first level cache
 const BLOCK: usize = 256;
 
+/// sets all of `part`, which is initialised from then on
+#[inline(always)]
+fn fill<T: Copy>(part: &mut [MaybeUninit<T>], value: T) -> &mut [T] {
+    part.fill(MaybeUninit::new(value));
+    // SAFETY: every element was just written
+    unsafe { &mut *(part as *mut [MaybeUninit<T>] as *mut [T]) }
+}
+
 /// The styles of a surface that are lit: how bright they are, and which of its lightmaps they have.
-unsafe fn styles(info: &msurface_lightmapinfo_t, brightness: *const u16) -> impl Iterator<Item = (c_int, usize)> + Clone + '_ {
-    info.styles.iter().take_while(|&&s| s != 255).enumerate().map(move |(i, &s)| (*brightness.add(s as usize) as c_int, i))
+unsafe fn styles(info: &msurface_lightmapinfo_t, brightness: *const u16) -> impl Iterator<Item = (u16, usize)> + Clone + '_ {
+    info.styles.iter().take_while(|&&s| s != 255).enumerate().map(move |(i, &s)| (*brightness.add(s as usize), i))
 }
 
 /// The first part of `R_BuildLightMap`: adds up the lightmaps of all styles, with stains, as BGRA. `size` texels.
@@ -47,19 +56,19 @@ unsafe fn styles(info: &msurface_lightmapinfo_t, brightness: *const u16) -> impl
 pub unsafe extern "C" fn xrs_surf_lightmap(info: *const msurface_lightmapinfo_t, haslight: bool, brightness: *const u16, size: c_int, out: *mut u8) {
     let info = &*info;
     let size = size.max(0) as usize;
+    let mut sums = [const { MaybeUninit::uninit() }; BLOCK * 3];
     let mut start = 0;
     while start < size {
         let n = (size - start).min(BLOCK);
-        let mut sums = [0i32; BLOCK * 3];
+        // only the part that is needed is cleared, as most surfaces are small
         let sums = &mut sums[..n * 3];
-        if !haslight {
-            // set to full bright if no light data
-            sums.fill(128 * 256);
-        } else if !info.samples.is_null() {
+        // full bright if there is no light data
+        let sums = fill(sums, if haslight { 0i32 } else { 128 * 256 });
+        if haslight && !info.samples.is_null() {
             for (scale, i) in styles(info, brightness) {
                 let samples = core::slice::from_raw_parts(info.samples.add((i * size + start) * 3), n * 3);
                 for (sum, &s) in sums.iter_mut().zip(samples) {
-                    *sum = sum.wrapping_add(s as i32 * scale);
+                    *sum = sum.wrapping_add(s as i32 * scale as i32);
                 }
             }
         }
@@ -75,8 +84,8 @@ pub unsafe extern "C" fn xrs_surf_lightmap(info: *const msurface_lightmapinfo_t,
         }
         let out = core::slice::from_raw_parts_mut(out.add(start * 4), n * 4);
         for (o, s) in out.chunks_exact_mut(4).zip(sums.chunks_exact(3)) {
-            let c = |i: usize| s[i].min(255) as u8;
-            o.copy_from_slice(&[c(2), c(1), c(0), 255]);
+            let c = |i: usize| s[i].min(255) as u8 as u32;
+            o.copy_from_slice(&(0xFF000000 | c(0) << 16 | c(1) << 8 | c(2)).to_le_bytes());
         }
         start += n;
     }
@@ -90,11 +99,11 @@ pub unsafe extern "C" fn xrs_surf_lightmap(info: *const msurface_lightmapinfo_t,
 pub unsafe extern "C" fn xrs_surf_deluxemap(info: *const msurface_lightmapinfo_t, brightness: *const u16, size: c_int, out: *mut u8) {
     let info = &*info;
     let size = size.max(0) as usize;
+    let mut sums = [const { MaybeUninit::uninit() }; BLOCK];
     let mut start = 0;
     while start < size {
         let n = (size - start).min(BLOCK);
-        let mut sums = [[0i32; 3]; BLOCK];
-        let sums = &mut sums[..n];
+        let sums = fill(&mut sums[..n], [0i32; 3]);
         if !info.samples.is_null() && !info.nmapsamples.is_null() {
             for (scale, i) in styles(info, brightness) {
                 let at = (i * size + start) * 3;
