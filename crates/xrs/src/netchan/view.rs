@@ -331,12 +331,3 @@ pub unsafe extern "C" fn xrs_net_slist_rebuild(list: &List) {
         i += 1;
     }
 }
-
-/// ServerList_ViewList_Remove
-///
-/// # Safety
-/// As `xrs_net_slist_rebuild`.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_net_slist_remove(list: &List, i: c_uint) {
-    list.remove(i as usize);
-}
