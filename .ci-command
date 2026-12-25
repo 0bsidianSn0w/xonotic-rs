@@ -1,0 +1,20 @@
+t() { cargo test --release -p xrs --features difftest --test clvm2_diff -- --nocapture 2>&1 | grep -E "^seed|test result|error(\[|:)|calls, " | cut -c1-220 > /tmp/o; echo "== $1"; if [ "$1" = base ]; then cat /tmp/o; else grep -v "calls, " /tmp/o | head -3; fi; }
+m() { local f=crates/xrs/src/clvm2/$1; cp $f /tmp/keep; sed -i "$2" $f; if cmp -s $f /tmp/keep; then echo "== NOT APPLIED $2"; else t "$1 $2"; fi; cp /tmp/keep $f; touch $f; }
+t base
+m draw.rs 's/if v < max { v } else { max }/if v <= max * 0.999 { v } else { max }/'
+m draw.rs 's/sx as f64 <= 1.1/sx <= 1.1/'
+m draw.rs 's/len < MAX_QPATH =>/len <= MAX_QPATH - 2 =>/'
+m view.rs 's/vf::MIN..=vf::VIEWPORT) {0}/&/; s/if main {$/if !main {/'
+m view.rs 's/(v \/ depth \/ -frustum) as f64/(v as f64 \/ depth as f64 \/ -frustum as f64)/'
+m entities.rs 's/render.alpha >= 1.0/render.alpha > 1.0/'
+m entities.rs 's/found.unwrap_or(MAX_MODELS - 1)/found.unwrap_or(0)/'
+m traces.rs 's/ > step as f64/ >= step as f64 + 0.5/'
+m traces.rs 's/kind != MOVE_NOMONSTERS }/true }/'
+m walk.rs 's/above < 30.0/above <= 40.0/'
+m walk.rs 's/(yaw as f64 \* core::f64::consts::PI \* 2.0 \/ 360.0) as f32/(yaw as f64 * (core::f64::consts::PI * 2.0 \/ 360.0)) as f32/'
+m message.rs 's/len < 16 || next == 0/len <= 16/'
+m message.rs 's/m.badread |= size > left/m.badread |= size >= left/'
+m effects.rs 's/ricochet(pos, at)/ricochet(at, at)/'
+m effects.rs 's/i as u8 as usize/(i as u8 as usize).min(254)/'
+m theme.rs 's/stainalpha: self.stainalpha,/stainalpha: 0.0,/'
+m theme.rs 's/Some(theme) if num > 0 => Some/Some(theme) if num >= 0 => Some/'
