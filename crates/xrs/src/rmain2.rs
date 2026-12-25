@@ -30,10 +30,12 @@
 //! What stays in C are sequences of calls to other parts of the engine (R_RenderView, R_RenderScene, starting and
 //! stopping the renderer), compiling shaders and loading skins.
 
+pub mod decals;
 pub mod env;
 pub mod post;
 pub mod program;
 pub mod surfaces;
+pub mod tables;
 pub mod view;
 pub mod visit;
 pub mod water;

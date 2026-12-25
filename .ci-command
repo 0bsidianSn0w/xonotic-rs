@@ -1,0 +1,1 @@
+PORTABLE=1 engine/defrag/build.sh; grep -n "warning:\|error" engine/build.log | grep -v "inlining\|Winline" | head -30; tail -3 engine/build.log | cut -c1-200
