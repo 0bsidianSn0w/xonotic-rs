@@ -13,7 +13,7 @@ const NAMES: &str = "host cls sv svs sys gamemode com_startupgamegroup cvars_all
     com_token_len va dpsnprintf dpvsnprintf dp__strlcpy dp__strlcat dp_ustr2stp matchpattern_with_separator CRC_Block \
     CRC_Block_CaseInsensitive _Mem_Alloc _Mem_Free _Mem_strdup _Mem_AllocPool _Mem_FreePool _Thread_CreateMutex _Thread_LockMutex \
     _Thread_UnlockMutex xrs_cvar_alloc xrs_cvar_alloc_node xrs_cvar_alloc_list xrs_cvar_realloc xrs_cvar_free xrs_cvar_isautocvar \
-    xrs_cbuf_alloc_node xrs_cbuf_realloc_text";
+    xrs_cbuf_alloc_node xrs_cbuf_realloc_text xrs_cvar_changed xrs_cmd_client_name xrs_cmd_tell_unknown xrs_cmd_alloc";
 const PREFIXES: [&str; 11] = ["Cmd_", "Cvar_", "Cbuf_", "Con_", "COM_", "SV_", "CL_", "PRVM_", "FS_", "Sys_", "CRC_"];
 
 pub fn build(engine: &Path, out: &Path) {
@@ -40,6 +40,7 @@ pub fn build(engine: &Path, out: &Path) {
     );
     // a loop that never ends is found sooner
     let cmd = once(cmd, "++i == 1000000", "++i == 1500");
+    let cmd = once(cmd, "xrs_cbuf_execute(cbuf, 1000000)", "xrs_cbuf_execute(cbuf, 1500)");
 
     // the engine's own code around it, the same for both
     let mut support = String::from("#undef XRS_RUST\n#undef snprintf\n#undef vsnprintf\nint vsnprintf(char *s, size_t n, const char *f, va_list a);\nint snprintf(char *s, size_t n, const char *f, ...);\n");

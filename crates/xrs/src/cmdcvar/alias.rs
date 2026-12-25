@@ -21,6 +21,7 @@
 
 use super::engine::{libc, xrs_cvar_alloc, xrs_cvar_free, Con_Printf};
 use super::find::compare;
+use super::index::ALIASES;
 use super::types::*;
 use crate::sys::cvar_s;
 use crate::vmstr::bytes;
@@ -57,6 +58,7 @@ pub unsafe extern "C" fn xrs_cmd_alias(cmd: *const CmdState) -> *mut Alias {
         core::ptr::copy_nonoverlapping(name, addr_of_mut!((*a).name) as *mut c_char, n);
         (*a).next = *link;
         *link = a;
+        (*addr_of_mut!(ALIASES)).added(cmd.userdefined as *const (), a);
         a
     };
 
@@ -105,6 +107,7 @@ pub unsafe extern "C" fn xrs_cmd_unalias(cmd: *const CmdState) {
             continue;
         }
         *link = (*alias).next;
+        (*addr_of_mut!(ALIASES)).removed();
         xrs_cvar_free((*alias).value as *mut c_void);
         xrs_cvar_free(alias as *mut c_void);
     }

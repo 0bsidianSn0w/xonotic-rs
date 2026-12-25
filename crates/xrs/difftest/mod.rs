@@ -19,6 +19,8 @@ pub mod clents;
 pub mod clparse;
 pub mod bspload;
 pub mod cmdcvar;
+#[path = "core.rs"]
+pub mod core_port;
 pub mod clvm;
 pub mod keys;
 pub mod font;
@@ -54,6 +56,7 @@ pub fn build_all(engine: &Path, out: &Path) {
     clparse::build(engine, out);
     bspload::build(engine, out);
     cmdcvar::build(engine, out);
+    core_port::build(engine, out);
     clvm::build(engine, out);
     keys::build(engine, out);
     font::build(engine, out);

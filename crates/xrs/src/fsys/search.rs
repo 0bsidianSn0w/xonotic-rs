@@ -25,7 +25,7 @@
 use super::pattern::{is_path_separator, matches_path};
 use super::strlist::{sort_strings, xrs_stringlist_free, Strings, UniqueStrings};
 use super::types::*;
-use crate::sys::Con_Printf;
+use super::engine::Con_Printf;
 use core::cmp::Ordering;
 use core::ffi::{c_char, c_int, CStr};
 use core::ptr::null_mut;

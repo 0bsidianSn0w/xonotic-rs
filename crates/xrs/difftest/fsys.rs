@@ -101,7 +101,7 @@ pub fn build(engine: &Path, out: &Path) {
     for f in ["pack_t *FS_LoadPackPK3 (", "pack_t *FS_LoadPackPAK (", "qfile_t *FS_OpenPackedFile (", "qbool PK3_GetTrueFileOffset (", "searchpath_t *FS_FindFile ("] {
         body = body.replace(&format!("\nstatic {f}"), &format!("\n{f}"));
     }
-    let shared = ["FS_SysFileExists", "listdirectory", "FS_FILETYPE_NONE", "FS_FILETYPE_FILE", "FS_FILETYPE_DIRECTORY"];
+    let shared = ["FS_SysFileExists", "FS_SysFileType", "listdirectory", "FS_FILETYPE_NONE", "FS_FILETYPE_FILE", "FS_FILETYPE_DIRECTORY"];
     for n in body.split(|ch: char| !(ch.is_ascii_alphanumeric() || ch == '_')).collect::<std::collections::BTreeSet<_>>() {
         let ported = ["FS_", "PK3_", "Buff", "stringlist", "matchpattern", "dp__strlc", "dp_ustr2stp", "fs_searchpaths", "fsys_hang"].iter().any(|p| n.starts_with(p));
         if ported && !shared.contains(&n) && !n.starts_with("stringlist_") {

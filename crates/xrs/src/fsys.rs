@@ -28,13 +28,30 @@
 //! - FS_Search only looks at the files that start with the pattern's fixed part;
 //! - wildcard matching takes linear, not exponential, steps per `*`.
 //!
-//! Opening files, zlib, directory listing and the search path itself stay C, reached through the callbacks in
-//! `types`. So do FS_Tell, FS_UnGetc, FS_FileSize and FS_Purge: a line each, inlined by gcc.
+//! - FS_LoadFile inflates a file in one go, not 2 KB at a time;
+//! - FS_Inflate doesn't copy everything it has for each 2 KB more.
+//!
+//! In fs.c stay: system calls, zlib and directory listing (they differ between systems), reached through the callbacks
+//! in `types` and `engine`; the start of the file system (command line, the user's directory); FS_Rescan and
+//! FS_ChangeGameDirs, which are mostly calls to the client and server; FS_Printf, for its arguments; and FS_Tell,
+//! FS_UnGetc, FS_FileSize and FS_Purge, a line each, inlined by gcc.
 
 /// loading pk3 and pak directories
 pub mod archive;
+/// path, dir, ls, which
+pub mod commands;
+/// FS_Deflate, FS_Inflate
+pub mod deflate;
+/// what this uses of the engine
+pub mod engine;
+/// game directories
+pub mod gamedirs;
+/// FS_LoadFile
+pub mod load;
 /// the sorted file list of an archive, its hash table, FS_FindFile
 pub mod lookup;
+/// opening and closing files
+pub mod open;
 /// path checks, extensions
 pub mod path;
 /// wildcards
@@ -43,7 +60,11 @@ pub mod pattern;
 pub mod read;
 /// FS_Search
 pub mod search;
+/// the list of directories and archives
+pub mod searchpath;
 /// stringlist_t and case-insensitive sorting
 pub mod strlist;
 /// mirrors of the C structs, engine callbacks
 pub mod types;
+/// FS_Write, FS_WriteFile, FS_CreatePath
+pub mod write;

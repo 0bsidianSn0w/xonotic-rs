@@ -20,9 +20,11 @@
 //! The command buffer: a list of commands, each a node with its text. Text that is added is split at line ends and
 //! at semicolons outside of quotes, without its // comments.
 
-use super::engine::{xrs_cbuf_alloc_node, xrs_cbuf_realloc_text};
-use super::types::{CmdInput, CmdState, List};
-use core::ffi::{c_char, c_uint};
+use super::engine::{warn_text, xrs_cbuf_alloc_node, xrs_cbuf_realloc_text, Cbuf_Lock, Cbuf_Unlock, Con_Printf};
+use super::types::{CmdBuf, CmdInput, CmdState, List};
+use crate::vmstr::bytes;
+use core::ffi::{c_char, c_uint, c_ulong};
+use core::ptr::{addr_of_mut, null_mut};
 
 /// characters that may mean something when splitting text
 static SPECIAL: [bool; 256] = {
@@ -128,4 +130,65 @@ pub unsafe extern "C" fn xrs_cbuf_parse(cmd: *mut CmdState, head: *mut List, exi
         }
         pos += 1;
     }
+}
+
+/// adds text at the end of the buffer, or `front` of everything
+unsafe fn add(cmd: *mut CmdState, text: *const c_char, front: bool) {
+    let cbuf = (*cmd).cbuf;
+    if (*cbuf).size + bytes(text).len() > (*cbuf).maxsize {
+        let kb = ((*cbuf).maxsize / 1024) as c_ulong;
+        if front {
+            Con_Printf(warn_text!("Cbuf_InsertText: input too large, %luKB ought to be enough for anybody.\n"), kb);
+        } else {
+            Con_Printf(warn_text!("Cbuf_AddText: input too large, %luKB ought to be enough for anybody.\n"), kb);
+        }
+        return;
+    }
+    Cbuf_Lock(cbuf);
+    let mut new = List { prev: null_mut(), next: null_mut() };
+    let list = &raw mut new;
+    (*list).prev = list;
+    (*list).next = list;
+    let start = addr_of_mut!((*cbuf).start);
+    // a command that waits for its line to be continued; in front there never is one that has to stay so
+    let existing = match (List::is_empty(start), front) {
+        (true, _) => null_mut(),
+        (_, false) => (*start).prev,
+        (_, true) => (*start).next,
+    };
+    xrs_cbuf_parse(cmd, list, existing as *mut CmdInput, text, !front);
+    List::splice(list, if front { start } else { (*start).prev });
+    Cbuf_Unlock(cbuf);
+}
+
+/// Cbuf_AddText: adds text at the end of the buffer. If its last line doesn't end, what is added next continues it.
+///
+/// # Safety
+/// `cmd` is an interpreter of the engine, `text` NUL-terminated.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_cbuf_add_text(cmd: *mut CmdState, text: *const c_char) {
+    add(cmd, text, false);
+}
+
+/// Cbuf_InsertText: adds text in front of everything, so that it runs next
+///
+/// # Safety
+/// As `xrs_cbuf_add_text`.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_cbuf_insert_text(cmd: *mut CmdState, text: *const c_char) {
+    add(cmd, text, true);
+}
+
+/// Cbuf_Clear
+///
+/// # Safety
+/// `cbuf` is the engine's.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_cbuf_clear(cbuf: *mut CmdBuf) {
+    for list in [addr_of_mut!((*cbuf).start), addr_of_mut!((*cbuf).deferred)] {
+        while !List::is_empty(list) {
+            List::move_tail((*list).next, addr_of_mut!((*cbuf).free));
+        }
+    }
+    (*cbuf).size = 0;
 }

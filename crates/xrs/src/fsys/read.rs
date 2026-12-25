@@ -20,14 +20,14 @@
 //! Exactly the C's calls and buffer states (writing, in C, relies on where they leave the file).
 
 use super::types::*;
-use crate::sys::Con_Printf;
+use super::engine::Con_Printf;
 use core::ffi::{c_int, c_void};
 use core::ptr::copy_nonoverlapping;
 
 impl QFile {
     /// FS_Purge: forgets buffered data
     #[inline]
-    fn purge(&mut self) {
+    pub(super) fn purge(&mut self) {
         self.buff_len = 0;
         self.buff_ind = 0;
         self.ungetc = EOF;

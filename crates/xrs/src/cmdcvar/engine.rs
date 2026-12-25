@@ -20,7 +20,7 @@
 //! With the difftest feature they link to cmdxrs_* instead: the tests compile cmd.c and cvar.c twice (original and
 //! with this port) against stand-ins that log every call, one set per copy.
 
-use super::types::{CmdInput, CmdState};
+use super::types::{CmdBuf, CmdInput, CmdState};
 use crate::sys::cvar_t;
 use core::ffi::{c_char, c_double, c_int, c_long, c_uint, c_void};
 
@@ -36,11 +36,22 @@ unsafe extern "C" {
     pub fn dpsnprintf(buffer: *mut c_char, size: usize, format: *const c_char, ...) -> c_int;
     #[cfg_attr(feature = "difftest", link_name = "cmdxrs_FS_Printf")]
     pub fn FS_Printf(file: *mut c_void, format: *const c_char, ...) -> c_int;
-    /// takes the command lock
-    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_Cbuf_InsertText")]
-    pub fn Cbuf_InsertText(cmd: *mut CmdState, text: *const c_char);
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_Con_DPrint")]
+    pub fn Con_DPrint(msg: *const c_char);
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_Cbuf_Lock")]
+    pub fn Cbuf_Lock(cbuf: *mut CmdBuf);
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_Cbuf_Unlock")]
+    pub fn Cbuf_Unlock(cbuf: *mut CmdBuf);
+    /// calls the function that watches this cvar, if there is one
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_Cvar_Callback")]
+    pub fn Cvar_Callback(var: *mut cvar_t);
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_prvm_runawaycheck")]
+    pub static mut prvm_runawaycheck: bool;
     #[cfg_attr(feature = "difftest", link_name = "cmdxrs_developer_extra")]
     pub static developer_extra: cvar_t;
+    /// the console's interpreter
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_cmd_local")]
+    pub static mut cmd_local: *mut CmdState;
     /// cvars without a description point to this very text
     #[cfg_attr(feature = "difftest", link_name = "cmdxrs_cvar_dummy_description")]
     pub static cvar_dummy_description: *const c_char;
@@ -74,6 +85,18 @@ unsafe extern "C" {
     pub fn xrs_cbuf_alloc_node() -> *mut CmdInput;
     #[cfg_attr(feature = "difftest", link_name = "cmdxrs_xrs_cbuf_realloc_text")]
     pub fn xrs_cbuf_realloc_text(text: *mut c_char, size: usize) -> *mut c_char;
+    /// the cvar has a new value: tells the players of a server, the server, and running progs, if it is for them
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_xrs_cvar_changed")]
+    pub fn xrs_cvar_changed(var: *mut cvar_t);
+    /// the player whose command is running
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_xrs_cmd_client_name")]
+    pub fn xrs_cmd_client_name() -> *const c_char;
+    /// whether unknown commands are worth a message
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_xrs_cmd_tell_unknown")]
+    pub fn xrs_cmd_tell_unknown() -> bool;
+    /// Mem_Alloc
+    #[cfg_attr(feature = "difftest", link_name = "cmdxrs_xrs_cmd_alloc")]
+    pub fn xrs_cmd_alloc(pool: *mut c_void, size: usize) -> *mut c_void;
 }
 
 /// the C library, in the "C" locale (the engine never sets another)

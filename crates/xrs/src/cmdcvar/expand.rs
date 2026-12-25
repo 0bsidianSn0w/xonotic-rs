@@ -20,7 +20,8 @@
 //! What happens to a command before it runs: $cvar, ${cvar function}, and in aliases the parameters $1, $2-, $* and
 //! $#, are replaced by their values. The rules are explained in cmd.c at Cmd_PreprocessString.
 
-use super::engine::{com_token, com_token_len, dpsnprintf, libc::strtol, Cbuf_InsertText, Con_Printf};
+use super::buffer::xrs_cbuf_insert_text;
+use super::engine::{com_token, com_token_len, dpsnprintf, libc::strtol, Con_Printf};
 use super::engine::warn_text;
 use super::lookup;
 use super::types::{Alias, CmdState, CF_PRIVATE, MAX_INPUTLINE};
@@ -360,12 +361,12 @@ pub unsafe extern "C" fn xrs_cmd_execute_alias(cmd: *mut CmdState, alias: *const
     // The text is expanded again when it runs. Parameters with a $ in them must survive that.
     let text = core::slice::from_raw_parts(expanded as *const u8, n);
     if find_either(text, b'$', b'$').is_none() {
-        Cbuf_InsertText(cmd, expanded);
+        xrs_cbuf_insert_text(cmd, expanded);
         return;
     }
     let quoted = addr_of_mut!(BUFFERS[1]) as *mut c_char;
     let mut out = Out::new(quoted, MAX_INPUTLINE);
     quote(text, Quoted::DOLLAR, MAX_INPUTLINE - 1, |s| out.extend(s));
     out.finish();
-    Cbuf_InsertText(cmd, quoted);
+    xrs_cbuf_insert_text(cmd, quoted);
 }

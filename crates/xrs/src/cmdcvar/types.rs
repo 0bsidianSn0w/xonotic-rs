@@ -31,6 +31,8 @@ pub const TOKENIZE_LENGTH: usize = MAX_INPUTLINE + MAX_ARGS;
 pub const HASH_SIZE: usize = 65536;
 
 pub const CF_ARCHIVE: c_uint = 1 << 5;
+pub const CF_READONLY: c_uint = 1 << 6;
+pub const CF_PERSISTENT: c_uint = 1 << 10;
 pub const CF_PRIVATE: c_uint = 1 << 11;
 pub const CF_REGISTERED: c_uint = 1 << 29;
 pub const CF_DEFAULTSET: c_uint = 1 << 30;
@@ -66,6 +68,22 @@ impl List {
         (*node).next = head;
         (*node).prev = last;
         (*last).next = node;
+    }
+
+    /// moves all nodes of `list` behind `at`, which is a node or the head of another list
+    ///
+    /// # Safety
+    /// Both are linked, and `list` isn't used any more after this.
+    #[inline]
+    pub unsafe fn splice(list: *mut List, at: *mut List) {
+        if List::is_empty(list) {
+            return;
+        }
+        let (first, last, next) = ((*list).next, (*list).prev, (*at).next);
+        (*first).prev = at;
+        (*at).next = first;
+        (*last).next = next;
+        (*next).prev = last;
     }
 }
 
@@ -152,7 +170,8 @@ pub struct CmdState {
     pub cvars: *mut CvarState,
     pub cvars_flagsmask: c_uint,
     pub cmd_flagsmask: c_uint,
-    pub handle: *const c_void,
+    /// runs a function; false if it doesn't want to
+    pub handle: unsafe extern "C" fn(*mut CmdState, *mut Function, *const c_char, usize, c_uint) -> bool,
 }
 
 impl CmdState {
@@ -187,6 +206,8 @@ const _: () = {
     assert!(core::mem::size_of::<Function>() == 64 && offset_of!(Function, next) == 8 && offset_of!(Function, name) == 16 && offset_of!(Function, description) == 24);
     assert!(core::mem::size_of::<CmdBuf>() == 16560 && offset_of!(CmdBuf, free) == 32 && offset_of!(CmdBuf, size) == 64 && offset_of!(CmdBuf, tokenizebuffer) == 72 && offset_of!(CmdBuf, tokenizebufferpos) == 16536);
     assert!(core::mem::size_of::<CmdState>() == 736 && offset_of!(CmdState, argc) == 8 && offset_of!(CmdState, cmdline) == 16 && offset_of!(CmdState, argv) == 24 && offset_of!(CmdState, null_string) == 664 && offset_of!(CmdState, args) == 672);
-    assert!(offset_of!(CmdState, cbuf) == 688 && offset_of!(CmdState, userdefined) == 696 && offset_of!(CmdState, engine_functions) == 704 && offset_of!(CmdState, cvars) == 712 && offset_of!(CmdState, cvars_flagsmask) == 720);
+    assert!(offset_of!(CmdState, cbuf) == 688 && offset_of!(CmdState, userdefined) == 696 && offset_of!(CmdState, engine_functions) == 704 && offset_of!(CmdState, cvars) == 712 && offset_of!(CmdState, cvars_flagsmask) == 720 && offset_of!(CmdState, handle) == 728);
+    assert!(offset_of!(Function, function) == 32 && offset_of!(Function, overridden) == 48 && offset_of!(Function, initstate) == 57 && offset_of!(Alias, initialvalue) == 56);
+    assert!(offset_of!(CmdBuf, maxsize) == 56 && offset_of!(CmdBuf, deferred_oldtime) == 16544);
     assert!(core::mem::size_of::<CmdInput>() == 64 && offset_of!(CmdInput, source) == 16 && offset_of!(CmdInput, size) == 32 && offset_of!(CmdInput, length) == 40 && offset_of!(CmdInput, text) == 48 && offset_of!(CmdInput, pending) == 56);
 };

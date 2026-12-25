@@ -18,8 +18,9 @@
 //! Console commands and cvars (replaces the text handling and the lookups of engine/cmd.c and engine/cvar.c).
 //! Exact: the same commands run with the same arguments, the same values, messages, list orders and config file.
 //!
-//! What calls back into the game (cvar callbacks, running commands, notifying clients), takes locks, allocates or
-//! reads files stays in C; the allocations made here go through small C functions, so they are in the engine's pools.
+//! What calls back into the game (cvar callbacks, the handlers of commands, notifying clients) and takes locks stays in
+//! C, and so do exec with its settings for certain games, setting up the interpreters, and the very small commands
+//! (wait, echo). The allocations made here go through small C functions, so they are in the engine's pools.
 //! As in the C, all of this runs on the main thread or under the engine's command lock.
 //!
 //! Where the C is unsafe, this differs:
@@ -33,6 +34,8 @@
 pub mod alias;
 /// the command buffer: splitting text into commands
 pub mod buffer;
+/// the lists of commands
+pub mod commands;
 /// tab completion
 pub mod complete;
 /// creating, changing and deleting cvars
@@ -42,10 +45,15 @@ mod engine;
 pub mod expand;
 /// finding commands and aliases
 pub mod find;
+mod index;
 /// cvarlist, cmdlist, apropos
 pub mod list;
 /// the cvar hash table
 pub mod lookup;
+/// running commands
+pub mod run;
+/// setting cvars, set, seta, unset, defaults
+pub mod set;
 /// splitting a command into its arguments
 pub mod tokenize;
 pub(crate) mod types;

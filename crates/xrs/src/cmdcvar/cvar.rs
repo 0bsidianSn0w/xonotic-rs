@@ -22,6 +22,7 @@
 use super::engine::*;
 use super::find::command_exists;
 use super::lookup;
+use super::set::duplicate;
 use super::types::*;
 use crate::cltrace::c_int as int;
 use crate::sys::cvar_s;
@@ -29,17 +30,6 @@ use crate::vmstr::bytes;
 use core::ffi::{c_char, c_uint, c_void};
 use core::mem::size_of;
 use core::ptr::{null, null_mut};
-
-/// Z_strdup
-///
-/// # Safety
-/// `s` is NUL-terminated.
-unsafe fn duplicate(s: *const c_char) -> *mut c_char {
-    let n = bytes(s).len() + 1;
-    let p = xrs_cvar_alloc(n) as *mut c_char;
-    core::ptr::copy_nonoverlapping(s, p, n);
-    p
-}
 
 /// the numbers that belong to the string
 unsafe fn parse(var: &mut cvar_s) {

@@ -21,10 +21,11 @@
 //! sorted by strcmp, which tells where a search can stop. The names of commands made by QuakeC are its strings, which
 //! can change, so their list is always searched to its end.
 
-use super::engine::libc::strcmp;
+use super::engine::{cmd_local, libc::strcmp};
+use super::index::{ALIASES, FUNCTIONS};
 use super::types::{Alias, CmdState, Function};
 use core::ffi::c_char;
-use core::ptr::{addr_of, null_mut};
+use core::ptr::{addr_of_mut, null_mut};
 
 /// strcmp, deciding on the first character when possible
 #[inline(always)]
@@ -114,18 +115,35 @@ pub unsafe extern "C" fn xrs_cmd_find_function(mut func: *mut Function, name: *c
     func
 }
 
+/// strcasecmp(a, b) == 0
+#[inline]
+pub(super) unsafe fn first_match(a: *const c_char, b: *const c_char) -> bool {
+    match_name(a as *const u8, b as *const u8) == Match::Yes
+}
+
+/// The first of the engine's commands with this name, ignoring case; null if there is none.
+///
+/// # Safety
+/// `cmd` is an interpreter of the engine, `name` NUL-terminated.
+#[inline]
+pub(super) unsafe fn find_engine_function(cmd: *const CmdState, name: *const c_char) -> *mut Function {
+    let list = (*cmd).engine_functions;
+    if cmd == cmd_local {
+        (*addr_of_mut!(FUNCTIONS)).find(cmd as *const (), list, name)
+    } else {
+        xrs_cmd_find_function(list, name, true)
+    }
+}
+
 /// The first alias with this name, ignoring case; null if there is none.
 ///
 /// # Safety
-/// `alias` is null or the start of the engine's list of aliases, `name` NUL-terminated.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_cmd_find_alias(mut alias: *mut Alias, name: *const c_char) -> *mut Alias {
-    while !alias.is_null() {
-        match match_name(addr_of!((*alias).name) as *const u8, name as *const u8) {
-            Match::Yes => break,
-            Match::Past => return null_mut(),
-            Match::No => alias = (*alias).next,
-        }
+/// `cmd` is an interpreter of the engine, `name` NUL-terminated.
+#[inline]
+pub(super) unsafe fn find_alias(cmd: *const CmdState, name: *const c_char) -> *mut Alias {
+    let list = (*(*cmd).userdefined).alias;
+    if list.is_null() {
+        return list;
     }
-    alias
+    (*addr_of_mut!(ALIASES)).find((*cmd).userdefined as *const (), list, name)
 }
