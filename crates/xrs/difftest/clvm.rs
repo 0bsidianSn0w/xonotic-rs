@@ -157,15 +157,18 @@ const FIXES: &[(&str, &str)] = &[
 ];
 
 /// the parts of a file in #ifdef or #ifndef XRS_RUST (not those within a function), with both versions
-fn ported(src: &str) -> String {
-    let (mut out, mut depth, mut inside) = (String::new(), 0, false);
+pub fn regions(src: &str) -> Vec<String> {
+    let (mut out, mut depth, mut inside) = (Vec::new(), 0, false);
     for line in src.split_inclusive('\n') {
         if line.starts_with("#if") {
-            inside |= depth == 0 && (line.starts_with("#ifdef XRS_RUST") || line.starts_with("#ifndef XRS_RUST"));
+            if depth == 0 && (line.starts_with("#ifdef XRS_RUST") || line.starts_with("#ifndef XRS_RUST")) {
+                inside = true;
+                out.push(String::new());
+            }
             depth += 1;
         }
         if inside && !line.starts_with("#include") {
-            out += line;
+            *out.last_mut().unwrap() += line;
         }
         if line.starts_with("#endif") {
             depth -= 1;
@@ -175,8 +178,12 @@ fn ported(src: &str) -> String {
     out
 }
 
+fn ported(src: &str) -> String {
+    regions(src).concat()
+}
+
 /// the functions that `src` defines: name and head
-fn defined(src: &str) -> std::collections::BTreeMap<String, String> {
+pub fn defined(src: &str) -> std::collections::BTreeMap<String, String> {
     let lines: Vec<&str> = src.lines().collect();
     let mut names = std::collections::BTreeMap::new();
     for w in lines.windows(2) {
@@ -245,7 +252,9 @@ pub fn build(engine: &Path, out: &Path) {
     c += &shared;
 
     // the port, both versions
-    let mut body = ported(&cmds) + &ported(&progs);
+    let mut body = ported(&cmds);
+    // (csqc.rs has the rest of csprogs.c)
+    body.extend(regions(&progs).into_iter().filter(|r| r.contains("xrs_csqc_setglobals(frametime)") || r.contains("xrs_csqc_readentities()")));
     // (C on both sides, the other two need it)
     body += &function(&cmds, "static void VM_CL_R_PolygonBegin (");
     for (from, to) in FIXES {
