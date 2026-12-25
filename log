@@ -1,0 +1,29 @@
+test benchmark ... ignored
+test client_matches ... ok
+test handshakes_match ... ok
+test encryption_matches ... ok
+test host_keys_match ... ok
+test loopback_matches ... ok
+test ports_match ... ok
+test real_sockets_work ... ok
+test server_matches ... ok
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 33.83s
+test benchmark ... ignored
+test info_strings_match ... ok
+test rfc_vectors ... ok
+test addresses_match ... ok
+test channel_matches ... ok
+test hashes_match ... ok
+test server_list_matches ... ok
+test server_matches ... ok
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 37.84s
+xrs build 0
+../../../cl_collision.c:241:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../cl_collision.c:279:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../cl_collision.c:507:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../cl_collision.c:738:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../fs.c:2336:17: warning: ignoring return value of ‘getcwd’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+../../../model_shared.c:4918:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../model_shared.c:5005:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+../../../prvm_fieldorder.c:159:85: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+exit code 0
