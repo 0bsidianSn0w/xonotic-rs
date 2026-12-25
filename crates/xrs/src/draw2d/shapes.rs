@@ -21,7 +21,7 @@
 //! straight into the vertices.
 
 use super::mesh::{pic_surface, quad, surface, texture, Corner};
-use super::pics::{env, xrs_draw2d_cachepic, Pic, MAX_QPATH};
+use super::pics::{self, xrs_draw2d_cachepic, Pic, MAX_QPATH};
 use crate::sys::model_t;
 use core::ffi::{c_char, c_int};
 use core::ptr::addr_of_mut;
@@ -38,10 +38,7 @@ unsafe fn ready(mut pic: *mut Pic) -> *mut Pic {
     if pic.is_null() {
         pic = xrs_draw2d_cachepic(c"white".as_ptr(), 0);
     }
-    if (*pic).autoload != 0 && !(*pic).loaded() {
-        (env().autoload)(pic);
-    }
-    (*pic).lastusedframe = *env().frame;
+    pics::ready(&mut *pic);
     pic
 }
 

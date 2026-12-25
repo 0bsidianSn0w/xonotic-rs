@@ -5,7 +5,7 @@
 // (full list: engine/CREDITS.md and the engine's git history)
 // Copyright (C) 2026 xonotic-rs contributors
 //
-// Ported to Rust from engine/gl_draw.c (Draw_CachePic_Flags, Draw_NewPic, Draw_FreePic) of DarkPlaces; the original
+// Ported to Rust from engine/gl_draw.c (the picture cache) of DarkPlaces; the original
 // copyright and licence above carry over to this translation.
 //
 // This program is free software; you can redistribute it and/or modify it under the terms of the GNU General
@@ -16,7 +16,7 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Pictures by name. The table and its hash chains belong to the C, which also walks them.
+//! Pictures by name: finding, loading, replacing and unloading them. The table and its hash chains belong to the C.
 //!
 //! A name is found in one of the C's 256 chains, by the CRC of the name. In front of that sits a small table of
 //! pictures found lately, which needs neither the CRC nor the chain. It only ever holds what a chain search returned,
@@ -24,8 +24,8 @@
 
 use crate::msg::crc::crc_block;
 use crate::vmstr::{bytes, libc::strlen};
-use crate::sys::{model_t, msurface_t, skinframe_s, texture_t};
-use core::ffi::{c_char, c_int, c_uchar, c_uint};
+use crate::sys::{model_t, msurface_t, rtexture_s, skinframe_s, texture_t};
+use core::ffi::{c_char, c_int, c_uchar, c_uint, CStr};
 use core::ptr::{addr_of, null_mut};
 use core::sync::atomic::{AtomicU16, Ordering::Relaxed};
 
@@ -39,15 +39,17 @@ pub const TEXF_CLAMP: c_int = 0x20;
 const TEXF_FORCENEAREST: c_int = 0x40;
 const TEXF_FORCELINEAR: c_int = 0x80;
 const TEXF_COMPRESS: c_int = 0x200;
+const TEXF_FORCE_RELOAD: c_int = 0x8000_0000_u32 as c_int;
 
 const NOTPERSISTENT: c_uint = 1;
-const NOCOMPRESSION: c_uint = 4;
+pub(super) const QUIET: c_uint = 2;
+pub(super) const NOCOMPRESSION: c_uint = 4;
 const NOCLAMP: c_uint = 8;
 const NEWPIC: c_uint = 16;
 const MIPMAP: c_uint = 32;
-const NEAREST: c_uint = 64;
+pub(super) const NEAREST: c_uint = 64;
 const LINEAR: c_uint = 128;
-const FAILONMISSING: c_uint = 256;
+pub(super) const FAILONMISSING: c_uint = 256;
 
 /// cachepic_s of gl_draw.c (which checks the layout)
 #[repr(C)]
@@ -81,7 +83,8 @@ pub struct Env {
     hash: *mut [*mut Pic; HASH_SIZE],
     pics: *mut Pic,
     numpics: *mut c_int,
-    pub frame: *const c_int,
+    /// counts up while Draw_Frame has work
+    pub frame: *mut c_int,
     texturecompression_2d: *const c_int,
     texturecompression: *const c_int,
     nearest_2d: *const c_int,
@@ -91,10 +94,13 @@ pub struct Env {
     pub strlcpy: unsafe extern "C" fn(dst: *mut c_char, src: *const c_char, size: usize, func: *const c_char, line: c_uint) -> usize,
     mark_used: unsafe extern "C" fn(*mut skinframe_s),
     purge: unsafe extern "C" fn(*mut skinframe_s),
-    /// the end of Draw_CachePic_Flags: (re)loads the picture and sets its fields
-    load: unsafe extern "C" fn(pic: *mut Pic, flags: c_uint, texflags: c_int),
-    /// loads an unloaded picture that is loaded on demand
-    pub autoload: unsafe extern "C" fn(pic: *mut Pic),
+    /// R_SkinFrame_LoadExternal, and the same for a skinframe that exists
+    load: unsafe extern "C" fn(name: *const c_char, texflags: c_int, complain: bool, fallback: bool) -> *mut skinframe_s,
+    reload: unsafe extern "C" fn(skinframe: *mut skinframe_s, name: *const c_char, texflags: c_int, complain: bool, fallback: bool) -> *mut skinframe_s,
+    texture_width: unsafe extern "C" fn(*mut rtexture_s) -> c_int,
+    texture_height: unsafe extern "C" fn(*mut rtexture_s) -> c_int,
+    /// Image_GetStockPicSize: the size of the low quality version of a picture, if there is one
+    stock_size: unsafe extern "C" fn(name: *const c_char, width: *mut c_int, height: *mut c_int) -> bool,
     /// new pixels for a picture whose size stays
     update: unsafe extern "C" fn(pic: *mut Pic, pixels: *mut c_uchar, width: c_int, height: c_int),
     /// R_SkinFrame_LoadInternalBGRA
@@ -254,8 +260,126 @@ pub unsafe extern "C" fn xrs_draw2d_cachepic(path: *const c_char, flags: c_uint)
         (e.con_dprintf)(c"Draw_CachePic(\"%s\"): frame %i: loading pic%s\n".as_ptr(), path, *e.frame, kind.as_ptr());
         pic = add(path, c"Draw_CachePic_Flags".as_ptr());
     }
-    (e.load)(pic, flags, texflags);
+    load(e, &mut *pic, flags, texflags);
     pic
+}
+
+/// The end of Draw_CachePic_Flags: (re)loads the picture and sets its fields.
+unsafe fn load(e: &Env, p: &mut Pic, flags: c_uint, texflags: c_int) {
+    if !p.skinframe.is_null() {
+        (e.purge)(p.skinframe);
+    }
+    p.flags = flags;
+    p.texflags = texflags;
+    p.autoload = (flags & NOTPERSISTENT != 0) as c_int;
+    p.lastusedframe = *e.frame;
+    let (name, loadflags, complain, fallback) = (p.name.as_ptr(), texflags | TEXF_FORCE_RELOAD, flags & QUIET == 0, flags & FAILONMISSING == 0);
+    if p.skinframe.is_null() {
+        // a high quality image (this falls back to low quality too)
+        p.skinframe = (e.load)(name, loadflags, complain, fallback);
+    } else {
+        (e.reload)(p.skinframe, name, loadflags, complain, fallback);
+    }
+    if p.loaded() {
+        let base = (*p.skinframe).base;
+        (p.width, p.height) = ((e.texture_width)(base), (e.texture_height)(base));
+    }
+    // use the size of a low quality version if there is one, to match the stock hud
+    (e.stock_size)(name, &mut p.width, &mut p.height);
+}
+
+/// Loads a picture that is loaded on demand and isn't at the moment. `who` asks, for the message.
+#[inline(always)]
+unsafe fn demand(p: &mut Pic, who: &CStr) {
+    if p.autoload != 0 && !p.loaded() {
+        reload(p, who);
+    }
+}
+
+#[cold]
+unsafe fn reload(p: &mut Pic, who: &CStr) {
+    (env().con_dprintf)(c"%s(\"%s\"): Loading external skin\n".as_ptr(), who.as_ptr(), p.name.as_ptr());
+    p.skinframe = (env().load)(p.name.as_ptr(), p.texflags | TEXF_FORCE_RELOAD, false, true);
+}
+
+/// Makes sure that a picture can be drawn, and marks it as used (Draw_GetPicTexture).
+#[inline(always)]
+pub(super) unsafe fn ready(p: &mut Pic) {
+    demand(p, c"Draw_GetPicTexture");
+    p.lastusedframe = *env().frame;
+}
+
+/// Draw_GetPicTexture
+///
+/// # Safety
+/// `pic` is NULL or a picture.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_draw2d_texture(pic: *mut Pic) -> *mut rtexture_s {
+    let Some(p) = pic.as_mut() else { return null_mut() };
+    ready(p);
+    p.skinframe.as_ref().map_or(null_mut(), |s| s.base)
+}
+
+/// Draw_IsPicLoaded
+///
+/// # Safety
+/// `pic` is NULL or a picture.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_draw2d_isloaded(pic: *mut Pic) -> bool {
+    let Some(p) = pic.as_mut() else { return false };
+    demand(p, c"Draw_IsPicLoaded");
+    // without a skinframe it was not found, and wanted with CACHEPICFLAG_FAILONMISSING
+    p.loaded()
+}
+
+unsafe fn all(e: &Env) -> &mut [Pic] {
+    core::slice::from_raw_parts_mut(e.pics, *e.numpics as usize)
+}
+
+/// Draw_Frame: unloads the pictures that are loaded on demand and were not used lately, 20 times a second.
+///
+/// # Safety
+/// `next` is when it does that next.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_draw2d_frame(next: &mut f64, realtime: f64) {
+    if *next > realtime {
+        return;
+    }
+    *next = realtime + 0.05;
+    let e = env();
+    let frame = *e.frame;
+    for p in all(e) {
+        if p.autoload != 0 && p.lastusedframe < frame - 3 && p.loaded() {
+            (e.con_dprintf)(c"Draw_Frame(%i): Unloading \"%s\"\n".as_ptr(), frame, p.name.as_ptr());
+            (e.purge)(p.skinframe);
+        }
+    }
+    *e.frame += 1;
+}
+
+/// gl_draw_newmap: marks all persistent pictures, so that they are not purged.
+///
+/// # Safety
+/// The table is valid.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_draw2d_newmap() {
+    let e = env();
+    for p in all(e) {
+        if p.autoload == 0 && !p.skinframe.is_null() {
+            (e.mark_used)(p.skinframe);
+        }
+    }
+}
+
+/// Forgets all pictures.
+///
+/// # Safety
+/// The table is valid.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_draw2d_clear() {
+    let e = env();
+    *e.numpics = 0;
+    *e.hash = [null_mut(); HASH_SIZE];
 }
 
 /// Draw_NewPic: creates or replaces the picture, or only its pixels if nothing else changes.

@@ -80,14 +80,14 @@ unsafe fn compile(gl: &GlState, program: c_uint, kind: u32, name: &CStr, source:
     compiled != 0
 }
 
-/// GL_Backend_CompileProgram: 0 if it failed. `stages`: vertex, geometry and fragment shader, with 0 strings if
-/// there is none.
+/// GL_Backend_CompileProgram: 0 if it failed. `stages`: vertex and fragment shader, with 0 strings if there is none.
+/// (The C has geometry shaders too, but the engine's headers don't define what would turn them on.)
 ///
 /// # Safety
 /// The backend is started; the strings are valid.
 #[no_mangle]
-pub unsafe extern "C" fn xrs_gl_compileprogram(gl: *const GlState, stages: *const [Stage; 3]) -> c_uint {
-    const KINDS: [(u32, &CStr); 3] = [(GL_VERTEX_SHADER, c"vertex"), (GL_GEOMETRY_SHADER, c"geometry"), (GL_FRAGMENT_SHADER, c"fragment")];
+pub unsafe extern "C" fn xrs_gl_compileprogram(gl: *const GlState, stages: *const [Stage; 2]) -> c_uint {
+    const KINDS: [(u32, &CStr); 2] = [(GL_VERTEX_SHADER, c"vertex"), (GL_FRAGMENT_SHADER, c"fragment")];
     let gl = &*gl;
     let (f, env) = (&gl.fns, &*gl.env);
     let program = (f.create_program)();

@@ -15,7 +15,7 @@
 #undef sprintf
 
 // ---- log and random numbers
-static char logtext[1 << 20];
+static char logtext[1 << 22];
 static int loglen;
 static qbool quiet = true; // text_diff uses some of this too
 static void out(const char *f, ...)
@@ -74,8 +74,8 @@ void *_Mem_Alloc(mempool_t *pool, void *data, size_t size, size_t alignment, con
 	}
 	return p + 2;
 }
-static char ft2dummy[8];
-void _Mem_Free(void *data, const char *filename, int fileline) { if (data && (char *)data != ft2dummy) free((size_t *)data - 2); }
+static union { ft2_font_t font; char bytes[4096]; } ft2dummy;
+void _Mem_Free(void *data, const char *filename, int fileline) { if (data && data != (void *)&ft2dummy) free((size_t *)data - 2); }
 unsigned char *FS_LoadFile(const char *path, mempool_t *pool, qbool quiet_, fs_offset_t *filesizepointer)
 {
 	static const char *const words[] = {"extraspacing", "scale", "bogus", "// comment\n", "\"", "\"\"", "x", "1e3", "-.5", "+2", "/* c */", "\"0.25\""};
@@ -163,9 +163,18 @@ qbool Font_LoadFont(const char *name, dp_font_t *font)
 	out(" scale %x voffset %x\n", bits(font->settings.scale), bits(font->settings.voffset));
 	if (chance(2))
 		return false;
-	font->ft2 = (ft2_font_t *)ft2dummy;
+	font->ft2 = &ft2dummy.font;
 	return true;
 }
+void font_start(void) { out("font_start\n"); }
+void font_shutdown(void) { int i; out("font_shutdown\n"); for (i = 0; i < dp_fonts.maxsize; i++) dp_fonts.f[i].ft2 = NULL; }
+void font_newmap(void) { out("font_newmap\n"); }
+rtexturepool_t *R_AllocTexturePool(void) { return (rtexturepool_t *)&ft2dummy; }
+void R_FreeTexturePool(rtexturepool_t **pool) { out("free pool %i\n", *pool != NULL); *pool = NULL; }
+void Cvar_RegisterVariable(cvar_t *variable) { }
+void Cmd_AddCommand(unsigned flags, const char *cmd_name, xcommand_t function, const char *description) { }
+void R_RegisterModule(const char *name, void (*start)(void), void (*shutdown)(void), void (*newmap)(void), void (*devicelost)(void), void (*devicerestored)(void)) { }
+mempool_t *_Mem_AllocPool(const char *name, unsigned flags, mempool_t *parent, const char *filename, int fileline) { return NULL; }
 
 // ---- state
 model_t cl_meshentitymodels[NUM_MESHENTITIES];
@@ -177,7 +186,7 @@ server_t sv;
 host_static_t host;
 gamemode_t gamemode;
 r_refdef_t r_refdef;
-cvar_t vid_conwidth, vid_conheight, teamplay, gl_texturecompression_2d, gl_texturecompression, r_nearest_2d, r_nearest_conchars;
+cvar_t vid_conwidth, vid_conheight, teamplay, gl_texturecompression_2d, gl_texturecompression, r_nearest_2d, r_nearest_conchars, r_textshadow, r_textcontrast, r_textbrightness;
 cvar_t r_font_postprocess_blur, r_font_postprocess_outline, r_font_postprocess_shadow_x, r_font_postprocess_shadow_y, r_font_postprocess_shadow_z, r_font_hinting, r_font_antialias, r_font_always_reload;
 cvar_t collision_extendmovelength, v_kicktime, crosshair, crosshair_size, r_letterbox, cl_prydoncursor;
 prvm_prog_t prvm_prog_list[PRVM_PROG_MAX];
@@ -297,6 +306,7 @@ static void dumpfont(const dp_font_t *font)
 			for (i = 0; i < 256; i++)
 				h = h * 31 + bits(font->width_of_ft2[k][i]);
 	out("font %s %s pic %i ft2 %i widths %x max %x scale %x voffset %x token %s %u\n", font->title, font->texpath, picindex(font->pic), font->ft2 != NULL, h, bits(font->maxwidth), bits(font->settings.scale), bits(font->settings.voffset), com_token, com_token_len);
+	out("face %i outline %x blur %x shadow %x %x %x hinting %i %i cmdline %s rewrap %i generation %u\n", font->req_face, bits(font->settings.outline), bits(font->settings.blur), bits(font->settings.shadowx), bits(font->settings.shadowy), bits(font->settings.shadowz), font->settings.hinting, font->settings.antialias, font->cmdline, con_linewidth, xrs_font_generation);
 }
 
 static void loadfont(void)
@@ -308,7 +318,17 @@ static void loadfont(void)
 	int i;
 	memset(&cmd, 0, sizeof(cmd));
 	cmd.null_string = "";
-	sprintf(cmdline, "%i", n(1000));
+	sprintf(cmdline, "%i", n(chance(2) ? 3 : 1000));
+	setint(&r_font_always_reload, chance(4));
+	setint(&r_nearest_conchars, chance(3));
+	setint(&r_font_antialias, n(3));
+	setint(&r_font_hinting, n(4));
+	setfloat(&r_font_postprocess_blur, n(5) * 0.3f);
+	setfloat(&r_font_postprocess_outline, n(5) * 0.7f);
+	setfloat(&r_font_postprocess_shadow_x, n(5) * 0.2f);
+	setfloat(&r_font_postprocess_shadow_y, n(5) * 0.1f);
+	setfloat(&r_font_postprocess_shadow_z, n(5) * 0.4f);
+	setint(&developer_font, chance(2));
 	cmd.cmdline = cmdline;
 	cmd.argv[0] = "loadfont";
 	cmd.argv[1] = (const char *[]){"default", "console", "user1", "x"}[n(4)];
@@ -336,16 +356,13 @@ static void reset(void)
 	memset(cachepichash, 0, sizeof(cachepichash));
 	if (dp_fonts.f)
 		return;
-	dp_fonts.maxsize = MAX_FONTS;
-	dp_fonts.f = (dp_font_t *)_Mem_Alloc(NULL, NULL, sizeof(dp_font_t) * MAX_FONTS, 16, "", 0);
-	setname(dp_fonts.f[0].title, "default");
-	setname(dp_fonts.f[1].title, "console");
+	GL_Draw_Init();
 	for (i = 0; i < 3; i++)
 	{
 		fontmaps[i] = (ft2_font_map_t *)calloc(1, sizeof(ft2_font_map_t));
 		fontmaps[i]->size = 8 + 5 * i;
 	}
-	drawtexturepool = (rtexturepool_t *)ft2dummy;
+	drawtexturepool = (rtexturepool_t *)&ft2dummy;
 }
 
 static void dumppics(void)
@@ -379,7 +396,7 @@ void run_pics(unsigned long long seed, int ops)
 		mesh()->num_textures = 0; // names of 64 and more add one with every draw
 	for (i = 0; i < ops; i++)
 	{
-		int op = n(20), flags = chance(20) ? n(1 << 10) : n(5);
+		int op = n(24), flags = chance(20) ? n(1 << 10) : n(5);
 		if (chance(60))
 		{
 			setint(&r_nearest_2d, chance(4));
@@ -429,6 +446,37 @@ void run_pics(unsigned long long seed, int ops)
 			break;
 		case 16: case 17:
 			DrawQ_SuperPic(pos(), pos(), pic, chance(2) ? 0 : pos(), chance(2) ? 0 : pos(), coord(), coord(), color(), color(), color(), color(), coord(), coord(), color(), color(), color(), color(), coord(), coord(), color(), color(), color(), color(), coord(), coord(), color(), color(), color(), color(), flags);
+			break;
+		case 20:
+			out("loaded %i\n", Draw_IsPicLoaded(pic));
+			break;
+		case 21:
+		{
+			rtexture_t *t = Draw_GetPicTexture(pic);
+			out("texture %i\n", t ? (int)(t - bases) : -1);
+		}
+			break;
+		case 22:
+			if (!chance(20))
+				break;
+			gl_draw_shutdown();
+			pic = NULL;
+			if (chance(2))
+				loadfont();
+			gl_draw_start();
+			con_linewidth = 5;
+			break;
+		case 23:
+			if (chance(20))
+				gl_draw_newmap();
+			else if (chance(20))
+			{
+				char title[20];
+				const dp_font_t *font;
+				sprintf(title, "font%i", n(30));
+				font = FindFont(title, chance(2));
+				out("find %i of %i\n", font ? (int)(font - dp_fonts.f) : -1, dp_fonts.maxsize);
+			}
 			break;
 		default:
 			DrawQ_Line(f(0, 5), pos(), pos(), pos(), pos(), color(), color(), color(), color(), flags);

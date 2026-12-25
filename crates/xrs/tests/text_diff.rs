@@ -141,6 +141,7 @@ fn textwidth_matches() {
 
 extern "C" {
     fn xrs_test_set_draw(shadow: f32, nearest: i32, contrast: f32, brightness: f32, vw: i32, vh: i32, cw: f32, ch: f32);
+    fn xrs_test_set_draw2d(on: i32);
     fn xrs_test_pic(k: i32) -> *mut std::ffi::c_void;
     static mut xrs_test_uimesh: *mut xrs::sys::model_t;
     static mut DrawQ_Color: [f32; 4];
@@ -214,6 +215,7 @@ fn drawstring_matches() {
                 let oc = [-1, 0, 3, 0x1abcf][r.n(4) as usize];
                 let nullc = r.n(4) == 0;
                 let (mut ca, mut cb) = (oc, oc);
+                xrs_test_set_draw2d((r.n(20) != 0) as i32);
                 xrs_test_uimesh = &mut *mc;
                 let qa = mc.surfmesh.num_triangles;
                 let xa = C_DrawQ_String_Scale(x, y, s, maxlen, w, h, sw, sh, col[0], col[1], col[2], col[3], flags, if nullc { std::ptr::null_mut() } else { &mut ca }, ign, &*fnt);

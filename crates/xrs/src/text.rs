@@ -15,8 +15,8 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Text layout and drawing (replaces DrawQ_TextWidth_UntilWidth_TrackColors_Scale and the glyph loop of
-//! DrawQ_String_Scale in engine/gl_draw.c, behind every text width and every string the HUD, menu, console and
+//! Text layout and drawing (replaces DrawQ_TextWidth_UntilWidth_TrackColors_Scale and DrawQ_String_Scale
+//! in engine/gl_draw.c, behind every text width and every string the HUD, menu, console and
 //! CSQC draw). Exact: the same float math in the same order (the shadow offset in double, as the C), the same
 //! calls into the FreeType side (ft2.c) with the same arguments, the same mesh, and the C's quirks (the length
 //! the width reports after an unrecognized color code, U+E000 not mapped to 0 there).
@@ -254,41 +254,142 @@ pub unsafe extern "C" fn xrs_draw_textwidth(text: *const c_char, maxlen: *mut us
     x
 }
 
-/// xrs_drawstring_t of gl_draw.c: DrawQ_String_Scale's state after its sizes and snapping
-#[repr(C)]
-pub struct DrawString {
-    pub mod_: *mut model_t,
-    pub fnt: *const dp_font_t,
-    pub fontmap: *mut FontMap,
-    pub width_of: *const f32,
-    pub text: *const c_char,
-    pub maxlen: usize,
-    pub outcolor: *mut c_int,
-    pub startx: f32,
-    pub starty: f32,
-    pub w: f32,
-    pub h: f32,
-    pub dw: f32,
-    pub dh: f32,
-    pub ftbase_y: f32,
-    pub pix_x: f32,
-    pub pix_y: f32,
-    pub textshadow: f32,
-    pub contrast: f32,
-    pub brightness: f32,
-    pub basered: f32,
-    pub basegreen: f32,
-    pub baseblue: f32,
-    pub basealpha: f32,
-    pub map_index: c_int,
-    pub flags: c_int,
-    pub nearest_conchars: c_int,
-    pub tw: c_int,
-    pub th: c_int,
-    pub ignorecolorcodes: bool,
+/// DrawQ_String_Scale's state after its sizes and snapping
+struct DrawString {
+    mod_: *mut model_t,
+    fnt: *const dp_font_t,
+    fontmap: *mut FontMap,
+    width_of: *const f32,
+    text: *const c_char,
+    maxlen: usize,
+    outcolor: *mut c_int,
+    startx: f32,
+    starty: f32,
+    w: f32,
+    h: f32,
+    dw: f32,
+    dh: f32,
+    ftbase_y: f32,
+    pix_x: f32,
+    pix_y: f32,
+    textshadow: f32,
+    contrast: f32,
+    brightness: f32,
+    basered: f32,
+    basegreen: f32,
+    baseblue: f32,
+    basealpha: f32,
+    map_index: c_int,
+    flags: c_int,
+    nearest_conchars: c_int,
+    tw: c_int,
+    th: c_int,
+    ignorecolorcodes: bool,
 }
-#[cfg(target_pointer_width = "64")]
-const _: () = assert!(core::mem::size_of::<DrawString>() == 144);
+
+/// `xrs_drawscreen_t` of gl_draw.c: the UI mesh, the size of the screen and of the 2D view, and cvars
+#[repr(C)]
+pub struct Screen {
+    mesh: *mut model_t,
+    width: c_int,
+    height: c_int,
+    conwidth: f32,
+    conheight: f32,
+    textshadow: f32,
+    contrast: f32,
+    brightness: f32,
+    nearest_conchars: c_int,
+    /// r_draw2d
+    draw: bool,
+}
+
+/// snap_to_pixel_x and _y: moves a coordinate to a whole pixel; `up`: whether this part of one becomes the next
+#[inline(always)]
+fn snap_to_pixel(v: f32, screen: c_int, con: f32, up: impl Fn(f32) -> bool) -> f32 {
+    let pixel = v * screen as f32 / con;
+    let whole = crate::v4::c_int(pixel);
+    let whole = if up(pixel - whole as f32) { whole.wrapping_add(1) } else { whole };
+    whole as f32 * con / screen as f32
+}
+
+/// DrawQ_String_Scale: draws a string and returns the x after it.
+///
+/// # Safety
+/// `screen` and `fnt` are valid, `text` has `maxlen` bytes or ends with a NUL (always for 0), `outcolor` is NULL or
+/// valid.
+#[no_mangle]
+#[allow(clippy::too_many_arguments)]
+pub unsafe extern "C" fn xrs_draw_string(
+    screen: &Screen, mut startx: f32, mut starty: f32, text: *const c_char, mut maxlen: usize, mut w: f32, mut h: f32, sw: f32, sh: f32, basered: f32, basegreen: f32, baseblue: f32, basealpha: f32,
+    flags: c_int, outcolor: *mut c_int, ignorecolorcodes: bool, fnt: *const dp_font_t,
+) -> f32 {
+    let f = &*fnt;
+    let mut snap = true;
+    if h == 0.0 {
+        h = w;
+    }
+    if h == 0.0 {
+        (w, h) = (1.0, 1.0);
+        snap = false;
+    }
+    let scale = f.settings.scale;
+    // center & offset
+    starty = (starty as f64 - (((scale - 1.0) * h) as f64 * 0.5 - (f.settings.voffset * h) as f64)) as f32;
+    w *= scale;
+    h *= scale;
+
+    let (mut map_index, mut fontmap) = (0, null_mut());
+    if !f.ft2.is_null() {
+        map_index = if snap { Font_IndexForSize(f.ft2, h, &mut w, &mut h) } else { Font_IndexForSize(f.ft2, h, null_mut(), null_mut()) };
+        fontmap = Font_MapForIndex(f.ft2, map_index);
+    }
+    let (dw, dh) = (w * sw, h * sh);
+    if maxlen < 1 {
+        maxlen = 1 << 30;
+    }
+    if !screen.draw {
+        return startx + xrs_draw_textwidth(text, &mut maxlen, w, h, sw, sh, null_mut(), ignorecolorcodes, fnt, 1000000000.0);
+    }
+    // FreeType's glyphs are drawn at the baseline
+    let mut ftbase_y = (dh as f64 * (4.5 / 6.0)) as f32;
+    if snap {
+        startx = snap_to_pixel(startx, screen.width, screen.conwidth, |part| part >= 0.4);
+        starty = snap_to_pixel(starty, screen.height, screen.conheight, |part| part > 0.4);
+        ftbase_y = snap_to_pixel(ftbase_y, screen.height, screen.conheight, |part| part > 0.3);
+    }
+    let (tw, th) = (f.pic as *const Pic).as_ref().map_or((0, 0), |p| (p.width, p.height));
+    draw(&DrawString {
+        mod_: screen.mesh,
+        fnt,
+        fontmap,
+        width_of: if fontmap.is_null() { f.width_of.as_ptr() } else { f.width_of_ft2[map_index as usize].as_ptr() },
+        text,
+        maxlen,
+        outcolor,
+        startx,
+        starty,
+        w,
+        h,
+        dw,
+        dh,
+        ftbase_y,
+        pix_x: screen.width as f32 / screen.conwidth,
+        pix_y: screen.height as f32 / screen.conheight,
+        textshadow: screen.textshadow,
+        contrast: screen.contrast,
+        brightness: screen.brightness,
+        basered,
+        basegreen,
+        baseblue,
+        basealpha,
+        map_index,
+        flags,
+        nearest_conchars: screen.nearest_conchars,
+        tw,
+        th,
+        ignorecolorcodes,
+    })
+}
 
 /// The mesh textures of the pictures used by one string: picture -> index in mod->data_textures (indices stay
 /// valid when the array grows; textures are only appended)
@@ -335,11 +436,7 @@ unsafe fn quad(m: *mut model_t, surf: *mut msurface_t, color: &[f32; 4], [x0, y0
 
 /// The glyph loop of DrawQ_String_Scale: draws the string (and its shadow first, if any) into the UI mesh and
 /// returns the x after it.
-///
-/// # Safety
-/// `p` as DrawQ_String_Scale fills it: valid model, font, text (`maxlen` bytes or NUL-terminated) and tables.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_draw_string(p: &DrawString) -> f32 {
+unsafe fn draw(p: &DrawString) -> f32 {
     let fnt = p.fnt;
     let ft2 = (*fnt).ft2;
     let m = p.mod_;

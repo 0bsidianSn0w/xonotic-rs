@@ -20,7 +20,7 @@ event_t;
 /// what doesn't work
 typedef struct
 {
-	int storage, map, create, compile, fence, framebuffer;
+	int storage, map, create, compile, fence, framebuffer, write;
 	int defaultfbo;
 }
 glstate_fail_t;

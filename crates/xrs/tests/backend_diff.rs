@@ -11,7 +11,7 @@
 //! The rest of the OpenGL backend (src/backend): gl_backend.c and gl_textures.c as the original C, and with XRS_RUST
 //! as the callers of the Rust. Same harness as tests/glstate_diff.rs, which tests setting state, drawing and
 //! textures; difftest/backend_driver.c adds buffers and streams, framebuffers, shaders, fences, video capture,
-//! reading pixels and so on, with an OpenGL that fails at random.
+//! reading pixels and so on, with an OpenGL that fails at random, and the rest of the texture manager.
 #![cfg(feature = "difftest")]
 
 use std::ffi::{c_char, c_int, CStr};
@@ -25,6 +25,8 @@ extern "C" {
     fn glstate_numevents(what: *const c_char) -> c_int;
     fn glstate_C_test_backend(seed: u64, side: c_int, n: c_int);
     fn glstate_R_test_backend(seed: u64, side: c_int, n: c_int);
+    fn glstate_C_test_textures(seed: u64, side: c_int, n: c_int);
+    fn glstate_R_test_textures(seed: u64, side: c_int, n: c_int);
     fn glstate_R_test_functions() -> *const c_char;
 }
 
@@ -61,6 +63,15 @@ fn backend() {
         c"video frame", c"compile", c"attach", c"link", c"delete program", c"program", c"fence", c"wait", c"delete fence", c"finish", c"debug control", c"print", c"mirrored",
     ];
     both(glstate_C_test_backend, glstate_R_test_backend, 600, 800, &needed);
+}
+
+#[test]
+fn textures() {
+    let needed = [
+        c"draw", c"teximage", c"texsubimage", c"texture record", c"no texture", c"bufferpixels", c"modified", c"delete texture", c"delete renderbuffer", c"write file", c"print", c"callback", c"texnum", c"pool", c"mode",
+        c"anisotropy", c"log file", c"save", c"flags",
+    ];
+    both(glstate_C_test_textures, glstate_R_test_textures, 600, 800, &needed);
 }
 
 /// xrs_glfns_t in C has the functions of GlFunctions in the same order.

@@ -691,7 +691,8 @@ void Con_Printf(const char *fmt, ...)
 	vsnprintf(b, sizeof(b), fmt, a);
 	va_end(a);
 	if (getenv("GLSTATE_PRINT")) fprintf(stderr, "%i: %s", (int)(cur - sides), b);
-	Con_Print(b);
+	// (the address of the pool follows)
+	Con_Print(!strncmp(b, "texturepool ", 12) && strstr(b, " total:") ? strstr(b, " total:") : b);
 }
 // these print addresses, so only the format counts
 void Con_DPrintf(const char *fmt, ...)
@@ -703,7 +704,15 @@ void Con_DPrintf(const char *fmt, ...)
 	va_end(a);
 	Con_Print(strstr(fmt, "program link log") ? b : fmt);
 }
-void Log_Printf(const char *file, const char *fmt, ...) { Con_Print(fmt); }
+void Log_Printf(const char *file, const char *fmt, ...) 
+{
+	char b[MAX_INPUTLINE];
+	va_list a;
+	va_start(a, fmt);
+	vsnprintf(b, sizeof(b), fmt, a);
+	va_end(a);
+	glstate_log(!strcmp(file, "ddstexturefailures.log") ? "log file" : "other log file", glstate_hash(1, b, strlen(b)));
+}
 int dpsnprintf(char *b, size_t size, const char *fmt, ...) { int n; va_list a; va_start(a, fmt); n = vsnprintf(b, size, fmt, a); va_end(a); return n; }
 static _Noreturn void error(const char *fmt, va_list a)
 {
@@ -802,7 +811,7 @@ void Cmd_AddCommand(unsigned flags, const char *name, xcommand_t f, const char *
 qbool JPEG_OpenLibrary(void) { return true; }
 void JPEG_CloseLibrary(void) { }
 qbool PNG_OpenLibrary(void) { return true; }
-void CL_KeepaliveMessage(qbool readmessages) { }
+void CL_KeepaliveMessage(qbool readmessages) { if (bookkeeping) glstate_log("keepalive", readmessages); }
 void R_EntityMatrix(const matrix4x4_t *matrix) { }
 int BuffLittleLong(const unsigned char *b) { return b[0] | b[1] << 8 | b[2] << 16 | (unsigned int)b[3] << 24; }
 void StoreLittleLong(unsigned char *b, unsigned int i) { b[0] = i; b[1] = i >> 8; b[2] = i >> 16; b[3] = i >> 24; }
@@ -830,6 +839,7 @@ qbool FS_WriteFile(const char *name, const void *data, fs_offset_t size)
 	e->fields[0] = glstate_hash(1, data, 128);
 	e->fields[1] = glstate_hash(1, (const unsigned char *)data + 128, size - 128);
 	e->fields[2] = size;
+	if (glstate_fail.write) return false;
 	glstate_setfile((const unsigned char *)data, (int)size);
 	return true;
 }

@@ -17,7 +17,7 @@
 // (LICENSE) for more details.
 
 //! 2D drawing: pictures by name, the shapes made of them, font settings, and the classic HUD (engine/gl_draw.c and
-//! engine/sbar.c). Text itself is in text.rs. Loading, OpenGL, FreeType and the cvars stay in C.
+//! engine/sbar.c). Text itself is in text.rs. OpenGL, loading files and the cvars stay in C.
 //!
 //! Everything drawn here ends up in the UI mesh, in the same order and with the same bits as the C. What is faster:
 //! a picture that was drawn before is found again by one comparison, both by its name and in the mesh's texture list
@@ -26,13 +26,15 @@
 
 /// widths files and the arguments of loadfont
 pub mod font;
+/// the table of fonts and loading them (LoadFont, FindFont, the loadfont command)
+pub mod fonts;
 /// the info lines of cl_showfps and its relatives
 pub mod info;
 /// rectangles in the UI mesh
 pub mod mesh;
 /// numbers, inventory, face and scores of the classic HUD
 pub mod hud;
-/// the table of pictures (Draw_CachePic, Draw_NewPic, Draw_FreePic)
+/// the table of pictures (Draw_CachePic, Draw_NewPic, Draw_FreePic, Draw_Frame, ...)
 pub mod pics;
 /// scoreboard order and scoreboard drawing
 pub mod scores;

@@ -225,6 +225,134 @@ void T(backend)(uint64_t seed, int side, int ops)
 	glstate_logcontext();
 }
 
+// ---- textures ----
+
+static void updatecallback(rtexture_t *rt, void *data)
+{
+	gltexture_t *t = (gltexture_t *)rt;
+	glstate_log("callback", t->dirty * 1000 + (size_t)data);
+	if (t->bufferpixels && t->bytesperpixel == 4 && rnd(2))
+		R_UpdateTexture(rt, pixels(), 0, 0, 0, t->tilewidth, rnd(t->tileheight) + 1, 1, rnd(3));
+}
+
+static void managerop(int op)
+{
+	static const char *const modes[] = {"gl_nearest", "GL_LINEAR", "GL_NEAREST_MIPMAP_NEAREST", "GL_NEAREST_MIPMAP_LINEAR", "GL_LINEAR_MIPMAP_LINEAR", "GL_LINEAR_", ""};
+	int i = rnd(NUMTEX), j;
+	rtexturepool_t *nopool = NULL;
+	cmd_state_t cmd;
+	qbool hasalpha = false;
+	switch(op)
+	{
+	case 0: case 1: R_MakeTextureDynamic(tex[i], rnd(4) ? updatecallback : NULL, (void *)(size_t)i);break;
+	case 2: case 3: R_MarkDirtyTexture(tex[i]);glstate_log("texnum", R_GetTexture(tex[i]));logtexture(tex[i]);break;
+	case 4: glstate_log("texnum", R_RealGetTexture(rnd(4) ? tex[i] : NULL));logtexture(tex[i]);break;
+	case 5: R_TextureStats_Print(rnd(2), rnd(2), rnd(2));break;
+	case 6: R_TextureStats_f(NULL);break;
+	case 7: // a pool goes with everything in it
+		if (rnd(8)) break;
+		for (j = 0;j < NUMTEX;j++)
+			if (tex[j] && ((gltexture_t *)tex[j])->pool == (gltexturepool_t *)pools[1])
+				tex[j] = NULL;
+		R_FreeTexturePool(&pools[1]);
+		glstate_log("pool", pools[1] != NULL);
+		R_FreeTexturePool(&nopool);
+		R_FreeTexturePool(NULL);
+		pools[1] = R_AllocTexturePool();
+		break;
+	case 8: case 9:
+		memset(&cmd, 0, sizeof(cmd));
+		cmd.argc = PICK(1, 2, 3, 3);
+		cmd.argv[1] = modes[rnd(7)];
+		cmd.argv[2] = rnd(3) ? "Force" : "other";
+		if (!rnd(8)) gl_filter_min = 1234;
+		GL_TextureMode_f(&cmd);
+		glstate_log("mode", gl_filter_min * 100000 + gl_filter_mag * 2 + gl_filter_force);
+		break;
+	case 10:
+		setcvar(&gl_texture_anisotropy, PICK(-3, 0, 1, 2, 4, 16));
+		if (rnd(3)) R_Textures_Frame();
+		glstate_log("anisotropy", gl_texture_anisotropy.integer);
+		break;
+	case 11: // no such file
+		if (tex[i]) break;
+		glstate_setfile(glstate_data, 0);
+		setcvar(&r_texture_dds_load_logfailure, rnd(3));
+		logtexture(R_LoadTextureDDSFile(pools[0], "missing.dds", rnd(2), 0, &hasalpha, NULL, 0, rnd(2)));
+		break;
+	case 12: // a dedicated server has none
+		cls.state = ca_dedicated;
+		logtexture(R_LoadTexture2D(pools[0], "x", 4, 4, pixels(), TEXTYPE_BGRA, 0, 0, NULL));
+		logtexture(R_LoadTextureRenderBuffer(pools[0], "x", 4, 4, TEXTYPE_DEPTHBUFFER24));
+		logtexture(R_LoadTextureDDSFile(pools[0], "x", false, 0, NULL, NULL, 0, false));
+		cls.state = ca_connected;
+		break;
+	case 13: // errors
+		switch(rnd(6))
+		{
+		case 0: R_FreeTexture(NULL);break;
+		case 1: R_UpdateTexture(NULL, pixels(), 0, 0, 0, 1, 1, 1, 0);break;
+		case 2: R_UpdateTexture(tex[i], NULL, 0, 0, 0, 1, 1, 1, 0);break;
+		case 3: R_UpdateTexture(targets[2], pixels(), 0, 0, 0, 1, 1, 1, 0);break; // a renderbuffer
+		case 4: logtexture(R_LoadTexture2D(pools[0], "x", 4, 4, pixels(), (textype_t)77, 0, 0, NULL));break;
+		case 5: glstate_log("save", R_SaveTextureDDSFile(NULL, "x.dds", rnd(2), rnd(2)));break;
+		}
+		break;
+	case 14:
+	{
+		gltexture_t *t = (gltexture_t *)tex[i];
+		if (!t || !t->texnum || t->sides != 1 || t->tiledepth != 1) break;
+		glstate_fail.write = rnd(2);
+		gl_version = rnd(4) ? "fake" : "2.0.5885 WinXP Release";
+		glstate_log("save", R_SaveTextureDDSFile(tex[i], "x.dds", rnd(2), rnd(2)));
+		glstate_fail.write = 0;
+		gl_version = "fake";
+		// GL has it bound, which the original doesn't know when it skipped it
+		R_Mesh_ResetTextureState();
+		break;
+	}
+	case 15: if (tex[i]) glstate_log("flags", R_TextureFlags(tex[i]) + R_PicmipForFlags(rnd(1 << 14)) * 100000);break;
+	}
+}
+
+/// random calls of the texture manager, with more of its rare ones than in `state`
+void T(textures)(uint64_t seed, int side, int ops)
+{
+	volatile int n;
+	int i;
+	init(seed, side);
+	memset(&cls, 0, sizeof(cls));
+	cls.state = ca_connected;
+	setoptions(false);
+	start();
+	for (n = 0;n < ops;n++)
+	{
+		i = rnd(48);
+		glstate_op(300 + i);
+		if (!setjmp(glstate_jmp))
+		{
+			if (i < 16) managerop(i);
+			else if (i < 32) textureop(i - 16);
+			else if (i < 36) textureop(rnd(3));
+			else if (i < 40) stateop(18);
+			else if (i < 47) draw();
+			else if (!rnd(5))
+			{
+				stop();
+				glstate_newcontext();
+				setoptions(false);
+				start();
+			}
+		}
+		else cls.state = ca_connected;
+		freestreams();
+	}
+	for (i = 0;i < NUMTEX;i++) logtexture(tex[i]);
+	glstate_logcontext();
+	stop();
+	glstate_logcontext();
+}
+
 #ifdef XRS_RUST
 /// the names of the functions in the order of xrs_glfns_t
 const char *T(functions)(void)

@@ -37,8 +37,7 @@ extern "C" {
 ///
 /// # Safety
 /// `text` is NUL-terminated; `token` and `token_len` are com_token and com_token_len; the rest are fields of a font.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_draw2d_fontwidths(text: *const c_char, token: *mut c_char, token_len: *mut c_uint, widths: &mut [f32; 256], scale: &mut f32) -> bool {
+pub(super) unsafe fn read_widths(text: *const c_char, token: *mut c_char, token_len: *mut c_uint, widths: &mut [f32; 256], scale: &mut f32) -> bool {
     let mut p = text;
     let mut next = || xrs_com_parsetoken_simple(&mut p, false, false, true, token, token_len);
     let mut extraspacing = 0.0f32;
@@ -99,8 +98,7 @@ unsafe fn entry(list: *const c_char, name: &mut [c_char; MAX_QPATH]) -> c_int {
 ///
 /// # Safety
 /// `files` and the `argc` strings of `argv` are NUL-terminated.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_draw2d_loadfont_args(
+pub(super) unsafe fn read_arguments(
     font: *mut dp_font_t, files: *const c_char, argc: c_int, argv: *const *const c_char, mainfont: &mut [c_char; MAX_QPATH], scale: &mut f32,
     voffset: &mut f32,
 ) {

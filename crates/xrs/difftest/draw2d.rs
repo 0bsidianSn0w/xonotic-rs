@@ -19,6 +19,7 @@ const NAMES: &str = "
     gl_texturecompression_2d gl_texturecompression r_nearest_2d r_nearest_conchars r_textshadow r_textbrightness r_textcontrast
     r_font_postprocess_blur r_font_postprocess_outline r_font_postprocess_shadow_x r_font_postprocess_shadow_y r_font_postprocess_shadow_z
     r_font_hinting r_font_antialias r_font_always_reload r_draw2d_force
+    font_start font_shutdown font_newmap R_AllocTexturePool R_FreeTexturePool Cvar_RegisterVariable Cmd_AddCommand R_RegisterModule _Mem_AllocPool GL_Draw_Init
     Draw_CachePic_Flags Draw_CachePic Draw_GetPicName Draw_GetPicWidth Draw_GetPicHeight Draw_IsPicLoaded Draw_GetPicTexture Draw_Frame Draw_NewPic
     Draw_FreePic LoadFont FindFont DrawQ_Pic DrawQ_RotPic DrawQ_Fill DrawQ_SuperPic DrawQ_Line DrawQ_String DrawQ_TextWidth
     Matrix4x4_OriginFromMatrix Matrix4x4_Transform SV_TraceLine CL_TraceLine prvm_prog_list collision_extendmovelength
@@ -63,6 +64,7 @@ pub fn build(engine: &Path, out: &Path) {
     body += &function(&ft2, "float Font_SnapTo(");
     body += &upto(&draw, "struct cachepic_s\n{", "cvar_t r_textshadow =").replace("#ifdef XRS_RUST", "#if 1");
     body += &upto(&draw, "static cachepic_t *cachepichash[", "/*\n===============\nDraw_Init");
+    body += &upto(&draw, "static void gl_draw_start(void)", "void DrawQ_Start(void)");
     body += "qbool r_draw2d_force = false;\n";
     body += &upto(&draw, "#ifdef XRS_RUST\nvoid DrawQ_Pic(float x", "/// color tag printing");
     body += &upto(&draw, "#ifndef XRS_RUST\nvoid DrawQ_SuperPic(", "void DrawQ_SetClipArea(");

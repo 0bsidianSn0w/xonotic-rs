@@ -346,6 +346,7 @@ mod difftest {
                   void xrs_test_set_draw(float shadow, int nearest, float contrast, float brightness, int vw, int vh, float cw, float ch) {\n\
                     r_textshadow.value = shadow; r_nearest_conchars.integer = nearest; r_textcontrast.value = contrast; r_textbrightness.value = brightness;\n\
                     vid.mode.width = vw; vid.mode.height = vh; vid_conwidth.value = cw; vid_conheight.value = ch; r_draw2d.integer = 1; }\n\
+                  void xrs_test_set_draw2d(int on) { r_draw2d.integer = on; }\n\
                   model_t *xrs_test_uimesh;\n#undef CL_Mesh_UI\n#define CL_Mesh_UI() xrs_test_uimesh\n\
                   cachepic_t xrs_test_pics[8];\n\
                   cachepic_t *xrs_test_pic(int k) { cachepic_t *p = &xrs_test_pics[k]; memcpy(p->name, \"gfx/font\", 8); p->name[8] = (char)('0' + (k == 7 ? 1 : k)); p->name[9] = 0; p->width = 64 << (k % 3); p->height = 128 >> (k % 2); return p; }\n\
