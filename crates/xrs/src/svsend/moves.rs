@@ -299,8 +299,9 @@ pub(super) unsafe fn apply() {
     let (mut packetloss, mut movementloss) = (0, 0);
     let connection = (*client).netconnection;
     if !connection.is_null() {
-        packetloss = (*connection).incoming_netgraph.iter().filter(|p| p.unreliablebytes == LOSTPACKET).count();
-        movementloss = (*client).movement_count.iter().filter(|&&c| c < 0).count();
+        // (sums of 32 bits are what SSE2 adds fastest)
+        packetloss = (*connection).incoming_netgraph.iter().map(|p| (p.unreliablebytes == LOSTPACKET) as c_int).sum::<c_int>();
+        movementloss = (*client).movement_count.iter().map(|&c| (c < 0) as c_int).sum::<c_int>();
     }
 
     *ent.v_angle() = cmd.viewangles;

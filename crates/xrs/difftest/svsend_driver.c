@@ -94,13 +94,19 @@ static void putb(const void *data, int size)
 	for (i = 0;i < size;i++)
 		put(p[i]);
 }
+static qbool raw; // logs arrays instead of their hashes, to find what differs
+void T(raw)(int on) { raw = on; }
 static void puth(const void *data, size_t size)
 {
 	const unsigned int *p = (const unsigned int *)data;
 	unsigned int h = 2166136261u;
 	size_t i;
 	for (i = 0;i < size / 4;i++)
+	{
 		h = (h ^ p[i]) * 16777619;
+		if (raw)
+			put(p[i]);
+	}
 	put(h);
 }
 static void puthf(const float *data, int num)
@@ -108,7 +114,11 @@ static void puthf(const float *data, int num)
 	unsigned int h = 2166136261u;
 	int i;
 	for (i = 0;i < num;i++)
+	{
 		h = (h ^ nan1(((const unsigned int *)data)[i])) * 16777619;
+		if (raw)
+			putf(data[i]);
+	}
 	put(h);
 }
 
@@ -348,7 +358,12 @@ qbool MakeDownloadPacket(const char *filename, unsigned char *data, size_t len, 
 static int stateindex(const entity_state_t *s) { return (int)(s - sv.sendentities); }
 static void putstate(const entity_state_t *s)
 {
-	puth(s, offsetof(entity_state_t, skeletonobject));
+	entity_state_t copy = *s;
+	unsigned int *floats[3] = {(unsigned int *)copy.origin, (unsigned int *)copy.netcenter, (unsigned int *)copy.angles};
+	int i;
+	for (i = 0;i < 9;i++)
+		floats[i / 3][i % 3] = nan1(floats[i / 3][i % 3]);
+	puth(&copy, offsetof(entity_state_t, skeletonobject));
 	put(s->skeletonobject.model ? s->skeletonobject.model - testmodels : -1);
 	put((size_t)s->skeletonobject.relativetransforms);
 }
@@ -812,13 +827,19 @@ static void change_client(prvm_prog_t *prog, client_t *c)
 {
 	if (!c->active)
 		return;
-	switch (rnd(16))
+	switch (rnd(18))
 	{
 	case 0: c->rate = rnd(3) ? 1 + rnd(100000) : 1000000000; c->rate_burstsize = rnd(5000); break;
 	case 1: c->sendsignon = rnd(3); break;
 	case 2: c->ping = number(-0.1, 1); break;
 	case 3: c->keepalivetime = host.realtime + number(-5, 5); break;
-	case 4: c->visibletime[anyedict(prog)] = host.realtime + number(-1, 1); break;
+	case 4:
+		{
+			int i, n = rnd(prog->num_edicts);
+			for (i = 0;i < n;i++)
+				c->visibletime[anyedict(prog)] = rnd(2) ? host.realtime : host.realtime + number(-1, 1);
+		}
+		break;
 	case 5: c->movesequence += rnd(3); break;
 	case 6: c->clientcamera = anyedict(prog); break;
 	case 7: if (c->frags != -666) c->frags = -666; break;
@@ -836,6 +857,15 @@ static void change_client(prvm_prog_t *prog, client_t *c)
 	case 12: if (!c->sv_demo_file && rnd(3) == 0) c->sv_demo_file = newfile(0); break;
 	case 13: c->fixangle_angles_set = rnd(2); numbers(c->fixangle_angles, -400, 400); break;
 	case 14: c->num_skippedentityframes = rnd(20); break;
+	case 16:
+	case 17:
+		c->cmd.forwardmove = number(-300, 300);
+		c->cmd.sidemove = rnd(2) ? 0 : number(-300, 300);
+		c->cmd.upmove = rnd(2) ? 0 : number(-300, 300);
+		c->cmd.receivetime = rnd(9) ? sv.time : 0;
+		numbers(c->cmd.viewangles, -180, 180);
+		c->cmd.buttons = rnd(1 << 20);
+		break;
 	case 15: c->cmd.applied = rnd(2); if (c->entitydatabase5) c->entitydatabase5->latestframenum += rnd(4); break;
 	}
 }
@@ -980,7 +1010,7 @@ static void connections(prvm_prog_t *prog)
 
 static void direct_calls(prvm_prog_t *prog)
 {
-	int i;
+	int i, j;
 	client_t *c = activeclient(false);
 	if (!c)
 		return;
@@ -988,7 +1018,15 @@ static void direct_calls(prvm_prog_t *prog)
 	for (i = 0;i < 8;i++)
 		switch (rnd(13))
 		{
-		case 0: SV_PlayerPhysics(); break;
+		case 0:
+			for (j = 0;j < 6;j++)
+			{
+				SV_PlayerPhysics();
+				if (rnd(2))
+					change(prog, c->edict, 2);
+				change(prog, c->edict, 22 + rnd(2) * 15);
+			}
+			break;
 		case 1: SV_ApplyClientMove(); break;
 		case 2: SV_SetIdealPitch(); break;
 		case 3:
@@ -1327,6 +1365,17 @@ void T(bench)(int kind, int n)
 			write_move(prog, &sv_message, host_client, i);
 		MSG_WriteByte(&sv_message, clc_ackframe);
 		MSG_WriteLong(&sv_message, 1);
+	}
+	if (kind == 2)
+	{
+		prvm_edict_t *e = host_client->edict;
+		prog->funcoffsets.SV_PlayerPhysics = 0;
+		host_client->cmd.receivetime = sv.time;
+		host_client->cmd.forwardmove = 360;
+		host_client->cmd.viewangles[1] = 30;
+		EF(movetype) = MOVETYPE_WALK;
+		EF(waterlevel) = 0;
+		EF(flags) = 0;
 	}
 	for (i = 0;i < n;i++)
 	{

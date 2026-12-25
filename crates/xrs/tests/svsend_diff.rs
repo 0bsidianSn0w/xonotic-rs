@@ -23,23 +23,25 @@ struct Side {
     new: unsafe extern "C" fn(u64, c_int, c_int, c_int, c_int),
     frame: unsafe extern "C" fn(c_int),
     log: unsafe extern "C" fn(*mut c_int) -> *const u32,
+    raw: unsafe extern "C" fn(c_int),
     bench: unsafe extern "C" fn(c_int, c_int),
 }
 macro_rules! side {
-    ($name:ident $new:ident $frame:ident $log:ident $bench:ident) => {
+    ($name:ident $new:ident $frame:ident $log:ident $raw:ident $bench:ident) => {
         static $name: Side = {
             extern "C" {
                 fn $new(seed: u64, odd: c_int, cvars: c_int, entities: c_int, calm: c_int);
                 fn $frame(kind: c_int);
                 fn $log(n: *mut c_int) -> *const u32;
+                fn $raw(on: c_int);
                 fn $bench(kind: c_int, n: c_int);
             }
-            Side { new: $new, frame: $frame, log: $log, bench: $bench }
+            Side { new: $new, frame: $frame, log: $log, raw: $raw, bench: $bench }
         };
     };
 }
-side!(C svsend_C_test_new svsend_C_test_frame svsend_C_test_log svsend_C_test_bench);
-side!(R svsend_R_test_new svsend_R_test_frame svsend_R_test_log svsend_R_test_bench);
+side!(C svsend_C_test_new svsend_C_test_frame svsend_C_test_log svsend_C_test_raw svsend_C_test_bench);
+side!(R svsend_R_test_new svsend_R_test_frame svsend_R_test_log svsend_R_test_raw svsend_R_test_bench);
 
 extern "C" {
     fn svsend_R_SZ_GetSpace(buf: *mut c_void, length: c_int) -> *mut u8;
@@ -83,7 +85,9 @@ fn compare(what: &str) -> Result<usize, String> {
         return Ok(c.len());
     }
     let at = c.iter().zip(r).position(|(a, b)| a != b).unwrap_or(c.len().min(r.len()));
-    Err(format!("{what}: differs at {at} of {} / {}\nC {}\nR {}\n", c.len(), r.len(), show(c, at), show(r, at)))
+    // in an entity: which field (the tag is 0xed000000 + 2 * number + free)
+    let tag = c[..at].iter().rposition(|&v| v >> 24 == 0xed).map_or(String::new(), |i| format!(", {} after {:x}", at - i - 1, c[i]));
+    Err(format!("{what}: differs{tag}, at {at} of {} / {}\nC {}\nR {}\n", c.len(), r.len(), show(c, at), show(r, at)))
 }
 
 fn run_one(seed: u64, odd: c_int, cvars: c_int, frames: usize) -> Result<usize, String> {
@@ -107,7 +111,14 @@ fn run_one(seed: u64, odd: c_int, cvars: c_int, frames: usize) -> Result<usize, 
 fn run(seeds: std::ops::Range<u64>, odd: c_int, cvars: c_int, frames: usize) {
     let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let n = seeds.end - seeds.start;
-    let failures: Vec<String> = seeds.filter_map(|seed| run_one(seed, odd, cvars, frames).err()).collect();
+    let failures: Vec<String> = seeds.filter_map(|seed| {
+        run_one(seed, odd, cvars, frames).err()?;
+        // once more with every value
+        unsafe { ((C.raw)(1), (R.raw)(1)) };
+        let error = run_one(seed, odd, cvars, frames).err();
+        unsafe { ((C.raw)(0), (R.raw)(0)) };
+        error
+    }).collect();
     let first: String = failures.iter().take(4).cloned().collect();
     assert!(failures.is_empty(), "{} of {n} seeds differ\n{first}", failures.len());
 }
