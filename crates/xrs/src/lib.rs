@@ -55,6 +55,8 @@ pub mod modload;
 pub mod msg;
 pub mod netchan;
 pub mod particles;
+pub mod prvm;
+pub(crate) mod qcvm;
 pub mod q3load;
 pub mod rsurf;
 pub mod screen;

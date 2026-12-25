@@ -244,6 +244,10 @@ int P(find)(int which, int kind, const char *name)
 	default: e = PRVM_ED_FindGlobalEval(prog, name); return e ? (float *)e - prog->globals.fp : -1;
 	}
 }
+#ifdef XRS_RUST
+#define PRVM_ED_GlobalAtOfs xrs_progs_globalatofs
+#define PRVM_ValueString xrs_progs_valuestring
+#endif
 int P(atofs)(int which, qbool global, unsigned ofs)
 {
 	prvm_prog_t *prog = &prvm_prog_list[which];

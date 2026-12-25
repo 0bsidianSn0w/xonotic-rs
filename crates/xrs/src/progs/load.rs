@@ -76,9 +76,9 @@ pub struct Required {
 /// mstatement_t (sys.rs has the opcode as an enum, which can't hold unknown ones)
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct Statement {
-    op: u32,
-    operand: [i32; 3],
+pub(crate) struct Statement {
+    pub op: u32,
+    pub operand: [i32; 3],
 }
 const _: () = assert!(size_of::<Statement>() == size_of::<sys::mstatement_t>());
 
