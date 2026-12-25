@@ -303,8 +303,10 @@ fn bench() {
     s.updatetime = TIME - 0.01;
     // (name, smoke, sparks, dead slots) in percent, collisions on the sparks
     for (name, smoke, spark, dead, bounce) in [("smoke", 100, 0, 0, false), ("sparks", 0, 100, 0, false), ("mixed", 60, 35, 5, true), ("mostly dead", 10, 10, 80, false)] {
-        for n in [512usize, 4096] {
-            let parts: Vec<particle_t> = (0..n)
+        for n in [64usize, 512, 4096] {
+            const TOTAL: usize = 32_768;
+            let rounds = (TOTAL / n) as c_int; // short runs, so the minimum is of undisturbed ones
+            let parts: Vec<particle_t> = (0..TOTAL)
                 .map(|_| {
                     let mut p = particle(&mut r);
                     let k = r.n(100);
@@ -337,7 +339,6 @@ fn bench() {
             for k in 0..n {
                 list.swap(k, r.n(n as u32) as usize);
             }
-            let rounds = (32_768 / n) as c_int; // short runs, so the minimum is of undisturbed ones
             let mut best = [[f64::MAX; 2]; 2];
             unsafe {
                 apply(&mut r, &s, 0);
@@ -351,7 +352,8 @@ fn bench() {
                     }
                 }
             }
-            for (what, b) in [("sim", best[0]), ("verts", best[1])] {
+            // (the vertices are made 256 at a time)
+            for (what, b) in [("sim", best[0]), ("verts", best[1])].into_iter().take(1 + (n >= 256) as usize) {
                 println!("{name:12} {n:5} {what:5}: C {:6.2} ns, Rust {:6.2} ns per particle, C/Rust {:.2}", b[0], b[1], b[0] / b[1]);
             }
         }

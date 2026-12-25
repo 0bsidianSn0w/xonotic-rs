@@ -1,0 +1,1 @@
+cargo test --release -p xrs --features difftest --test particles_diff -- --include-ignored --nocapture --test-threads 1
