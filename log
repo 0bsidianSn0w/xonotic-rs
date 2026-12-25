@@ -1,0 +1,26 @@
+running 5 tests
+test bench ... ignored
+test random_cvars ... ok
+test full_tables has been running for over 60 seconds
+test strange_numbers has been running for over 60 seconds
+test usual_cvars has been running for over 60 seconds
+test full_tables ... ok
+test strange_numbers ... ok
+test usual_cvars ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 200.67s
+
+94:const BATCH: usize = 1;
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 51.99s
+[1m[92m     Running[0m tests/svsend_diff.rs (target/release/build/xrs/6318dbb283dbbd9a/out/svsend_diff-6318dbb283dbbd9a)
+
+running 5 tests
+test bench ... ignored
+test full_tables ... ok
+test strange_numbers ... ok
+test usual_cvars ... ok
+test random_cvars ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 24.49s
+
+exit code 0
