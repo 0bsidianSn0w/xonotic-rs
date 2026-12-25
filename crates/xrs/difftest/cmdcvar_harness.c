@@ -340,6 +340,14 @@ void Cmd_H_Frame(double dt, const char *input)
 	h_input = (char *)input;
 	Cbuf_Frame(host.cbuf);
 }
+// the command line, then stuffcmds
+void Cmd_H_CommandLine(int argc, const char **argv)
+{
+	sys.argc = argc;
+	sys.argv = argv;
+	host_stuffcmdsrun = false;
+	Cmd_ExecuteString(cmd_local, "stuffcmds", 9, src_local, true);
+}
 void Cmd_H_Clear(void) { Cbuf_Clear(host.cbuf); }
 void Cmd_H_State(int restore) { if (restore) Cmd_RestoreInitState(); else Cmd_SaveInitState(); }
 void Cmd_H_AddQC(const char *name) { Cmd_AddCommand(CF_CLIENT | CF_SERVER, strdup(name), NULL, "made by QuakeC"); }

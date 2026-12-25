@@ -38,6 +38,7 @@ sides! {
     insert: cmdref_Cmd_H_InsertText cmdxrs_Cmd_H_InsertText (client: c_int, s: *const c_char);
     execute: cmdref_Cmd_H_Execute cmdxrs_Cmd_H_Execute (client: c_int, s: *const c_char);
     frame: cmdref_Cmd_H_Frame cmdxrs_Cmd_H_Frame (dt: f64, input: *const c_char);
+    command_line: cmdref_Cmd_H_CommandLine cmdxrs_Cmd_H_CommandLine (argc: c_int, argv: *const *const c_char);
     clear: cmdref_Cmd_H_Clear cmdxrs_Cmd_H_Clear ();
     state: cmdref_Cmd_H_State cmdxrs_Cmd_H_State (restore: c_int);
     add_qc: cmdref_Cmd_H_AddQC cmdxrs_Cmd_H_AddQC (name: *const c_char);
@@ -369,6 +370,37 @@ fn limits_match() {
         }
     }
     seen.check();
+}
+
+#[test]
+fn command_lines_match() {
+    let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let mut r = Rng(9);
+    let mut ran = 0;
+    both("init", |s| unsafe { (s.init)(0, 0) });
+    for round in 0..20000 {
+        let args: Vec<Option<CString>> = (0..r.below(12))
+            .map(|_| {
+                let long = [3000, 9000, 16000, 16390][r.below(4)];
+                Some(match r.below(9) {
+                    0 | 1 => cstr(format!("+{}", r.pick(COMMANDS)).as_bytes()),
+                    2 => cstr(r.pick(&["+", "-", "+5", "-1.5", "-x", "", " ", "+set", "+-", "a b", "+a b", "+9lives"]).as_bytes()),
+                    3 if r.one_in(9) => cstr(&vec![b'w'; long]),
+                    4 if r.one_in(9) => cstr(format!("+{}", "c".repeat(long)).as_bytes()),
+                    5 if r.one_in(5) => return None,
+                    _ => cstr(word(&mut r).as_bytes()),
+                })
+            })
+            .collect();
+        let argv: Vec<_> = args.iter().map(|a| a.as_ref().map_or(std::ptr::null(), |a| a.as_ptr())).collect();
+        let l = both(&format!("round {round}: {args:?}"), |s| unsafe {
+            (s.command_line)(argv.len() as c_int, argv.as_ptr());
+            (s.dump)(0);
+            (s.clear)();
+        });
+        ran += l.windows(10).any(|w| w.starts_with(b"1 0.000000")) as u32;
+    }
+    assert!(ran > 5000, "{ran}");
 }
 
 /// where the original reads or writes memory it must not, the port has a defined result

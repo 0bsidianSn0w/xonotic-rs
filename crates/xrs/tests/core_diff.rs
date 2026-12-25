@@ -10,7 +10,7 @@
 
 //! The search path, opening, writing and loading files, game directories, deflate: fs.c twice, as the original and
 //! with the port, each with a directory of its own that has the same files. Compared are results, the console output,
-//! the files afterwards, and how much memory stays allocated. (The inside of archives, FS_Read and FS_Search have
+//! the files afterwards, and that the port frees all of its memory. (The inside of archives, FS_Read and FS_Search have
 //! their own tests in fsys_diff.rs.)
 #![cfg(feature = "difftest")]
 
@@ -161,7 +161,7 @@ struct Pair {
     sides: [Side; 2],
     top: PathBuf,
     what: String,
-    /// compare how much stays allocated
+    /// check that the port leaves no more allocated than the C
     memory: bool,
     /// how much both have allocated since the start
     totals: std::cell::Cell<[c_long; 2]>,
@@ -206,7 +206,8 @@ impl Pair {
         assert!(a.0 == b.0, "{what}: C {:.300?}\nRust {:.300?}\nC printed {}", a.0, b.0, String::from_utf8_lossy(&a.1));
         // (stopping the endless loop makes the C print something)
         assert!(hang || a.1 == b.1, "{what}: C printed\n{}\nRust printed\n{}", String::from_utf8_lossy(&a.1), String::from_utf8_lossy(&b.1));
-        assert!(!self.memory || a.2 == b.2, "{what}: allocations {} {}, printed\n{}", a.2, b.2, String::from_utf8_lossy(&a.1));
+        // (the C forgets the list of files of a broken pk3, and with each rescan a list of names)
+        assert!(!self.memory || a.2 >= b.2, "{what}: allocations {} {}, printed\n{}", a.2, b.2, String::from_utf8_lossy(&a.1));
         a.0
     }
     fn set(&self, r: &mut Rng, parm: Option<&'static CStr>) {
@@ -481,7 +482,6 @@ fn file_system() {
     for round in 0..250 {
         let mut p = Pair::new("files");
         fill(&p, &mut r);
-        let before = unsafe { C_fsys_live };
         // without a user's directory the C looks at the root of the disk, which may change
         let user = !r.one_in(5);
         let game2 = r.pick(&[None, None, Some(c""), Some(c"mod3")]);
@@ -656,7 +656,7 @@ fn file_system() {
         p.same_files();
         p.what = format!("round {round}: end");
         p.both(|s| unsafe { (s.shutdown)() });
-        assert_eq!(before, unsafe { C_fsys_live }, "round {round}");
+        assert_eq!(p.totals.get()[1], 0, "round {round}: the port leaves memory");
     }
     println!("{stats:?}");
     assert!(stats[..7].iter().enumerate().all(|(i, &n)| n > if i == 3 { 0 } else { 200 }), "{stats:?}");
