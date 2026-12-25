@@ -26,6 +26,8 @@
 
 /// widths files and the arguments of loadfont
 pub mod font;
+/// the classic status bars
+pub mod bars;
 /// the info lines of cl_showfps and its relatives
 pub mod info;
 /// rectangles in the UI mesh

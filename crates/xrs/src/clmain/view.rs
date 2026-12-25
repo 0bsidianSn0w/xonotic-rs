@@ -115,7 +115,7 @@ pub(super) unsafe fn on(cvar: *const cvar_t) -> bool {
 }
 
 /// Matrix4x4_CreateFromQuakeEntity for any scale: the zeros of its simple cases have no sign from the scale
-fn place(origin: [f32; 3], angles: [f32; 3], scale: f32) -> Matrix4x4 {
+pub(crate) fn place(origin: [f32; 3], angles: [f32; 3], scale: f32) -> Matrix4x4 {
     let mut m = Matrix4x4::from_quake_entity(origin, angles, scale);
     if angles[2] == 0.0 {
         m.m[2][1] = 0.0;
