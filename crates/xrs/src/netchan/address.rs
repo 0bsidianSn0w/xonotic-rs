@@ -16,13 +16,14 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! Network addresses as text (LHNETADDRESS_*). A name that is no numeric IPv4 address goes back to the C, which has
-//! the name cache and asks the system's resolver (also for numeric IPv6).
+//! Network addresses, to and from text (LHNETADDRESS_*). A name that is no numeric IPv4 address is looked up by the
+//! system's resolver, which lhnet.c asks (also for numeric IPv6). The answers are remembered.
 //!
 //! The engine keeps a sockaddr in `storage`. Its family field differs between systems (BSDs have a length byte
 //! first), the port and address offsets don't: lhnet.c asserts them.
 
-use super::text::{atoi, cstr, decimal, is_space, Print};
+use super::engine::xrs_lhnet_resolve;
+use super::text::{atoi, cstr, decimal, is_space, until_nul, Print};
 use core::ffi::{c_char, c_int};
 
 /// lhnetaddress_t
@@ -54,7 +55,7 @@ const IP4: core::ops::Range<usize> = 4..8;
 const IP6: core::ops::Range<usize> = 8..24;
 
 impl Address {
-    fn clear(&mut self, kind: c_int, port: c_int) {
+    pub(super) fn clear(&mut self, kind: c_int, port: c_int) {
         self.kind = kind;
         self.port = port;
         self.storage[..NATIVE].fill(0);
@@ -69,6 +70,11 @@ impl Address {
             self.storage[..2].copy_from_slice(&(family as u16).to_ne_bytes());
         }
         self.storage[PORT].copy_from_slice(&(port as u16).to_be_bytes());
+    }
+
+    /// LHNETADDRESS_GetPort
+    pub fn port(&self) -> c_int {
+        self.port
     }
 
     /// LHNETADDRESS_SetPort
@@ -224,33 +230,79 @@ pub unsafe extern "C" fn xrs_lhnet_from_port(address: &mut Address, kind: c_int,
     1
 }
 
-/// The start of LHNETADDRESS_FromString: 0 or 1 is its result; 2 means `name` and `port` are set and have to be
-/// looked up. The address is cleared first in every case.
+/// struct namecache_s of lhnet.c: a name that was looked up
+#[repr(C)]
+pub struct Name {
+    /// the start of an Address; of kind NONE if there is no such name
+    address: [u8; 8 + NATIVE],
+    expires: f64,
+    /// (a longer name is stored cut, and so never found)
+    name: [u8; 64],
+}
+
+/// answers of the resolver are used for 12 hours, also that there is none
+const EXPIRES: f64 = 12.0 * 3600.0;
+
+/// LHNETADDRESS_FromString: 1, or 0 if it is no address, which is then of kind NONE
 ///
 /// # Safety
-/// `string` is NUL-terminated and not empty, `name` has 128 bytes, `family4` is AF_INET.
+/// `string` is NUL-terminated and not empty, `family4` is AF_INET, `names` and `position` are lhnet.c's.
 #[no_mangle]
-pub unsafe extern "C" fn xrs_lhnet_parse(address: &mut Address, string: *const c_char, defaultport: c_int, family4: c_int, name: *mut u8, port: &mut c_int) -> c_int {
+pub unsafe extern "C" fn xrs_lhnet_from_string(address: &mut Address, string: *const c_char, defaultport: c_int, family4: c_int, names: &mut [Name; 64], position: &mut c_int, realtime: f64) -> c_int {
     address.clear(NONE, 0);
-    match parse(cstr(string), defaultport) {
-        Parsed::Bad => 0,
+    let (name, port) = match parse(cstr(string), defaultport) {
+        Parsed::Bad => return 0,
         Parsed::Loop(port) => {
             address.kind = LOOP;
             address.port = port;
-            1
+            return 1;
         }
         Parsed::Ip4(ip, port) => {
             address.internet(INET4, port, family4);
             address.storage[IP4].copy_from_slice(&ip);
-            1
+            return 1;
         }
-        Parsed::Name(n, p) => {
-            core::ptr::copy_nonoverlapping(n.as_ptr(), name, n.len());
-            *name.add(n.len()) = 0;
-            *port = p;
-            2
-        }
+        Parsed::Name(name, port) => (name, port),
+    };
+
+    if let Some(known) = names.iter().find(|n| until_nul(&n.name) == name).filter(|n| realtime < n.expires) {
+        core::ptr::copy_nonoverlapping(known.address.as_ptr(), address as *mut Address as *mut u8, known.address.len());
+        address.set_port(port);
+        return matches!(address.kind, INET4 | INET6) as c_int;
     }
+
+    let mut terminated = [0u8; 128];
+    terminated[..name.len()].copy_from_slice(name);
+    let entry = &mut names[*position as usize];
+    let n = name.len().min(63);
+    entry.name[..n].copy_from_slice(&name[..n]);
+    entry.name[n] = 0;
+    entry.expires = realtime + EXPIRES;
+    // this can take seconds
+    let found = xrs_lhnet_resolve(address, terminated.as_ptr() as *const c_char, port);
+    if found {
+        core::ptr::copy_nonoverlapping(address as *const Address as *const u8, entry.address.as_mut_ptr(), entry.address.len());
+    } else {
+        entry.address[..4].copy_from_slice(&NONE.to_ne_bytes());
+    }
+    *position = (*position + 1) % names.len() as c_int;
+    found as c_int
+}
+
+/// LHNETADDRESS_SetPort: whether it is of a kind with a port
+#[no_mangle]
+pub extern "C" fn xrs_lhnet_set_port(address: &mut Address, port: c_int) -> c_int {
+    address.set_port(port);
+    matches!(address.kind, LOOP | INET4 | INET6) as c_int
+}
+
+/// LHNETADDRESS_Compare: 0 the same, -1 only the port differs, otherwise 1
+#[no_mangle]
+pub extern "C" fn xrs_lhnet_compare(a: &Address, b: &Address) -> c_int {
+    if a.same(b) {
+        return 0;
+    }
+    if a.port != b.port && (Address { port: b.port, ..*a }).same(b) { -1 } else { 1 }
 }
 
 /// LHNETADDRESS_ToString

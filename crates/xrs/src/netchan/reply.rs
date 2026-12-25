@@ -155,9 +155,9 @@ fn darkplaces_info(entry: &mut Entry, s: &[u8]) {
 }
 
 /// statusResponse, infoResponse, or a QuakeWorld server's status
-const STATUS: c_int = 0;
-const INFO: c_int = 1;
-const QUAKEWORLD: c_int = 2;
+pub const STATUS: c_int = 0;
+pub const INFO: c_int = 1;
+pub const QUAKEWORLD: c_int = 2;
 
 /// A server's reply; `text` is the packet behind the word that says which `kind` it is.
 ///

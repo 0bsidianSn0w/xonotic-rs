@@ -22,9 +22,10 @@
 //! port) against stand-ins that log every call, one set per copy.
 
 use super::address::Address;
-use super::channel::Crypto;
+use super::channel::{Crypto, NetConn};
 use super::slist::Entry;
-use crate::sys::sizebuf_t;
+use super::state::Socket;
+use crate::sys::{cvar_s, sizebuf_t};
 use core::ffi::{c_char, c_int, c_long, c_uint, c_void};
 
 unsafe extern "C" {
@@ -52,8 +53,6 @@ unsafe extern "C" {
     #[cfg_attr(feature = "difftest", link_name = "netxrs_MSG_BeginReading")]
     pub fn MSG_BeginReading(buf: *mut sizebuf_t);
 
-    #[cfg_attr(feature = "difftest", link_name = "netxrs_NetConn_Write")]
-    pub fn NetConn_Write(socket: *mut c_void, data: *const c_void, length: c_int, peer: *const Address) -> c_int;
     #[cfg_attr(feature = "difftest", link_name = "netxrs_Crypto_EncryptPacket")]
     pub fn Crypto_EncryptPacket(crypto: *mut Crypto, src: *const c_void, src_len: usize, dst: *mut c_void, dst_len: *mut usize, dst_size: usize) -> *const c_void;
     #[cfg_attr(feature = "difftest", link_name = "netxrs_Crypto_DecryptPacket")]
@@ -66,7 +65,87 @@ unsafe extern "C" {
     #[cfg_attr(feature = "difftest", link_name = "netxrs_matchpattern_with_separator")]
     pub fn matchpattern_with_separator(text: *const c_char, pattern: *const c_char, caseinsensitive: c_int, separators: *const c_char, wildcard_least_one: bool) -> c_int;
 
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Con_DPrintf")]
+    pub fn Con_DPrintf(fmt: *const c_char, ...);
+    /// leaves by longjmp
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Host_Error")]
+    pub fn Host_Error(fmt: *const c_char, ...) -> !;
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Com_HexDumpToConsole")]
+    pub fn Com_HexDumpToConsole(data: *const u8, size: c_int);
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_InfoString_SetValue")]
+    pub fn InfoString_SetValue(buffer: *mut c_char, size: usize, key: *const c_char, value: *const c_char);
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Protocol_Names")]
+    pub fn Protocol_Names(buffer: *mut c_char, size: usize);
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Cvar_SetValueQuick")]
+    pub fn Cvar_SetValueQuick(var: *mut cvar_s, value: f32);
+
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_LHNETADDRESS_FromPort")]
+    pub fn LHNETADDRESS_FromPort(address: *mut Address, kind: c_int, port: c_int) -> c_int;
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_LHNET_OpenSocket_Connectionless")]
+    pub fn LHNET_OpenSocket_Connectionless(address: *mut Address) -> *mut Socket;
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_LHNET_CloseSocket")]
+    pub fn LHNET_CloseSocket(socket: *mut Socket);
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_NetConn_Open")]
+    pub fn NetConn_Open(socket: *mut Socket, peer: *const Address) -> *mut NetConn;
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_NetConn_UpdateSockets")]
+    pub fn NetConn_UpdateSockets();
+
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Crypto_ClientParsePacket")]
+    pub fn Crypto_ClientParsePacket(data: *const u8, len: usize, out: *mut u8, out_len: *mut usize, peer: *mut Address, from: *const c_char) -> c_int;
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Crypto_ServerParsePacket")]
+    pub fn Crypto_ServerParsePacket(data: *const u8, len: usize, out: *mut u8, out_len: *mut usize, peer: *mut Address) -> c_int;
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Crypto_ServerAppendToChallenge")]
+    pub fn Crypto_ServerAppendToChallenge(data: *const u8, len: usize, out: *mut u8, out_len: *mut usize, size: usize) -> bool;
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Crypto_ServerGetInstance")]
+    pub fn Crypto_ServerGetInstance(peer: *mut Address) -> *mut Crypto;
+    /// moves the keys of a finished handshake
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Crypto_FinishInstance")]
+    pub fn Crypto_FinishInstance(out: *mut Crypto, instance: *mut Crypto) -> bool;
+
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_CL_ParseServerMessage")]
+    pub fn CL_ParseServerMessage();
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_CL_DisconnectEx")]
+    pub fn CL_DisconnectEx(kicked: bool, reason: *const c_char, ...);
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_SV_ReadClientMessage")]
+    pub fn SV_ReadClientMessage();
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_SV_ConnectClient")]
+    pub fn SV_ConnectClient(clientnum: c_int, conn: *mut NetConn);
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_SV_SendServerinfo")]
+    pub fn SV_SendServerinfo(client: *mut u8);
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Con_Rcon_Redirect_Init")]
+    pub fn Con_Rcon_Redirect_Init(socket: *mut Socket, peer: *mut Address, proquake: bool);
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_Con_Rcon_Redirect_End")]
+    pub fn Con_Rcon_Redirect_End();
+
+    // lhnet.c, only there for this port
+    /// asks the system's resolver; false, and the address unchanged, if it knows no such name
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_lhnet_resolve")]
+    pub fn xrs_lhnet_resolve(address: *mut Address, name: *const c_char, port: c_int) -> bool;
+
     // netconn.c, only there for this port
+    /// empties serverlist_cache and gives its memory back
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_net_slist_clear")]
+    pub fn xrs_net_slist_clear();
+    /// LHNET_Read and LHNET_Write, the loopback ones under netconn_mutex
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_net_lhnet_read")]
+    pub fn xrs_net_lhnet_read(socket: *mut Socket, data: *mut u8, maxlength: c_int, peer: *mut Address) -> c_int;
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_net_lhnet_write")]
+    pub fn xrs_net_lhnet_write(socket: *mut Socket, data: *const u8, length: c_int, peer: *const Address) -> c_int;
+    /// Crypto_LoadKeys under the server's lock
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_net_load_keys")]
+    pub fn xrs_net_load_keys();
+    /// NetConn_ConnectionEstablished
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_net_established")]
+    pub fn xrs_net_established(socket: *mut Socket, peer: *mut Address, protocol: c_uint);
+    /// NetConn_BuildStatusResponse
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_net_build_status")]
+    pub fn xrs_net_build_status(challenge: *const c_char, out: *mut u8, size: usize, full: bool) -> bool;
+    /// runs a command; host_client is the same afterwards
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_net_rcon_command")]
+    pub fn xrs_net_rcon_command(command: *const c_char, length: usize);
+    /// the public cvar behind this one, or null
+    #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_net_rule_after")]
+    pub fn xrs_net_rule_after(name: *const c_char, value: *mut *const c_char) -> *const c_char;
     /// 64 more entries in serverlist_cache
     #[cfg_attr(feature = "difftest", link_name = "netxrs_xrs_net_slist_grow")]
     pub fn xrs_net_slist_grow();
