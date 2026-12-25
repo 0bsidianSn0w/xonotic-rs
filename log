@@ -1,0 +1,160 @@
+== base
+VM_precache_pic                  7210 calls,  2446 errors,   7210 logged
+VM_getimagesize                  7259 calls,  2381 errors,   7259 logged
+VM_drawcharacter                 8210 calls,    69 errors,   8210 logged
+VM_drawstring                   10240 calls,    75 errors,  10240 logged
+VM_drawcolorcodedstring         10253 calls,   102 errors,  10253 logged
+VM_stringwidth                   9376 calls,    74 errors,   9376 logged
+VM_findfont                      6214 calls,    40 errors,     40 logged
+VM_loadfont                     10335 calls,    54 errors,  10335 logged
+VM_drawpic                      10277 calls,  3384 errors,  10277 logged
+VM_drawrotpic                    8315 calls,  2858 errors,   8315 logged
+VM_drawsubpic                    9278 calls,  3089 errors,   9278 logged
+VM_drawfill                      8365 calls,    68 errors,   8365 logged
+VM_drawsetcliparea               7188 calls,    60 errors,   7188 logged
+VM_CL_R_ClearScene               7196 calls,    84 errors,   7196 logged
+VM_CL_R_SetView                 19606 calls,   142 errors,   5914 logged
+VM_CL_R_AddDynamicLight          9261 calls,    35 errors,   9261 logged
+VM_CL_R_RenderScene              7245 calls,    63 errors,   7245 logged
+VM_CL_unproject                  7238 calls,    68 errors,     68 logged
+VM_CL_project                    8213 calls,    79 errors,     79 logged
+VM_CL_getmousepos                6266 calls,    71 errors,     71 logged
+VM_CL_V_CalcRefdef               7156 calls,   224 errors,   7156 logged
+VM_CL_setlistener                6250 calls,    52 errors,     52 logged
+VM_CL_makevectors                7220 calls,    70 errors,     70 logged
+VM_CL_setorigin                  7188 calls,   234 errors,   7188 logged
+VM_CL_setmodel                  10209 calls,   371 errors,  10209 logged
+VM_CL_setsize                    7275 calls,  2131 errors,   7275 logged
+VM_CL_setmodelindex              7312 calls,   249 errors,   6760 logged
+VM_CL_modelnameforindex          7202 calls,    67 errors,   4072 logged
+VM_CL_precache_model             8252 calls,    80 errors,   5800 logged
+VM_CL_makestatic                 9371 calls,   311 errors,   9371 logged
+VM_CL_copyentity                 7242 calls,   408 errors,   7242 logged
+VM_CL_runplayerphysics           8244 calls,   193 errors,   8244 logged
+VM_CL_traceline                  9205 calls,   415 errors,   9205 logged
+VM_CL_tracebox                   8301 calls,   401 errors,   8301 logged
+VM_CL_tracetoss                  7264 calls,   413 errors,   7264 logged
+VM_CL_droptofloor                8203 calls,   348 errors,   7511 logged
+VM_CL_checkbottom                9251 calls,   296 errors,   9251 logged
+VM_CL_walkmove                  13394 calls,   620 errors,  10685 logged
+VM_CL_pointcontents              6199 calls,    58 errors,   6199 logged
+VM_CL_checkpvs                   7228 calls,   247 errors,   5139 logged
+VM_CL_getlight                   7247 calls,    56 errors,   7247 logged
+VM_CL_lightstyle                 7267 calls,    65 errors,   1879 logged
+VM_CL_getstatf                   6176 calls,    43 errors,    294 logged
+VM_CL_getstati                   8343 calls,    69 errors,    406 logged
+VM_CL_getstats                   8248 calls,    60 errors,   7686 logged
+VM_CL_getplayerkey              11397 calls,   111 errors,  11397 logged
+VM_CL_ReadByte                   6227 calls,    69 errors,     69 logged
+VM_CL_ReadChar                   6277 calls,    64 errors,     64 logged
+VM_CL_ReadShort                  6204 calls,    64 errors,     64 logged
+VM_CL_ReadLong                   6269 calls,    64 errors,     64 logged
+VM_CL_ReadCoord                  7292 calls,    82 errors,     82 logged
+VM_CL_ReadAngle                  7243 calls,    73 errors,     73 logged
+VM_CL_ReadString                 8277 calls,    76 errors,     76 logged
+VM_CL_ReadFloat                  6227 calls,    65 errors,     65 logged
+VM_CL_ReadPicture               10410 calls,   105 errors,  10410 logged
+VM_CL_sound                      9309 calls,   313 errors,   9309 logged
+VM_CL_pointsound                 7238 calls,    51 errors,   7238 logged
+VM_CL_trailparticles             7220 calls,   236 errors,   4024 logged
+VM_CL_pointparticles             7258 calls,    60 errors,   4075 logged
+VM_CL_boxparticles               8211 calls,    80 errors,   4521 logged
+VM_CL_te_blood                   6258 calls,    50 errors,   2891 logged
+VM_CL_te_bloodshower             6233 calls,    54 errors,   2875 logged
+VM_CL_te_explosionrgb            6215 calls,    62 errors,   6215 logged
+VM_CL_te_spark                   6248 calls,    55 errors,   6248 logged
+VM_CL_te_gunshotquad             8205 calls,    82 errors,   8205 logged
+VM_CL_te_spikequad               7214 calls,    75 errors,   7214 logged
+VM_CL_te_superspikequad          7276 calls,    75 errors,   7276 logged
+VM_CL_te_explosionquad           6215 calls,    63 errors,   6215 logged
+VM_CL_te_smallflash              6222 calls,    61 errors,   6222 logged
+VM_CL_te_customflash             6192 calls,    51 errors,   6192 logged
+VM_CL_te_gunshot                 8306 calls,    76 errors,   8306 logged
+VM_CL_te_spike                   7245 calls,    65 errors,   7245 logged
+VM_CL_te_superspike              7273 calls,    69 errors,   7273 logged
+VM_CL_te_explosion               6228 calls,    63 errors,   6228 logged
+VM_CL_te_tarexplosion            6220 calls,    58 errors,   6220 logged
+VM_CL_te_wizspike                6203 calls,    63 errors,   6203 logged
+VM_CL_te_knightspike             6253 calls,    63 errors,   6253 logged
+VM_CL_te_lavasplash              6214 calls,    71 errors,   6214 logged
+VM_CL_te_teleport                6228 calls,    66 errors,   6228 logged
+VM_CL_te_explosion2              7227 calls,    72 errors,   7227 logged
+VM_CL_te_lightning1              6177 calls,   194 errors,   6177 logged
+VM_CL_te_lightning2              6171 calls,   200 errors,   6171 logged
+VM_CL_te_lightning3              6248 calls,   201 errors,   6248 logged
+VM_CL_te_beam                    6221 calls,   191 errors,   6221 logged
+VM_CL_te_plasmaburn              6152 calls,    59 errors,   6152 logged
+VM_CL_te_flamejet                6190 calls,    49 errors,   2841 logged
+VM_CL_InitParticleSpawner        6260 calls,    43 errors,     43 logged
+VM_CL_ResetParticle              7261 calls,    77 errors,     79 logged
+VM_CL_ParticleTheme              8148 calls,    70 errors,   6663 logged
+VM_CL_ParticleThemeSave         10373 calls,    72 errors,   5223 logged
+VM_CL_ParticleThemeFree          8295 calls,    68 errors,   7781 logged
+VM_CL_SpawnParticle             10326 calls,    89 errors,  10326 logged
+VM_CL_SpawnParticleDelayed       9220 calls,    77 errors,   9220 logged
+(recalcview)                     1032 calls,     0 errors,    330 logged
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.42s
+== draw.rs s/if v < max { v } else { max }/if v <= max * 0.999 { v } else { max }/
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.55s
+== draw.rs s/sx as f64 <= 1.1/sx <= 1.1/
+seed 0: step 192, VM_stringwidth (argc 2): log:
+seed 2: step 563, VM_stringwidth (argc 2): log:
+seed 4: step 408, VM_stringwidth (argc 2): log:
+== draw.rs s/len < MAX_QPATH =>/len <= MAX_QPATH - 2 =>/
+seed 1: step 461, VM_loadfont (argc 4): log:
+seed 4: step 385, VM_loadfont (argc 6): log:
+seed 12: step 219, VM_loadfont (argc 6): log:
+== view.rs s/vf::MIN..=vf::VIEWPORT) {0}/&/; s/if main {$/if !main {/
+seed 0: step 12, VM_CL_R_RenderScene (argc 0): original view 0 at byte 708 of 724: C 00000100 (3.58732e-43), Rust 00010100 (9.21942e-41)
+seed 1: step 28, VM_CL_R_RenderScene (argc 0): original view 0 at byte 708 of 724: C 00000100 (3.58732e-43), Rust 00010100 (9.21942e-41)
+seed 2: step 390, VM_CL_R_RenderScene (argc 0): original view 0 at byte 708 of 724: C 00000100 (3.58732e-43), Rust 00010100 (9.21942e-41)
+== view.rs s/(v \/ depth \/ -frustum) as f64/(v as f64 \/ depth as f64 \/ -frustum as f64)/
+seed 0: step 403, VM_CL_project (argc 1): globals 0 at byte 4 of 2168: C c58b31ca (-4454.22), Rust c58b31cb (-4454.22)
+seed 1: step 329, VM_CL_project (argc 1): globals 0 at byte 4 of 2168: C c4761e9a (-984.478), Rust c4761e99 (-984.478)
+seed 2: step 28, VM_CL_project (argc 1): globals 0 at byte 8 of 2168: C c48b6db0 (-1115.43), Rust c48b6db1 (-1115.43)
+== entities.rs s/render.alpha >= 1.0/render.alpha > 1.0/
+seed 0: step 32, VM_CL_makestatic (argc 1): static entities 0 at byte 824 of 8640: C 00010000 (9.18355e-41), Rust 00000000 (0)
+seed 1: step 319, VM_CL_makestatic (argc 1): static entities 0 at byte 6584 of 8640: C 00030000 (2.75506e-40), Rust 00020000 (1.83671e-40)
+seed 2: step 189, VM_CL_makestatic (argc 1): static entities 0 at byte 824 of 8640: C 00010000 (9.18355e-41), Rust 00000000 (0)
+== entities.rs s/found.unwrap_or(MAX_MODELS - 1)/found.unwrap_or(0)/
+seed 0: step 83, VM_CL_setmodel (argc 2): log:
+seed 5: step 21, VM_CL_setmodel (argc 2): log:
+seed 10: step 8, VM_CL_setmodel (argc 2): log:
+== traces.rs s/ > step as f64/ >= step as f64 + 0.5/
+seed 123: step 430, VM_CL_walkmove (argc 3): log:
+seed 170: step 240, VM_CL_checkbottom (argc 1): log:
+seed 1011: step 58, VM_CL_checkbottom (argc 1): log:
+== traces.rs s/kind != MOVE_NOMONSTERS }/true }/
+seed 0: step 189, VM_CL_traceline (argc 4): log:
+seed 1: step 217, VM_CL_traceline (argc 4): log:
+seed 3: step 256, VM_CL_traceline (argc 4): log:
+== walk.rs s/above < 30.0/above <= 40.0/
+seed 57: step 5, VM_CL_walkmove (argc 3): log:
+seed 70: step 468, VM_CL_walkmove (argc 2): log:
+seed 206: step 22, VM_CL_walkmove (argc 2): log:
+== walk.rs s/(yaw as f64 \* core::f64::consts::PI \* 2.0 \/ 360.0) as f32/(yaw as f64 * (core::f64::consts::PI * 2.0 \/ 360.0)) as f32/
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.22s
+== message.rs s/len < 16 || next == 0/len <= 16/
+seed 0: step 27, VM_CL_getstats (argc 1): log:
+seed 1: step 85, VM_CL_getstats (argc 1): log:
+seed 2: step 112, VM_CL_getstats (argc 1): log:
+== message.rs s/m.badread |= size > left/m.badread |= size >= left/
+seed 1010: step 139, VM_CL_ReadPicture (argc 0): clvm2_message[0].badread: 0, 1
+test result: FAILED. 0 passed; 1 failed; 1 ignored; 0 measured; 0 filtered out; finished in 14.29s
+== effects.rs s/ricochet(pos, at)/ricochet(at, at)/
+seed 0: step 287, VM_CL_te_superspikequad (argc 1): log:
+seed 1: step 298, VM_CL_te_superspikequad (argc 1): log:
+seed 2: step 229, VM_CL_te_superspikequad (argc 1): log:
+== effects.rs s/i as u8 as usize/(i as u8 as usize).min(254)/
+seed 11: step 118, VM_CL_te_explosion2 (argc 3): log:
+seed 39: step 121, VM_CL_te_explosion2 (argc 3): log:
+seed 101: step 311, VM_CL_te_explosion2 (argc 3): log:
+== theme.rs s/stainalpha: self.stainalpha,/stainalpha: 0.0,/
+seed 17: step 389, VM_CL_SpawnParticleDelayed (argc 5): log:
+seed 23: step 92, VM_CL_SpawnParticleDelayed (argc 5): log:
+seed 26: step 113, VM_CL_SpawnParticle (argc 3): log:
+== theme.rs s/Some(theme) if num > 0 => Some/Some(theme) if num >= 0 => Some/
+seed 2: step 154, VM_CL_SpawnParticle (argc 3): log:
+seed 3: step 24, VM_CL_SpawnParticle (argc 3): log:
+seed 4: step 194, VM_CL_SpawnParticleDelayed (argc 5): log:
+exit code 0
