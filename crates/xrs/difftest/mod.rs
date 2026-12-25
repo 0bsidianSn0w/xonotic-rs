@@ -20,6 +20,7 @@ pub mod clparse;
 pub mod bspload;
 pub mod cmdcvar;
 pub mod clvm;
+pub mod clvm2;
 pub mod keys;
 pub mod font;
 pub mod world;
@@ -58,6 +59,7 @@ pub fn build_all(engine: &Path, out: &Path) {
     bspload::build(engine, out);
     cmdcvar::build(engine, out);
     clvm::build(engine, out);
+    clvm2::build(engine, out);
     keys::build(engine, out);
     font::build(engine, out);
     world::build(engine, out);
