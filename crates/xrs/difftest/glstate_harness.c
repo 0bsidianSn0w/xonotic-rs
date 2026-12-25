@@ -725,30 +725,32 @@ static _Noreturn void error(const char *fmt, va_list a)
 void Sys_Error(const char *fmt, ...) { va_list a; va_start(a, fmt); error(fmt, a); }
 void Host_Error(const char *fmt, ...) { va_list a; va_start(a, fmt); error(fmt, a); }
 
-// the size in front and a guard behind
+// the block and the size in front and a guard behind; aligned, so that both sides copy equally fast
 void *_Mem_Alloc(mempool_t *pool, void *old, size_t size, size_t alignment, const char *file, int line)
 {
-	unsigned char *p;
+	unsigned char *block, *p;
 	if (old || size > 1u << 30) abort();
-	p = (unsigned char *)calloc(1, size + 32);
-	*(size_t *)p = size;
-	memset(p + 16 + size, 0xEE, 16);
+	block = (unsigned char *)calloc(1, size + 96);
+	p = (unsigned char *)(((size_t)block + 16 + 63) & ~(size_t)63);
+	((void **)p)[-2] = block;
+	((size_t *)p)[-1] = size;
+	memset(p + size, 0xEE, 16);
 	cur->live++;
-	return p + 16;
+	return p;
 }
 void _Mem_Free(void *data, const char *file, int line)
 {
-	unsigned char *p = (unsigned char *)data - 16;
-	size_t size = *(size_t *)p;
+	unsigned char *p = (unsigned char *)data;
+	size_t size = ((size_t *)p)[-1];
 	int i;
 	for (i = 0;i < 16;i++)
-		if (p[16 + size + i] != 0xEE)
+		if (p[size + i] != 0xEE)
 		{
 			fprintf(stderr, "side %i wrote behind the memory of %s:%i\n", (int)(cur - sides), file, line);
 			abort();
 		}
 	cur->live--;
-	free(p);
+	free(((void **)p)[-2]);
 }
 mempool_t *_Mem_AllocPool(const char *name, unsigned flags, mempool_t *parent, const char *file, int line) { return (mempool_t *)calloc(1, 16); }
 void _Mem_FreePool(mempool_t **pool, const char *file, int line) { free(*pool); *pool = NULL; }

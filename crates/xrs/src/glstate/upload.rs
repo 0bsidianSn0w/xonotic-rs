@@ -219,12 +219,8 @@ pub(crate) unsafe fn tex_store(g: &mut GlTexture, data: *const u8, x: c_int, y: 
     let bpp = g.bytesperpixel as usize;
     let (row, pitch) = (width as usize * bpp, g.tilewidth as usize * bpp);
     let out = g.bufferpixels.add(y as usize * pitch + x as usize * bpp);
-    if row == pitch {
-        core::ptr::copy_nonoverlapping(data, out, row * height as usize);
-    } else {
-        for j in 0..height as usize {
-            core::ptr::copy_nonoverlapping(data.add(j * row), out.add(j * pitch), row);
-        }
+    for j in 0..height as usize {
+        core::ptr::copy_nonoverlapping(data.add(j * row), out.add(j * pitch), row);
     }
     let (mins, maxs) = ([x, y, z], [x + width, y + height, z + depth]);
     match combine {
