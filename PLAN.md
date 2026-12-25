@@ -310,6 +310,13 @@ safe Rust without the C's aliasing and with simpler data structures, where that 
   on short lists, up to 1.4 times the time at 512 particles: to do. Not measured in the game.
   Gate rs36 vs rs35: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
   runners. Not tried: physics with ODE, Xonotic's own effectinfo.txt in the difftest.
+- Batch 14 (25 December 2026): shadow2 (preparing lights, shadow maps, drawing lights, coronas, light files of
+  r_shadow.c) and screen (view size and fov, sprites, sky, explosions, net graph, messages, loading screen, screenshot
+  and video colors, status bars). Sky box sides that are off the screen are no longer drawn.
+  Micro-benchmarks, C/Rust: shadow maps 2.55, lights 2.06, preparing them 1.09, coronas 1.13-1.31, video frames 3.6,
+  screenshots 3.1, frame maths 1.45. Not measured in the game.
+  Gate rs37 vs rs36: HASH OK, state SAME 2488 frames, pixels SAME 14 frames, all 42 maps SAME. Difftests on GitHub's
+  runners. Not tried: real videos, stereo on a real display, the status bars of Quake and Nexuiz in a game.
 - memcpy (6.5% of the main thread in CPU-only demo profiles) has no frame, so the profiler shows its caller's
   caller. tools/memcpyprof.so counts it per caller: level loading (zlib, libpng, edict reallocs) and per frame
   ~260 KB copied by the GL driver for vertex uploads plus ~120 KB by R_Stream_Store. Fewer dynamic vertex bytes
