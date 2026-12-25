@@ -30,7 +30,7 @@
 
 mod blend;
 mod dpm;
-mod file;
+pub(crate) mod file;
 mod iqm;
 mod matrix;
 mod md2;

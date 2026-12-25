@@ -49,6 +49,7 @@ pub mod material;
 pub mod rmain;
 pub mod draw2d;
 pub mod glstate;
+pub mod skins;
 pub mod sndmain;
 pub mod modload;
 pub mod lightgen;

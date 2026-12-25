@@ -125,15 +125,22 @@ pub unsafe fn same(a: *const c_char, b: *const c_char) -> bool {
     }
 }
 
-/// dp_strlcpy
+/// Copies a C string with what fits into `size` bytes. Whether that is everything
 /// # Safety
 /// a C string, `out` has `size` bytes, not zero
-pub unsafe fn copy_name(env: &Env, func: &CStr, out: *mut c_char, name: *const c_char, size: usize) {
-    let bytes = CStr::from_ptr(name).to_bytes();
-    let n = bytes.len().min(size - 1);
+pub unsafe fn copy_text(out: *mut c_char, name: *const c_char, size: usize) -> bool {
+    let len = CStr::from_ptr(name).to_bytes().len();
+    let n = len.min(size - 1);
     core::ptr::copy(name, out, n);
     *out.add(n) = 0;
-    if n < bytes.len() {
+    n == len
+}
+
+/// dp_strlcpy
+/// # Safety
+/// as [`copy_text`]
+pub unsafe fn copy_name(env: &Env, func: &CStr, out: *mut c_char, name: *const c_char, size: usize) {
+    if !copy_text(out, name, size) {
         (env.truncated)(func.as_ptr(), size, out);
     }
 }

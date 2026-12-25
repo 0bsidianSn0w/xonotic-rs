@@ -544,13 +544,14 @@ static void stains(void)
 	}
 }
 
-/// takes the pointers to the engine's memory, which is not the same on both sides, out of a model
+/// takes the pointers to functions and the engine's memory, which are not the same on both sides, out of a model
 static void putclusters(model_t *m)
 {
 	model_brush_t *b = &m->brush;
 	if (b->data_leafclusters) put(TAG("clus", 0), hash(b->data_leafclusters, b->num_leafs * 4));
 	if (b->data_clusterleafs_start) puts4("cl12", hash(b->data_clusterleafs_start, (b->num_pvsclusters + 1) * 4), hash(b->data_clusterleafs, b->data_clusterleafs_start[b->num_pvsclusters] * 4), 0, 0);
 	b->data_leafclusters = b->data_clusterleafs_start = b->data_clusterleafs = NULL;
+	b->GetPVS = NULL; b->FatPVS = NULL; b->PointInLeaf = NULL;
 }
 
 static void reset(uint64_t seed, unsigned char *memory, size_t size, int leafs, int surfaces, qbool lightmaps)
