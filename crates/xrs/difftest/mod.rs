@@ -35,6 +35,7 @@ pub mod image;
 pub mod light;
 pub mod material;
 pub mod rmain;
+pub mod rmain2;
 pub mod meshbuild;
 pub mod modload;
 pub mod msg;
@@ -72,6 +73,7 @@ pub fn build_all(engine: &Path, out: &Path) {
     light::build(engine, out);
     material::build(engine, out);
     rmain::build(engine, out);
+    rmain2::build(engine, out);
     meshbuild::build(engine, out);
     modload::build(engine, out);
     msg::build(engine, out);
