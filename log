@@ -1,0 +1,3 @@
+MUTATION fsys/load.rs 's/            _ => return false,/            _ => return true,/': caught
+MUTATION wtf8.rs 's/0xf0..=0xf7 => (byte as i8 as u16, 0)/0xf0..=0xf7 => (byte as u16, 0)/': caught
+exit code 0
