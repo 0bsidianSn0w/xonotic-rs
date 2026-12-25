@@ -1,0 +1,124 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m block-buffer v0.12.2
+[1m[92m  Downloaded[0m cfg-if v1.0.5
+[1m[92m  Downloaded[0m bumpalo v3.20.4
+[1m[92m  Downloaded[0m const-oid v0.10.3
+[1m[92m  Downloaded[0m arbitrary v1.5.0
+[1m[92m  Downloaded[0m allocator-api2 v0.2.22
+[1m[92m  Downloaded[0m foldhash v0.2.0
+[1m[92m  Downloaded[0m cc v1.15.0
+[1m[92m  Downloaded[0m find-msvc-tools v0.1.18
+[1m[92m  Downloaded[0m hybrid-array v0.4.16
+[1m[92m  Downloaded[0m cpufeatures v0.3.2
+[1m[92m  Downloaded[0m rustc-hash v2.1.5
+[1m[92m  Downloaded[0m fnv v1.0.7
+[1m[92m  Downloaded[0m heck v0.5.0
+[1m[92m  Downloaded[0m cranelift-entity v0.138.2
+[1m[92m  Downloaded[0m crypto-common v0.2.2
+[1m[92m  Downloaded[0m cranelift-srcgen v0.138.2
+[1m[92m  Downloaded[0m equivalent v1.0.3
+[1m[92m  Downloaded[0m stable_deref_trait v1.2.1
+[1m[92m  Downloaded[0m cranelift-bitset v0.138.2
+[1m[92m  Downloaded[0m cranelift-codegen-meta v0.138.2
+[1m[92m  Downloaded[0m cranelift-control v0.138.2
+[1m[92m  Downloaded[0m sha2 v0.11.3
+[1m[92m  Downloaded[0m smallvec v1.16.6
+[1m[92m  Downloaded[0m cranelift-codegen-shared v0.138.2
+[1m[92m  Downloaded[0m target-lexicon v0.13.6
+[1m[92m  Downloaded[0m digest v0.11.3
+[1m[92m  Downloaded[0m log v0.4.35
+[1m[92m  Downloaded[0m shlex v2.0.1
+[1m[92m  Downloaded[0m cranelift-bforest v0.138.2
+[1m[92m  Downloaded[0m typenum v1.20.1
+[1m[92m  Downloaded[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m  Downloaded[0m cranelift-frontend v0.138.2
+[1m[92m  Downloaded[0m serde v1.0.230
+[1m[92m  Downloaded[0m serde_core v1.0.230
+[1m[92m  Downloaded[0m gimli v0.33.0
+[1m[92m  Downloaded[0m cranelift-assembler-x64 v0.138.2
+[1m[92m  Downloaded[0m hashbrown v0.17.2
+[1m[92m  Downloaded[0m indexmap v2.15.0
+[1m[92m  Downloaded[0m wasmtime-internal-core v51.0.2
+[1m[92m  Downloaded[0m cranelift-isle v0.138.2
+[1m[92m  Downloaded[0m hashbrown v0.16.1
+[1m[92m  Downloaded[0m libm v0.2.16
+[1m[92m  Downloaded[0m regalloc2 v0.15.4
+[1m[92m  Downloaded[0m libc v0.2.191
+[1m[92m  Downloaded[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m foldhash v0.2.0
+[1m[92m   Compiling[0m cranelift-srcgen v0.138.2
+[1m[92m   Compiling[0m libm v0.2.16
+[1m[92m   Compiling[0m wasmtime-internal-core v51.0.2
+[1m[92m   Compiling[0m hashbrown v0.17.2
+[1m[92m   Compiling[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m   Compiling[0m cranelift-isle v0.138.2
+[1m[92m   Compiling[0m cranelift-codegen-shared v0.138.2
+[1m[92m   Compiling[0m typenum v1.20.1
+[1m[92m   Compiling[0m heck v0.5.0
+[1m[92m   Compiling[0m cranelift-bitset v0.138.2
+[1m[92m   Compiling[0m hybrid-array v0.4.16
+[1m[92m   Compiling[0m cranelift-assembler-x64 v0.138.2
+[1m[92m   Compiling[0m cranelift-codegen-meta v0.138.2
+[1m[92m   Compiling[0m equivalent v1.0.3
+[1m[92m   Compiling[0m target-lexicon v0.13.6
+[1m[92m   Compiling[0m allocator-api2 v0.2.22
+[1m[92m   Compiling[0m indexmap v2.15.0
+[1m[92m   Compiling[0m bumpalo v3.20.4
+[1m[92m   Compiling[0m cranelift-entity v0.138.2
+[1m[92m   Compiling[0m rustc-hash v2.1.5
+[1m[92m   Compiling[0m log v0.4.35
+[1m[92m   Compiling[0m cpufeatures v0.3.2
+[1m[92m   Compiling[0m smallvec v1.16.6
+[1m[92m   Compiling[0m arbitrary v1.5.0
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m hashbrown v0.16.1
+[1m[92m   Compiling[0m regalloc2 v0.15.4
+[1m[92m   Compiling[0m cranelift-control v0.138.2
+[1m[92m   Compiling[0m gimli v0.33.0
+[1m[92m   Compiling[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m cranelift-bforest v0.138.2
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[92m   Compiling[0m qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 2m 53s
+[1m[92m     Running[0m tests/particles_diff.rs (target/release/build/xrs/9eebe820630bc0a5/out/particles_diff-9eebe820630bc0a5)
+
+running 3 tests
+test bench ... smoke           64 sim  : C  14.54 ns, Rust   9.63 ns per particle, C/Rust 1.51
+smoke          512 sim  : C  14.83 ns, Rust   9.36 ns per particle, C/Rust 1.58
+smoke          512 verts: C  37.43 ns, Rust  26.29 ns per particle, C/Rust 1.42
+smoke         4096 sim  : C  15.28 ns, Rust   9.31 ns per particle, C/Rust 1.64
+smoke         4096 verts: C  38.22 ns, Rust  26.53 ns per particle, C/Rust 1.44
+sparks          64 sim  : C  15.35 ns, Rust   9.62 ns per particle, C/Rust 1.60
+sparks         512 sim  : C  15.70 ns, Rust   9.37 ns per particle, C/Rust 1.68
+sparks         512 verts: C  34.40 ns, Rust  27.35 ns per particle, C/Rust 1.26
+sparks        4096 sim  : C  15.92 ns, Rust   9.30 ns per particle, C/Rust 1.71
+sparks        4096 verts: C  36.25 ns, Rust  27.71 ns per particle, C/Rust 1.31
+mixed           64 sim  : C  18.08 ns, Rust  11.46 ns per particle, C/Rust 1.58
+mixed          512 sim  : C  17.95 ns, Rust  11.33 ns per particle, C/Rust 1.58
+mixed          512 verts: C  36.35 ns, Rust  27.85 ns per particle, C/Rust 1.31
+mixed         4096 sim  : C  18.00 ns, Rust  11.24 ns per particle, C/Rust 1.60
+mixed         4096 verts: C  38.02 ns, Rust  28.30 ns per particle, C/Rust 1.34
+mostly dead     64 sim  : C   3.55 ns, Rust   3.78 ns per particle, C/Rust 0.94
+mostly dead    512 sim  : C   4.02 ns, Rust   3.68 ns per particle, C/Rust 1.09
+mostly dead    512 verts: C  27.98 ns, Rust  20.14 ns per particle, C/Rust 1.39
+mostly dead   4096 sim  : C   4.76 ns, Rust   3.71 ns per particle, C/Rust 1.28
+mostly dead   4096 verts: C  30.70 ns, Rust  21.28 ns per particle, C/Rust 1.44
+ok
+test simulation_matches ... ok
+test vertices_match ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.31s
+
+exit code 0
