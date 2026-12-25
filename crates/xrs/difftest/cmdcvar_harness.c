@@ -357,6 +357,9 @@ void Cmd_H_CommandLine(int argc, const char **argv)
 void Cmd_H_Clear(void) { Cbuf_Clear(host.cbuf); }
 void Cmd_H_State(int restore) { if (restore) Cmd_RestoreInitState(); else Cmd_SaveInitState(); }
 void Cmd_H_AddQC(const char *name) { Cmd_AddCommand(CF_CLIENT | CF_SERVER, strdup(name), NULL, "made by QuakeC"); }
+// the engine's own, while the game runs; the newest of a name comes first
+static void h_second_f(cmd_state_t *cmd) { h_printf("second %s argc %d", Cmd_Argv(cmd, 0), Cmd_Argc(cmd)); }
+void Cmd_H_AddEngine(const char *name) { Cmd_AddCommand(CF_CLIENT | CF_SERVER, strdup(name), h_second_f, "added late"); }
 void Cmd_H_ClearQC(void) { Cmd_ClearCSQCCommands(cmd_local); }
 void Cmd_H_Write(void) { Cvar_WriteVariables(&cvars_all, NULL); }
 

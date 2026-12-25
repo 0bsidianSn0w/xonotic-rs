@@ -42,6 +42,7 @@ sides! {
     clear: cmdref_Cmd_H_Clear cmdxrs_Cmd_H_Clear ();
     state: cmdref_Cmd_H_State cmdxrs_Cmd_H_State (restore: c_int);
     add_qc: cmdref_Cmd_H_AddQC cmdxrs_Cmd_H_AddQC (name: *const c_char);
+    add_engine: cmdref_Cmd_H_AddEngine cmdxrs_Cmd_H_AddEngine (name: *const c_char);
     clear_qc: cmdref_Cmd_H_ClearQC cmdxrs_Cmd_H_ClearQC ();
     write: cmdref_Cmd_H_Write cmdxrs_Cmd_H_Write ();
     query: cmdref_Cmd_H_Query cmdxrs_Cmd_H_Query (s: *const c_char, flags: u32);
@@ -205,7 +206,7 @@ fn random_commands_match() {
     let mut seen = Seen::new(&[
         "run src 0", "run src 1", "is not defined", "cannot be deleted", "it is an autocvar", "is read-only", "alias not found", "Alias name is too long", "Current alias commands", "Could not expand $\n", "Error: Could not expand", "in alias", "Unknown variable function", "Unknown command", "tried to execute",
         "runaway loop", "is a command", "invalid variable name", "not found\n", "callback:", "setinfo:", "string:9=", "forward:", "csqc:", "svqc:", "No cheats", "changed to", "matching \"", "beginning with", "results", "No commands are pending", "-> In", "replacing existing allocated cvar", "already defined", "cannot set unregistered",
-        "Restoring cvar", "deleted.", "reset.", "Restoring alias", "Destroying alias", "Destroying command", "Adding QC override", "wrong number of parameters", "********", "alias of", "input too large", "nested done", "execing", "seta \"",
+        "Restoring cvar", "deleted.", "reset.", "Restoring alias", "Destroying alias", "Destroying command", "Adding QC override", "wrong number of parameters", "********", "alias of", "input too large", "nested done", "execing", "seta \"", "second zz_last", "second ZZ_Last", "second al1",
     ]);
     for (name, content) in [("a.cfg", "echo in a file\nset user1 \"1 2\" // comment\nal1 x y\nexec b.cfg"), ("b.cfg", "seta user2 5;wait\n\"alias\" al3 \"echo $x ${user1 asis}\"\nlast line without end"), ("default.cfg", "sv_gravity 700\nset from_default 1\n")] {
         both("file", |s| unsafe { (s.file)(cstr(name.as_bytes()).as_ptr(), cstr(content.as_bytes()).as_ptr()) });
@@ -227,6 +228,7 @@ fn random_commands_match() {
             let (kind, dt) = (r.below(30), [0.001, 0.05, 0.3, 2.0, 4000.0, -1.0][r.below(6)]);
             let name = cstr(r.pick(VARS).as_bytes());
             let value = [0.0, -0.0, 1.0, 0.1, -17.0, 123456.79, 2147483648.0, -2147483648.0, 3e10, f32::NAN, f32::INFINITY, 1e-10, 16777217.0][r.below(13)];
+            let late = cstr(r.pick(&["zz_last", "ZZ_LAST", "nested", "Say", "insert", "al1", "unknown", "x"]).as_bytes());
             let qc = cstr(r.pick(&["qc_one", "qc_two", "echo", "Zulu", "say", "x"]).as_bytes());
             seen.look(both(&what, |s| unsafe {
                 match kind {
@@ -236,6 +238,7 @@ fn random_commands_match() {
                     23 => (s.set_value)(name.as_ptr(), value),
                     24 => (s.set)(name.as_ptr(), c.as_ptr()),
                     25 => (s.add_qc)(qc.as_ptr()),
+                    26 if step % 4 == 1 => (s.add_engine)(late.as_ptr()),
                     26 if step % 4 == 0 => (s.clear_qc)(),
                     27 if step > 20 => (s.state)((step % 3 != 0) as c_int),
                     28 => (s.autocvar)(name.as_ptr()),
