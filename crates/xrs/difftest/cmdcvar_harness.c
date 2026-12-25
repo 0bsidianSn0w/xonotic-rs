@@ -4,6 +4,12 @@
 // difftest/cmdcvar.rs compiles all of it twice, as the original C (cmdref_*) and with the Rust port (cmdxrs_*); the logs
 // must be the same. No files, no network.
 
+#ifdef XRS_RUST
+// only the port itself calls these in the engine
+#define Cmd_TokenizeString xrs_cmd_tokenize
+#define Cmd_PreprocessString xrs_cmd_preprocess
+#endif
+
 // ---- the log: a buffer that grows, so nothing gets lost
 
 static char *h_log;

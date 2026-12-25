@@ -17,7 +17,7 @@
 
 //! Archives of pictures: Quake's gfx.wad, and the texture files of Half-Life maps (replaces engine/wad.c).
 //!
-//! The C went through all lumps for each name; here they are in maps. Of lumps with the same name the first counts.
+//! The names are next to each other and compared as numbers. Of lumps with the same name the first counts.
 //! The C believed all positions and sizes; what is outside of its file isn't found here.
 
 use crate::fsys::engine::xrs_fs_poolalloc;
@@ -28,13 +28,14 @@ use crate::fsys::types::{xrs_fs_free, QFile};
 use crate::sys::Con_Printf;
 use core::ffi::{c_char, c_int, c_void};
 use core::ptr::{addr_of_mut, null_mut};
-use std::collections::BTreeMap;
 
 /// wadinfo_t: the id, the number of lumps, where their table is
 const HEADER: usize = 12;
 /// lumpinfo_t: filepos, disksize, size, 4 bytes, the name
 const LUMP: usize = 32;
 const NAME: usize = 16;
+/// the bytes of a name
+type Name = u128;
 const SEEK_SET: c_int = 0;
 
 macro_rules! error_text {
@@ -48,8 +49,16 @@ struct Lump {
     disksize: i32,
     size: i32,
 }
-/// by name, in lower case and filled up with zeros
-type Lumps = BTreeMap<[u8; NAME], Lump>;
+struct Lumps {
+    /// in lower case and filled up with zeros
+    names: Vec<Name>,
+    lumps: Vec<Lump>,
+}
+impl Lumps {
+    fn get(&self, name: Name) -> Option<&Lump> {
+        self.names.iter().position(|&n| n == name).map(|i| &self.lumps[i])
+    }
+}
 
 struct TextureWad {
     /// stays open
@@ -60,7 +69,7 @@ struct TextureWad {
 /// gfx.wad, all of it; null if it isn't loaded
 static mut GFX: *mut u8 = null_mut();
 static mut GFX_SIZE: usize = 0;
-static mut GFX_LUMPS: Lumps = BTreeMap::new();
+static mut GFX_LUMPS: Lumps = Lumps { names: Vec::new(), lumps: Vec::new() };
 static mut TEXTURE_WADS: Vec<TextureWad> = Vec::new();
 
 fn int(data: &[u8], at: usize) -> i32 {
@@ -68,28 +77,35 @@ fn int(data: &[u8], at: usize) -> i32 {
 }
 
 /// W_CleanupName: in lower case, with zeros behind it
-fn clean(name: impl Iterator<Item = u8>) -> [u8; NAME] {
+fn clean(name: [u8; NAME]) -> Name {
+    let end = name.iter().position(|&c| c == 0).unwrap_or(NAME);
     let mut out = [0; NAME];
-    for (out, c) in out.iter_mut().zip(name.take_while(|&c| c != 0)) {
+    for (out, c) in out.iter_mut().zip(&name[..end]) {
         *out = c.to_ascii_lowercase();
     }
-    out
+    Name::from_ne_bytes(out)
 }
 
 /// # Safety
 /// `name` is NUL-terminated.
-unsafe fn clean_c(name: *const c_char) -> [u8; NAME] {
-    // (never reads behind the terminator)
-    clean((0..).map(|i| *name.add(i) as u8))
+unsafe fn clean_c(name: *const c_char) -> Name {
+    let mut bytes = [0; NAME];
+    for (i, b) in bytes.iter_mut().enumerate() {
+        *b = *name.add(i) as u8;
+        if *b == 0 {
+            break;
+        }
+    }
+    clean(bytes)
 }
 
 /// W_SwapLumps: a table of lumps
 fn read_table(table: &[u8]) -> Lumps {
-    let mut lumps = Lumps::new();
-    for l in table.chunks_exact(LUMP) {
-        lumps.entry(clean(l[LUMP - NAME..].iter().copied())).or_insert(Lump { filepos: int(l, 0), disksize: int(l, 4), size: int(l, 8) });
+    let lumps = table.chunks_exact(LUMP);
+    Lumps {
+        names: lumps.clone().map(|l| clean(l[LUMP - NAME..].try_into().unwrap())).collect(),
+        lumps: lumps.map(|l| Lump { filepos: int(l, 0), disksize: int(l, 4), size: int(l, 8) }).collect(),
     }
-    lumps
 }
 
 /// W_UnloadAll
@@ -103,7 +119,7 @@ pub unsafe extern "C" fn xrs_wad_unload() {
     }
     GFX = null_mut();
     GFX_SIZE = 0;
-    (*addr_of_mut!(GFX_LUMPS)).clear();
+    GFX_LUMPS = Lumps { names: Vec::new(), lumps: Vec::new() };
     for wad in core::mem::take(&mut *addr_of_mut!(TEXTURE_WADS)) {
         xrs_fs_close(wad.file);
     }
@@ -140,7 +156,7 @@ pub unsafe extern "C" fn xrs_wad_lump(pool: *mut c_void, name: *const c_char, si
     if GFX.is_null() {
         load_gfx(pool);
     }
-    let Some(lump) = (*addr_of_mut!(GFX_LUMPS)).get(&clean_c(name)) else { return null_mut() };
+    let Some(lump) = (*addr_of_mut!(GFX_LUMPS)).get(clean_c(name)) else { return null_mut() };
     if lump.filepos < 0 || lump.size < 0 || lump.filepos as usize + lump.size as usize > GFX_SIZE {
         return null_mut();
     }
@@ -250,7 +266,7 @@ unsafe fn convert(pool: *mut c_void, data: &[u8], width: &mut c_int, height: &mu
 #[no_mangle]
 pub unsafe extern "C" fn xrs_wad_texture(pool: *mut c_void, name: *const c_char, width: *mut c_int, height: *mut c_int) -> *mut u8 {
     let name = clean_c(name);
-    let Some((file, lump)) = (*addr_of_mut!(TEXTURE_WADS)).iter().find_map(|w| Some((w.file, w.lumps.get(&name)?))) else {
+    let Some((file, lump)) = (*addr_of_mut!(TEXTURE_WADS)).iter().find_map(|w| Some((w.file, w.lumps.get(name)?))) else {
         (*width, *height) = (0, 0);
         return null_mut();
     };

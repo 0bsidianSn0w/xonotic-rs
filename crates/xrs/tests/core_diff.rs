@@ -667,7 +667,9 @@ fn file_system() {
                         let which = r.n(6);
                         let word = r.pick(&["*", "maps/*", "gfx/*/*", "*.txt", "no*", "../*", "mod2", "Mod1", "data"]);
                         let args: Vec<CString> = std::iter::once(c"cmd".to_owned())
-                            .chain((0..r.pick(&[0, 1, 1, 1, 2, 3, 20])).map(|_| if r.one_in(2) { random_name(&mut r) } else { c(word.as_bytes()) }))
+                            .chain((0..r.pick(&[0, 1, 1, 1, 2, 3, 20])).map(|_| if r.one_in(2) { random_name(&mut r) } else { c(word.as_bytes()) })
+                            // (of patterns over 4095 bytes the C says that it cuts them, then reads behind them)
+                            .map(|a| c(&a.as_bytes()[..a.as_bytes().len().min(4000)])))
                             .collect();
                         let argv: Vec<Str> = args.iter().map(|a| a.as_ptr()).collect();
                         p.what += &format!(" command {which} {args:?}");

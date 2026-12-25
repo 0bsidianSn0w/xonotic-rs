@@ -538,6 +538,14 @@ fn bench() {
         (s.frame)(0.01, std::ptr::null());
         (s.clear_log)();
     });
+    compare("write the config", 100, &|s| unsafe {
+        (s.write)();
+        (s.clear_log)();
+    });
+    compare("complete \"g_\"", 100, &|s| unsafe {
+        (s.query)(c"g_b".as_ptr(), !0);
+        (s.clear_log)();
+    });
     compare("add 400 commands", 30, &|s| unsafe {
         (s.init)(0, 0);
         (s.many_commands)(400);
@@ -553,16 +561,6 @@ fn bench() {
     compare("run 200 commands of 430, with 600 aliases", 200, &|s| unsafe {
         (s.add)(0, lines.as_ptr());
         (s.frame)(0.01, std::ptr::null());
-        (s.clear_log)();
-    });
-    load(&C);
-    load(&RUST);
-    compare("write the config", 100, &|s| unsafe {
-        (s.write)();
-        (s.clear_log)();
-    });
-    compare("complete \"g_\"", 100, &|s| unsafe {
-        (s.query)(c"g_b".as_ptr(), !0);
         (s.clear_log)();
     });
 }

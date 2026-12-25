@@ -28,13 +28,16 @@ fn is_separator(c: u8) -> bool {
 /// FS_CheckNastyPath: 0 if the path is fine, 1 if it isn't portable, 2 if it could leave the game directory (or is
 /// useless). The C looks for one thing after the other; not portable (1) comes before everything but the empty
 /// path, so one pass that remembers whether it saw a reason for 2 gives the same number.
-fn check_nasty(path: &[u8], isgamedir: bool) -> c_int {
-    let Some(&first) = path.first() else {
+fn check_nasty(mut path: impl Iterator<Item = u8>, isgamedir: bool) -> c_int {
+    let Some(first) = path.next() else {
         return 2; // would be the parent directory
     };
+    if matches!(first, b'\\' | b':') {
+        return 1;
+    }
     let mut outside = first == b'/';
-    let mut prev = 0u8;
-    for &c in path {
+    let mut prev = first;
+    for c in path {
         match c {
             // Windows' and Mac's separators, the root of a drive
             b'\\' | b':' => return 1,
@@ -60,7 +63,8 @@ fn check_nasty(path: &[u8], isgamedir: bool) -> c_int {
 /// `path` NUL-terminated.
 #[no_mangle]
 pub unsafe extern "C" fn xrs_fs_checknastypath(path: *const c_char, isgamedir: bool) -> c_int {
-    check_nasty(CStr::from_ptr(path).to_bytes(), isgamedir)
+    let bytes = (0..).map(|i| *path.add(i) as u8);
+    check_nasty(bytes.take_while(|&c| c != 0), isgamedir)
 }
 
 /// where the last path element starts
