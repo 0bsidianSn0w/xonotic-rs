@@ -49,6 +49,7 @@ pub mod screen;
 pub mod shadow;
 pub mod sndmix;
 pub mod vmcmds;
+pub mod svsend;
 pub mod vmstr;
 
 pub fn build_all(engine: &Path, out: &Path) {
@@ -87,5 +88,6 @@ pub fn build_all(engine: &Path, out: &Path) {
     shadow::build(engine, out);
     sndmix::build(engine, out);
     vmcmds::build(engine, out);
+    svsend::build(engine, out);
     vmstr::build(engine, out);
 }

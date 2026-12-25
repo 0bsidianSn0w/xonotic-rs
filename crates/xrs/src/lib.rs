@@ -44,6 +44,7 @@ pub mod keys;
 pub mod font;
 pub mod world;
 pub mod svphys;
+pub mod svsend;
 pub mod clmain;
 pub mod clinput;
 pub mod material;
