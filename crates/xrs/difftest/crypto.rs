@@ -6,7 +6,7 @@
 use crate::difftest::{compile_engine_c, function};
 use std::path::Path;
 
-const NAMES: &str = "CRC_Block mdfour BuffBigLong BuffLittleLong StoreBigLong StoreLittleLong cls sv svs host sessionid fs_userdir fs_basedir tempmempool challenges net_fakelag net_sourceaddresscheck developer_networking \
+const NAMES: &str = "CRC_Block mdfour BuffBigLong BuffLittleLong StoreBigLong StoreLittleLong cls sv svs host sessionid fs_userdir fs_basedir tempmempool zonemempool challenges net_fakelag net_sourceaddresscheck developer_networking \
     sv_public crypto_developer crypto_aeslevel crypto_servercpupercent crypto_servercpumaxtime crypto_servercpudebug \
     crypto_keyfp_recommended_length lhnet_socketlist sha256 hmac va dpsnprintf dpvsnprintf dp__strlcpy dp__strlcat base64_encode fake_time \
     qd0_rijndael_setup_encrypt qd0_rijndael_setup_decrypt qd0_rijndael_encrypt qd0_rijndael_decrypt \

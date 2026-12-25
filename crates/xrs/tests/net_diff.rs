@@ -174,7 +174,9 @@ fn real_sockets_work() {
                     }
                 }
             }
-            sides.map(|s| s(3, family, 0, std::ptr::null_mut(), 0));
+            for s in sides {
+                s(3, family, 0, std::ptr::null_mut(), 0);
+            }
         }
     }
 }

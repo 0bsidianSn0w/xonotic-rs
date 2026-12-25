@@ -108,7 +108,9 @@ void net_fuzz_client(unsigned long long seed, int rounds)
 			case 11: n = command(p, "j"); break;
 			case 12: n = command(p, "n%s", longword()); break;
 			case 13: n = command(p, "n\\hostname\\%s\n1 2 \"x\"\n", word()); break;
-			case 14: n = command(p, R(2) ? "infoResponse\n\\hostname\\x" : "getserversResponse\\%s\x07\x07\x07\x07\x66\x66\\EOT", ""); break;
+			case 14:
+				// (without the check the C writes behind its arrays for an unknown master)
+				n = command(p, R(2) || !net_sourceaddresscheck.integer ? "infoResponse\n\\hostname\\x" : "getserversResponse\\%s\x07\x07\x07\x07\x66\x66\\EOT", ""); break;
 			case 15: case 16:
 				p[4] = CCREP_ACCEPT; StoreLittleLong(p + 5, R(2) ? 26001 : nexta()); p[9] = R(2); p[10] = 30 + R(10); p[11] = R(2);
 				n = control(p, 4 + R(9)); break;

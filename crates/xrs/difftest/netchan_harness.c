@@ -229,7 +229,7 @@ void LHNET_CloseSocket(lhnetsocket_t *s) { L("close %i", (int)(s - sockets)); }
 lhnetsocket_t *LHNET_OpenSocket_Connectionless(lhnetaddress_t *a)
 {
 	lhnetsocket_t *s;
-	logdata("open", a, a->addresstype == LHNETADDRESSTYPE_LOOP ? 8 : 40);
+	logdata("open", a, a->addresstype == LHNETADDRESSTYPE_LOOP ? 8 : 36);
 	if (nextb() % 3 == 0) return NULL;
 	s = &sockets[2 + nextsocket++ % 30];
 	s->address = *a;

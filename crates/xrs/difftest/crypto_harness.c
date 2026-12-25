@@ -28,8 +28,6 @@ static void vlog(const char *f, va_list a)
 	static char b[70000]; int n;
 	if (quiet) return;
 	n = vsnprintf(b, sizeof(b), f, a);
-	// the port has these warnings from another engine (netxrs_), as it shares the text functions
-	if (strstr(b, ": src string unterminated")) return;
 	putlog(b, n < (int)sizeof(b) ? n : (int)sizeof(b) - 1);
 }
 static void L(const char *f, ...) { va_list a; va_start(a, f); vlog(f, a); va_end(a); putlog("\n", 1); }
@@ -57,11 +55,12 @@ static int R(int n) { return nexta() % n; }
 
 // ---- the engine
 
-client_static_t cls; server_t sv; server_static_t svs; host_static_t host; mempool_t *tempmempool;
+client_static_t cls; server_t sv; server_static_t svs; host_static_t host; mempool_t *tempmempool, *zonemempool;
 cvar_t sessionid = {0, "sessionid", ""}, net_fakelag, net_sourceaddresscheck, developer_networking, sv_public;
 char fs_userdir[MAX_OSPATH], fs_basedir[MAX_OSPATH]; challenge_t challenges[MAX_CHALLENGES];
 long fake_time; static double fake_dirty; static int allocated, ids, failures;
-void Con_Printf(const char *f, ...) { va_list a; putlog("P:", 2); va_start(a, f); vlog(f, a); va_end(a); }
+// (the port has the warnings of dp_strlcpy from another engine, netxrs_, as it shares the text functions)
+void Con_Printf(const char *f, ...) { va_list a; if (strstr(f, ": src string unterminated")) return; putlog("P:", 2); va_start(a, f); vlog(f, a); va_end(a); }
 void Con_DPrintf(const char *f, ...) { va_list a; putlog("D:", 2); va_start(a, f); vlog(f, a); va_end(a); }
 void Con_Print(const char *m) { Con_Printf("%s", m); }
 void Sys_Print(const char *m, size_t n) {}
@@ -102,7 +101,7 @@ static int produce(char *out, size_t *n)
 	size_t i, room = *n;
 	L("room %zu", room);
 	if (!room || !works()) { if (nextb() % 2 && room > 40) *n = 20 + nextb() % 20; return 0; }
-	*n = min(room, 1 + nextb() % (nextb() % 10 ? 60 : 3000));
+	i = 1 + nextb() % (nextb() % 10 ? 60 : 3000); *n = i < room ? i : room;
 	for (i = 0; i < *n; i++) out[i] = nextb();
 	return 1;
 }
@@ -140,7 +139,7 @@ qbool Sys_LoadDependency(const char **names, dllhandle_t *handle, const dllfunct
 void Sys_FreeLibrary(dllhandle_t *handle) { *handle = NULL; }
 
 static void setcvar(cvar_t *v, float f) { static char s[64][16]; static int n; v->value = f; v->integer = (int)f; v->string = s[n++ % 64]; sprintf((char *)v->string, "%g", f); }
-static void addr(lhnetaddress_t *a, const char *s) { if (!LHNETADDRESS_FromString(a, s, 26000)) abort(); }
+static void addr(lhnetaddress_t *a, const char *s) { if (!LHNETADDRESS_FromString(a, s, 26000)) { fprintf(stderr, "address %s\n", s); abort(); } }
 
 static void randomkeys(void)
 {
@@ -286,7 +285,7 @@ void crypt_fuzz_handshake(unsigned long long seed, int rounds)
 		L("%s %i trying %i from %s room %zu", client ? "client" : "server", i, cls.connect_trying, text, room); logdata("in", in, n);
 		r = client ? Crypto_ClientParsePacket((char *)in, n, (char *)OUT, &len, &from, text) : Crypto_ServerParsePacket((char *)in, n, (char *)OUT, &len, &from);
 		L("= %i %zu", r, len);
-		if (len > room) abort();
+		if (len > room) { fprintf(stderr, "%s: result %i, %zu bytes in %zu\n", client ? "client" : "server", r, len, room); abort(); }
 		if (r) logdata("out", OUT, len);
 		logdata("in after", in, n);
 		if (r == CRYPTO_REPLACE || (r && !client)) { if (len && len < 60000) { logdata("text", OUT, strnlen((char *)OUT, len + 1)); } }

@@ -52,6 +52,9 @@ pub fn build(engine: &Path, out: &Path) {
     };
     let client = function(&netconn, "static int NetConn_ClientParsePacket(");
     let zeroed = once(client.clone(), "		stringbuf[length] = 0;\n", "		memset(stringbuf + length, 0, sizeof(stringbuf) - length);\n");
+    // the "challenge " that crypto.c puts in the packet's place is in the buffer where the connect request, with that
+    // challenge at its end, is written (which reads its own start, and what is behind it)
+    let zeroed = once(zeroed, "				string = senddata+4;\n", "				{ static char replaced[sizeof(senddata)]; memset(replaced, 0, sizeof(replaced)); memcpy(replaced, senddata+4, sendlength); string = replaced; }\n");
     let server = function(&netconn, "static int NetConn_ServerParsePacket(");
     // here also behind what crypto.c puts in the packet's place
     let zeroed_server = once(once(server.clone(), "		stringbuf[length] = 0;\n", "		memset(stringbuf + length, 0, sizeof(stringbuf) - length);\n"), "	if (!sv.active)\n", "	memset(senddata, 0, sizeof(senddata));\n	if (!sv.active)\n");
