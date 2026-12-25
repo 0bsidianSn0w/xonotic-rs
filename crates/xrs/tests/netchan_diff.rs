@@ -15,7 +15,7 @@
 //! opens a socket.
 #![cfg(feature = "difftest")]
 
-use std::ffi::{c_char, c_int};
+use std::ffi::{c_char, c_int, c_void};
 use std::hint::black_box;
 use std::time::Instant;
 use xrs::netchan::md4::{base64_hash, hmac_md4, md4};
@@ -46,6 +46,15 @@ both! {
 
 extern "C" {
     fn netref_InfoString_GetValue(s: *const u8, key: *const c_char, out: *mut u8, size: usize) -> usize;
+}
+
+extern "C" {
+    fn netxrs_SZ_GetSpace(buf: *mut c_void, length: c_int) -> *mut c_void;
+}
+/// the message code of the port calls it by the engine's name
+#[no_mangle]
+unsafe extern "C" fn SZ_GetSpace(buf: *mut c_void, length: c_int) -> *mut c_void {
+    netxrs_SZ_GetSpace(buf, length)
 }
 
 /// the engine's globals exist once per copy

@@ -14,7 +14,7 @@
 //! equal. The sockets are stand-ins, except in one test that uses 127.0.0.1 and ::1.
 #![cfg(feature = "difftest")]
 
-use std::ffi::c_int;
+use std::ffi::{c_int, c_void};
 use std::time::Instant;
 use xrs as _;
 
@@ -32,12 +32,30 @@ both! {
     netref_net_fuzz_ports netxrs_net_fuzz_ports(seed: u64, rounds: c_int);
     netref_net_bench_server_setup netxrs_net_bench_server_setup();
     netref_net_bench_server netxrs_net_bench_server(text: *const u8, n: c_int, times: c_int);
+    cryptref_crypt_log_take cryptxrs_crypt_log_take(p: *mut *const u8) -> usize;
+    cryptref_crypt_fuzz_handshake cryptxrs_crypt_fuzz_handshake(seed: u64, rounds: c_int);
+    cryptref_crypt_fuzz_hostkeys cryptxrs_crypt_fuzz_hostkeys(seed: u64, rounds: c_int);
+    cryptref_crypt_fuzz_packets cryptxrs_crypt_fuzz_packets(seed: u64, rounds: c_int);
+    cryptref_crypt_fuzz_loopback cryptxrs_crypt_fuzz_loopback(seed: u64, rounds: c_int);
+    cryptref_crypt_socket cryptxrs_crypt_socket(what: c_int, family: c_int, port: c_int, data: *mut u8, n: c_int) -> c_int;
+    cryptref_crypt_bench_setup cryptxrs_crypt_bench_setup(aes: c_int);
+    cryptref_crypt_bench_packet cryptxrs_crypt_bench_packet(n: c_int, times: c_int);
+    cryptref_crypt_bench_loopback cryptxrs_crypt_bench_loopback(n: c_int, times: c_int);
+}
+
+extern "C" {
+    fn netxrs_SZ_GetSpace(buf: *mut c_void, length: c_int) -> *mut c_void;
+}
+/// the message code of the port calls it by the engine's name
+#[no_mangle]
+unsafe extern "C" fn SZ_GetSpace(buf: *mut c_void, length: c_int) -> *mut c_void {
+    netxrs_SZ_GetSpace(buf, length)
 }
 
 /// the engine's globals exist once per copy
 static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-unsafe fn log(take: unsafe extern "C" fn(*mut *const u8) -> usize) -> &'static [u8] {
+unsafe fn log(take: Take) -> &'static [u8] {
     let mut p = std::ptr::null();
     let n = take(&mut p);
     std::slice::from_raw_parts(p, n)
@@ -46,13 +64,19 @@ unsafe fn log(take: unsafe extern "C" fn(*mut *const u8) -> usize) -> &'static [
 /// Runs a driver on both sides. `wanted`: texts that have to turn up in the logs, so that the input reaches
 /// what it is meant to.
 fn compare(name: &str, reference: Fuzz, port: Fuzz, seeds: u64, rounds: c_int, wanted: &[&str]) {
+    compare_logs(name, reference, port, (netref_net_log_take, netxrs_net_log_take), seeds, rounds, wanted)
+}
+
+type Take = unsafe extern "C" fn(*mut *const u8) -> usize;
+
+fn compare_logs(name: &str, reference: Fuzz, port: Fuzz, take: (Take, Take), seeds: u64, rounds: c_int, wanted: &[&str]) {
     let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let mut missing: Vec<&str> = wanted.to_vec();
     for seed in 0..seeds {
         let (a, b) = unsafe {
             reference(seed, rounds);
             port(seed, rounds);
-            (log(netref_net_log_take), log(netxrs_net_log_take))
+            (log(take.0), log(take.1))
         };
         if a != b {
             let at = a.iter().zip(b).position(|(x, y)| x != y).unwrap_or(a.len().min(b.len()));
@@ -97,6 +121,64 @@ fn ports_match() {
     compare("ports", netref_net_fuzz_ports, netxrs_net_fuzz_ports, 60, 500, &wanted);
 }
 
+const CRYPT: (Take, Take) = (cryptref_crypt_log_take, cryptxrs_crypt_log_take);
+
+#[test]
+fn handshakes_match() {
+    // both sides of a handshake that gets through, and all the ways it ends
+    let wanted = [
+        "invalid challenge in d0pk", "missing challenge in d0pk", "missing challenge in connect", "missing cnt in d0pk", "missing appended data in d0pk", "requires encryption to be not required", "requires encryption to be supported", "Invalid server key", "Invalid client key",
+        "Missing client and server key", "This server requires authentication and encryption", "id_new failed", "id_copy failed", "id_start failed", "id_challenge failed", "id_response failed", "sessionkey_public_id failed", "verify failed (authentication error)", "fingerprint64_public_id failed",
+        "cnt\\1 when expecting 0", "cnt\\3 when", "cnt\\5 when", "cnt\\2 when", "cnt\\4 when", "cnt\\6 when", "denial service attack", "crypto: accumulator was", "ignoring challenge message from wrong", "ignoring d0pk\\ message from wrong", "Got unknown d0_blind_id",
+        "finish 1", "finish 0", "Passed an invalid", "tried to change the host key", "tried to reduce encryption", "tried to reduce signature", "host key 1", "clear 1", "= 1 10", "= 3 10",
+    ];
+    compare_logs("handshake", cryptref_crypt_fuzz_handshake, cryptxrs_crypt_fuzz_handshake, CRYPT, 150, 3000, &wanted);
+}
+
+#[test]
+fn host_keys_match() {
+    compare_logs("host keys", cryptref_crypt_fuzz_hostkeys, cryptxrs_crypt_fuzz_hostkeys, CRYPT, 40, 3000, &["key 1", "key 0", "clear 1", "clear 0", "tried to change the host key"]);
+}
+
+#[test]
+fn encryption_matches() {
+    let wanted = ["To be encrypted:", "Decrypted:", "HMAC mismatch", "Crypto_EncryptPacket failed", "decrypted 0", "decrypted 1", "decrypted 2", "decrypted 18", "same again", "buffer 101 ", "Crypto_DecryptPacket failed"];
+    compare_logs("packets", cryptref_crypt_fuzz_packets, cryptxrs_crypt_fuzz_packets, CRYPT, 100, 3000, &wanted);
+}
+
+#[test]
+fn loopback_matches() {
+    compare_logs("loopback", cryptref_crypt_fuzz_loopback, cryptxrs_crypt_fuzz_loopback, CRYPT, 60, 5000, &["read -1", "read 0", "read 5", ": -1", "open 0: 1024", "open 0: 1025"]);
+}
+
+/// The original's socket and the port's talk to each other over 127.0.0.1 and ::1. The kernel picks the ports.
+#[test]
+fn real_sockets_work() {
+    let _lock = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    for family in [4, 6] {
+        unsafe {
+            let sides = [cryptref_crypt_socket, cryptxrs_crypt_socket];
+            let ports = sides.map(|s| s(0, family, 0, std::ptr::null_mut(), 0));
+            if family == 6 && ports == [-1, -1] {
+                println!("no IPv6 here");
+            } else {
+                assert!(ports[0] > 0 && ports[1] > 0, "{ports:?}");
+                for (me, other) in [(0, 1), (1, 0)] {
+                    for length in [1, 100, 1400] {
+                        let mut data: Vec<u8> = (0..length).map(|i| (i * 7 + me) as u8).collect();
+                        assert_eq!(sides[me](1, family, ports[other], data.as_mut_ptr(), length as c_int), length as c_int);
+                        let mut got = vec![0u8; 2000];
+                        assert_eq!(sides[other](2, family, 0, got.as_mut_ptr(), 2000), ports[me] * 10000 + length as c_int);
+                        assert_eq!(got[..length], data[..]);
+                        assert_eq!(sides[other](2, family, 0, got.as_mut_ptr(), 2000), 0, "nothing more");
+                    }
+                }
+            }
+            sides.map(|s| s(3, family, 0, std::ptr::null_mut(), 0));
+        }
+    }
+}
+
 /// fastest of many alternating runs, in ns per item
 fn bench(name: &str, items: usize, reference: impl Fn(), port: impl Fn()) {
     let (mut c, mut r) = (f64::MAX, f64::MAX);
@@ -121,5 +203,12 @@ fn benchmark() {
             let (p, n) = (text.as_ptr(), text.len() as c_int);
             bench(text.split(['\\', ' ']).next().unwrap(), 100, || netref_net_bench_server(p, n, 100), || netxrs_net_bench_server(p, n, 100));
         }
+        for aes in [0, 1] {
+            cryptref_crypt_bench_setup(aes);
+            cryptxrs_crypt_bench_setup(aes);
+            let name = ["authenticate and check", "encrypt and decrypt"][aes as usize];
+            bench(name, 100, || cryptref_crypt_bench_packet(200, 100), || cryptxrs_crypt_bench_packet(200, 100));
+        }
+        bench("loopback packet", 100, || cryptref_crypt_bench_loopback(200, 100), || cryptxrs_crypt_bench_loopback(200, 100));
     }
 }

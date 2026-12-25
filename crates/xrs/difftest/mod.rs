@@ -38,6 +38,7 @@ pub mod rmain;
 pub mod meshbuild;
 pub mod modload;
 pub mod msg;
+pub mod crypto;
 pub mod netchan;
 pub mod particles;
 pub mod progs;
@@ -74,6 +75,7 @@ pub fn build_all(engine: &Path, out: &Path) {
     modload::build(engine, out);
     msg::build(engine, out);
     netchan::build(engine, out);
+    crypto::build(engine, out);
     particles::build(engine, out);
     progs::build(engine, out);
     q3load::build(engine, out);
