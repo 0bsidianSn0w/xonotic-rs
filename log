@@ -1,0 +1,143 @@
+[1m[92m    Updating[0m crates.io index
+[1m[92m Downloading[0m crates ...
+[1m[92m  Downloaded[0m block-buffer v0.12.2
+[1m[92m  Downloaded[0m arbitrary v1.5.0
+[1m[92m  Downloaded[0m allocator-api2 v0.2.22
+[1m[92m  Downloaded[0m cfg-if v1.0.5
+[1m[92m  Downloaded[0m fnv v1.0.7
+[1m[92m  Downloaded[0m digest v0.11.3
+[1m[92m  Downloaded[0m heck v0.5.0
+[1m[92m  Downloaded[0m cranelift-bitset v0.138.2
+[1m[92m  Downloaded[0m cranelift-srcgen v0.138.2
+[1m[92m  Downloaded[0m foldhash v0.2.0
+[1m[92m  Downloaded[0m rustc-hash v2.1.5
+[1m[92m  Downloaded[0m shlex v2.0.1
+[1m[92m  Downloaded[0m bumpalo v3.20.4
+[1m[92m  Downloaded[0m stable_deref_trait v1.2.1
+[1m[92m  Downloaded[0m cranelift-control v0.138.2
+[1m[92m  Downloaded[0m equivalent v1.0.3
+[1m[92m  Downloaded[0m cranelift-codegen-shared v0.138.2
+[1m[92m  Downloaded[0m crypto-common v0.2.2
+[1m[92m  Downloaded[0m hybrid-array v0.4.16
+[1m[92m  Downloaded[0m sha2 v0.11.3
+[1m[92m  Downloaded[0m cranelift-entity v0.138.2
+[1m[92m  Downloaded[0m target-lexicon v0.13.6
+[1m[92m  Downloaded[0m cpufeatures v0.3.2
+[1m[92m  Downloaded[0m cranelift-assembler-x64 v0.138.2
+[1m[92m  Downloaded[0m cranelift-bforest v0.138.2
+[1m[92m  Downloaded[0m smallvec v1.16.6
+[1m[92m  Downloaded[0m find-msvc-tools v0.1.18
+[1m[92m  Downloaded[0m wasmtime-internal-core v51.0.2
+[1m[92m  Downloaded[0m cc v1.15.0
+[1m[92m  Downloaded[0m const-oid v0.10.3
+[1m[92m  Downloaded[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m  Downloaded[0m cranelift-frontend v0.138.2
+[1m[92m  Downloaded[0m log v0.4.35
+[1m[92m  Downloaded[0m serde_core v1.0.230
+[1m[92m  Downloaded[0m cranelift-isle v0.138.2
+[1m[92m  Downloaded[0m serde v1.0.230
+[1m[92m  Downloaded[0m cranelift-codegen-meta v0.138.2
+[1m[92m  Downloaded[0m typenum v1.20.1
+[1m[92m  Downloaded[0m indexmap v2.15.0
+[1m[92m  Downloaded[0m hashbrown v0.16.1
+[1m[92m  Downloaded[0m hashbrown v0.17.2
+[1m[92m  Downloaded[0m regalloc2 v0.15.4
+[1m[92m  Downloaded[0m libm v0.2.16
+[1m[92m  Downloaded[0m gimli v0.33.0
+[1m[92m  Downloaded[0m libc v0.2.191
+[1m[92m  Downloaded[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m foldhash v0.2.0
+[1m[92m   Compiling[0m cranelift-srcgen v0.138.2
+[1m[92m   Compiling[0m libm v0.2.16
+[1m[92m   Compiling[0m wasmtime-internal-core v51.0.2
+[1m[92m   Compiling[0m hashbrown v0.17.2
+[1m[92m   Compiling[0m cranelift-assembler-x64-meta v0.138.2
+[1m[92m   Compiling[0m cranelift-isle v0.138.2
+[1m[92m   Compiling[0m typenum v1.20.1
+[1m[92m   Compiling[0m heck v0.5.0
+[1m[92m   Compiling[0m cranelift-codegen-shared v0.138.2
+[1m[92m   Compiling[0m cranelift-codegen-meta v0.138.2
+[1m[92m   Compiling[0m cranelift-bitset v0.138.2
+[1m[92m   Compiling[0m hybrid-array v0.4.16
+[1m[92m   Compiling[0m cranelift-assembler-x64 v0.138.2
+[1m[92m   Compiling[0m allocator-api2 v0.2.22
+[1m[92m   Compiling[0m equivalent v1.0.3
+[1m[92m   Compiling[0m target-lexicon v0.13.6
+[1m[92m   Compiling[0m indexmap v2.15.0
+[1m[92m   Compiling[0m bumpalo v3.20.4
+[1m[92m   Compiling[0m cranelift-entity v0.138.2
+[1m[92m   Compiling[0m rustc-hash v2.1.5
+[1m[92m   Compiling[0m log v0.4.35
+[1m[92m   Compiling[0m smallvec v1.16.6
+[1m[92m   Compiling[0m cpufeatures v0.3.2
+[1m[92m   Compiling[0m arbitrary v1.5.0
+[1m[92m   Compiling[0m fnv v1.0.7
+[1m[92m   Compiling[0m hashbrown v0.16.1
+[1m[92m   Compiling[0m regalloc2 v0.15.4
+[1m[92m   Compiling[0m gimli v0.33.0
+[1m[92m   Compiling[0m cranelift-control v0.138.2
+[1m[92m   Compiling[0m cranelift-codegen v0.138.2
+[1m[92m   Compiling[0m cranelift-bforest v0.138.2
+[1m[92m   Compiling[0m block-buffer v0.12.2
+[1m[92m   Compiling[0m crypto-common v0.2.2
+[1m[92m   Compiling[0m libc v0.2.191
+[1m[92m   Compiling[0m shlex v2.0.1
+[1m[92m   Compiling[0m const-oid v0.10.3
+[1m[92m   Compiling[0m find-msvc-tools v0.1.18
+[1m[92m   Compiling[0m cc v1.15.0
+[1m[92m   Compiling[0m digest v0.11.3
+[1m[92m   Compiling[0m cfg-if v1.0.5
+[1m[92m   Compiling[0m sha2 v0.11.3
+[1m[92m   Compiling[0m xrs v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/xrs)
+[1m[92m   Compiling[0m cranelift-frontend v0.138.2
+[1m[92m   Compiling[0m qcjit v0.1.0 (/home/runner/work/xonotic-rs/xonotic-rs/crates/qcjit)
+[1m[92m    Finished[0m `release` profile [optimized + debuginfo] target(s) in 3m 46s
+[1m[92m     Running[0m tests/rmain2_diff.rs (target/release/build/xrs/a1cb884111df493c/out/rmain2_diff-a1cb884111df493c)
+
+running 2 tests
+generic and depth programs x1000: least C 32.32 us, port 29.89 us; average C 35.49 us, port 31.45 us; 1.13 times as fast
+one of 32 programs x1000: least C 20.65 us, port 18.50 us; average C 23.86 us, port 21.69 us; 1.10 times as fast
+R_DrawModels x10, 100 entities: least C 1.64 us, port 1.99 us; average C 2.13 us, port 2.56 us; 0.83 times as fast
+R_DrawModelSurfaces x5, world, 20000 surfaces: least C 111.28 us, port 40.92 us; average C 129.87 us, port 44.74 us; 2.90 times as fast
+R_SetupView and view vectors x1000: least C 56.80 us, port 54.39 us; average C 62.56 us, port 57.95 us; 1.08 times as fast
+bloom, motion blur and blend x100: least C 42.93 us, port 42.62 us; average C 53.70 us, port 49.88 us; 1.08 times as fast
+64 decals: least C 1387.04 us, port 1455.25 us; average C 13499.88 us, port 13423.69 us; 1.01 times as fast
+aging and drawing decals x5: least C 169.76 us, port 163.38 us; average C 1504.70 us, port 1452.42 us; 1.04 times as fast
+fog height, 128 layers: least C 2117.80 us, port 111.29 us; average C 2132.77 us, port 123.33 us; 17.29 times as fast
+normalization cube: least C 152.20 us, port 142.86 us; average C 156.23 us, port 145.20 us; 1.08 times as fast
+fog table: least C 9.40 us, port 7.51 us; average C 9.84 us, port 7.90 us; 1.25 times as fast
+R_SortEntities, 100: least C 6.53 us, port 3.27 us; average C 7.23 us, port 4.39 us; 1.65 times as fast
+test bench ... ok
+programs: C 116367, port 116367
+programs that don't compile: C 31219, port 31219
+programs selected: C 225569, port 225569
+uniforms: C 844751, port 703382
+textures bound: C 368655, port 368655
+models drawn: C 169126, port 169126
+without a model: C 64944, port 64944
+animations: C 614519, port 614519
+cvars changed: C 62992, port 62992
+surface lists: C 13043, port 13043
+lightmaps: C 9209, port 9209
+world without sorted positions: C 2397, port 2397
+render targets made: C 104095, port 104095
+render targets reused: C 6522, port 6522
+textures freed: C 43190, port 43190
+quads: C 181800, port 181800
+ghosts: C 7651, port 7651
+trivial copies: C 497, port 497
+scenes for water: C 20693, port 20693
+planes not on the screen: C 1485, port 1485
+water turned off: C 2853, port 2853
+cameras: C 3550, port 3550
+visible sets: C 9649, port 9649
+sorted: C 5031, port 0
+decals: C 23925900, port 23925900
+entities with old decals: C 9959, port 9959
+entities with decals drawn: C 36339, port 36339
+too many triangles for a decal: C 2585, port 2585
+test random_scenes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 56.07s
+
+exit code 0
