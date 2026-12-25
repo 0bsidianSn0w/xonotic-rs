@@ -1,0 +1,10 @@
+cargo test --release --no-fail-fast -p xrs --features difftest --test core_diff --test cmdcvar_diff --test fsys_diff 2>&1 | grep "^test \|panicked\|result"
+sudo apt-get install -y gcc-mingw-w64-x86-64 libsdl2-dev >/dev/null 2>&1
+rustup target add x86_64-pc-windows-gnu x86_64-apple-darwin 2>&1 | tail -1
+for t in x86_64-pc-windows-gnu x86_64-apple-darwin; do cargo check -p xrs --target $t 2>&1 | grep -A6 "^error\|^warning" | head -30; echo "check $t: ${PIPESTATUS[0]}"; done
+cd engine
+for f in fs cmd cvar wad utf8lib; do
+ for d in "" "-DXRS_RUST -DXRS_QC"; do
+  gcc -fsyntax-only -Wall -Wsign-compare -Wmissing-prototypes -DCONFIG_MENU -D_FILE_OFFSET_BITS=64 $d $(sdl2-config --cflags) -I. $f.c 2>&1 | grep "error\|warning" | head -5; echo "linux $f [$d] ${PIPESTATUS[0]}"
+  x86_64-w64-mingw32-gcc -fsyntax-only -Wall -DWIN32 -DCONFIG_MENU -D_FILE_OFFSET_BITS=64 $d -I. $f.c 2>&1 | grep "error\|warning" | head -5; echo "windows $f [$d] ${PIPESTATUS[0]}"
+ done; done; true
