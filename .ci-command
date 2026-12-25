@@ -1,0 +1,1 @@
+export CARGO_TERM_COLOR=never; (T="timeout 600 cargo test --release -p xrs --features difftest --test"; $T surf_diff random; for t in surf models lightgen surf; do $T ${t}_diff bench -- --ignored --nocapture; done) > /tmp/log 2>&1; echo "status $?" >> /tmp/log; grep -vE '^ +(cargo:(rerun|rustc)|[A-Za-z0-9_-]+ = )|^ +(Compiling|Downloaded)' /tmp/log | tail -200

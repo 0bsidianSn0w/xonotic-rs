@@ -310,7 +310,7 @@ static model_t *makeworld(int leafs, int surfaces, qbool lightmaps)
 		int triangles = CHANCE(3) ? 0 : 1 + rnd(9);
 		s->num_firsttriangle = m->surfmesh.num_triangles; s->num_triangles = triangles;
 		s->num_firstvertex = m->surfmesh.num_vertices; s->num_vertices = 3 + rnd(7);
-		s->texture = nulltextures && CHANCE(5) ? NULL : textures + (CHANCE(50) ? i * numtextures / surfaces : (int)rnd(numtextures));
+		s->texture = i && nulltextures && CHANCE(5) ? NULL : textures + (CHANCE(50) ? i * numtextures / surfaces : (int)rnd(numtextures));
 		for (j = 0;j < 3;j++) center[j] = range(-worldsize, worldsize);
 		k = rnd(3);
 		for (j = 0;j < s->num_vertices;j++)

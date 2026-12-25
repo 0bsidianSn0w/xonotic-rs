@@ -215,6 +215,7 @@ void TEST_NAME(run)(uint64_t seed, unsigned char *memory, size_t size, uint64_t 
 void TEST_NAME(bench)(int what, int loops, unsigned char *memory, size_t size)
 {
 	fast = true;
+	memset(memory, 0, 4 << 20);
 	reset(3, memory, size);
 	neednodes = 0;
 	makeroom(60, 100, false);
