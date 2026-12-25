@@ -397,7 +397,17 @@ pub fn build(engine: &Path, out: &Path) {
     shared += &function(&prvm, "void VM_SetTraceGlobals(");
     shared += &function(&collision, "model_t *CL_GetModelByIndex(");
 
-    let mut c = String::from(HEAD);
+    // in the engine these are in other files: the C can't have them inline here either (that would be another program to
+    // measure)
+    let apart = |src: &str| -> String {
+        let lines: Vec<&str> = src.lines().collect();
+        lines.iter().enumerate().map(|(i, l)| {
+            let function = l.starts_with(|c: char| c.is_ascii_alphabetic()) && l.contains('(') && !l.starts_with("typedef") && (l.contains(") {") || l.contains("){") || lines.get(i + 1).is_some_and(|n| n.starts_with('{')));
+            if function { format!("__attribute__((noipa)) {l}\n") } else { format!("{l}\n") }
+        }).collect()
+    };
+    let (tools, standins) = HEAD.split_once("// ---- stand-ins ----\n").unwrap();
+    let mut c = tools.to_string() + &apart(standins);
     let functions = defined(&shared);
     for n in functions.keys() {
         c += &format!("#undef {n}\n#define {n} clvm2_{n}\n");
@@ -414,7 +424,7 @@ pub fn build(engine: &Path, out: &Path) {
     for head in functions.values() {
         c += &format!("{};\n", static_head(head));
     }
-    c += &shared;
+    c += &apart(&shared);
 
     for line in cmds.lines().filter(|l| ["#define PRECACHE_PIC_", "#define PMF_", "#define REFDEFFLAG_"].iter().any(|d| l.starts_with(d))) {
         c += &format!("{line}\n");

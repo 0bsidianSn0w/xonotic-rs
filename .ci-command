@@ -1,0 +1,1 @@
+for i in 1 2; do cargo test --release -p xrs --features difftest --test clvm2_diff -- --ignored --nocapture 2>&1 | grep "parameters:\|error\|result"; done; cargo test --release -p xrs --features difftest --test clvm2_diff 2>&1 | tail -5
