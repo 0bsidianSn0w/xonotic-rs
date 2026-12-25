@@ -18,7 +18,7 @@
 //! The modeldecompile command: writes a model as OBJ, and a skeletal model also as SMD files with the scripts of the
 //! model compilers. [`crate::q3shader`] writes the geometry.
 
-use super::env::{same, Env, MAX_QPATH};
+use super::env::{copy_text, same, Env, MAX_QPATH};
 use crate::sys::{animscene_t, model_t};
 use core::ffi::{c_char, c_int, c_void};
 
@@ -51,32 +51,17 @@ impl Script {
     }
 }
 
-/// The name of a frame, which has 32 characters
-unsafe fn frame_name(scene: &animscene_t) -> Name {
-    let mut name = [0; MAX_QPATH];
-    name[..scene.name.len()].copy_from_slice(&scene.name);
-    name[scene.name.len()] = 0;
-    let len = name.iter().position(|&c| c == 0).unwrap_or(0);
-    name[len..].fill(0);
-    name
+/// The name of a frame, which has 32 characters. What `name` had behind its end stays: the C looks there, see
+/// the comment about the wrong name.
+unsafe fn set_name(name: &mut Name, scene: &animscene_t) {
+    copy_text(name.as_mut_ptr(), scene.name.as_ptr(), name.len());
 }
 
-/// the length of a name without its digits at the end, and without the _ in front of them if `underscore` has one there
-fn without_number(name: &Name, underscore: &Name) -> usize {
+/// The length of a name without its digits at the end. A name of digits only stays whole.
+fn without_digits(name: &Name) -> usize {
     let len = name.iter().position(|&c| c == 0).unwrap_or(0);
     let digits = name[..len].iter().rev().take_while(|&&c| (c as u8).is_ascii_digit()).count();
-    // a name of digits only stays whole
-    let k = if digits == len { len } else { len - digits };
-    if k > 0 && underscore[k - 1] == b'_' as c_char {
-        k - 1
-    } else {
-        k
-    }
-}
-
-fn cut(mut name: Name, len: usize) -> Name {
-    name[len..].fill(0);
-    name
+    if digits == len { len } else { len - digits }
 }
 
 /// `Mod_Decompile_f` with the model it has loaded
@@ -118,20 +103,30 @@ pub unsafe extern "C" fn xrs_models_decompile(env: *const Env, model: *mut model
     dpm.added((env.snprintf)(out, size, c"outputdir .\nmodel out\nscale 1\norigin 0 0 0\nscene ref1.smd\n".as_ptr()));
 
     let scenes = if m.numframes > 0 { core::slice::from_raw_parts(m.animscenes, m.numframes as usize) } else { &[] };
+    let (mut name, mut other): (Name, Name) = ([0; MAX_QPATH], [0; MAX_QPATH]);
     let mut i = 0;
     while i < scenes.len() {
         let scene = &scenes[i];
         let first = scene.firstframe;
-        let mut name = frame_name(scene);
         let mut next = i + 1;
         let mut count = scene.framecount;
+        set_name(&mut name, scene);
         if count <= 1 {
             // individual frame, check for additional frames with same name
-            name = cut(name, without_number(&name, &name));
+            let mut k = without_digits(&name);
+            if k > 0 && name[k - 1] == b'_' as c_char {
+                k -= 1;
+            }
+            name[k] = 0;
             count = m.num_poses.wrapping_sub(first);
             while next < scenes.len() {
-                let other = frame_name(&scenes[next]);
-                let other = cut(other, without_number(&other, &name));
+                set_name(&mut other, &scenes[next]);
+                let mut k = without_digits(&other);
+                // the C looks for the _ in the wrong name, even behind its end
+                if k > 0 && name[k - 1] == b'_' as c_char {
+                    k -= 1;
+                }
+                other[k] = 0;
                 if !same(other.as_ptr(), name.as_ptr()) || scenes[next].framecount > 1 {
                     count = scenes[next].firstframe.wrapping_sub(first);
                     break;
@@ -140,7 +135,7 @@ pub unsafe extern "C" fn xrs_models_decompile(env: *const Env, model: *mut model
             }
             // if it's only one frame, use the original frame name
             if next == i + 1 {
-                name = frame_name(scene);
+                set_name(&mut name, scene);
             }
         }
         i = next;

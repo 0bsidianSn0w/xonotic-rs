@@ -1319,7 +1319,7 @@ fn no_vertices() {
 #[test]
 fn hostile_files() {
     let _guard = start();
-    for format in 0..7 {
+    for format in 0..9 {
         for seed in 0..20000 {
             let r = &mut Rng(seed * 31337 + format as u64);
             let s = Size { vertices: 3 + r.n(9), triangles: 1 + r.n(9), frames: 1 + r.n(3), bones: 1 + r.n(5), surfaces: 1 + r.n(2) };
@@ -1356,8 +1356,8 @@ fn bench() {
         f();
         t.elapsed().as_nanos() as f64 / 1000.0
     };
-    let o = Options { skinfiles: 0, extraskins: 0, areaweighting: true, force_animated: 1, supporttagscale: true, developer: false, nolerp: false };
-    for format in 0..7 {
+    let o = Options { skinfiles: 0, extraskins: 0, areaweighting: true, force_animated: 1, supporttagscale: true, developer: false, nolerp: false, dedicated: false, compress: 0, mipsprites: true, longname: false };
+    for format in 0..9 {
         // about a player model
         let s = Size { vertices: 4000, triangles: 6000, frames: if format >= ZYM { 300 } else { 60 }, bones: 60, surfaces: 3 };
         let (f, anim) = file(&mut Rng(3), format, s);
