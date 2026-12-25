@@ -125,10 +125,11 @@ const CRYPT: (Take, Take) = (cryptref_crypt_log_take, cryptxrs_crypt_log_take);
 
 #[test]
 fn handshakes_match() {
-    // both sides of a handshake that gets through, and all the ways it ends
+    // both sides of a handshake that gets through, and all the ways it ends (but the two of "connect", which can't
+    // be reached, see crypto/server.rs)
     let wanted = [
-        "invalid challenge in d0pk", "missing challenge in d0pk", "missing challenge in connect", "missing cnt in d0pk", "missing appended data in d0pk", "requires encryption to be not required", "requires encryption to be supported", "Invalid server key", "Invalid client key",
-        "Missing client and server key", "This server requires authentication and encryption", "id_new failed", "id_copy failed", "id_start failed", "id_challenge failed", "id_response failed", "sessionkey_public_id failed", "verify failed (authentication error)", "fingerprint64_public_id failed",
+        "invalid challenge in d0pk", "missing challenge in d0pk", "missing cnt in d0pk", "missing appended data in d0pk", "requires encryption to be not required", "requires encryption to be supported", "Invalid server key", "Invalid client key",
+        "Missing client and server key", "id_new failed", "id_copy failed", "id_start failed", "id_challenge failed", "id_response failed", "sessionkey_public_id failed", "verify failed (authentication error)", "fingerprint64_public_id failed",
         "cnt\\1 when expecting 0", "cnt\\3 when", "cnt\\5 when", "cnt\\2 when", "cnt\\4 when", "cnt\\6 when", "denial service attack", "crypto: accumulator was", "ignoring challenge message from wrong", "ignoring d0pk\\ message from wrong", "Got unknown d0_blind_id",
         "finish 1", "finish 0", "Passed an invalid", "tried to change the host key", "tried to reduce encryption", "tried to reduce signature", "host key 1", "clear 1", "= 1 10", "= 3 10",
     ];

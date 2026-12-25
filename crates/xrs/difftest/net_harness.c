@@ -77,6 +77,7 @@ void net_fuzz_client(unsigned long long seed, int rounds)
 			// as CL_EstablishConnection
 			cls.connect_trying = true; cls.connect_remainingtries = R(4); cls.connect_nextsendtime = R(2) ? 0 : host.realtime + 1; cls.connect_mysocket = &sockets[0];
 			addr(&cls.connect_address, peers[R(4)]); snprintf(cls.connect_userinfo, sizeof(cls.connect_userinfo), "%.1000s", R(3) ? "\\x\\y" : longword());
+			if (R(2)) randomcrypto(&cls.crypto); else memset(&cls.crypto, 0, sizeof(cls.crypto));
 			snprintf(cls.userinfo, sizeof(cls.userinfo), R(10) ? "\\name\\me\\*ip\\1.2.3.4:5\\team\\a" : "\\name\\%01250i", 7);
 		}
 		if (R(8) == 0)
