@@ -17,6 +17,15 @@ typedef struct
 }
 event_t;
 
+/// what doesn't work
+typedef struct
+{
+	int storage, map, create, compile, fence, framebuffer;
+	int defaultfbo;
+}
+glstate_fail_t;
+extern glstate_fail_t glstate_fail;
+
 extern jmp_buf glstate_jmp;
 extern unsigned char glstate_data[GLSTATE_DATASIZE];
 extern unsigned int glstate_palette[2][256];
@@ -30,3 +39,4 @@ void glstate_enter(int side, uint64_t seed);
 void glstate_logcontext(void);
 void glstate_setfile(const unsigned char *data, int size);
 int glstate_live(void);
+void glstate_optional(int have);

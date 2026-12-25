@@ -22,6 +22,7 @@
 
 use core::ffi::{c_int, c_void};
 
+use crate::backend::{GlEnv, GlFunctions, Raster};
 use crate::sys::r_meshbuffer_s;
 
 /// GLSLATTRIB_*: position, color, 8 texcoords
@@ -59,30 +60,59 @@ pub struct GlTexUnit {
     texnum: c_int,
 }
 
-/// The first part of `gl_state_t`
+/// The first part of `gl_state_t`: what every draw call looks at first, in cache lines from the start
 #[repr(C)]
 pub struct GlState {
     /// bit per enabled array
     pub(crate) arraysenabled: u32,
-    vertexbufferobject: c_int,
-    unit: u32,
-    pad: c_int,
+    pub(crate) vertexbufferobject: c_int,
+    pub(crate) unit: u32,
+    pub(crate) elementbufferobject: c_int,
     pub(crate) color4f: [f32; 4],
     // copies of the engine's qgl pointers, taken when the backend starts (after the context was made)
-    bind_buffer: unsafe extern "system" fn(u32, u32),
+    pub(crate) bind_buffer: unsafe extern "system" fn(u32, u32),
     vertex_attrib_pointer: unsafe extern "system" fn(u32, c_int, u32, u8, c_int, *const c_void),
     pub(crate) enable_vertex_attrib_array: unsafe extern "system" fn(u32),
     pub(crate) disable_vertex_attrib_array: unsafe extern "system" fn(u32),
     pub(crate) vertex_attrib_4f: unsafe extern "system" fn(u32, f32, f32, f32, f32),
     active_texture: unsafe extern "system" fn(u32),
-    bind_texture: unsafe extern "system" fn(u32, u32),
+    pub(crate) bind_texture: unsafe extern "system" fn(u32, u32),
     /// R_BufferData_Store
-    store: unsafe extern "C" fn(usize, *const c_void, c_int, *mut c_int) -> *mut r_meshbuffer_s,
+    pub(crate) store: unsafe extern "C" fn(usize, *const c_void, c_int, *mut c_int) -> *mut r_meshbuffer_s,
+    pub(crate) draw_elements: unsafe extern "system" fn(u32, c_int, u32, *const c_void),
+    /// r_refdef.stats
+    pub(crate) stats: *mut c_int,
+    pub(crate) env: *const GlEnv,
+    pad: usize,
     arrays: [GlArray; NUM_ARRAYS],
-    units: [GlTexUnit; MAX_TEXTUREUNITS],
+    pub(crate) units: [GlTexUnit; MAX_TEXTUREUNITS],
+    pub(crate) raster: Raster,
+    pub(crate) fns: GlFunctions,
 }
 
+const _: () = {
+    use core::mem::offset_of;
+    assert!(offset_of!(GlState, draw_elements) == 96 && offset_of!(GlState, arrays) == 128 && offset_of!(GlState, units) == 368);
+    assert!(offset_of!(GlState, raster) == 880 && offset_of!(GlState, fns) == 1016);
+};
+
 impl GlState {
+    #[inline(always)]
+    pub(crate) unsafe fn bind_vertices(&mut self, bufferobject: c_int) {
+        if self.vertexbufferobject != bufferobject {
+            self.vertexbufferobject = bufferobject;
+            (self.bind_buffer)(GL_ARRAY_BUFFER, bufferobject as u32);
+        }
+    }
+
+    #[inline(always)]
+    pub(crate) unsafe fn select_unit(&mut self, unit: u32) {
+        if self.unit != unit {
+            self.unit = unit;
+            (self.active_texture)(GL_TEXTURE0.wrapping_add(unit));
+        }
+    }
+
     #[inline(always)]
     pub(crate) unsafe fn set_array(&mut self, i: usize, a: GlArray) {
         let old = &mut self.arrays[i];
@@ -90,10 +120,7 @@ impl GlState {
             return;
         }
         *old = a;
-        if self.vertexbufferobject != a.bufferobject {
-            self.vertexbufferobject = a.bufferobject;
-            (self.bind_buffer)(GL_ARRAY_BUFFER, a.bufferobject as u32);
-        }
+        self.bind_vertices(a.bufferobject);
         let normalized = a.gltype >= 0;
         (self.vertex_attrib_pointer)(i as u32, a.components, a.gltype as u32 & 0x7fff_ffff, normalized as u8, a.stride, a.pointer);
     }
@@ -232,6 +259,42 @@ pub unsafe extern "C" fn xrs_gl_forgetbuffer(gl: *mut GlState, bufferobject: c_i
     }
 }
 
+impl GlState {
+    /// what is bound to the target of unit 0
+    #[inline(always)]
+    pub(crate) fn bound(&self, target: c_int) -> c_int {
+        if self.units[0].target == target { self.units[0].texnum } else { 0 }
+    }
+}
+
+/// R_Mesh_ClearBindingsForTexture: unbinds a texture from all units. This prevents accidental reuse of certain
+/// textures whose bindings can linger far too long otherwise (e.g. bouncegrid which is a 3D texture) and confuse the
+/// driver later.
+///
+/// # Safety
+/// The backend is started.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_gl_unbindtexture(gl: *mut GlState, texnum: c_int) {
+    for unit in 0..MAX_TEXTUREUNITS {
+        let u = &(*gl).units[unit];
+        if u.texnum == texnum && !u.texture.is_null() {
+            if texnum != 0 {
+                xrs_gl_texbind(gl, unit as u32, u.target, 0);
+            }
+            (*gl).units[unit].texture = core::ptr::null_mut();
+        }
+    }
+}
+
+/// GL_ActiveTexture
+///
+/// # Safety
+/// The backend is started.
+#[no_mangle]
+pub unsafe extern "C" fn xrs_gl_activetexture(gl: *mut GlState, unit: u32) {
+    (*gl).select_unit(unit);
+}
+
 /// R_Mesh_TexBind behind the C's early return: binds a texture (0: none) to a unit, and unbinds what was there on
 /// another target.
 ///
@@ -248,10 +311,7 @@ pub unsafe extern "C" fn xrs_gl_texbind(gl: *mut GlState, unit: u32, target: c_i
     if !rebind && !bind {
         return;
     }
-    if gl.unit != unit {
-        gl.unit = unit;
-        (gl.active_texture)(GL_TEXTURE0 + unit);
-    }
+    gl.select_unit(unit);
     if rebind {
         (gl.bind_texture)(oldtarget as u32, 0);
     }

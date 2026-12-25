@@ -46,7 +46,9 @@ typedef struct
 	buffer_t buffers[FAKEBUFFERS];
 	int numfbos, numrenderbuffers;
 	uint64_t fbohash[64];
-	unsigned int bound[33][3], arraybuffer, elementbuffer, uniformbuffer, fbo;
+	unsigned int bound[33][3], arraybuffer, elementbuffer, uniformbuffer, packbuffer, fbo, readfbo;
+	int stencil, stencilmask, stencilop[3], stencilfunc[3], clearstencil;
+	int errors, numshaders, numfences;
 	int unit;
 	attrib_t attribs[10];
 	float color[4];
@@ -226,8 +228,9 @@ static void effective(event_t *e, qbool drawing)
 	gl_t *g = &cur->gl;
 	int i, j;
 	uint64_t h;
+	if (g->stencil) e->fields[4] = glstate_hash(glstate_hash(1, g->stencilop, 12), g->stencilfunc, 12);
 	if (g->scissortest) e->fields[1] = glstate_hash(1, g->scissor, 16);
-	e->fields[4] = glstate_hash(1, &g->colormask, 4);
+	e->fields[4] = glstate_hash(glstate_hash(e->fields[4], &g->colormask, 4), &g->stencilmask, 4);
 	e->fields[9] = glstate_hash(e->fields[9], &g->fbo, 4);
 	e->fields[3] = glstate_hash(1, &g->depthmask, 4);
 	if (!drawing)
@@ -274,6 +277,7 @@ static void capability(GLenum cap, qbool on)
 	case GL_SCISSOR_TEST: cur->gl.scissortest = on; break;
 	case GL_POLYGON_OFFSET_FILL: cur->gl.polygonoffsetfill = on; break;
 	case GL_SAMPLE_ALPHA_TO_COVERAGE: cur->gl.a2c = on; break;
+	case GL_STENCIL_TEST: cur->gl.stencil = on; break;
 	default: glstate_log("glEnable", cap * 2 + on);
 	}
 }
@@ -310,6 +314,7 @@ static void GLAPIENTRY fake_qglDeleteTextures(GLsizei n, const GLuint *names)
 {
 	int i, j;
 	COUNT("glDeleteTextures")
+	if (!*names) return;
 	if (!cur->gl.textures[*names].alive) abort();
 	freetexture(cur->gl.textures + *names);
 	for (i = 0;i < 33;i++)
@@ -409,19 +414,22 @@ static void GLAPIENTRY fake_qglGetCompressedTexImage(GLenum target, GLint level,
 
 static unsigned int *bufferbinding(GLenum target)
 {
-	return target == GL_ARRAY_BUFFER ? &cur->gl.arraybuffer : target == GL_ELEMENT_ARRAY_BUFFER ? &cur->gl.elementbuffer : &cur->gl.uniformbuffer;
+	return target == GL_PIXEL_PACK_BUFFER ? &cur->gl.packbuffer : target == GL_ARRAY_BUFFER ? &cur->gl.arraybuffer : target == GL_ELEMENT_ARRAY_BUFFER ? &cur->gl.elementbuffer : &cur->gl.uniformbuffer;
 }
 static void GLAPIENTRY fake_qglGenBuffers(GLsizei n, GLuint *names)
 {
 	int i;
 	COUNT("glGenBuffers")
-	for (i = 1;cur->gl.buffers[i].alive;i++)
-		if (i == FAKEBUFFERS - 2) abort();
-	cur->gl.buffers[i].alive = true;
-	*names = i;
+	for (;n > 0;n--, names++)
+	{
+		for (i = 1;cur->gl.buffers[i].alive;i++)
+			if (i == FAKEBUFFERS - 2) abort();
+		cur->gl.buffers[i].alive = true;
+		*names = i;
+	}
 }
 static void GLAPIENTRY fake_qglBindBuffer(GLenum target, GLuint name) { COUNT("glBindBuffer") if (name && !cur->gl.buffers[name].alive) abort(); *bufferbinding(target) = name; }
-static void GLAPIENTRY fake_qglDeleteBuffers(GLsizei n, const GLuint *names)
+static void deletebuffer(const GLuint *names)
 {
 	gl_t *g = &cur->gl;
 	buffer_t *b = g->buffers + *names;
@@ -433,6 +441,7 @@ static void GLAPIENTRY fake_qglDeleteBuffers(GLsizei n, const GLuint *names)
 	if (g->arraybuffer == *names) g->arraybuffer = 0;
 	if (g->elementbuffer == *names) g->elementbuffer = 0;
 	if (g->uniformbuffer == *names) g->uniformbuffer = 0;
+	if (g->packbuffer == *names) g->packbuffer = 0;
 	for (i = 0;i < 10;i++)
 		if (g->attribs[i].buffer == *names)
 		{
@@ -440,6 +449,7 @@ static void GLAPIENTRY fake_qglDeleteBuffers(GLsizei n, const GLuint *names)
 			g->attribs[i].pointer = (void *)1; // detached
 		}
 }
+static void GLAPIENTRY fake_qglDeleteBuffers(GLsizei n, const GLuint *names) { while (n-- > 0) deletebuffer(names++); }
 static void bufferdata(GLenum target, size_t offset, size_t size, const void *data, qbool whole)
 {
 	unsigned int name = *bufferbinding(target);
@@ -499,23 +509,146 @@ static void GLAPIENTRY fake_qglDrawArrays(GLenum mode, GLint first, GLsizei coun
 static void GLAPIENTRY fake_qglDrawElements(GLenum mode, GLsizei count, GLenum type, const GLvoid *indices) { COUNT("glDraw*") draw(mode, count, type, indices); }
 static void GLAPIENTRY fake_qglClearColor(GLclampf r, GLclampf g, GLclampf b, GLclampf a) { COUNT("glClear*") Vector4Set(cur->gl.clearcolor, r, g, b, a); }
 static void GLAPIENTRY fake_qglClearDepth(GLclampd d) { COUNT("glClear*") cur->gl.cleardepth = d; }
-static void GLAPIENTRY fake_qglClearStencil(GLint s) { COUNT("glClear*") }
+static void GLAPIENTRY fake_qglClearStencil(GLint s) { COUNT("glClear*") cur->gl.clearstencil = s; }
 static void GLAPIENTRY fake_qglClear(GLbitfield mask)
 {
 	event_t *e = newevent("clear");
 	COUNT("glClear*")
 	e->fields[9] = mask;
-	e->fields[8] = glstate_hashf(1, cur->gl.clearcolor, 4) ^ (uint64_t)(cur->gl.cleardepth * 1000);
+	e->fields[8] = glstate_hashf(1, cur->gl.clearcolor, 4) ^ (uint64_t)(int64_t)(cur->gl.cleardepth * 1000);
+	if (mask & GL_STENCIL_BUFFER_BIT) e->fields[8] += (uint64_t)cur->gl.clearstencil << 32;
 	effective(e, false);
 }
-static void GLAPIENTRY fake_qglStencilMask(GLuint m) { }
-static void GLAPIENTRY fake_qglStencilFunc(GLenum f, GLint r, GLuint m) { }
-static void GLAPIENTRY fake_qglStencilOp(GLenum a, GLenum b, GLenum c) { }
-static GLenum GLAPIENTRY fake_qglGetError(void) { return GL_NO_ERROR; }
-static void GLAPIENTRY fake_qglGetIntegerv(GLenum p, GLint *v) { *v = 0; }
+static void GLAPIENTRY fake_qglStencilMask(GLuint m) { cur->gl.stencilmask = m; }
+static void GLAPIENTRY fake_qglStencilFunc(GLenum f, GLint r, GLuint m) { VectorSet(cur->gl.stencilfunc, f, r, m); }
+static void GLAPIENTRY fake_qglStencilOp(GLenum a, GLenum b, GLenum c) { VectorSet(cur->gl.stencilop, a, b, c); }
+
+glstate_fail_t glstate_fail;
+static GLenum GLAPIENTRY fake_qglGetError(void)
+{
+	if (!cur->gl.errors) return GL_NO_ERROR;
+	cur->gl.errors--;
+	return GL_OUT_OF_MEMORY;
+}
+static void GLAPIENTRY fake_qglGetIntegerv(GLenum p, GLint *v) { *v = p == GL_FRAMEBUFFER_BINDING ? glstate_fail.defaultfbo : 0; }
+static void GLAPIENTRY fake_qglFinish(void) { glstate_log("finish", 0); }
+static void GLAPIENTRY fake_qglDebugMessageControlARB(GLenum source, GLenum type, GLenum severity, GLsizei count, const GLuint* ids, GLboolean enabled)
+{
+	int v[5] = {source, type, severity, count, enabled};
+	glstate_log("debug control", glstate_hash(1, v, sizeof(v)));
+}
+static void GLAPIENTRY fake_qglDebugMessageCallbackARB(GLDEBUGPROCARB callback, const GLvoid* userParam)
+{
+	callback(GL_DEBUG_SOURCE_API_ARB, GL_DEBUG_TYPE_ERROR_ARB, 1, GL_DEBUG_SEVERITY_HIGH_ARB, 4, "test", NULL);
+}
+
+static void GLAPIENTRY fake_qglBufferStorage(GLenum target, GLsizeiptr size, const GLvoid *data, GLbitfield flags)
+{
+	COUNT("glBufferStorage")
+	bufferdata(target, 0, size, data, true);
+	glstate_log("storage flags", flags);
+	cur->gl.errors += glstate_fail.storage;
+}
+static void *mapbuffer(GLenum target, uint64_t how)
+{
+	buffer_t *b = cur->gl.buffers + *bufferbinding(target);
+	glstate_log("map", how * 1000 + *bufferbinding(target));
+	if (glstate_fail.map)
+	{
+		cur->gl.errors += glstate_fail.map - 1;
+		return NULL;
+	}
+	return b->data;
+}
+static void *GLAPIENTRY fake_qglMapBufferRange(GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access)
+{
+	COUNT("glMapBufferRange")
+	return mapbuffer(target, access * 77 + offset * 1313 + length);
+}
+static GLvoid *GLAPIENTRY fake_qglMapBuffer(GLenum target, GLenum access) { COUNT("glMapBuffer") return mapbuffer(target, access); }
+static GLboolean GLAPIENTRY fake_qglUnmapBuffer(GLenum target) { COUNT("glUnmapBuffer") glstate_log("unmap", *bufferbinding(target)); return true; }
+
+static void GLAPIENTRY fake_qglReadPixels(GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum type, GLvoid *pixels)
+{
+	int v[8] = {x, y, w, h, format, type, cur->gl.readfbo, cur->gl.packbuffer};
+	size_t i, size = (size_t)w * h * 4;
+	unsigned char *out = (unsigned char *)pixels;
+	uint64_t n = cur->numevents * 6364136223846793005ull;
+	COUNT("glReadPixels")
+	glstate_log("readpixels", glstate_hash(1, v, sizeof(v)));
+	if (cur->gl.packbuffer)
+	{
+		if (size > cur->gl.buffers[cur->gl.packbuffer].size) abort();
+		out = cur->gl.buffers[cur->gl.packbuffer].data + (size_t)pixels;
+	}
+	for (i = 0;i < size;i++)
+		out[i] = (unsigned char)((n = n * 6364136223846793005ull + 1) >> 56);
+}
+static void GLAPIENTRY fake_qglBlitFramebuffer(GLint a, GLint b, GLint c, GLint d, GLint e, GLint f, GLint g, GLint h, GLbitfield mask, GLenum filter)
+{
+	int v[12] = {a, b, c, d, e, f, g, h, mask, filter, cur->gl.fbo, cur->gl.readfbo};
+	COUNT("glBlitFramebuffer")
+	glstate_log("blit", glstate_hash(1, v, sizeof(v)));
+}
+
+static GLuint GLAPIENTRY fake_qglCreateShader(GLenum type) { glstate_log("create shader", type); return glstate_fail.create & 1 ? 0 : ++cur->gl.numshaders; }
+static GLuint GLAPIENTRY fake_qglCreateProgram(void) { return glstate_fail.create & 2 ? 0 : ++cur->gl.numshaders; }
+static void GLAPIENTRY fake_qglShaderSource(GLuint shader, GLsizei n, const GLchar **strings, const GLint *lengths)
+{
+	uint64_t h = lengths != NULL;
+	int i;
+	for (i = 0;i < n;i++) h = glstate_hash(h, strings[i], strlen(strings[i]));
+	glstate_log("shader source", h + shader);
+}
+static void GLAPIENTRY fake_qglCompileShader(GLuint shader) { glstate_log("compile", shader); }
+static void GLAPIENTRY fake_qglLinkProgram(GLuint program) { glstate_log("link", program); }
+static void GLAPIENTRY fake_qglAttachShader(GLuint program, GLuint shader) { glstate_log("attach", program * 1000 + shader); }
+static void GLAPIENTRY fake_qglDeleteShader(GLuint shader) { glstate_log("delete shader", shader); }
+static void GLAPIENTRY fake_qglDeleteProgram(GLuint program) { glstate_log("delete program", program); }
+static void GLAPIENTRY fake_qglGetShaderiv(GLuint shader, GLenum p, GLint *v) { glstate_log("shader parameter", p); *v = !glstate_fail.compile || glstate_rnd(3); }
+static void GLAPIENTRY fake_qglGetProgramiv(GLuint program, GLenum p, GLint *v) { glstate_log("program parameter", p); *v = !glstate_fail.compile || glstate_rnd(3); }
+static void infolog(GLsizei size, GLsizei *length, GLchar *out)
+{
+	static const char *const words[] = {"", "error", "ERROR", "Error", "WARNING", "warning", "Warning", "all is fine", "fragment shader will run in software", "err or warn ing", "line 1\nline 2"};
+	int i, n = glstate_rnd(3);
+	if (length || size != MAX_INPUTLINE) abort();
+	*out = 0;
+	for (i = 0;i < n;i++)
+	{
+		const char *word = words[glstate_rnd(sizeof(words) / sizeof(words[0]))];
+		size_t len = strlen(word);
+		memcpy(out, word, len);
+		out[len] = ' ';
+		out[len + 1] = 0;
+		out += len + 1;
+	}
+}
+static void GLAPIENTRY fake_qglGetShaderInfoLog(GLuint shader, GLsizei size, GLsizei *length, GLchar *out) { infolog(size, length, out); }
+static void GLAPIENTRY fake_qglGetProgramInfoLog(GLuint program, GLsizei size, GLsizei *length, GLchar *out) { infolog(size, length, out); }
+static void GLAPIENTRY fake_qglBindAttribLocation(GLuint program, GLuint i, const GLchar *name) { glstate_log("attribute", glstate_hash(i, name, strlen(name)) + program); }
+static void GLAPIENTRY fake_qglBindFragDataLocation(GLuint program, GLuint i, const GLchar *name) { glstate_log("output", glstate_hash(i, name, strlen(name)) + program); }
+
+static GLsync GLAPIENTRY fake_qglFenceSync(GLenum condition, GLbitfield flags)
+{
+	glstate_log("fence", condition + flags);
+	return glstate_fail.fence ? NULL : (GLsync)(size_t)(++cur->gl.numfences * 16);
+}
+static GLenum GLAPIENTRY fake_qglClientWaitSync(GLsync sync, GLbitfield flags, GLuint64 timeout) { glstate_log("wait", (size_t)sync * 1313 + flags * 7 + timeout); return GL_ALREADY_SIGNALED; }
+static void GLAPIENTRY fake_qglDeleteSync(GLsync sync) { glstate_log("delete fence", (size_t)sync); }
+
 static void GLAPIENTRY fake_qglGenFramebuffers(GLsizei n, GLuint *names) { *names = ++cur->gl.numfbos; }
-static void GLAPIENTRY fake_qglDeleteFramebuffers(GLsizei n, const GLuint *names) { if (cur->gl.fbo == *names) cur->gl.fbo = 0; }
-static void GLAPIENTRY fake_qglBindFramebuffer(GLenum target, GLuint name) { COUNT("glBindFramebuffer") cur->gl.fbo = name; }
+static void GLAPIENTRY fake_qglDeleteFramebuffers(GLsizei n, const GLuint *names)
+{
+	glstate_log("delete framebuffer", *names);
+	if (cur->gl.fbo == *names) cur->gl.fbo = 0;
+	if (cur->gl.readfbo == *names) cur->gl.readfbo = 0;
+}
+static void GLAPIENTRY fake_qglBindFramebuffer(GLenum target, GLuint name)
+{
+	COUNT("glBindFramebuffer")
+	if (target != GL_READ_FRAMEBUFFER) cur->gl.fbo = name;
+	if (target != GL_DRAW_FRAMEBUFFER) cur->gl.readfbo = name;
+}
 static void GLAPIENTRY fake_qglFramebufferTexture2D(GLenum t, GLenum attachment, GLenum textarget, GLuint texture, GLint level)
 {
 	int v[4] = {attachment, textarget, texture, cur->gl.fbo};
@@ -526,9 +659,9 @@ static void GLAPIENTRY fake_qglFramebufferRenderbuffer(GLenum t, GLenum attachme
 	int v[3] = {attachment, renderbuffer, cur->gl.fbo};
 	glstate_log("fbo renderbuffer", glstate_hash(1, v, 12));
 }
-static GLenum GLAPIENTRY fake_qglCheckFramebufferStatus(GLenum t) { return GL_FRAMEBUFFER_COMPLETE; }
+static GLenum GLAPIENTRY fake_qglCheckFramebufferStatus(GLenum t) { return glstate_fail.framebuffer ? GL_FRAMEBUFFER_UNSUPPORTED : GL_FRAMEBUFFER_COMPLETE; }
 static void GLAPIENTRY fake_qglDrawBuffer(GLenum b) { glstate_log("drawbuffer", b); }
-static void GLAPIENTRY fake_qglDrawBuffers(GLsizei n, const GLenum *b) { glstate_log("drawbuffers", n); }
+static void GLAPIENTRY fake_qglDrawBuffers(GLsizei n, const GLenum *b) { glstate_log("drawbuffers", glstate_hash(n, b, n * 4)); }
 static void GLAPIENTRY fake_qglReadBuffer(GLenum b) { glstate_log("readbuffer", b); }
 static void GLAPIENTRY fake_qglGenRenderbuffers(GLsizei n, GLuint *names) { *names = ++cur->gl.numrenderbuffers; }
 static void GLAPIENTRY fake_qglDeleteRenderbuffers(GLsizei n, const GLuint *names) { glstate_log("delete renderbuffer", *names); }
@@ -561,7 +694,15 @@ void Con_Printf(const char *fmt, ...)
 	Con_Print(b);
 }
 // these print addresses, so only the format counts
-void Con_DPrintf(const char *fmt, ...) { Con_Print(fmt); }
+void Con_DPrintf(const char *fmt, ...)
+{
+	char b[MAX_INPUTLINE + 100];
+	va_list a;
+	va_start(a, fmt);
+	vsnprintf(b, sizeof(b), fmt, a);
+	va_end(a);
+	Con_Print(strstr(fmt, "program link log") ? b : fmt);
+}
 void Log_Printf(const char *file, const char *fmt, ...) { Con_Print(fmt); }
 int dpsnprintf(char *b, size_t size, const char *fmt, ...) { int n; va_list a; va_start(a, fmt); n = vsnprintf(b, size, fmt, a); va_end(a); return n; }
 static _Noreturn void error(const char *fmt, va_list a)
@@ -712,6 +853,7 @@ void glstate_newcontext(void)
 	g->depthrange[1] = 1;
 	g->depthmask = true;
 	g->colormask = 15;
+	g->stencilmask = -1;
 	g->depthfunc = GL_LESS;
 	g->cullface = GL_BACK;
 	Vector4Set(g->viewport, 0, 0, 1920, 1080);
@@ -728,6 +870,7 @@ void glstate_enter(int side, uint64_t seed)
 	cur->live = 0;
 	currentop = -1;
 	filesize = 0;
+	memset(&glstate_fail, 0, sizeof(glstate_fail));
 	glstate_newcontext();
 }
 
@@ -744,6 +887,10 @@ void glstate_logcontext(void)
 	for (i = 0;i < FAKETEXTURES;i++)
 		if (g->textures[i].alive)
 			glstate_log("texture", texturehash(g->textures + i));
+	for (i = 0;i < FAKEBUFFERS;i++)
+		if (g->buffers[i].alive)
+			glstate_log("buffer", glstate_hash(i, g->buffers[i].data, g->buffers[i].size));
+	glstate_log("unused bindings", g->readfbo * 1000 + g->packbuffer);
 	glstate_log("hint", g->hint);
 	glstate_log("alignment", g->unpack * 10 + g->pack);
 }

@@ -21,72 +21,74 @@
 //! A server can make a client load any file, so the header is not trusted: every access is inside the file. Where
 //! the C would leave it, or divide by a size of 0, a comment says what happens instead.
 
-use core::ffi::c_int;
+use core::ffi::{c_int, CStr};
 
 use super::textype::*;
 use super::upload::has_alpha;
 
-const HEADER: usize = 128;
+pub(crate) const HEADER: usize = 128;
 /// enough to get from any size to 1x1
 const MAX_LEVELS: usize = 32;
 
-/// `xrs_ddslevel_t`
-#[repr(C)]
+/// an image in the file
 #[derive(Clone, Copy, Default)]
-pub struct DdsLevel {
+pub(crate) struct DdsLevel {
     /// in the file
-    offset: c_int,
-    size: c_int,
-    width: c_int,
-    height: c_int,
+    pub(crate) offset: c_int,
+    pub(crate) size: c_int,
+    pub(crate) width: c_int,
+    pub(crate) height: c_int,
 }
 
-/// `xrs_dds_t`
-#[repr(C)]
-pub struct Dds {
+/// what dds_load needs to know, and what it finds out
+#[derive(Default)]
+pub(crate) struct Dds {
     // what is wanted
     /// TEXF_*, changed to what the texture has
-    flags: c_int,
+    pub(crate) flags: c_int,
     /// levels to skip, for gl_picmip
-    miplevel: c_int,
+    pub(crate) miplevel: c_int,
     /// r_texture_dds_load_alphamode, r_texture_dds_swdecode
-    alphamode: c_int,
-    swdecode: c_int,
+    pub(crate) alphamode: c_int,
+    pub(crate) swdecode: c_int,
     /// vid.support.ext_texture_compression_s3tc and ext_texture_srgb
-    s3tc: bool,
-    srgbsupported: bool,
-    srgb: bool,
-    wantavgcolor: bool,
+    pub(crate) s3tc: bool,
+    pub(crate) srgbsupported: bool,
+    pub(crate) srgb: bool,
+    pub(crate) wantavgcolor: bool,
 
     // what the file has
-    /// XRS_DDS_*
-    error: c_int,
+    pub(crate) error: DdsError,
     /// the fourcc's digit if it says the opposite of TEXF_RGBMULTIPLYBYALPHA, else 0
-    unexpected: c_int,
+    pub(crate) unexpected: c_int,
     /// the average color was degraded by decoding without having skipped levels to make up for it
-    degraded: bool,
+    pub(crate) degraded: bool,
     /// levels from the largest to 1x1 are all there
-    mipcomplete: bool,
-    textype: c_int,
-    bytesperblock: c_int,
+    pub(crate) mipcomplete: bool,
+    pub(crate) textype: c_int,
+    pub(crate) bytesperblock: c_int,
     /// size of the file, or what it would be after dropping the alpha blocks
-    datasize: c_int,
-    miplevels: c_int,
-    width: c_int,
-    height: c_int,
-    avgcolor: [f32; 4],
-    numlevels: c_int,
-    levels: [DdsLevel; MAX_LEVELS],
+    pub(crate) datasize: c_int,
+    pub(crate) miplevels: c_int,
+    pub(crate) width: c_int,
+    pub(crate) height: c_int,
+    pub(crate) avgcolor: [f32; 4],
+    pub(crate) numlevels: c_int,
+    pub(crate) levels: [DdsLevel; MAX_LEVELS],
 }
 
-const OK: c_int = 0;
-const NOTDDS: c_int = 1;
-const INVALID_BGRA: c_int = 2;
-const INVALID_DXT1: c_int = 3;
-const INVALID_DXT3: c_int = 4;
-const INVALID_DXT5: c_int = 5;
-const UNKNOWNFORMAT: c_int = 6;
-const UNSUPPORTED: c_int = 7;
+#[derive(Clone, Copy, Default, PartialEq)]
+pub(crate) enum DdsError {
+    #[default]
+    Ok,
+    NotDds,
+    /// broken; the name of the format
+    Invalid(&'static CStr),
+    UnknownFormat,
+    /// by the driver, and not to be decoded
+    Unsupported,
+}
+use DdsError::*;
 
 /// `BuffLittleLong`
 fn little_long(b: &[u8], at: usize) -> c_int {
@@ -224,12 +226,13 @@ fn linear_from_srgb(data: &mut [u8], bytesperblock: usize) {
     }
 }
 
-/// Reads the header of a file, and converts its pixels in place as `d` asks for. Returns an error, or OK.
-fn load(d: &mut Dds, file: &mut [u8]) -> c_int {
+/// Reads the header of a file, and converts its pixels in place as `d` asks for. The rest of `d` is what
+/// was found out.
+fn load(d: &mut Dds, file: &mut [u8]) -> DdsError {
     let filesize = file.len();
     // the header size field is compared as the unsigned number the C makes of it; a file has to fit an int
     if filesize <= HEADER || filesize > c_int::MAX as usize || !file.starts_with(b"DDS ") || filesize < little_long(file, 4) as u32 as usize || little_long(file, 76) != 32 {
-        return NOTDDS;
+        return NotDds;
     }
     let (header, data) = file.split_at_mut(HEADER);
     let format_flags = little_long(header, 80);
@@ -251,7 +254,7 @@ fn load(d: &mut Dds, file: &mut [u8]) -> c_int {
         bytesperblock = 0;
         d.flags &= !TEXF_COMPRESS;
         if !fits(0) {
-            return INVALID_BGRA;
+            return Invalid(c"BGRA");
         }
         if d.alphamode == 1 && d.flags & TEXF_ALPHA != 0 && !has_alpha(&data[..image_bytes(width, height, 0)]) {
             d.flags &= !TEXF_ALPHA;
@@ -260,7 +263,7 @@ fn load(d: &mut Dds, file: &mut [u8]) -> c_int {
         textype = TEXTYPE_DXT1;
         bytesperblock = 8;
         if !fits(8) {
-            return INVALID_DXT1;
+            return Invalid(c"DXT1");
         }
         if d.flags & TEXF_ALPHA != 0 {
             // opaque or not?
@@ -281,13 +284,13 @@ fn load(d: &mut Dds, file: &mut [u8]) -> c_int {
             d.unexpected = (digit - b'0') as c_int;
         }
         let invalid;
-        (textype, invalid) = if digit <= b'3' { (TEXTYPE_DXT3, INVALID_DXT3) } else { (TEXTYPE_DXT5, INVALID_DXT5) };
+        (textype, invalid) = if digit <= b'3' { (TEXTYPE_DXT3, Invalid(c"DXT3")) } else { (TEXTYPE_DXT5, Invalid(c"DXT5")) };
         bytesperblock = 16;
         if !fits(16) {
             return invalid;
         }
     } else {
-        return UNKNOWNFORMAT;
+        return UnknownFormat;
     }
 
     // when requesting a non-alpha texture and we have DXT3/5, convert to DXT1
@@ -306,7 +309,7 @@ fn load(d: &mut Dds, file: &mut [u8]) -> c_int {
     let mut swdecode = false;
     if bytesperblock != 0 {
         if !d.s3tc && d.swdecode < 1 {
-            return UNSUPPORTED;
+            return Unsupported;
         }
         swdecode = !d.s3tc || d.swdecode > 1;
     }
@@ -375,74 +378,57 @@ fn load(d: &mut Dds, file: &mut [u8]) -> c_int {
         }
         (width, height) = (half(width), half(height));
     }
-    OK
+    Ok
 }
 
 /// The part of R_LoadTextureDDSFile that works on the file: fills in the rest of `d`, and converts the pixels in
 /// `file` to what is to be uploaded.
-///
-/// # Safety
-/// `d` is valid; `file` holds `filesize` bytes, which may be changed.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_dds_load(d: *mut Dds, file: *mut u8, filesize: i64) {
-    let d = &mut *d;
-    (d.unexpected, d.degraded, d.mipcomplete, d.numlevels) = (0, false, false, 0);
-    d.avgcolor = [0.0; 4];
-    d.error = load(d, core::slice::from_raw_parts_mut(file, filesize.max(0) as usize));
+pub(crate) fn dds_load(d: &mut Dds, file: &mut [u8]) {
+    d.error = load(d, file);
 }
 
-/// Where R_SaveTextureDDSFile puts the levels of a texture: fills in up to 16 levels, sets their number, and returns
-/// the size of the file (-1: too big).
-///
-/// # Safety
-/// `levels` holds 16, `numlevels` is valid.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_dds_layout(width: c_int, height: c_int, mipmap: bool, bytesperblock: c_int, levels: *mut [DdsLevel; 16], numlevels: *mut c_int) -> c_int {
+/// Where R_SaveTextureDDSFile puts the levels of a texture (up to 16), and the size of the file. None: too big.
+pub(crate) fn dds_layout(width: c_int, height: c_int, mipmap: bool, bytesperblock: usize) -> Option<([DdsLevel; 16], usize, c_int)> {
     let (mut width, mut height) = (width, height);
-    let mut offset = HEADER;
-    *numlevels = 0;
-    for l in &mut *levels {
-        let size = image_bytes(width, height, bytesperblock as usize);
+    let (mut levels, mut count, mut offset) = ([DdsLevel::default(); 16], 0, HEADER);
+    for l in &mut levels {
+        let size = image_bytes(width, height, bytesperblock);
         if offset + size > c_int::MAX as usize {
-            return -1;
+            return None;
         }
         *l = DdsLevel { offset: offset as c_int, size: size as c_int, width, height };
         offset += size;
-        *numlevels += 1;
+        count += 1;
         if !mipmap || (width <= 1 && height <= 1) {
             break;
         }
         (width, height) = ((width >> 1).max(1), (height >> 1).max(1));
     }
-    offset as c_int
+    Some((levels, count, offset as c_int))
 }
 
-/// The header R_SaveTextureDDSFile writes. `fourcc` is NULL for BGRA.
-///
-/// # Safety
-/// `dds` holds 128 bytes, all 0; `first` is the largest level; `fourcc` is NULL or 4 characters.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_dds_header(dds: *mut [u8; HEADER], first: *const DdsLevel, numlevels: c_int, fourcc: *const [u8; 4], hasalpha: bool) {
-    let (dds, first) = (&mut *dds, &*first);
+/// Writes the header of R_SaveTextureDDSFile into zeroes. `first` is the largest level; no `fourcc` means BGRA.
+pub(crate) fn dds_header(dds: &mut [u8; HEADER], first: &DdsLevel, numlevels: c_int, fourcc: Option<&[u8; 4]>, hasalpha: bool) {
     let mut put = |at: usize, v: c_int| dds[at..at + 4].copy_from_slice(&v.to_le_bytes());
     // DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT, and DDSD_LINEARSIZE or DDSD_PITCH
-    put(8, 0x21007 | if fourcc.is_null() { 0x8 } else { 0x80000 });
+    put(8, 0x21007 | if fourcc.is_none() { 0x8 } else { 0x80000 });
     put(4, 124); // http://msdn.microsoft.com/en-us/library/bb943982%28v=vs.85%29.aspx says so
     put(12, first.height);
     put(16, first.width);
-    put(20, if fourcc.is_null() { first.width.wrapping_mul(4) } else { first.size });
+    put(20, if fourcc.is_none() { first.width.wrapping_mul(4) } else { first.size });
     put(28, numlevels);
     put(76, 32); // format size
     // DDPF_RGB or DDPF_FOURCC, DDPF_ALPHAPIXELS
-    put(80, if fourcc.is_null() { 0x40 } else { 0x4 } | hasalpha as c_int);
+    put(80, if fourcc.is_none() { 0x40 } else { 0x4 } | hasalpha as c_int);
     put(108, 0x401008); // DDSCAPS_TEXTURE | DDSCAPS_MIPMAP | DDSCAPS_COMPLEX
-    if fourcc.is_null() {
-        put(88, 32); // bits per pixel
-        for at in [94, 97, 100, 107] {
-            dds[at] = 255; // bgra byte order masks
+    match fourcc {
+        Some(fourcc) => dds[84..88].copy_from_slice(fourcc),
+        None => {
+            put(88, 32); // bits per pixel
+            for at in [94, 97, 100, 107] {
+                dds[at] = 255; // bgra byte order masks
+            }
         }
-    } else {
-        dds[84..88].copy_from_slice(&*fourcc);
     }
     dds[..4].copy_from_slice(b"DDS ");
 }

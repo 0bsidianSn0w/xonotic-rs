@@ -21,42 +21,48 @@ use core::ffi::{c_char, c_int, c_void, CStr};
 
 use crate::v4::c_int as float_to_int;
 
-pub(super) const TEXF_ALPHA: c_int = 0x1;
-pub(super) const TEXF_MIPMAP: c_int = 0x2;
-pub(super) const TEXF_RGBMULTIPLYBYALPHA: c_int = 0x4;
-const TEXF_FORCENEAREST: c_int = 0x40;
-const TEXF_FORCELINEAR: c_int = 0x80;
-const TEXF_PICMIP: c_int = 0x100;
-pub(super) const TEXF_COMPRESS: c_int = 0x200;
+pub(crate) const TEXF_ALPHA: c_int = 0x1;
+pub(crate) const TEXF_MIPMAP: c_int = 0x2;
+pub(crate) const TEXF_RGBMULTIPLYBYALPHA: c_int = 0x4;
+pub(crate) const TEXF_CLAMP: c_int = 0x20;
+pub(crate) const TEXF_FORCENEAREST: c_int = 0x40;
+pub(crate) const TEXF_FORCELINEAR: c_int = 0x80;
+pub(crate) const TEXF_PICMIP: c_int = 0x100;
+pub(crate) const TEXF_COMPRESS: c_int = 0x200;
+pub(crate) const TEXF_ALLOWUPDATES: c_int = 0x2000;
+pub(crate) const TEXF_RENDERTARGET: c_int = 0x10000;
+/// GLTEXF_DYNAMIC
+pub(crate) const TEXF_DYNAMIC: c_int = 0x80000;
 const TEXF_ISWORLD: c_int = 0x4000;
 const TEXF_ISSPRITE: c_int = 0x8000;
 
 // textype_t
-pub(super) const TEXTYPE_PALETTE: c_int = 1;
-pub(super) const TEXTYPE_RGBA: c_int = 2;
-pub(super) const TEXTYPE_BGRA: c_int = 3;
-pub(super) const TEXTYPE_ALPHA: c_int = 4;
-pub(super) const TEXTYPE_DXT1: c_int = 5;
-pub(super) const TEXTYPE_DXT1A: c_int = 6;
-pub(super) const TEXTYPE_DXT3: c_int = 7;
-pub(super) const TEXTYPE_DXT5: c_int = 8;
+pub(crate) const TEXTYPE_PALETTE: c_int = 1;
+pub(crate) const TEXTYPE_RGBA: c_int = 2;
+pub(crate) const TEXTYPE_BGRA: c_int = 3;
+pub(crate) const TEXTYPE_ALPHA: c_int = 4;
+pub(crate) const TEXTYPE_DXT1: c_int = 5;
+pub(crate) const TEXTYPE_DXT1A: c_int = 6;
+pub(crate) const TEXTYPE_DXT3: c_int = 7;
+pub(crate) const TEXTYPE_DXT5: c_int = 8;
 /// from a linear type to its sRGB twin (PALETTE to DXT5; ALPHA has none, so those behind it are one closer)
-const SRGB_OFFSET_COLOR: c_int = 9;
-pub(super) const SRGB_OFFSET_DXT: c_int = 8;
-const TEXTYPE_SRGB_PALETTE: c_int = TEXTYPE_PALETTE + SRGB_OFFSET_COLOR;
-const TEXTYPE_SRGB_BGRA: c_int = TEXTYPE_BGRA + SRGB_OFFSET_COLOR;
-const TEXTYPE_SRGB_DXT1: c_int = TEXTYPE_DXT1 + SRGB_OFFSET_DXT;
-const TEXTYPE_SRGB_DXT5: c_int = TEXTYPE_DXT5 + SRGB_OFFSET_DXT;
-const TEXTYPE_COLORBUFFER: c_int = 17;
+pub(crate) const SRGB_OFFSET_COLOR: c_int = 9;
+pub(crate) const SRGB_OFFSET_DXT: c_int = 8;
+pub(crate) const TEXTYPE_SRGB_PALETTE: c_int = TEXTYPE_PALETTE + SRGB_OFFSET_COLOR;
+pub(crate) const TEXTYPE_SRGB_RGBA: c_int = TEXTYPE_RGBA + SRGB_OFFSET_COLOR;
+pub(crate) const TEXTYPE_SRGB_BGRA: c_int = TEXTYPE_BGRA + SRGB_OFFSET_COLOR;
+pub(crate) const TEXTYPE_SRGB_DXT1: c_int = TEXTYPE_DXT1 + SRGB_OFFSET_DXT;
+pub(crate) const TEXTYPE_SRGB_DXT5: c_int = TEXTYPE_DXT5 + SRGB_OFFSET_DXT;
+pub(crate) const TEXTYPE_COLORBUFFER: c_int = 17;
 const TEXTYPE_COLORBUFFER16F: c_int = 18;
-const TEXTYPE_COLORBUFFER32F: c_int = 19;
+pub(crate) const TEXTYPE_COLORBUFFER32F: c_int = 19;
 const TEXTYPE_DEPTHBUFFER16: c_int = 20;
 const TEXTYPE_DEPTHBUFFER24: c_int = 21;
-const TEXTYPE_DEPTHBUFFER24STENCIL8: c_int = 22;
-const TEXTYPE_SHADOWMAP16_COMP: c_int = 23;
-const TEXTYPE_SHADOWMAP16_RAW: c_int = 24;
-const TEXTYPE_SHADOWMAP24_COMP: c_int = 25;
-const TEXTYPE_SHADOWMAP24_RAW: c_int = 26;
+pub(crate) const TEXTYPE_DEPTHBUFFER24STENCIL8: c_int = 22;
+pub(crate) const TEXTYPE_SHADOWMAP16_COMP: c_int = 23;
+pub(crate) const TEXTYPE_SHADOWMAP16_RAW: c_int = 24;
+pub(crate) const TEXTYPE_SHADOWMAP24_COMP: c_int = 25;
+pub(crate) const TEXTYPE_SHADOWMAP24_RAW: c_int = 26;
 
 const GL_DEPTH_COMPONENT16: c_int = 0x81A5;
 const GL_DEPTH_COMPONENT24: c_int = 0x81A6;
@@ -78,30 +84,30 @@ const GL_RGBA32F: c_int = 0x8814;
 const GL_SRGB: c_int = 0x8C40;
 const GL_SRGB_ALPHA: c_int = 0x8C42;
 /// GL_COMPRESSED_RGB_S3TC_DXT1_EXT; RGBA_DXT1, DXT3 and DXT5 follow
-const GL_DXT1: c_int = 0x83F0;
-const GL_DXT5: c_int = 0x83F3;
+pub(crate) const GL_DXT1: c_int = 0x83F0;
+pub(crate) const GL_DXT5: c_int = 0x83F3;
 /// GL_COMPRESSED_SRGB_S3TC_DXT1_EXT, in the same order
 const GL_SRGB_DXT1: c_int = 0x8C4C;
 const GL_SRGB_DXT5: c_int = 0x8C4F;
 
-const GL_NEAREST: c_int = 0x2600;
-const GL_LINEAR: c_int = 0x2601;
-const GL_NEAREST_MIPMAP_NEAREST: c_int = 0x2700;
-const GL_LINEAR_MIPMAP_NEAREST: c_int = 0x2701;
-const GL_NEAREST_MIPMAP_LINEAR: c_int = 0x2702;
-const GL_LINEAR_MIPMAP_LINEAR: c_int = 0x2703;
+pub(crate) const GL_NEAREST: c_int = 0x2600;
+pub(crate) const GL_LINEAR: c_int = 0x2601;
+pub(crate) const GL_NEAREST_MIPMAP_NEAREST: c_int = 0x2700;
+pub(crate) const GL_LINEAR_MIPMAP_NEAREST: c_int = 0x2701;
+pub(crate) const GL_NEAREST_MIPMAP_LINEAR: c_int = 0x2702;
+pub(crate) const GL_LINEAR_MIPMAP_LINEAR: c_int = 0x2703;
 
 /// `textypeinfo_t`
 #[repr(C)]
 pub struct TexTypeInfo {
-    name: *const c_char,
-    pub(super) textype: c_int,
-    pub(super) inputbytesperpixel: c_int,
-    pub(super) internalbytesperpixel: c_int,
-    glinternalbytesperpixel: f32,
-    glinternalformat: c_int,
-    glformat: c_int,
-    gltype: c_int,
+    pub(crate) name: *const c_char,
+    pub(crate) textype: c_int,
+    pub(crate) inputbytesperpixel: c_int,
+    pub(crate) internalbytesperpixel: c_int,
+    pub(crate) glinternalbytesperpixel: f32,
+    pub(crate) glinternalformat: c_int,
+    pub(crate) glformat: c_int,
+    pub(crate) gltype: c_int,
 }
 
 // SAFETY: immutable, the name is a literal
@@ -172,7 +178,8 @@ static DXT: [TexTypeInfo; 8] = [
     info(c"sRGB_dxt5", TEXTYPE_DXT5, 4, 0, 1.0, GL_SRGB_DXT5, 0, 0),
 ];
 
-fn tex_type_info(textype: c_int, flags: c_int, s3tc: bool) -> Option<&'static TexTypeInfo> {
+/// R_GetTexTypeInfo; None for a type that has no format
+pub(crate) fn tex_type_info(textype: c_int, flags: c_int, s3tc: bool) -> Option<&'static TexTypeInfo> {
     let alpha = (flags & TEXF_ALPHA != 0) as usize;
     let srgb = (TEXTYPE_SRGB_PALETTE..=TEXTYPE_SRGB_DXT5).contains(&textype) as usize;
     let color = alpha | ((flags & TEXF_COMPRESS != 0 && s3tc) as usize) << 1 | srgb << 2;
@@ -190,74 +197,76 @@ fn tex_type_info(textype: c_int, flags: c_int, s3tc: bool) -> Option<&'static Te
     }
 }
 
-/// R_GetTexTypeInfo; NULL for a type that has no format
-#[no_mangle]
-pub extern "C" fn xrs_tex_typeinfo(textype: c_int, flags: c_int, s3tc: bool) -> *const TexTypeInfo {
-    tex_type_info(textype, flags, s3tc).map_or(core::ptr::null(), |i| i)
-}
-
 /// `gltexture_t`
 #[repr(C)]
 pub struct GlTexture {
     // as in rtexture_t
-    pub(super) texnum: c_int,
-    renderbuffernum: c_int,
-    pub(super) dirty: bool,
-    glisdepthstencil: bool,
-    gltexturetypeenum: c_int,
+    pub(crate) texnum: c_int,
+    pub(crate) renderbuffernum: c_int,
+    pub(crate) dirty: bool,
+    pub(crate) glisdepthstencil: bool,
+    pub(crate) gltexturetypeenum: c_int,
 
-    updatecallback: *mut c_void,
-    updatecallback_data: *mut c_void,
+    /// for a dynamic texture: brings it up to date
+    pub(crate) updatecallback: Option<unsafe extern "C" fn(*mut GlTexture, *mut c_void)>,
+    pub(crate) updatecallback_data: *mut c_void,
 
     /// copy of the texture for deferred updates, tile size, or NULL
-    pub(super) bufferpixels: *mut u8,
+    pub(crate) bufferpixels: *mut u8,
     /// what of it was not uploaded yet
-    pub(super) modified_mins: [c_int; 3],
-    pub(super) modified_maxs: [c_int; 3],
-    pub(super) buffermodified: bool,
+    pub(crate) modified_mins: [c_int; 3],
+    pub(crate) modified_maxs: [c_int; 3],
+    pub(crate) buffermodified: bool,
 
-    pool: *mut c_void,
-    chain: *mut GlTexture,
-    identifier: [c_char; 160],
-    pub(super) inputwidth: c_int,
-    pub(super) inputheight: c_int,
-    pub(super) inputdepth: c_int,
-    inputtexels: *mut u8,
-    inputdatasize: c_int,
-    pub(super) flags: c_int,
-    miplevel: c_int,
-    pub(super) textype: *const TexTypeInfo,
-    pub(super) texturetype: c_int,
-    pub(super) palette: *const u32,
+    pub(crate) pool: *mut TexPool,
+    pub(crate) chain: *mut GlTexture,
+    pub(crate) identifier: [c_char; 160],
+    pub(crate) inputwidth: c_int,
+    pub(crate) inputheight: c_int,
+    pub(crate) inputdepth: c_int,
+    pub(crate) inputtexels: *mut u8,
+    pub(crate) inputdatasize: c_int,
+    pub(crate) flags: c_int,
+    pub(crate) miplevel: c_int,
+    pub(crate) textype: *const TexTypeInfo,
+    pub(crate) texturetype: c_int,
+    pub(crate) palette: *const u32,
     /// size in GL, after gl_picmip and gl_max_size
-    pub(super) tilewidth: c_int,
-    pub(super) tileheight: c_int,
-    pub(super) tiledepth: c_int,
-    pub(super) sides: c_int,
-    miplevels: c_int,
-    pub(super) bytesperpixel: c_int,
-    glformat: c_int,
-    glinternalformat: c_int,
-    gltype: c_int,
+    pub(crate) tilewidth: c_int,
+    pub(crate) tileheight: c_int,
+    pub(crate) tiledepth: c_int,
+    pub(crate) sides: c_int,
+    pub(crate) miplevels: c_int,
+    pub(crate) bytesperpixel: c_int,
+    pub(crate) glformat: c_int,
+    pub(crate) glinternalformat: c_int,
+    pub(crate) gltype: c_int,
 
     /// what points to this texture in the pool's list, so that it can be unlinked without a walk
-    link: *mut *mut GlTexture,
-    // the parameters set in GL; the C's business
-    paramsknown: bool,
-    params: [c_int; 3],
+    pub(crate) link: *mut *mut GlTexture,
+    /// whether these are set in GL: minification and magnification filter, anisotropy (0: not set)
+    pub(crate) paramsknown: bool,
+    pub(crate) params: [c_int; 3],
+}
+
+/// `gltexturepool_t`
+#[repr(C)]
+pub struct TexPool {
+    pub(crate) sentinel: u32,
+    pub(crate) textures: *mut GlTexture,
+    pub(crate) next: *mut TexPool,
 }
 
 /// GLTEXTURETYPE_*
-pub(super) const GLTEXTURETYPE_2D: c_int = 0;
-pub(super) const GLTEXTURETYPE_3D: c_int = 1;
-pub(super) const GLTEXTURETYPE_CUBEMAP: c_int = 2;
+pub(crate) const GLTEXTURETYPE_2D: c_int = 0;
+pub(crate) const GLTEXTURETYPE_3D: c_int = 1;
+pub(crate) const GLTEXTURETYPE_CUBEMAP: c_int = 2;
 
 /// Adds a texture to the front of a pool's list.
 ///
 /// # Safety
 /// `head` is the list of a pool that outlives the texture; `glt` is in no list.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_tex_link(head: *mut *mut GlTexture, glt: *mut GlTexture) {
+pub(crate) unsafe fn tex_link(head: *mut *mut GlTexture, glt: *mut GlTexture) {
     let next = *head;
     (*glt).chain = next;
     (*glt).link = head;
@@ -270,9 +279,8 @@ pub unsafe extern "C" fn xrs_tex_link(head: *mut *mut GlTexture, glt: *mut GlTex
 /// Takes a texture out of its pool's list; false if it is in none.
 ///
 /// # Safety
-/// `glt` is valid, and linked by `xrs_tex_link` or not at all.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_tex_unlink(glt: *mut GlTexture) -> bool {
+/// `glt` is valid, and linked by `tex_link` or not at all.
+pub(crate) unsafe fn tex_unlink(glt: *mut GlTexture) -> bool {
     let link = core::mem::replace(&mut (*glt).link, core::ptr::null_mut());
     if link.is_null() || *link != glt {
         return false;
@@ -285,22 +293,24 @@ pub unsafe extern "C" fn xrs_tex_unlink(glt: *mut GlTexture) -> bool {
     true
 }
 
-/// `xrs_texlimits_t`
+/// `xrs_texlimits_t`: where these settings are
 #[repr(C)]
 pub struct TexLimits {
     /// largest size of 2D, 3D and cubemap textures
-    maxsize: [c_int; 3],
-    /// gl_max_size
-    gl_max_size: c_int,
+    maxsize: [*const c_int; 3],
+    gl_max_size: *const c_int,
 }
 
-/// width, height, depth and number of mipmap levels
-fn image_size(l: &TexLimits, texturetype: c_int, flags: c_int, miplevel: c_int, size: [c_int; 3]) -> [c_int; 4] {
+/// GL_Texture_CalcImageSize: width, height, depth and number of mipmap levels in GL
+///
+/// # Safety
+/// The settings are valid.
+pub(crate) unsafe fn image_size(l: &TexLimits, texturetype: c_int, flags: c_int, miplevel: c_int, size: [c_int; 3]) -> [c_int; 4] {
     // a renderbuffer has its textype there; it counts as 2D
     let kind = if matches!(texturetype, GLTEXTURETYPE_3D | GLTEXTURETYPE_CUBEMAP) { texturetype } else { GLTEXTURETYPE_2D };
-    let (mut maxsize, mut picmip) = (l.maxsize[kind as usize], 0);
+    let (mut maxsize, mut picmip) = (*l.maxsize[kind as usize], 0);
     if kind == GLTEXTURETYPE_2D && flags & TEXF_PICMIP != 0 {
-        maxsize = if l.gl_max_size >= 1 { l.gl_max_size.min(maxsize) } else { 1 };
+        maxsize = if *l.gl_max_size >= 1 { maxsize.min(*l.gl_max_size) } else { 1 };
         picmip = miplevel;
     }
     let size = size.map(|s| s.wrapping_shr(picmip as u32).min(maxsize));
@@ -313,24 +323,12 @@ fn image_size(l: &TexLimits, texturetype: c_int, flags: c_int, miplevel: c_int, 
     [size[0].max(1), size[1].max(1), size[2].max(1), miplevels]
 }
 
-/// GL_Texture_CalcImageSize: `out` gets width, height, depth and the number of mipmap levels
-///
-/// # Safety
-/// `l` and `out` are valid.
-#[no_mangle]
-#[allow(clippy::too_many_arguments)]
-pub unsafe extern "C" fn xrs_tex_imagesize(l: *const TexLimits, texturetype: c_int, flags: c_int, miplevel: c_int, width: c_int, height: c_int, depth: c_int, out: *mut [c_int; 4]) {
-    *out = image_size(&*l, texturetype, flags, miplevel, [width, height, depth]);
-}
-
 /// R_CalcTexelDataSize: about how much video memory a texture takes
 ///
 /// # Safety
 /// All valid.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_tex_texeldatasize(l: *const TexLimits, glt: *const GlTexture) -> c_int {
-    let g = &*glt;
-    let [mut w, mut h, mut d, _] = image_size(&*l, g.texturetype, g.flags, g.miplevel, [g.inputwidth, g.inputheight, g.inputdepth]);
+pub(crate) unsafe fn tex_texeldatasize(l: &TexLimits, g: &GlTexture) -> c_int {
+    let [mut w, mut h, mut d, _] = image_size(l, g.texturetype, g.flags, g.miplevel, [g.inputwidth, g.inputheight, g.inputdepth]);
     let texels = |w: c_int, h: c_int, d: c_int| w.wrapping_mul(h).wrapping_mul(d);
     let mut size = texels(w, h, d);
     if g.flags & TEXF_MIPMAP != 0 {
@@ -344,20 +342,19 @@ pub unsafe extern "C" fn xrs_tex_texeldatasize(l: *const TexLimits, glt: *const 
 
 /// Whether width * height * depth * sides * bytesperpixel is a size to work with: no negative factor, and the
 /// product an int. (0 is left to the caller.)
-#[no_mangle]
-pub extern "C" fn xrs_tex_validsize(width: c_int, height: c_int, depth: c_int, sides: c_int, bytesperpixel: c_int) -> bool {
+pub(crate) fn tex_validsize(width: c_int, height: c_int, depth: c_int, sides: c_int, bytesperpixel: c_int) -> bool {
     [width, height, depth, sides, bytesperpixel].into_iter().try_fold(1, |n: c_int, f| if f < 0 { None } else { n.checked_mul(f) }).is_some()
 }
 
-/// `xrs_texpicmip_t`: the cvars of these names
+/// `xrs_texpicmip_t`: where the cvars of these names are
 #[repr(C)]
 pub struct Picmip {
-    gl_picmip: c_int,
-    r_picmipworld: c_int,
-    gl_picmip_world: c_int,
-    r_picmipsprites: c_int,
-    gl_picmip_sprites: c_int,
-    gl_picmip_other: c_int,
+    gl_picmip: *const c_int,
+    r_picmipworld: *const c_int,
+    gl_picmip_world: *const c_int,
+    r_picmipsprites: *const c_int,
+    gl_picmip_sprites: *const c_int,
+    gl_picmip_other: *const c_int,
 }
 
 /// R_PicmipForFlags
@@ -371,24 +368,20 @@ pub unsafe extern "C" fn xrs_tex_picmip(p: *const Picmip, flags: c_int) -> c_int
         return 0;
     }
     let (on, extra) = if flags & TEXF_ISWORLD != 0 {
-        (p.r_picmipworld != 0, p.gl_picmip_world)
+        (*p.r_picmipworld != 0, *p.gl_picmip_world)
     } else if flags & TEXF_ISSPRITE != 0 {
-        (p.r_picmipsprites != 0, p.gl_picmip_sprites)
+        (*p.r_picmipsprites != 0, *p.gl_picmip_sprites)
     } else {
-        (true, p.gl_picmip_other)
+        (true, *p.gl_picmip_other)
     };
-    if on { p.gl_picmip.wrapping_add(extra).max(0) } else { 0 }
+    if on { (*p.gl_picmip).wrapping_add(extra).max(0) } else { 0 }
 }
 
-/// The filter part of GL_SetupTextureParameters: `out` gets GL_TEXTURE_MIN_FILTER and GL_TEXTURE_MAG_FILTER of a
-/// texture with these flags, from gl_texturemode's settings.
-///
-/// # Safety
-/// `out` is valid.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_tex_filters(flags: c_int, force: bool, min: c_int, mag: c_int, out: *mut [c_int; 2]) {
+/// The filter part of GL_SetupTextureParameters: GL_TEXTURE_MIN_FILTER and GL_TEXTURE_MAG_FILTER of a texture with
+/// these flags, from gl_texturemode's settings
+pub(crate) fn tex_filters(flags: c_int, force: bool, min: c_int, mag: c_int) -> [c_int; 2] {
     let mipmap = flags & TEXF_MIPMAP != 0;
-    *out = if !force && flags & TEXF_FORCENEAREST != 0 {
+    if !force && flags & TEXF_FORCENEAREST != 0 {
         [if mipmap { GL_NEAREST_MIPMAP_NEAREST } else { GL_NEAREST }, GL_NEAREST]
     } else if !force && flags & TEXF_FORCELINEAR != 0 {
         let between = matches!(min, GL_NEAREST_MIPMAP_LINEAR | GL_LINEAR_MIPMAP_LINEAR);
@@ -402,5 +395,5 @@ pub unsafe extern "C" fn xrs_tex_filters(flags: c_int, force: bool, min: c_int, 
         [min, GL_LINEAR]
     } else {
         [if mipmap { min } else { mag }, mag]
-    };
+    }
 }

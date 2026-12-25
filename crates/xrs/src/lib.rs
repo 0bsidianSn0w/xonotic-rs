@@ -50,6 +50,7 @@ pub mod material;
 pub mod rmain;
 pub mod draw2d;
 pub mod glstate;
+pub mod backend;
 pub mod sndmain;
 pub mod modload;
 pub mod msg;

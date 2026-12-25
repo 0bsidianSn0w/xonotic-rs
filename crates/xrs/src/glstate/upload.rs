@@ -27,19 +27,6 @@ use super::textype::*;
 use crate::image::pixels::xrs_image_copy8bit;
 use crate::image::resample::{xrs_image_mipreduce32, xrs_image_resample32};
 
-/// `xrs_texupload_t`
-#[repr(C)]
-pub struct Upload {
-    /// Makes both buffers at least this big. What they held is lost if they were smaller.
-    grow: unsafe extern "C" fn(c_int),
-    /// glTexImage of a cubemap side (0 for others) and mipmap level; `pixels` may be NULL
-    image: unsafe extern "C" fn(*mut GlTexture, side: c_int, level: c_int, width: c_int, height: c_int, depth: c_int, pixels: *const c_void),
-    resizebuffer: *const *mut u8,
-    colorconvertbuffer: *const *mut u8,
-    /// r_lerpimages
-    lerp: c_int,
-}
-
 /// red, green and blue times alpha / 256. In place if `out` is `inp`.
 ///
 /// # Safety
@@ -71,21 +58,22 @@ unsafe fn premultiply(inp: *const u8, out: *mut u8, pixels: usize) {
     }
 }
 
-/// R_UploadFullTexture without the GL state around it: hands every image of the texture to `image`. `data` may be
-/// NULL (undefined contents), else `datasize` bytes. False if the texture is too big for its sizes to be ints.
+/// R_UploadFullTexture without the GL state around it: hands every image of the texture to `glimage`, which gets the
+/// cubemap side (0 for others), the mipmap level, the size and the pixels or NULL. `data` may be NULL (undefined
+/// contents), else `datasize` bytes. `buffers` returns two buffers of at least the size it gets. `lerp` is
+/// r_lerpimages. False if the texture is too big for its sizes to be ints.
 ///
 /// # Safety
-/// `up` and `glt` are valid, with a palette of 256 colors if it is of that type. Not a 3D texture or cubemap that is
+/// `g` is valid, with a palette of 256 colors if it is of that type. Not a 3D texture or cubemap that is
 /// to be stretched.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_tex_uploadfull(up: *const Upload, glt: *mut GlTexture, data: *const u8, datasize: usize) -> bool {
-    let up = &*up;
-    let g = &*glt;
+pub(crate) unsafe fn tex_uploadfull(
+    g: &GlTexture, data: *const u8, datasize: usize, lerp: c_int, buffers: impl FnOnce(c_int) -> [*mut u8; 2], glimage: impl Fn(c_int, c_int, [c_int; 3], *const c_void),
+) -> bool {
     let tile = [g.tilewidth, g.tileheight, g.tiledepth].map(|s| s.max(1));
     let input = [g.inputwidth, g.inputheight, g.inputdepth];
     let mipmap = g.flags & TEXF_MIPMAP != 0;
     let is_cube = g.texturetype == GLTEXTURETYPE_CUBEMAP;
-    let image = |side, level, size: [c_int; 3], pixels: *const u8| (up.image)(glt, side, level, size[0], size[1], size[2], pixels as *const c_void);
+    let image = |side, level, size: [c_int; 3], pixels: *const u8| glimage(side, level, size, pixels as *const c_void);
 
     if data.is_null() {
         // the C crashes on a mipmapped texture or cubemap without pixels
@@ -112,7 +100,7 @@ pub unsafe extern "C" fn xrs_tex_uploadfull(up: *const Upload, glt: *mut GlTextu
         start[i] = s.min(c_int::MAX as i64) as c_int;
     }
     let [w, h, d] = start;
-    if !xrs_tex_validsize(w, h, d, g.sides, g.bytesperpixel.max(4)) || !xrs_tex_validsize(input[0], input[1], input[2], g.sides, 4) {
+    if !tex_validsize(w, h, d, g.sides, g.bytesperpixel.max(4)) || !tex_validsize(input[0], input[1], input[2], g.sides, 4) {
         return false;
     }
     let count = |s: [c_int; 3]| s.iter().map(|&s| s as usize).product::<usize>();
@@ -126,11 +114,8 @@ pub unsafe extern "C" fn xrs_tex_uploadfull(up: *const Upload, glt: *mut GlTextu
     let resized = start != tile || input != tile;
     let works = palette || multiply || mipmap || resized;
     let short = !palette && works && datasize < texels * 4;
-    if works {
-        // once for the largest step, as growing loses what is in the buffers
-        (up.grow)(w * h * d * g.sides * g.bytesperpixel.max(4));
-    }
-    let (resize, convert) = (*up.resizebuffer, *up.colorconvertbuffer);
+    // once for the largest step, as growing loses what is in the buffers
+    let [resize, convert] = if works { buffers(w * h * d * g.sides * g.bytesperpixel.max(4)) } else { [core::ptr::null_mut(); 2] };
     let mut pixels = data;
     if palette {
         let have = texels.min(datasize);
@@ -155,7 +140,7 @@ pub unsafe extern "C" fn xrs_tex_uploadfull(up: *const Upload, glt: *mut GlTextu
     };
     let resample = |size: [c_int; 3], pixels: &mut *const u8| {
         if input != size {
-            xrs_image_resample32(*pixels, input[0], input[1], input[2], resize, size[0], size[1], size[2], up.lerp);
+            xrs_image_resample32(*pixels, input[0], input[1], input[2], resize, size[0], size[1], size[2], lerp);
             *pixels = resize;
         }
     };
@@ -187,8 +172,7 @@ pub unsafe extern "C" fn xrs_tex_uploadfull(up: *const Upload, glt: *mut GlTextu
 ///
 /// # Safety
 /// `data` holds `pixels` bytes, `out` 4 times as many, `palette` 256 colors.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_tex_palettetorgba(data: *const u8, out: *mut u8, pixels: c_int, palette: *const u32) {
+pub(crate) unsafe fn tex_palettetorgba(data: *const u8, out: *mut u8, pixels: c_int, palette: *const u32) {
     let p = &*(palette as *const [[u8; 4]; 256]);
     let rgba = p.map(|[b, g, r, a]| u32::from_ne_bytes([r, g, b, a]));
     xrs_image_copy8bit(data, out, pixels, rgba.as_ptr());
@@ -205,8 +189,7 @@ pub(super) fn has_alpha(pixels: &[u8]) -> bool {
 ///
 /// # Safety
 /// `data` holds `size` bytes, at least 1.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_tex_hasalpha(data: *const u8, size: c_int) -> bool {
+pub(crate) unsafe fn tex_hasalpha(data: *const u8, size: c_int) -> bool {
     has_alpha(core::slice::from_raw_parts(data, size.max(0) as usize))
 }
 
@@ -214,8 +197,7 @@ pub unsafe extern "C" fn xrs_tex_hasalpha(data: *const u8, size: c_int) -> bool 
 ///
 /// # Safety
 /// `data` holds `size` bytes, at least 1; `palette` 256 colors.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_tex_hasalpha_palette(data: *const u8, size: c_int, palette: *const u32) -> bool {
+pub(crate) unsafe fn tex_hasalpha_palette(data: *const u8, size: c_int, palette: *const u32) -> bool {
     let transparent = (*(palette as *const [[u8; 4]; 256])).map(|c| c[3] < 255);
     // most palettes have no such color
     transparent.contains(&true) && core::slice::from_raw_parts(data, size.max(0) as usize).iter().any(|&i| transparent[i as usize])
@@ -225,11 +207,9 @@ pub unsafe extern "C" fn xrs_tex_hasalpha_palette(data: *const u8, size: c_int, 
 /// are to be uploaded at once (`combine` 0), notes what has changed. False if the region is not inside the texture.
 ///
 /// # Safety
-/// `glt` has a buffer of its tile size; `data` holds width * height of its pixels.
-#[no_mangle]
+/// `g` has a buffer of its tile size; `data` holds width * height of its pixels.
 #[allow(clippy::too_many_arguments)]
-pub unsafe extern "C" fn xrs_tex_store(glt: *mut GlTexture, data: *const u8, x: c_int, y: c_int, z: c_int, width: c_int, height: c_int, depth: c_int, combine: c_int) -> bool {
-    let g = &mut *glt;
+pub(crate) unsafe fn tex_store(g: &mut GlTexture, data: *const u8, x: c_int, y: c_int, z: c_int, width: c_int, height: c_int, depth: c_int, combine: c_int) -> bool {
     let tile = [g.tilewidth, g.tileheight, g.tiledepth];
     let inside = |min: c_int, size: c_int, tile: c_int| min >= 0 && size >= 0 && min as i64 + size as i64 <= tile as i64;
     if !inside(x, width, tile[0]) || !inside(y, height, tile[1]) || !inside(z, depth, tile[2]) {
@@ -263,24 +243,27 @@ pub unsafe extern "C" fn xrs_tex_store(glt: *mut GlTexture, data: *const u8, x: 
     true
 }
 
-/// R_RealGetTexture's choice for a texture with changes in its buffer: takes them, and returns 0 for nothing to do,
-/// 1 for a full upload (more than half the rows changed) and 2 for rows `rows[0]` to `rows[1]`.
-///
-/// # Safety
-/// `glt` and `rows` are valid.
-#[no_mangle]
-pub unsafe extern "C" fn xrs_tex_takechanges(glt: *mut GlTexture, rows: *mut [c_int; 2]) -> c_int {
-    let g = &mut *glt;
+/// what of a buffered texture is to be uploaded
+pub(crate) enum Changes {
+    None,
+    /// more than half the rows
+    All,
+    /// from the first to before the second row
+    Rows(c_int, c_int),
+}
+
+/// Takes the changes in the buffer of a texture.
+pub(crate) fn tex_takechanges(g: &mut GlTexture) -> Changes {
     let changed = g.buffermodified && !g.bufferpixels.is_null();
-    *rows = [g.modified_mins[1], g.modified_maxs[1]];
+    let (from, to) = (g.modified_mins[1], g.modified_maxs[1]);
     if changed {
         g.buffermodified = false;
     }
     (g.modified_mins, g.modified_maxs) = ([0; 3], [0; 3]);
     g.dirty = false;
     match changed {
-        false => 0,
-        true if (*rows)[1] - (*rows)[0] > g.tileheight / 2 => 1,
-        true => 2,
+        false => Changes::None,
+        true if to - from > g.tileheight / 2 => Changes::All,
+        true => Changes::Rows(from, to),
     }
 }

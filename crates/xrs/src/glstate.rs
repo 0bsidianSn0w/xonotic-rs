@@ -15,8 +15,8 @@
 // implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
 // (LICENSE) for more details.
 
-//! The OpenGL backend and texture manager (engine/gl_backend.c, engine/gl_textures.c), without the parts that are
-//! nothing but engine or GL calls.
+//! Arrays, texture bindings, viewports and pixels of the OpenGL backend and texture manager (engine/gl_backend.c,
+//! engine/gl_textures.c).
 //!
 //! - `arrays`: vertex array and texture binding state, and the calls that change it
 //! - `viewport`: view and projection matrices of a viewport
@@ -24,9 +24,9 @@
 //! - `upload`: preparing pixels for an upload, and the regions of a texture that wait for one
 //! - `dds`: reading and writing DDS files
 //!
-//! The setters that do nothing but compare and make one GL call (GL_DepthMask and so on) stay in C: gcc inlines
-//! them into their callers, and a call into this library costs as much as all they do. The C also keeps the early
-//! return of the functions here that run for every draw call. engine/xrs_glstate.h is the C side of the types.
+//! The rest of these files is in `crate::backend`. The C keeps the early return of the functions that run for every
+//! draw call: gcc inlines it into their callers, and a call into this library costs as much as the comparison.
+//! engine/xrs_glstate.h is the C side of the types.
 
 mod arrays;
 mod dds;
@@ -35,7 +35,7 @@ mod upload;
 mod viewport;
 
 pub use arrays::*;
-pub use dds::*;
+pub(crate) use dds::*;
 pub use textype::*;
-pub use upload::*;
+pub(crate) use upload::*;
 pub use viewport::*;

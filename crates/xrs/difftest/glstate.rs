@@ -29,10 +29,11 @@ pub fn build(engine: &Path, out: &Path) {
         std::fs::read_to_string(here.join(f)).unwrap()
     };
     let (backend, textures, image) = (read("gl_backend.c"), read("gl_textures.c"), read("image.c"));
-    for h in ["gl_backend.h", "r_textures.h", "render.h", "glquake.h", "vid.h", "zone.h", "matrixlib.h", "image.h", "xrs_glstate.h"] {
+    for h in ["gl_backend.h", "r_textures.h", "render.h", "glquake.h", "vid.h", "zone.h", "matrixlib.h", "image.h", "xrs_glstate.h", "cap.h", "r_stats.h"] {
         println!("cargo:rerun-if-changed={}", engine.join(h).display());
     }
-    let (header, harness, driver) = (own("glstate_harness.h"), own("glstate_harness.c"), own("glstate_driver.c"));
+    // (the second driver is for tests/backend_diff.rs)
+    let (header, harness, driver) = (own("glstate_harness.h"), own("glstate_harness.c"), own("glstate_driver.c") + &own("backend_driver.c"));
 
     // the engine functions they call, original
     let mut shared = ["matrixlib.c", "mathlib.c"].map(read).concat();
@@ -64,6 +65,11 @@ pub fn build(engine: &Path, out: &Path) {
             let null = if n.starts_with("qglGen") { "null_gen" } else { "nothing" };
             choose += &format!("\t{n} = fake ? fake_{n} : (typeof({n})){null};\n");
         }
+    }
+    choose += "}\n";
+    choose += "void glstate_optional(int have)\n{\n";
+    for n in ["qglBlendFuncSeparate", "qglBufferStorage", "qglMapBufferRange"] {
+        choose += &format!("\t{n} = have ? fake_{n} : NULL;\n");
     }
     choose += "}\n";
     let c = [renames.as_str(), engine_headers, &header, &pointers, &harness, &shared, &choose].concat();
