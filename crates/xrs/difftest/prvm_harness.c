@@ -4,8 +4,6 @@
 // commands, and functions run by the interpreter of prvm_exec.c, which is the same C in both.
 
 #undef PRVM_PrintStatement
-#undef PRVM_EnterFunction
-#undef PRVM_LeaveFunction
 
 static struct { const char *name; xcommand_t function; } t_commands[64];
 void Cmd_AddCommand(unsigned flags, const char *cmd_name, xcommand_t function, const char *description)

@@ -70,16 +70,16 @@ pub fn build(engine: &Path, out: &Path) {
             c += &format!("#define {n} {prefix}{n}\n");
         }
         c += &format!("#define P(x) {prefix}t_##x\n");
-        // for an entity number over the limit, PRVM_ED_ParseEpair calls this for ever; the Rust side raises an error
-        let endless = "\tif(prog->max_edicts >= prog->limit_edicts)\n\t\treturn;";
-        assert!(edict.contains(endless));
+        // for an entity number over the limit, PRVM_ED_ParseEpair does this for ever; now it gets to the error behind it
+        let endless = "while (i >= prog->max_edicts)";
+        assert!(edict.matches(endless).count() == 1);
         // PRVM_Fields_f looks at the character before the last one of every name: before the string for shorter names
         let short = "if (name[strlen(name)-2] == '_')";
         assert!(edict.matches(short).count() == 2);
         c += &if rust {
             edict.clone()
         } else {
-            edict.replace(endless, "\tif(prog->max_edicts >= prog->limit_edicts)\n\t\tprog->error_cmd(\"PRVM_EDICT_NUM: %s: bad number \", prog->name);").replace(short, "if (strlen(name) > 1 && name[strlen(name)-2] == '_')")
+            edict.replace(endless, "while (i >= prog->max_edicts && prog->max_edicts < prog->limit_edicts)").replace(short, "if (strlen(name) > 1 && name[strlen(name)-2] == '_')")
         };
         c += &exec;
         c += "\n#undef vsnprintf\n#undef snprintf\nchar com_token[MAX_INPUTLINE];\nunsigned com_token_len;\n";
@@ -88,7 +88,8 @@ pub fn build(engine: &Path, out: &Path) {
         }
         c += &function(&common, "int dpvsnprintf (");
         c += &function(&common, "int dpsnprintf (");
-        c += &function(&common, "size_t dp__strlcpy(char *dst");
+        // without the caller's line number: its length changes where the long message is cut
+        c += &function(&common, "size_t dp__strlcpy(char *dst").replace("%s:%u: src", "%s: src").replace("func, line, ", "func, ");
         c += &function(&common, "size_t dp__strlcat(char *dst");
         c += &function(&common, "char *va(");
         c += &function(&common, "char *dp_stpecpy(");

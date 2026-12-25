@@ -47,7 +47,10 @@ pub fn build(engine: &Path, out: &Path) {
         assert_eq!(body.matches(from).count(), 1, "{from}");
         body = body.replace(from, to);
     }
+    let driver = include_str!("csqc_driver.c");
     let functions = defined(&body);
+    // those the driver calls: the others may be in one side only
+    let called: Vec<_> = functions.keys().filter(|n| driver.contains(&format!("CALL({n},")) || n.strip_prefix("VM_M_").is_some_and(|b| driver.contains(&format!("B({b},")))).collect();
     for (side, def) in [("C", ""), ("R", "#define XRS_RUST\n")] {
         c += &format!("#undef XRS_RUST\n{def}#undef SIDE\n#define SIDE {}\n", (side == "R") as i32);
         for (n, head) in &functions {
@@ -55,13 +58,13 @@ pub fn build(engine: &Path, out: &Path) {
         }
         c += &body;
         // the driver's name for each, whatever the port calls it
-        let table = functions.keys().map(|n| format!("(void *){n}")).collect::<Vec<_>>().join(", ");
+        let table = called.iter().map(|n| format!("(void *){n}")).collect::<Vec<_>>().join(", ");
         c += &format!("static void *const csq_{side}_table[] = {{{table}}};\n");
         for n in functions.keys() {
             c += &format!("#undef {n}\n");
         }
     }
-    c += &format!("#undef SIDE\n#define SIDE csq_side\nenum {{ {} }};\n", functions.keys().map(|n| format!("F_{n}")).collect::<Vec<_>>().join(", "));
-    c += include_str!("csqc_driver.c");
+    c += &format!("#undef SIDE\n#define SIDE csq_side\nenum {{ {} }};\n", called.iter().map(|n| format!("F_{n}")).collect::<Vec<_>>().join(", "));
+    c += driver;
     compile_engine_c(engine, out, "xrs_c_csqc", &c);
 }

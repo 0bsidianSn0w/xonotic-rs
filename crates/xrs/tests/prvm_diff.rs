@@ -62,12 +62,12 @@ fn entities() {
         let leaktest = r.one_in(4);
         random_program(&mut r, w, leaktest);
         configure(Config { neverinsameframe: r.n(2) as c_int, startuptime: r.pick(&[0.0, 2.0, -1.0]), seed: r.n(2) as u32, ..Default::default() });
-        let growing = r.pick(&[2, 3, 8]);
+        let growing = r.pick(&[2, 3, 8, 1000]);
         for step in 0..300 {
             let what = format!("round {round} step {step}");
             let num = unsafe { (*(SIDES[0].prog)(w)).num_edicts } as usize;
             match r.n(12) {
-                0..=4 if !r.one_in(growing) => {
+                n @ 0..=9 if n < 5 && !r.one_in(growing) || n > 4 && growing == 1000 && step < 200 => {
                     let e = both(&what, |s| unsafe { (s.alloc)(w) });
                     reused += (e >= 0 && (e as usize) < num) as usize;
                     full += (e < 0) as usize;
@@ -375,7 +375,8 @@ fn running() {
             command(&what, &["prvm_edictwatchpoint", PROGRAMS[w as usize], r.pick(&["1", "30", "300"]), r.pick(&["origin", "name_3", "think"])]);
         }
         for step in 0..4 {
-            let function = r.pick(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13, 0, 24, 90]);
+            // (not a builtin: the interpreter, in both, would read statements from before the first)
+            let function = r.pick(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13, 0, 90]);
             let count = r.pick(&[5, 40, if slow { 10 } else { 4000 }]);
             let what = format!("{what} step {step} f{function} {count}");
             if run(&what, w, function, count) {
@@ -561,6 +562,9 @@ fn bench() {
             }
         }
         race(&format!("entity made and removed, {used} in use"), 1000, |s| unsafe { (s.benchedicts)(0, 1000) });
+    }
+    for s in &SIDES {
+        unsafe { (s.time)(10.0) };
     }
     random_program(&mut r, 0, false);
     let map = c("{\n\"classname\" \"door\"\n\"origin\" \"1 2 3\"\n\"message\" \"text\"\n}\n".repeat(30).as_bytes());

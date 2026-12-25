@@ -2,6 +2,8 @@
 // Before the two versions of csprogs.c and mvm_cmds.c for tests/csqc_diff.rs (see csqc.rs): the state of each side
 // under the engine's names, and the functions they call, which log what they get.
 #include <setjmp.h>
+// A name that is a variable and also a global of the program, so it can't be a macro. Other libraries have one too.
+#pragma redefine_extname sb_showscores csq_showscores
 #include "quakedef.h"
 #include "prvm_cmds.h"
 #include "csprogs.h"
@@ -33,14 +35,8 @@ static void csq_words(const char *what, const void *p, int n)
 	for (i = 0;i < n;i++) csq_print(" %x", (w[i] & 0x7fffffff) > 0x7f800000 ? 0x7fc00000 : w[i]);
 	csq_print("\n");
 }
-/// what the Rust uses under the engine's name. The line in the warning of a text that was cut differs.
-void Con_Printf(const char *fmt, ...) { va_list va; if (strstr(fmt, "truncated")) { csq_print("cut\n"); return; } va_start(va, fmt); csq_logv(fmt, va); va_end(va); }
-unsigned char *SZ_GetSpace(sizebuf_t *sb, int length)
-{
-	unsigned char *data;
-	if (sb->cursize + length > sb->maxsize) csq_error("message full\n");
-	data = sb->data + sb->cursize; sb->cursize += length; return data;
-}
+/// (as the engine's, but nothing here fills a message)
+static unsigned char *csq_space(sizebuf_t *sb, int length) { unsigned char *data = sb->data + sb->cursize; if (sb->cursize + length > sb->maxsize) abort(); sb->cursize += length; return data; }
 
 static client_state_t csq_cl[2]; static sizebuf_t csq_message[2]; static host_static_t csq_host; static viddef_t csq_vid;
 static prvm_prog_t csq_progs[2][PRVM_PROG_MAX]; static cvar_t csq_crc[2], csq_size[2];
@@ -80,7 +76,7 @@ static serverlist_mask_t csq_and[2][SERVERLIST_ANDMASKCOUNT], csq_or[2][SERVERLI
 #define video_resolutions_hardcoded_count csq_hardcoded_count
 #define fs_all_gamedirs csq_gamedirs
 #define fs_all_gamedirs_count csq_gamedirs_count
-qbool sb_showscores; // (also the name of a global of the program)
+qbool sb_showscores;
 #define CSQC_RETURNVAL prog->globals.fp[OFS_RETURN]
 static cvar_t vid_conwidth, vid_conheight, csqc_lowres, cl_deathscoreboard;
 static keydest_t key_dest;  static const char *gamename; static prvm_eval_t prvm_badvalue;
@@ -116,7 +112,7 @@ static int csq_setenginestring(prvm_prog_t *prog, const char *s) { csq_print("en
 static size_t csq_strlcpy(char *dst, const char *src, size_t size)
 {
 	size_t n = strnlen(src, size);
-	if (n == size) { n = size - 1; csq_print("cut\n"); }
+	if (n == size) n = size - 1; // (the port's warning goes to the log of another library)
 	memcpy(dst, src, n); dst[n] = 0; return n;
 }
 #define PRVM_EDICT_NUM_ERROR csq_edict_error
@@ -125,18 +121,19 @@ static unsigned csq_edict_error(prvm_prog_t *prog, unsigned n, const char *file,
 static int csq_snprintf(char *b, size_t size, const char *fmt, ...) { int n; va_list va; va_start(va, fmt); n = vsnprintf(b, size, fmt, va); va_end(va); return n < (int)size ? n : -1; }
 #define va csq_va
 static char *csq_va(char *b, size_t size, const char *fmt, ...) { va_list ap; va_start(ap, fmt); vsnprintf(b, size, fmt, ap); va_end(ap); return b; }
-#define MSG_WriteByte(sb, c) (*SZ_GetSpace(sb, 1) = (unsigned char)(c))
+#define MSG_WriteByte(sb, c) (*csq_space(sb, 1) = (unsigned char)(c))
 #define MSG_WriteShort csq_writeshort
 #define MSG_WriteLong csq_writelong
 #define MSG_WriteString csq_writestring
 #define SZ_Clear(sb) ((sb)->cursize = 0)
 #define SZ_Write csq_write
-static void csq_writeshort(sizebuf_t *sb, int c) { unsigned char *b = SZ_GetSpace(sb, 2); b[0] = c & 255; b[1] = c >> 8 & 255; }
-static void csq_writelong(sizebuf_t *sb, int c) { unsigned char *b = SZ_GetSpace(sb, 4); b[0] = c & 255; b[1] = c >> 8 & 255; b[2] = c >> 16 & 255; b[3] = c >> 24; }
-static void csq_write(sizebuf_t *sb, const unsigned char *data, int n) { memcpy(SZ_GetSpace(sb, n), data, n); }
+static void csq_writeshort(sizebuf_t *sb, int c) { unsigned char *b = csq_space(sb, 2); b[0] = c & 255; b[1] = c >> 8 & 255; }
+static void csq_writelong(sizebuf_t *sb, int c) { unsigned char *b = csq_space(sb, 4); b[0] = c & 255; b[1] = c >> 8 & 255; b[2] = c >> 16 & 255; b[3] = c >> 24; }
+static void csq_write(sizebuf_t *sb, const unsigned char *data, int n) { memcpy(csq_space(sb, n), data, n); }
 static void csq_writestring(sizebuf_t *sb, const char *s) { csq_write(sb, (const unsigned char *)(s ? s : ""), s ? (int)strlen(s) + 1 : 1); }
 
 #define Con_Print csq_text
+#define Con_Printf csq_print
 #define VM_Warning csq_warning
 #define VM_CheckEmptyString csq_checkempty
 static void csq_checkempty(prvm_prog_t *prog, const char *s) { if (ISWHITESPACE(s[0])) prog->error_cmd("%s: Bad string", prog->name); }

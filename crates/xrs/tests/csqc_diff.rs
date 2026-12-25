@@ -21,6 +21,13 @@ extern "C" {
     fn csq_count(i: c_int, n: *mut [c_int; 2]) -> *const c_char;
 }
 
+/// msg::buffer calls it for a full buffer, which the driver never makes
+#[no_mangle]
+unsafe extern "C" fn SZ_GetSpace(_: *mut c_char, _: c_int) -> *mut c_char {
+    eprintln!("a message overflowed");
+    std::process::abort()
+}
+
 // so the linker finds the port the C glue calls
 struct Keep(#[allow(dead_code)] *const ());
 unsafe impl Sync for Keep {}

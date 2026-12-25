@@ -18,10 +18,10 @@
 
 //! What the QuakeC VM does around the interpreter: the entities of a program and their reuse, entity text and spawn
 //! functions, the steps of loading a program that follow its file, console commands, break- and watchpoints, the leak
-//! test, stack traces, profiles, and the entering and leaving of functions.
+//! test, stack traces and profiles.
 //!
 //! crate::progs has the files, strings, lookups, value texts and the garbage collection. The interpreter loop
-//! (prvm_execprogram.h) and the glue that registers commands and raises load errors stay C.
+//! (prvm_execprogram.h), which enters and leaves functions, and the glue that registers commands and raises load errors stay C.
 //!
 //! prog->error_cmd does not return, it jumps out of all frames: nothing here holds memory of Rust's allocator while
 //! it calls something that may raise an error.
@@ -30,7 +30,6 @@ mod commands;
 mod debug;
 mod edict;
 mod engine;
-mod exec;
 mod leak;
 mod load;
 mod print;

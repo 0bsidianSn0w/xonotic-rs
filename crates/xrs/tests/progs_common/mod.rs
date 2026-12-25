@@ -155,9 +155,9 @@ pub fn normal(s: String) -> String {
                 line.replace_range(j..i, "");
             }
         }
-        // (the number: see progs.rs, the C has none where it would try for ever)
-        if let Some(i) = line.find("bad number ") {
-            line.truncate(i);
+        // where in the source it was called
+        if let Some(i) = line.find(" (called at ") {
+            line.replace_range(i.., "\n");
         }
         // The macros of progsvm.h print where in the C they were used, for each access to a field no program lacks
         if let Some(i) = line.find("Invalid fieldoffset at ") {
@@ -190,7 +190,10 @@ pub fn both<T: PartialEq + std::fmt::Debug>(what: &str, mut f: impl FnMut(&Side)
             *l = l.lines().take(n).collect::<Vec<_>>().join("\n");
         }
     }
-    assert!(c == r, "{what}: C {c:?}\nRust {r:?}");
+    if c != r {
+        let end = |s: &str| s[s.len().saturating_sub(1500)..].to_string();
+        panic!("{what}: C {c:?}\nRust {r:?}\nC printed\n{}\nRust printed\n{}", end(&cl), end(&rl));
+    }
     if cl != rl {
         let i = cl.lines().zip(rl.lines()).take_while(|(a, b)| a == b).count();
         let from = |s: &str| s.lines().skip(i).take(6).collect::<Vec<_>>().join("\n");
