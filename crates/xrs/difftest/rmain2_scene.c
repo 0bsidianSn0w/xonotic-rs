@@ -64,7 +64,7 @@ static void put(uint64_t what, uint64_t value)
 static uint64_t ptr(const void *p)
 {
 	const unsigned char *b = (const unsigned char *)p;
-	if (!p) return 0;
+	if (!p || fast) return 0;
 	if (b >= arena && b < arena + arena_max) return (1ull << 40) + (b - arena);
 	if ((size_t)p > 1000000) abort(); // something else than a handle
 	return (uint64_t)(size_t)p;

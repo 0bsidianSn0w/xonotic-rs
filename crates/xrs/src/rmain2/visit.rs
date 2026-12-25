@@ -17,45 +17,19 @@
 
 //! What is done with every entity the view sees: caching its animation, drawing it in the passes of a frame, finding
 //! its water planes. Also sorting the entities, and the adaptation of the eye to the light around it.
-//!
-//! An entity is 800 bytes and its model far away, so the loops load both ahead.
 
 use super::env::{bound, count, int, stat, value, Env};
 use crate::shadow::{dot, length};
 use crate::sys::{entity_render_t, model_t};
-use crate::v4::prefetch;
-use core::mem::offset_of;
-use core::ptr::addr_of;
-
-/// entities to load ahead: the entity first, and later, when it has arrived, what is needed of its model
-const ENTITY_AHEAD: usize = 6;
-const MODEL_AHEAD: usize = 2;
 
 /// Calls `f` for each visible entity. What `f` calls may change any of the engine's variables, so they are read again
 /// each time.
 #[inline(always)]
 unsafe fn each_visible(env: &Env, f: impl Fn(*mut entity_render_t)) {
-    let visible = |i: usize| i < *env.numentities as usize && *(*env.viewcache).entityvisible.add(i) != 0;
-    let entity = |i: usize| *(*env.entities).add(i);
-    // the first ones have nobody before them to load them
-    if *env.numentities > 0 {
-        for i in (0..ENTITY_AHEAD).filter(|&i| visible(i)) {
-            prefetch(addr_of!((*entity(i)).model));
-        }
-    }
     let mut i = 0;
     while (i as i64) < *env.numentities as i64 {
-        if visible(i + ENTITY_AHEAD) {
-            let e = entity(i + ENTITY_AHEAD);
-            prefetch(e);
-            prefetch(addr_of!((*e).model));
-        }
-        if visible(i + MODEL_AHEAD) {
-            let model = (*entity(i + MODEL_AHEAD)).model;
-            prefetch((model as *const u8).wrapping_add(offset_of!(model_t, Draw)));
-        }
-        if visible(i) {
-            f(entity(i));
+        if *(*env.viewcache).entityvisible.add(i) != 0 {
+            f(*(*env.entities).add(i));
         }
         i += 1;
     }

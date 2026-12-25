@@ -1,0 +1,31 @@
+cd crates/xrs/src/rmain2
+t() { cargo test --release -p xrs --features difftest --test rmain2_diff > /tmp/m.log 2>&1; }
+m() { # file, from, to (fixed strings)
+	cp $1 /tmp/keep
+	python3 -c "import sys;p,a,b=sys.argv[1:];s=open(p).read();assert s.count(a)>=1,a;open(p,'w').write(s.replace(a,b,1))" "$1" "$2" "$3" || { echo "NOT APPLIED $2"; return; }
+	if XRS_SCENES=6000 t; then echo "MISSED $1: $2 -> $3"; elif grep -q "scenes differ" /tmp/m.log; then echo "caught $1: $2 -> $3 ($(grep -o '[0-9]* scenes differ' /tmp/m.log))"; else echo "BROKEN $1: $2"; grep -m3 "^error\|panicked" /tmp/m.log; fi
+	cp /tmp/keep $1
+}
+m program.rs "0.25 } else" "0.26 } else"
+m program.rs "(0..FEATURES).rev()" "(0..FEATURES)"
+m program.rs "mode == mode" "mode >= mode"
+m visit.rs "current > goal" "current >= goal + 1.0"
+m visit.rs "(model, skin));" "(model, 0 * skin));"
+m surfaces.rs "showsurfaces != 3" "showsurfaces != 2"
+m surfaces.rs "isworld && n == 0" "n == 0"
+m view.rs "< p.dist + bias" "<= p.dist"
+m view.rs "> 0.2" "> 0.3"
+m post.rs "x <= 2" "x <= 1"
+m post.rs "exponent < 32.0" "exponent < 16.0"
+m post.rs "* 0.75" "* 0.76"
+m water.rs "hideplayer(2)" "hideplayer(1)"
+m water.rs "mode & 2" "mode & 1"
+m water.rs "1 => 3" "1 => 4"
+m water.rs "&& plane.camera_entity != 0" ""
+m decals.rs "n > MAX_TRIANGLES as c_int" "n > 100"
+m decals.rs "bound(1, int" "bound(2, int"
+m decals.rs "axes.right, neg(axes.right)" "neg(axes.right), axes.right"
+m decals.rs "(*decalsystem).lastupdatetime = *env.scenetime;" ""
+m tables.rs "0.004" "0.0040001"
+m tables.rs "x.max(y) + 1]" "x.max(y)]"
+m tables.rs "[s, -1.0, -t]" "[s, -1.0, t]"
