@@ -88,27 +88,33 @@ struct Region {
 }
 
 /// R_UploadPartialTexture
+#[inline]
 unsafe fn upload_part(tex: &Textures, glt: &GlTexture, r: Region) {
     let env = tex.env();
-    let bad = if r.data.is_null() {
-        Some(c"R_UploadPartialTexture \"%s\": partial update with NULL pixels")
-    } else if glt.texturetype != GLTEXTURETYPE_2D {
-        Some(c"R_UploadPartialTexture \"%s\": partial update of type other than 2D")
-    } else if (*glt.textype).textype == TEXTYPE_PALETTE {
-        Some(c"R_UploadPartialTexture \"%s\": partial update of paletted texture")
-    } else if glt.flags & (TEXF_MIPMAP | TEXF_PICMIP) != 0 {
-        Some(c"R_UploadPartialTexture \"%s\": partial update not supported with MIPMAP or PICMIP flags")
-    } else if glt.inputwidth != glt.tilewidth || glt.inputheight != glt.tileheight || glt.tiledepth != 1 {
-        Some(c"R_UploadPartialTexture \"%s\": partial update not supported with stretched or special textures")
-    } else {
-        None
-    };
-    if let Some(message) = bad {
-        (env.sys_error)(message.as_ptr(), glt.identifier.as_ptr());
+    let whole = glt.inputwidth == glt.tilewidth && glt.inputheight == glt.tileheight && glt.tiledepth == 1;
+    if r.data.is_null() || glt.texturetype != GLTEXTURETYPE_2D || (*glt.textype).textype == TEXTYPE_PALETTE || glt.flags & (TEXF_MIPMAP | TEXF_PICMIP) != 0 || !whole {
+        no_part(env, glt, r.data.is_null());
     }
     with_bound(*env.gl, glt, |gl, target| {
         (gl.fns.tex_sub_image_2d)(target, 0, r.x, r.y, r.width, r.height, glt.glformat as u32, glt.gltype as u32, r.data as *const c_void);
     });
+}
+
+/// Says why there can't be an update of a part of this texture.
+#[cold]
+unsafe fn no_part(env: &TexEnv, glt: &GlTexture, nodata: bool) -> ! {
+    let message = if nodata {
+        c"R_UploadPartialTexture \"%s\": partial update with NULL pixels"
+    } else if glt.texturetype != GLTEXTURETYPE_2D {
+        c"R_UploadPartialTexture \"%s\": partial update of type other than 2D"
+    } else if (*glt.textype).textype == TEXTYPE_PALETTE {
+        c"R_UploadPartialTexture \"%s\": partial update of paletted texture"
+    } else if glt.flags & (TEXF_MIPMAP | TEXF_PICMIP) != 0 {
+        c"R_UploadPartialTexture \"%s\": partial update not supported with MIPMAP or PICMIP flags"
+    } else {
+        c"R_UploadPartialTexture \"%s\": partial update not supported with stretched or special textures"
+    };
+    (env.sys_error)(message.as_ptr(), glt.identifier.as_ptr())
 }
 
 /// R_UploadFullTexture: `data` is NULL or holds `datasize` bytes.
@@ -330,29 +336,19 @@ pub unsafe extern "C" fn xrs_tex_renderbuffer(tex: *mut Textures, pool: *mut Tex
 #[no_mangle]
 #[allow(clippy::too_many_arguments)]
 pub unsafe extern "C" fn xrs_tex_update(tex: *mut Textures, glt: *mut GlTexture, data: *const u8, x: c_int, y: c_int, z: c_int, width: c_int, height: c_int, depth: c_int, combine: c_int) {
-    let tex = &mut *tex;
-    let env = tex.env();
-    if data.is_null() {
-        (env.host_error)(c"R_UpdateTexture: no data supplied".as_ptr());
+    if data.is_null() || glt.is_null() || (*glt).texnum == 0 {
+        return no_update((*tex).env(), glt, data);
     }
-    if glt.is_null() {
-        (env.host_error)(c"R_UpdateTexture: no texture supplied".as_ptr());
-    }
-    let g = &mut *glt;
-    if g.texnum == 0 {
-        (env.dprintf)(c"R_UpdateTexture: texture %p \"%s\" in pool %p has not been uploaded yet\n".as_ptr(), glt as *const c_void, g.identifier.as_ptr(), g.pool as *const c_void);
-        return;
-    }
+    let (tex, g) = (&mut *tex, &mut *glt);
     if g.bufferpixels.is_null() {
-        upload_full(tex, g, data, g.inputdatasize as usize);
-        return;
+        return upload_full(tex, g, data, g.inputdatasize as usize);
     }
     // depth and sides are not fully implemented here - can still do full updates but not partial.
     if g.inputdepth != 1 || g.sides != 1 {
-        (env.host_error)(c"R_UpdateTexture on buffered texture that is not 2D\n".as_ptr());
+        (tex.env().host_error)(c"R_UpdateTexture on buffered texture that is not 2D\n".as_ptr());
     }
     if !tex_store(g, data, x, y, z, width, height, depth, combine) {
-        (env.host_error)(
+        (tex.env().host_error)(
             c"R_UpdateTexture on buffered texture with out of bounds coordinates (%i %i %i to %i %i %i is not within 0 0 0 to %i %i %i)".as_ptr(),
             x, y, z, x.wrapping_add(width), y.wrapping_add(height), z.wrapping_add(depth), g.tilewidth, g.tileheight, g.tiledepth,
         );
@@ -360,6 +356,19 @@ pub unsafe extern "C" fn xrs_tex_update(tex: *mut Textures, glt: *mut GlTexture,
     if combine == 0 {
         upload_part(tex, g, Region { data, x, y, width, height });
     }
+}
+
+/// Says what R_UpdateTexture is missing.
+#[cold]
+unsafe fn no_update(env: &TexEnv, glt: *const GlTexture, data: *const u8) {
+    if data.is_null() {
+        (env.host_error)(c"R_UpdateTexture: no data supplied".as_ptr());
+    }
+    if glt.is_null() {
+        (env.host_error)(c"R_UpdateTexture: no texture supplied".as_ptr());
+    }
+    let g = &*glt;
+    (env.dprintf)(c"R_UpdateTexture: texture %p \"%s\" in pool %p has not been uploaded yet\n".as_ptr(), glt as *const c_void, g.identifier.as_ptr(), g.pool as *const c_void);
 }
 
 /// R_RealGetTexture: the name in GL of a texture (the white one for NULL) after its deferred updates

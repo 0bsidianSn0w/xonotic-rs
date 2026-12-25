@@ -129,6 +129,7 @@ impl Textures {
 }
 
 /// Binds a texture on unit 0, and after `f`, which gets its target, what the engine has bound there.
+#[inline]
 pub(super) unsafe fn with_bound<R>(gl: *mut GlState, glt: &GlTexture, f: impl FnOnce(&GlState, u32) -> R) -> R {
     let gl = &mut *gl;
     gl.select_unit(0);

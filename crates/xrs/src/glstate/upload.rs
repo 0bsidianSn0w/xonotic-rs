@@ -209,6 +209,7 @@ pub(crate) unsafe fn tex_hasalpha_palette(data: *const u8, size: c_int, palette:
 /// # Safety
 /// `g` has a buffer of its tile size; `data` holds width * height of its pixels.
 #[allow(clippy::too_many_arguments)]
+#[inline]
 pub(crate) unsafe fn tex_store(g: &mut GlTexture, data: *const u8, x: c_int, y: c_int, z: c_int, width: c_int, height: c_int, depth: c_int, combine: c_int) -> bool {
     let tile = [g.tilewidth, g.tileheight, g.tiledepth];
     let inside = |min: c_int, size: c_int, tile: c_int| min >= 0 && size >= 0 && min as i64 + size as i64 <= tile as i64;
@@ -253,6 +254,7 @@ pub(crate) enum Changes {
 }
 
 /// Takes the changes in the buffer of a texture.
+#[inline]
 pub(crate) fn tex_takechanges(g: &mut GlTexture) -> Changes {
     let changed = g.buffermodified && !g.bufferpixels.is_null();
     let (from, to) = (g.modified_mins[1], g.modified_maxs[1]);

@@ -155,7 +155,7 @@ fn bench() {
                     best[side] = best[side].min(glstate_seconds() - t);
                 }
             }
-            println!("{name:24} C {:9.2} us  Rust {:9.2} us  {:.2}x", best[0] / *n as f64 * 1e6, best[1] / *n as f64 * 1e6, best[0] / best[1]);
+            println!("{name:24} C {:10.4} us  Rust {:10.4} us  {:.2}x", best[0] / *n as f64 * 1e6, best[1] / *n as f64 * 1e6, best[0] / best[1]);
         }
         glstate_R_test_benchstop();
         glstate_C_test_benchstop();
