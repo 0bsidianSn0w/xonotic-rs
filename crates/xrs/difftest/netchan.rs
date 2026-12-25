@@ -60,7 +60,7 @@ pub fn build(engine: &Path, out: &Path) {
     let netconn = netconn.replace("strtol(s, NULL, 0)", "(strtol)(s, NULL, 0)");
 
     let a = lhnet.find("typedef struct lhnetaddressnative_s").unwrap();
-    let b = lhnet.find("typedef struct lhnetpacket_s").unwrap();
+    let b = lhnet.find("#ifndef XRS_RUST\ntypedef struct lhnetpacket_s").unwrap();
     // names are looked up without the system's resolver
     let mut body = String::from(
         "static struct { struct addrinfo info; struct sockaddr_storage address; } fake_info;\n\
