@@ -1,0 +1,30 @@
+call, 0 locals, 0 parameters of 1        C     19.35 ns  Rust     17.81 ns  1.09x
+call, 2 locals, 2 parameters of 1        C     25.19 ns  Rust     19.44 ns  1.30x
+call, 4 locals, 2 parameters of 1        C     27.14 ns  Rust     18.92 ns  1.43x
+call, 6 locals, 2 parameters of 3        C     31.94 ns  Rust     20.53 ns  1.56x
+call, 12 locals, 4 parameters of 3       C     44.31 ns  Rust     22.24 ns  1.99x
+call, 40 locals, 8 parameters of 3       C     96.23 ns  Rust     31.73 ns  3.03x
+entity made and removed, 40 in use       C    185.07 ns  Rust     77.87 ns  2.38x
+entity made and removed, 1000 in use     C      4.09 ns  Rust      1.57 ns  2.60x
+entity of a map                          C   1143.50 ns  Rust    882.07 ns  1.30x
+test bench ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 1.62s
+x86_64-pc-windows-gnu 0
+x86_64-apple-darwin 0
+aarch64-apple-darwin 0
+warning: unused variable: `row`
+  --> crates/xrs/src/image/pixels.rs:97:13
+   |
+97 |         let row = &inp[walk.row(y)..][..w];
+   |             ^^^ help: if this is intentional, prefix it with an underscore: `_row`
+   |
+   = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `xrs` (lib) generated 1 warning (run `cargo fix --lib -p xrs` to apply 1 suggestion)
+    Finished `release` profile [optimized + debuginfo] target(s) in 23.47s
+engine 0
+without Rust: csprogs.c 0
+without Rust: mvm_cmds.c 0
+without Rust: prvm_edict.c 0
+without Rust: prvm_exec.c 0
+exit code 0
