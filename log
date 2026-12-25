@@ -1,0 +1,56 @@
+test benchmark ... ignored
+test client_matches ... ok
+test encryption_matches ... ok
+test handshakes_match ... ok
+test host_keys_match ... ok
+test loopback_matches ... ok
+test ports_match ... ok
+test real_sockets_work ... ok
+test server_matches ... ok
+test result: ok. 8 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.58s
+test benchmark ... ignored
+test info_strings_match ... ok
+test rfc_vectors ... ok
+test addresses_match ... ok
+test channel_matches ... ok
+test hashes_match ... ok
+test server_list_matches ... ok
+test server_matches ... ok
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 31.49s
+test benchmark ... getstatus                        C    1044.5 ns  Rust     659.2 ns  C/Rust 1.58
+getinfo                          C     620.1 ns  Rust     447.5 ns  C/Rust 1.39
+getchallenge                     C     264.5 ns  Rust     147.9 ns  C/Rust 1.79
+connect                          C     345.0 ns  Rust     169.7 ns  C/Rust 2.03
+ack                              C     223.3 ns  Rust      98.2 ns  C/Rust 2.28
+authenticate and check           C     989.4 ns  Rust     993.1 ns  C/Rust 1.00
+encrypt and decrypt              C    1242.2 ns  Rust    1244.0 ns  C/Rust 1.00
+loopback packet                  C      39.0 ns  Rust      24.5 ns  C/Rust 1.59
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.36s
+test benchmark ... md4 64 KB                        C   53590.0 ns  Rust   54671.0 ns  C/Rust 0.98
+hmac-md4 8 bytes                 C     305.8 ns  Rust     237.6 ns  C/Rust 1.29
+hmac-md4 300 bytes               C     522.6 ns  Rust     446.2 ns  C/Rust 1.17
+address from and to text         C     265.1 ns  Rust      90.3 ns  C/Rust 2.93
+known server, 600 in the list    C     926.0 ns  Rust     158.2 ns  C/Rust 5.85
+rebuild view, 600 servers        C     382.5 ns  Rust     208.0 ns  C/Rust 1.84
+packet there, 60 bytes           C     803.1 ns  Rust      48.0 ns  C/Rust 16.74
+packet there, 1300 bytes         C     825.1 ns  Rust      91.4 ns  C/Rust 9.02
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.32s
+test benchmark ... getstatus                        C    1057.4 ns  Rust     660.8 ns  C/Rust 1.60
+getinfo                          C     641.8 ns  Rust     443.5 ns  C/Rust 1.45
+getchallenge                     C     268.8 ns  Rust     146.0 ns  C/Rust 1.84
+connect                          C     340.7 ns  Rust     169.7 ns  C/Rust 2.01
+ack                              C     227.6 ns  Rust     100.8 ns  C/Rust 2.26
+authenticate and check           C     990.5 ns  Rust     993.0 ns  C/Rust 1.00
+encrypt and decrypt              C    1240.6 ns  Rust    1247.1 ns  C/Rust 0.99
+loopback packet                  C      38.8 ns  Rust      24.5 ns  C/Rust 1.58
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.36s
+test benchmark ... md4 64 KB                        C   53599.0 ns  Rust   54671.0 ns  C/Rust 0.98
+hmac-md4 8 bytes                 C     305.8 ns  Rust     237.6 ns  C/Rust 1.29
+hmac-md4 300 bytes               C     524.8 ns  Rust     446.3 ns  C/Rust 1.18
+address from and to text         C     257.9 ns  Rust      89.9 ns  C/Rust 2.87
+known server, 600 in the list    C     914.8 ns  Rust     158.5 ns  C/Rust 5.77
+rebuild view, 600 servers        C     383.4 ns  Rust     210.0 ns  C/Rust 1.83
+packet there, 60 bytes           C     817.3 ns  Rust      48.3 ns  C/Rust 16.93
+packet there, 1300 bytes         C     829.5 ns  Rust      91.3 ns  C/Rust 9.08
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.32s
+exit code 0
