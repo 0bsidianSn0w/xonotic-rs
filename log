@@ -1,0 +1,14 @@
+no pgo/ directory (or not gcc): building without profile data (defrag/train.sh records one)
+-rwxr-xr-x 1 runner runner 13330016 Dec 25 09:14 bin/xonotic-defrag
+39:../../../cl_collision.c:241:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+43:../../../cl_collision.c:279:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+47:../../../cl_collision.c:507:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+51:../../../cl_collision.c:738:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+90:../../../fs.c:2336:17: warning: ignoring return value of ‘getcwd’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+115:../../../model_shared.c:4918:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+119:../../../model_shared.c:5005:9: warning: ISO C90 forbids mixed declarations and code [-Wdeclaration-after-statement]
+133:../../../prvm_fieldorder.c:159:85: warning: comparison of integer expressions of different signedness: ‘uint32_t’ {aka ‘unsigned int’} and ‘int’ [-Wsign-compare]
+make[2]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine/build-obj/release/darkplaces-sdl'
+strip darkplaces-sdl
+make[1]: Leaving directory '/home/runner/work/xonotic-rs/xonotic-rs/engine'
+exit code 0
