@@ -44,6 +44,7 @@ pub mod keys;
 pub mod font;
 pub mod world;
 pub mod svphys;
+pub mod svsend;
 pub mod clmain;
 pub mod clinput;
 pub mod material;
@@ -59,11 +60,13 @@ pub mod msg;
 pub mod netchan;
 pub mod particles;
 pub mod q3load;
+pub(crate) mod qcvm;
 pub mod rsurf;
 pub mod screen;
 pub mod shadow;
 pub mod skelbuild;
 pub mod sndmix;
+pub mod svvm;
 /// C types and functions of the engine (tools/bindgen.sh)
 pub mod surf;
 pub mod sys;
@@ -72,6 +75,7 @@ pub mod tracecache;
 pub mod utf8;
 pub(crate) mod v4;
 pub mod vis;
+pub mod vmcmds;
 pub mod vmstr;
 
 // native QuakeC (its extern "C" API is part of this library)

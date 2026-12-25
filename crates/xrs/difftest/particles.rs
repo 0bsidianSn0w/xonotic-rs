@@ -179,13 +179,14 @@ void xrs_pt_verts(int rust, const particle_t *p, int *list, int n, float *v, flo
 }
 // benchmarks: seconds for `rounds` runs, without logging
 static double pt_now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
+// p has other particles for every round: the branches of a list that repeats are predicted, those of a game are not
 double xrs_pt_bench_sim(int rust, const particle_t *p, int num, int rounds)
 {
 	double t = 0, a, time = cl.time; int k; particle_t *w = malloc((num + 1) * sizeof(*w));
 	pt_logging = 0;
 	for (k = 0; k < rounds; k++)
 	{
-		memcpy(w, p, num * sizeof(*w)); cl.particles = w; cl.num_particles = num; cl.free_particle = 0; cl.max_particles = num + 1; cl.particles_updatetime = time - 0.01;
+		memcpy(w, p + (size_t)k * num, num * sizeof(*w)); cl.particles = w; cl.num_particles = num; cl.free_particle = 0; cl.max_particles = num + 1; cl.particles_updatetime = time - 0.01;
 		a = pt_now(); if (rust) R_R_DrawParticles(); else C_R_DrawParticles(); t += pt_now() - a;
 	}
 	free(w); cl.particles = NULL; pt_logging = 1;
