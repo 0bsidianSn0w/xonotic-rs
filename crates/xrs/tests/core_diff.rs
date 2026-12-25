@@ -135,7 +135,7 @@ impl std::ops::Deref for Side {
     }
 }
 impl Side {
-    /// text with this side's directory replaced
+    /// text with this side's directory and prefix replaced
     fn neutral(&self, s: Vec<u8>) -> Vec<u8> {
         let root = self.root.to_str().unwrap().as_bytes();
         let mut out = Vec::with_capacity(s.len());
@@ -145,6 +145,9 @@ impl Side {
                 out.extend(&root[..root.len() - 1]);
                 out.push(b'@');
                 i += root.len();
+            } else if s[i..].starts_with(b"coreref_") || s[i..].starts_with(b"corexrs_") {
+                // the name of a function in a warning
+                i += 8;
             } else {
                 out.push(s[i]);
                 i += 1;
@@ -413,6 +416,25 @@ fn fill(p: &Pair, r: &mut Rng) {
     }
 }
 
+/// archives that aren't mounted with their directory
+const DOWNLOADS: &[&str] = &["dlcache/a.pk3", "dlcache/b.pk3", "dlcache/c.pak", "dlcache/d.dpk", "dlcache/e.pk3dir"];
+fn fill_downloads(p: &Pair, r: &mut Rng) {
+    for game in ["data", "Mod1", "mod2"] {
+        for name in DOWNLOADS {
+            if name.ends_with("dir") {
+                p.write(&format!("base/{game}/{name}/a.txt"), b"from a directory");
+                continue;
+            }
+            let files = content(r, true);
+            let mut data = if name.ends_with("pak") { pak(&files) } else { zip(&files) };
+            if r.one_in(6) {
+                data.truncate(r.n(data.len()));
+            }
+            p.write(&format!("base/{game}/{name}"), &data);
+        }
+    }
+}
+
 fn random_name(r: &mut Rng) -> CString {
     let mut s = match r.n(12) {
         0 => {
@@ -482,6 +504,7 @@ fn file_system() {
     for round in 0..250 {
         let mut p = Pair::new("files");
         fill(&p, &mut r);
+        fill_downloads(&p, &mut r);
         // without a user's directory the C looks at the root of the disk, which may change
         let user = !r.one_in(5);
         let game2 = r.pick(&[None, None, Some(c""), Some(c"mod3")]);
@@ -505,7 +528,10 @@ fn file_system() {
             }
             let name = random_name(&mut r);
             let (f1, f2) = (r.one_in(2), r.one_in(2));
-            let op = if step == 0 { 0 } else { r.n(26) };
+            let mut op = if step == 0 { 0 } else { r.n(26) };
+            if matches!(op, 5..=8 | 19) && is_directory(&p, &name) {
+                op = 18;
+            }
             p.what = format!("round {round} step {step} op {op} {name:?} {f1} {f2}");
             unsafe {
                 match op {
@@ -530,7 +556,7 @@ fn file_system() {
                         p.both(|s| (0..20).map(|i| (text((s.all_game_dirs)(i, 0)), text((s.all_game_dirs)(i, 1)))).collect::<Vec<_>>());
                     }
                     1 | 2 => {
-                        let name = if r.one_in(4) { name } else { c(format!("{}{}", r.pick(&["pak0", "Pak1", "zz", "b", "dl"]), r.pick(&[".pk3", ".PK3", ".pak", ".dpk", ".obb", ".pk3dir", ".dpkdir", ".zip"])).as_bytes()) };
+                        let name = if r.one_in(4) { name } else if r.one_in(2) { c(r.pick(DOWNLOADS).as_bytes()) } else { c(format!("{}{}", r.pick(&["pak0", "Pak1", "zz", "b", "dl"]), r.pick(&[".pk3", ".PK3", ".pak", ".dpk", ".obb", ".pk3dir", ".dpkdir", ".zip"])).as_bytes()) };
                         let already = !r.one_in(5);
                         let x = p.both(|s| {
                             let mut a = true;
@@ -661,6 +687,21 @@ fn file_system() {
     }
     println!("{stats:?}");
     assert!(stats[..7].iter().enumerate().all(|(i, &n)| n > if i == 3 { 0 } else { 200 }), "{stats:?}");
+}
+
+/// A directory can be opened, but says it has 2^63 bytes: loading it ends the engine, with and without the port.
+fn is_directory(p: &Pair, name: &CStr) -> bool {
+    let found = p.sides.iter().map(|s| unsafe {
+        let f = (s.open_virtual)(name.as_ptr(), true);
+        let large = !f.is_null() && (s.size)(f) > 1 << 40;
+        if !f.is_null() {
+            (s.close)(f);
+        }
+        large
+    });
+    let found = found.fold(false, |a, b| a | b);
+    log();
+    found
 }
 
 /// a game directory that exists more often than those of random_name

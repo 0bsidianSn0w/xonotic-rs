@@ -72,6 +72,8 @@ int _Thread_UnlockMutex(void *m, const char *f, int l) { Con_Printf(")"); return
 static void H_Init(const char *base, const char *user, const char *game1, const char *game2)
 {
 	fs_mutex = &fs_mutex;
+	// (wad.c sees by it whether its list exists)
+	cls.permanentmempool = (mempool_t *)&cls;
 	strcpy(fs_basedir, base);
 	strcpy(fs_userdir, user);
 	gamedirname1 = game1;
