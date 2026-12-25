@@ -1,0 +1,11 @@
+caught surf/lightinfo.rs s/3 if infront => stack.push_both(back, front)/3 if infront => stack.push_both(front, back)/
+caught surf/lightinfo.rs s/\& mf::NOCULLFACE != 0 || t.faces/\& mf::NOCULLFACE == 0 || t.faces/
+caught surf/lightinfo.rs s/let front = self.lightmaxs\[axis\] >= /let front = self.lightmaxs[axis] > /
+caught surf/lightinfo.rs s/sort_by_texture((/if false {} else if true {} else { sort_by_texture((/; s/info.outnumsurfaces as usize));/info.outnumsurfaces as usize)) };/
+caught skins/sprite.rs s/i as u8\];/255];/
+caught skins/sprite.rs s/up.wrapping_sub(height)/up.wrapping_add(height)/
+caught skins/alias.rs s/scene.framerate = 10.0/scene.framerate = 11.0/
+caught skins/mdl.rs s/for j in 0..images {/for j in 1..images {/
+caught models/dynamic.rs s/max_textures \* 2/max_textures * 3/
+status 0
+exit code 0
