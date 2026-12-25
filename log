@@ -1,0 +1,95 @@
+    Updating crates.io index
+ Downloading crates ...
+    Finished `release` profile [optimized + debuginfo] target(s) in 3m 18s
+     Running tests/surf_diff.rs (target/release/build/xrs/c35ccf0b95457545/out/surf_diff-c35ccf0b95457545)
+
+running 1 test
+test random_scenes ... FAILED
+
+failures:
+
+---- random_scenes stdout ----
+leafs seen: C 163246, port 163246
+portals looked at: C 42351, port 42351
+boxes traced: C 13654, port 13654
+triangles lit: C 763178, port 763178
+triangles casting shadows: C 375671, port 375671
+surfaces lit: C 169905, port 169905
+larger occluder trees: C 0, port 0
+
+thread 'random_scenes' (6593) panicked at crates/xrs/tests/surf_diff.rs:84:9:
+never: larger occluder trees
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    random_scenes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 12.27s
+
+error: test failed, to rerun pass `-p xrs --test surf_diff`
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+     Running tests/surf_diff.rs (target/release/build/xrs/c35ccf0b95457545/out/surf_diff-c35ccf0b95457545)
+
+running 1 test
+world visibility, pvs: C 92.703 us, port 94.783 us, 0.98 times as fast
+the same, no pvs: C 83.682 us, port 76.448 us, 1.09 times as fast
+the same, portals: C 10.695 us, port 10.464 us, 1.02 times as fast
+light info: C 12.184 us, port 12.096 us, 1.01 times as fast
+light info, svbsp: C 93.600 us, port 94.281 us, 0.99 times as fast
+light info, BIH: C 40.302 us, port 30.895 us, 1.30 times as fast
+shadow map, 8000 surfaces: C 108.067 us, port 108.877 us, 0.99 times as fast
+light, 8000 surfaces: C 98.192 us, port 95.686 us, 1.03 times as fast
+1000 lightmaps: C 521.798 us, port 670.060 us, 0.78 times as fast
+20 stains: C 102.014 us, port 105.231 us, 0.97 times as fast
+water planes, 8000 surfaces: C 23.906 us, port 25.800 us, 0.93 times as fast
+test bench ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.79s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 43.31s
+     Running tests/models_diff.rs (target/release/build/xrs/395a6fa07bd5f150/out/models_diff-395a6fa07bd5f150)
+
+running 1 test
+600 names: C 921.523 us, port 663.463 us, 1.39 times as fast
+shadow mesh, 20000 triangles: C 4275.686 us, port 4143.643 us, 1.03 times as fast
+bounds, 60000 vertices: C 146.350 us, port 138.470 us, 1.06 times as fast
+sorting 20000 surfaces: C 2593.126 us, port 1102.007 us, 2.35 times as fast
+sky and water of 20000 surfaces: C 41.903 us, port 41.303 us, 1.01 times as fast
+1000 dynamic surfaces: C 188.654 us, port 74.624 us, 2.53 times as fast
+snapping 60000 vertices: C 305.392 us, port 293.523 us, 1.04 times as fast
+test bench ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.92s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 44.01s
+     Running tests/lightgen_diff.rs (target/release/build/xrs/bd01274a66705538/out/lightgen_diff-bd01274a66705538)
+
+running 1 test
+lightmaps: C 306749.641 us, port 456879.047 us, 0.67 times as fast
+light grid and vertices: C 28585.427 us, port 32287.794 us, 0.89 times as fast
+test bench ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 6.60s
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.02s
+     Running tests/surf_diff.rs (target/release/build/xrs/c35ccf0b95457545/out/surf_diff-c35ccf0b95457545)
+
+running 1 test
+world visibility, pvs: C 91.621 us, port 95.748 us, 0.96 times as fast
+the same, no pvs: C 84.763 us, port 73.300 us, 1.16 times as fast
+the same, portals: C 10.493 us, port 10.399 us, 1.01 times as fast
+light info: C 12.230 us, port 12.069 us, 1.01 times as fast
+light info, svbsp: C 94.596 us, port 93.331 us, 1.01 times as fast
+light info, BIH: C 39.545 us, port 31.066 us, 1.27 times as fast
+shadow map, 8000 surfaces: C 106.484 us, port 109.132 us, 0.98 times as fast
+light, 8000 surfaces: C 97.464 us, port 95.677 us, 1.02 times as fast
+1000 lightmaps: C 523.245 us, port 672.425 us, 0.78 times as fast
+20 stains: C 108.244 us, port 109.390 us, 0.99 times as fast
+water planes, 8000 surfaces: C 25.534 us, port 24.316 us, 1.05 times as fast
+test bench ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.79s
+
+status 0
+exit code 0
