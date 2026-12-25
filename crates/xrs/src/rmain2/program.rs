@@ -130,7 +130,7 @@ unsafe fn compile(env: &Env, perm: *mut Permutation, mode: c_uint, mut permutati
 ///
 /// # Safety
 /// `env` as the engine sets it up, `mode` a SHADERMODE.
-unsafe fn select(env: &Env, mode: c_uint, permutation: u64) {
+pub(super) unsafe fn select(env: &Env, mode: c_uint, permutation: u64) {
     let current = *env.current;
     // Most often it is the one in use, which the hash table would find too, after a cache miss or two
     if current.is_null() || !is(current, mode, permutation) {
@@ -151,7 +151,7 @@ unsafe fn select(env: &Env, mode: c_uint, permutation: u64) {
 
 /// binds a texture if the current program has the sampler
 #[inline(always)]
-unsafe fn bind(env: &Env, unit: usize, texture: *mut rtexture_t) {
+pub(super) unsafe fn bind(env: &Env, unit: usize, texture: *mut rtexture_t) {
     let unit = (**env.current).units[unit];
     if unit >= 0 {
         ((*env.material).texbind)(unit as c_uint, texture);

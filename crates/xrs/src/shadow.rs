@@ -290,7 +290,7 @@ fn light_planes(l: &rtlight_t) -> &[Plane] {
 }
 
 /// `Mem_ExpandableArray_RecordAtIndex` for every record in use, with its index
-unsafe fn records<T>(l: &memexpandablearray_t) -> impl Iterator<Item = (usize, *mut T)> + '_ {
+pub(crate) unsafe fn records<T>(l: &memexpandablearray_t) -> impl Iterator<Item = (usize, *mut T)> + '_ {
     let per = l.numrecordsperarray;
     (0..l.numarrays).flat_map(move |i| {
         let a = &*l.arrays.add(i);
@@ -311,7 +311,7 @@ unsafe fn records<T>(l: &memexpandablearray_t) -> impl Iterator<Item = (usize, *
 }
 
 /// `Mem_ExpandableArray_RecordAtIndex`
-unsafe fn record<T>(l: &memexpandablearray_t, index: usize) -> Option<*mut T> {
+pub(crate) unsafe fn record<T>(l: &memexpandablearray_t, index: usize) -> Option<*mut T> {
     let (i, j) = (index / l.numrecordsperarray, index % l.numrecordsperarray);
     if i >= l.numarrays {
         return None;

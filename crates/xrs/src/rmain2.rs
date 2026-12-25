@@ -19,8 +19,21 @@
 //! [`crate::shadow`], in the order of what it costs in a frame.
 //!
 //! - [`program`]: which shader program is in use, and the simple shaders (2D, depth, deferred lights)
+//! - [`visit`]: what is done with every entity the view sees
+//! - [`surfaces`]: which surfaces of a model to draw
+//! - [`view`]: viewport and vectors of a view, and the textures it is rendered to
+//! - [`post`]: from the rendered scene to what is shown: bloom, motion blur, colors
+//! - [`water`]: textures of water, mirrors, portals and cameras
 //!
-//! Each module has a record of the engine's variables and functions it uses. gl_rmain.c fills it in once, as a
-//! constant, so passing it costs nothing, and the tests put their own in. engine/xrs_rmain2.h is the C side.
+//! The engine's variables and functions they use are in constant records in gl_rmain.c ([`program::Env`],
+//! [`env::Env`]), so passing them costs nothing, and the tests put their own in. engine/xrs_rmain2.h is the C side.
+//! What stays in C are sequences of calls to other parts of the engine (R_RenderView, R_RenderScene, starting and
+//! stopping the renderer), compiling shaders and loading skins.
 
+pub mod env;
+pub mod post;
 pub mod program;
+pub mod surfaces;
+pub mod view;
+pub mod visit;
+pub mod water;
