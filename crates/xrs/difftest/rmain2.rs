@@ -45,7 +45,7 @@ pub fn build(engine: &Path, out: &Path) {
         println!("cargo:rerun-if-changed={}", engine.join(h).display());
     }
     println!("cargo:rerun-if-changed=difftest/rmain2_scene.c");
-    let (rmain, matrixlib, mathlib, zone) = (read("gl_rmain.c"), read("matrixlib.c"), read("mathlib.c"), read("zone.c"));
+    let (rmain, matrixlib, mathlib, zone, polygon) = (read("gl_rmain.c"), read("matrixlib.c"), read("mathlib.c"), read("zone.c"), read("polygon.c"));
     let scene = include_str!("rmain2_scene.c");
 
     let types = until(&rmain, "typedef struct r_glsl_permutation_s", "#define SHADERPERMUTATION_HASHSIZE") + "#define SHADERPERMUTATION_HASHSIZE 256\n";
@@ -95,6 +95,14 @@ pub fn build(engine: &Path, out: &Path) {
     for f in ["static void R_Water_StartFrame(", "static void R_Water_ProcessPlanes(", "static void R_Bloom_StartFrame(", "static void R_Bloom_MakeTexture(", "static qbool R_BlendView_IsTrivial(", "static void R_MotionBlurView(", "static void R_BlendView("] {
         code += &both(&rmain, f);
     }
+    // decals.rs
+    code += &format!("#ifndef XRS_RUST\n{}{}#endif\n", function(&rmain, "float RSurf_FogVertex("), function(&polygon, "int PolygonF_Clip("));
+    code += &until(&rmain, "void R_DecalSystem_Reset(", "static void R_DrawModelDecals(void)");
+    // tables.rs
+    code += &function(&rmain, "static void R_BuildNormalizationCube(");
+    code += &format!("#ifdef XRS_RMAIN2\n{}#endif\n", function(&rmain, "static void R_TraceFogTexture("));
+    code += &function(&rmain, "static void R_BuildFogTexture(");
+    code += &function(&rmain, "static void R_BuildFogHeightTexture(");
     code += "static void test_planepvs(r_waterstate_waterplane_t *p, const float *center)\n{\n";
     code += &both(&rmain, "\tif(!(p->materialflags & MATERIALFLAG_CAMERA))");
     code += "}\n";
@@ -117,11 +125,11 @@ pub fn build(engine: &Path, out: &Path) {
         }
     };
     for l in shared.lines().chain(code.lines()).chain(scene.lines()) {
-        let external = ["void ", "int ", "double ", "float ", "qbool ", "size_t ", "const matrix4x4_t ", "r_rendertarget_t ", "r_glsl_permutation_t ", "memexpandablearray_t ", "const xrs_", "cvar_t ", "rsurfacestate_t ", "r_refdef_t ", "viddef_t ", "client_state_t ", "host_static_t ", "r_framebufferstate_t ", "mempool_t ", "rtexturepool_t ", "rtexture_t ", "matrix4x4_t ", "unsigned short ", "const float ", "const msurface_t "];
-        if !external.iter().any(|t| l.starts_with(t)) || l.starts_with("void TEST_NAME") {
+        let external = ["void ", "unsigned char ", "char ", "int ", "double ", "float ", "qbool ", "size_t ", "const matrix4x4_t ", "r_rendertarget_t ", "r_glsl_permutation_t ", "memexpandablearray_t ", "const xrs_", "cvar_t ", "rsurfacestate_t ", "r_refdef_t ", "viddef_t ", "client_state_t ", "client_static_t ", "r_decalsystem_splatqueue_t ", "host_static_t ", "r_framebufferstate_t ", "mempool_t ", "rtexturepool_t ", "rtexture_t ", "matrix4x4_t ", "unsigned short ", "const float ", "const msurface_t "];
+        if !external.iter().any(|t| l.starts_with(t)) || l.contains(" TEST_NAME") {
             continue;
         }
-        let variables = l.split(" = ").next().unwrap();
+        let variables = l.split('=').next().unwrap();
         if let Some(paren) = variables.find('(') {
             add(l[..paren].split_whitespace().last().unwrap());
         } else {
@@ -142,6 +150,7 @@ pub fn build(engine: &Path, out: &Path) {
         }
         c += "#include \"quakedef.h\"\n#include \"r_shadow.h\"\n#include \"image.h\"\n#include \"csprogs.h\"\n#ifdef XRS_RUST\n#include \"xrs_shadow.h\"\n#include \"xrs_material.h\"\n#include \"xrs_rmain.h\"\n#include \"xrs_rmain2.h\"\nextern const xrs_material_env_t xrs_material_env;\nextern const xrs_frame_env_t xrs_frame_env;\n#endif\n#include <stdlib.h>\n#include <stddef.h>\n";
         c += &types;
+        c += &format!("#ifdef XRS_RUST\n{}#endif\n", span(&rmain, "typedef struct xrs_rsurf_env_s", "xrs_rsurf_env_t;\n"));
         c += &format!("#define TEST_NAME(name) {p}##name\n");
         let gl = |s: &str| s.replace("qgl", &format!("{p}qgl"));
         c += &gl(state);

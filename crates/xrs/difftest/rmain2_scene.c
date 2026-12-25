@@ -9,7 +9,7 @@ typedef struct test_result_s
 {
 	size_t words; // of the log
 	size_t used; // bytes of the arena
-	uint64_t counts[24]; // how often interesting things happened
+	uint64_t counts[28]; // how often interesting things happened
 }
 test_result_t;
 
@@ -18,8 +18,8 @@ static size_t arena_used, arena_max;
 static uint64_t *test_log;
 static size_t log_used, log_max;
 static qbool fast; // for benchmarks: no log
-static uint64_t counts[24];
-enum { N_PROGRAMS, N_BROKEN, N_COMPILED, N_UNIFORM, N_BIND, N_DRAWN, N_NOMODEL, N_CACHED, N_CVAR, N_QUEUED, N_LIGHTMAPS, N_NOWORLD, N_TARGETS, N_REUSED, N_FREED, N_QUADS, N_GHOSTS, N_TRIVIAL, N_SCENES, N_OFFSCREEN, N_FAILED, N_CAMERAS, N_PVS, N_SORTED };
+static uint64_t counts[28];
+enum { N_PROGRAMS, N_BROKEN, N_COMPILED, N_UNIFORM, N_BIND, N_DRAWN, N_NOMODEL, N_CACHED, N_CVAR, N_QUEUED, N_LIGHTMAPS, N_NOWORLD, N_TARGETS, N_REUSED, N_FREED, N_QUADS, N_GHOSTS, N_TRIVIAL, N_SCENES, N_OFFSCREEN, N_FAILED, N_CAMERAS, N_PVS, N_SORTED, N_DECALS, N_DECALSFADED, N_DECALSDRAWN, N_TOOMANY };
 
 // random numbers, one series for the scene and one for what the engine's functions answer
 static uint64_t rng, rng2;
@@ -77,6 +77,7 @@ static uint64_t hash(const void *data, size_t size)
 {
 	const unsigned char *b = (const unsigned char *)data;
 	uint64_t h = size;
+	if (fast) return 0;
 	while (size--) h = (h ^ *b++) * 0x100000001B3ull;
 	return h;
 }
@@ -84,6 +85,7 @@ static uint64_t hashwords(const void *data, size_t n)
 {
 	const uint32_t *b = (const uint32_t *)data;
 	uint64_t h = n;
+	if (fast) return 0;
 	while (n--) h = (h ^ canonical(*b++)) * 0x9E3779B97F4A7C15ull, h ^= h >> 29;
 	return h;
 }
@@ -120,6 +122,9 @@ r_framebufferstate_t r_fb;
 mempool_t *r_main_mempool;
 rtexturepool_t *r_main_texturepool;
 qbool vid_gammatables_trivial, r_shadow_usingshadowmap2d, r_shadow_shadowmapvsdct;
+mempool_t *tempmempool;
+int image_width, image_height;
+rtexture_t *r_texture_normalizationcube, *r_texture_fogattenuation, *r_texture_fogheighttexture;
 rtexture_t *r_texture_gammaramps, *r_texture_whitecube, *r_shadow_shadowmap2ddepthbuffer, *r_shadow_shadowmap2ddepthtexture, *r_shadow_shadowmapvsdcttexture, *r_shadow_attenuationgradienttexture, *r_shadow_prepassgeometrynormalmaptexture;
 float r_shadow_lightshadowmap_texturescale[4], r_shadow_lightshadowmap_parameters[4], gl_modelview16f[16], gl_modelviewprojection16f[16];
 const float r_screenvertex3f[12] = {0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0};
@@ -129,22 +134,24 @@ unsigned short polygonelement3s[(POLYGONELEMENTS_MAXPOINTS-2)*3];
 // cvars, by kind of value
 cvar_t r_trippy, v_glslgamma_2d, r_hdr_irisadaptation, r_showsurfaces, r_speeds, r_lockvisibility, r_lockpvs, r_q1bsp_lightmap_updates_enabled, r_q1bsp_lightmap_updates_hidden_surfaces, r_q1bsp_lightmap_updates_combine;
 cvar_t r_useinfinitefarclip, r_usedepthtextures, r_viewfbo, r_viewscale_fpsscaling, r_bloom, r_glsl_postprocess, r_fxaa, r_water, r_water_lowquality, r_water_cameraentitiesonly, r_water_scissormode, r_water_hideplayer, chase_active;
-cvar_t r_shadows, r_shadow_realtime_world, r_shadow_realtime_dlight, r_dynamic, r_drawparticles, r_drawdecals, r_shadow_gloss, r_shadow_glossexact;
+cvar_t r_shadows, r_shadow_realtime_world, r_shadow_realtime_dlight, r_dynamic, r_drawparticles, r_drawdecals, r_shadow_gloss, r_shadow_glossexact, r_fog_exp2, developer_extra;
 cvar_t r_glsl_postprocess_uservec1_enable, r_glsl_postprocess_uservec2_enable, r_glsl_postprocess_uservec3_enable, r_glsl_postprocess_uservec4_enable;
 cvar_t r_hdr_irisadaptation_multiplier, r_hdr_irisadaptation_minvalue, r_hdr_irisadaptation_maxvalue, r_hdr_irisadaptation_value, r_hdr_irisadaptation_fade_up, r_hdr_irisadaptation_fade_down, r_hdr_irisadaptation_radius;
 cvar_t r_viewscale, r_viewscale_fpsscaling_target, r_viewscale_fpsscaling_multiply, r_viewscale_fpsscaling_stepmax, r_viewscale_fpsscaling_stepsize, r_viewscale_fpsscaling_min;
 cvar_t r_bloom_resolution, r_bloom_blur, r_bloom_colorscale, r_bloom_colorexponent, r_bloom_brighten, r_bloom_colorsubtract, r_motionblur, r_damageblur, r_motionblur_velocityfactor, r_motionblur_velocityfactor_minspeed, r_motionblur_velocityfactor_maxspeed;
 cvar_t r_motionblur_mousefactor, r_motionblur_mousefactor_minspeed, r_motionblur_mousefactor_maxspeed, r_motionblur_averaging, r_motionblur_minblur, r_motionblur_maxblur, r_motionblur_randomize, r_glsl_saturation, r_colorfringe, r_rendertarget_debug;
+cvar_t cl_decals_models, cl_decals_max, cl_decals_bias, cl_decals_newsystem_intensitymultiplier, cl_decals_time, cl_decals_fadetime, r_polygonoffset_decals_factor, r_polygonoffset_decals_offset;
 cvar_t r_water_clippingplanebias, r_water_resolutionmultiplier, r_shadow_glossexponent, r_shadow_gloss2exponent, r_glsl_postprocess_uservec1, r_glsl_postprocess_uservec2, r_glsl_postprocess_uservec3, r_glsl_postprocess_uservec4;
 static cvar_t *const switches[] = {&r_trippy, &v_glslgamma_2d, &r_hdr_irisadaptation, &r_showsurfaces, &r_speeds, &r_lockvisibility, &r_lockpvs, &r_q1bsp_lightmap_updates_enabled, &r_q1bsp_lightmap_updates_hidden_surfaces, &r_q1bsp_lightmap_updates_combine,
 	&r_useinfinitefarclip, &r_usedepthtextures, &r_viewfbo, &r_viewscale_fpsscaling, &r_bloom, &r_glsl_postprocess, &r_fxaa, &r_water, &r_water_lowquality, &r_water_cameraentitiesonly, &r_water_scissormode, &r_water_hideplayer, &chase_active,
-	&r_shadows, &r_shadow_realtime_world, &r_shadow_realtime_dlight, &r_dynamic, &r_drawparticles, &r_drawdecals, &r_shadow_gloss, &r_shadow_glossexact,
+	&r_shadows, &r_shadow_realtime_world, &r_shadow_realtime_dlight, &r_dynamic, &r_drawparticles, &r_drawdecals, &r_shadow_gloss, &r_shadow_glossexact, &cl_decals_models, &r_fog_exp2, &developer_extra,
 	&r_glsl_postprocess_uservec1_enable, &r_glsl_postprocess_uservec2_enable, &r_glsl_postprocess_uservec3_enable, &r_glsl_postprocess_uservec4_enable};
 /// with their defaults
 static const struct { cvar_t *var; float value; } numbers[] = {{&r_hdr_irisadaptation_multiplier, 2}, {&r_hdr_irisadaptation_minvalue, 0.5}, {&r_hdr_irisadaptation_maxvalue, 4}, {&r_hdr_irisadaptation_value, 1}, {&r_hdr_irisadaptation_fade_up, 0.1}, {&r_hdr_irisadaptation_fade_down, 0.5}, {&r_hdr_irisadaptation_radius, 15},
 	{&r_viewscale, 1}, {&r_viewscale_fpsscaling_target, 70}, {&r_viewscale_fpsscaling_multiply, 5}, {&r_viewscale_fpsscaling_stepmax, 1}, {&r_viewscale_fpsscaling_stepsize, 0.01}, {&r_viewscale_fpsscaling_min, 0.0625},
 	{&r_bloom_resolution, 320}, {&r_bloom_blur, 4}, {&r_bloom_colorscale, 1}, {&r_bloom_colorexponent, 1}, {&r_bloom_brighten, 1}, {&r_bloom_colorsubtract, 0.1}, {&r_motionblur, 0.5}, {&r_damageblur, 0.5}, {&r_motionblur_velocityfactor, 1}, {&r_motionblur_velocityfactor_minspeed, 400}, {&r_motionblur_velocityfactor_maxspeed, 800},
 	{&r_motionblur_mousefactor, 2}, {&r_motionblur_mousefactor_minspeed, 0}, {&r_motionblur_mousefactor_maxspeed, 50}, {&r_motionblur_averaging, 0.1}, {&r_motionblur_minblur, 0.5}, {&r_motionblur_maxblur, 0.9}, {&r_motionblur_randomize, 0.1}, {&r_glsl_saturation, 1}, {&r_colorfringe, 0}, {&r_rendertarget_debug, -1},
+	{&cl_decals_max, 4096}, {&cl_decals_bias, 0.125}, {&cl_decals_newsystem_intensitymultiplier, 2}, {&cl_decals_time, 20}, {&cl_decals_fadetime, 1}, {&r_polygonoffset_decals_factor, 0}, {&r_polygonoffset_decals_offset, -14},
 	{&r_water_clippingplanebias, 1}, {&r_water_resolutionmultiplier, 0.5}, {&r_shadow_glossexponent, 32}, {&r_shadow_gloss2exponent, 16}};
 static void set(cvar_t *c, float value) { c->value = value; c->integer = (int)value; }
 static int cvarnumber(const cvar_t *c)
@@ -164,6 +171,8 @@ char *va(char *buf, size_t buflen, const char *format, ...)
 	return buf;
 }
 static void text(const char *fmt, va_list args) { char s[1024]; vsnprintf(s, sizeof(s), fmt, args); put(TAG("text", 0), hash(s, strlen(s))); }
+#undef dp_strlcpy
+#define dp_strlcpy(dst, src, size) memcpy(dst, src, size)
 void Con_DPrintf(const char *fmt, ...) { va_list args; va_start(args, fmt); text(fmt, args); va_end(args); }
 void Con_Printf(const char *fmt, ...) { va_list args; va_start(args, fmt); text(fmt, args); va_end(args); }
 
@@ -217,6 +226,7 @@ void R_Mesh_Draw(int firstvertex, int numvertices, int firsttriangle, int numtri
 static uint64_t viewhash(void)
 {
 	static r_refdef_view_t v;
+	if (fast) return 0;
 	memset(&v, 0, sizeof(v));
 	memcpy(&v, &r_refdef.view, offsetof(r_refdef_view_t, usecustompvs) + 1);
 	memcpy(&v.clipplane, &r_refdef.view.clipplane, sizeof(v) - offsetof(r_refdef_view_t, clipplane));
@@ -265,8 +275,20 @@ static int nomemory; // percent
 rtexture_t *R_LoadTexture2D(rtexturepool_t *pool, const char *name, int w, int h, const unsigned char *data, textype_t type, int flags, int miplevel, const unsigned int *palette)
 {
 	rtexture_t *t = (int)rnd2(100) < nomemory ? NULL : (rtexture_t *)++numtextures;
-	puts4("load", hash(name, strlen(name)), (uint64_t)w << 32 | h, (uint64_t)type << 32 | flags, ptr(t)); puts4("loa2", data != NULL, miplevel, palette != NULL, 0);
+	puts4("load", hash(name, strlen(name)), (uint64_t)w << 32 | h, (uint64_t)type << 32 | flags, ptr(t)); puts4("loa2", data ? hash(data, (size_t)w * h * 4) : 0, miplevel, palette != NULL, 0);
 	return t;
+}
+rtexture_t *R_LoadTextureCubeMap(rtexturepool_t *pool, const char *name, int w, const unsigned char *data, textype_t type, int flags, int miplevel, const unsigned int *palette) { puts4("cube", w, type, flags, hash(data, w * w * 24)); return (rtexture_t *)++numtextures; }
+void R_UpdateTexture(rtexture_t *t, const unsigned char *data, int x, int y, int z, int w, int h, int d, int combine) { puts4("uptx", ptr(t), hash(data, w * h * 4), x + y + z + d, combine); }
+unsigned char *loadimagepixelsbgra(const char *name, qbool complain, qbool fixtrans, qbool srgb, int *miplevel)
+{
+	unsigned char *p;
+	int i;
+	put(TAG("limg", 0), hash(name, strlen(name)));
+	image_width = fast ? 128 : 1 + rnd2(rnd2(3) ? 20 : 200); image_height = 1; if (!fast && rnd2(5) == 0) return NULL;
+	p = (unsigned char *)Mem_Alloc(NULL, image_width * 4);
+	for (i = 0;i < image_width * 4;i++) p[i] = rnd2(5) ? rnd2(256) : 255;
+	return p;
 }
 rtexture_t *R_LoadTextureRenderBuffer(rtexturepool_t *pool, const char *name, int w, int h, textype_t type)
 {
@@ -300,7 +322,35 @@ void R_CompleteLightPoint(float *ambient, float *diffuse, float *lightdir, const
 	putf("lpnt", p, 3); puts4("lpn2", flags, fbits(lightmapintensity), fbits(ambientintensity), 0);
 	rndv2(ambient, 3); rndv2(diffuse, 3); rndv2(lightdir, 3);
 }
-void RSurf_ActiveModelEntity(const entity_render_t *ent, qbool a, qbool b, qbool c) { puts4("acti", ptr(ent), a, b, c); rsurface.entity = (entity_render_t *)ent; }
+void RSurf_ActiveModelEntity(const entity_render_t *ent, qbool a, qbool b, qbool c)
+{
+	const model_t *m = ent->model;
+	puts4("acti", ptr(ent), a, b, c); rsurface.entity = (entity_render_t *)ent;
+	if (!m) return;
+	rsurface.modelelement3i = m->surfmesh.data_element3i; rsurface.modelvertex3f = m->surfmesh.data_vertex3f; rsurface.modelnormal3f = a ? m->surfmesh.data_normal3f : NULL; rsurface.modelnumtriangles = m->surfmesh.num_triangles;
+	rsurface.matrix = ent->matrix; rsurface.inversematrix = ent->inversematrix; rsurface.inversematrixscale = 1.0f / ent->scale; rsurface.ent_flags = ent->flags;
+}
+void RSurf_ActiveCustomEntity(const matrix4x4_t *matrix, const matrix4x4_t *inversematrix, int entflags, double shadertime, float r, float g, float b, float a, int numvertices, const float *vertex3f, const float *texcoord2f, const float *normal3f, const float *svector3f, const float *tvector3f, const float *color4f, int numtriangles, const int *element3i, const unsigned short *element3s, qbool wantnormals, qbool wanttangents)
+{
+	float color[] = {r, g, b, a, shadertime};
+	puts4("cust", hashwords(matrix, 16), hashwords(inversematrix, 16), entflags, numvertices); putf("cuco", color, 5);
+	puts4("cus2", ptr(vertex3f), ptr(texcoord2f), ptr(color4f), !normal3f && !svector3f && !tvector3f); puts4("cus3", numtriangles, ptr(element3i), ptr(element3s), wantnormals | wanttangents << 1);
+}
+int BIH_GetTriangleListForBox(const bih_t *bih, int maxtriangles, int *indices, int *surfaces, const float *mins, const float *maxs)
+{
+	const model_t *m = rsurface.entity->model;
+	int i, n = rnd2(4) ? rnd2(20) : rnd2(300);
+	puts4("bih ", ptr(bih), maxtriangles, 0, 0); putf("bihm", mins, 3); putf("bihM", maxs, 3);
+	for (i = 0;i < n && i < maxtriangles;i++) { indices[i] = rnd2(m->surfmesh.num_triangles); surfaces[i] = rnd2(m->num_surfaces); }
+	counts[N_TOOMANY] += n > maxtriangles;
+	return n;
+}
+void GL_DepthMask(int a) { put(TAG("dmsk", 0), a); }
+void GL_DepthRange(float a, float b) { puts4("drng", fbits(a), fbits(b), 0, 0); }
+void GL_PolygonOffset(float a, float b) { puts4("poly", fbits(a), fbits(b), 0, 0); }
+static skinframe_t particleframe;
+client_static_t cls;
+static skinframe_t *decalskinframe = &particleframe;
 static void R_DrawDebugModel(void) { put(TAG("dbgm", 0), ptr(rsurface.entity)); }
 void R_BuildLightMap(const entity_render_t *ent, msurface_t *surface, int combine) { puts4("ligh", ptr(ent), ptr(surface), combine, 0); ent->model->brushq1.lightmapupdateflags[surface - ent->model->data_surfaces] = false; counts[N_LIGHTMAPS]++; }
 static void R_QueueModelSurfaceList(entity_render_t *ent, int n, const msurface_t **list, int flags, qbool a, qbool b, qbool c, qbool d)
@@ -332,6 +382,7 @@ static void R_BindSkeletalUniformBlock(void);
 void R_AnimCache_CacheVisibleEntities(void);
 r_glsl_permutation_t *r_glsl_permutation;
 #ifdef XRS_RUST
+static const xrs_rsurf_env_t xrs_rsurf_env = {.fogplaneviewabove = &r_refdef.fogplaneviewabove, .fogmasktable = r_refdef.fogmasktable};
 #define GLPOINTER(name) &qgl##name
 const xrs_material_env_t xrs_material_env =
 {
@@ -341,7 +392,7 @@ const xrs_material_env_t xrs_material_env =
 	.r_shadow_attenuationgradienttexture = &r_shadow_attenuationgradienttexture, .r_shadow_prepassgeometrynormalmaptexture = &r_shadow_prepassgeometrynormalmaptexture, .r_shadow_shadowmap2ddepthbuffer = &r_shadow_shadowmap2ddepthbuffer,
 	.r_shadow_shadowmap2ddepthtexture = &r_shadow_shadowmap2ddepthtexture, .r_shadow_shadowmapvsdcttexture = &r_shadow_shadowmapvsdcttexture, .r_trippy = &r_trippy.integer, .r_shadow_gloss = &r_shadow_gloss.integer, .r_shadow_glossexact = &r_shadow_glossexact.integer,
 	.r_shadow_glossexponent = &r_shadow_glossexponent.value, .r_shadow_gloss2exponent = &r_shadow_gloss2exponent.value, .uniform1f = GLPOINTER(Uniform1f), .uniform2f = GLPOINTER(Uniform2f), .uniform3f = GLPOINTER(Uniform3f), .uniform4f = GLPOINTER(Uniform4f),
-	.uniformMatrix3fv = GLPOINTER(UniformMatrix3fv), .uniformMatrix4fv = GLPOINTER(UniformMatrix4fv), .blendfunc = GL_BlendFunc, .alphatocoverage = GL_AlphaToCoverage, .depthtest = GL_DepthTest, .cullface = GL_CullFace, .texbind = R_Mesh_TexBind, .bindskeleton = R_BindSkeletalUniformBlock,
+	.uniformMatrix3fv = GLPOINTER(UniformMatrix3fv), .uniformMatrix4fv = GLPOINTER(UniformMatrix4fv), .rsurf_env = &xrs_rsurf_env, .depthmask = GL_DepthMask, .depthrange = GL_DepthRange, .polygonoffset_set = GL_PolygonOffset, .blendfunc = GL_BlendFunc, .alphatocoverage = GL_AlphaToCoverage, .depthtest = GL_DepthTest, .cullface = GL_CullFace, .texbind = R_Mesh_TexBind, .bindskeleton = R_BindSkeletalUniformBlock,
 };
 #endif
 
@@ -381,6 +432,7 @@ static void R_View_Update(const int *myscissor)
 	for (i = 0;i < r_refdef.scene.numentities;i++) r_refdef.viewcache.entityvisible[i] = rnd2(2);
 }
 
+static int benchsurfaces;
 static model_t *models[8];
 static entity_render_t *world;
 
@@ -561,6 +613,16 @@ static void surfaces(void)
 	}
 }
 
+static void tables(void)
+{
+	if (CHANCE(10)) R_BuildNormalizationCube();
+	r_refdef.fog_start = rndf() * 100; r_refdef.fog_alpha = CHANCE(80) ? rnd(100) * 0.01f : rndf(); r_refdef.fogrange = rndf() * (CHANCE(50) ? 1 : 10000); r_refdef.fog_density = rndf(); r_texture_fogattenuation = anytexture();
+	R_BuildFogTexture(); put(TAG("fogt", 0), hashwords(r_refdef.fogmasktable, FOGMASKTABLEWIDTH)); putf("fogp", &r_refdef.fogmasktable_start, 4);
+	memcpy(r_refdef.fog_height_texturename, CHANCE(30) ? "\0\0\0" : "fog", 4); r_texture_fogheighttexture = anytexture();
+	R_BuildFogHeightTexture(); puts4("fogh", r_refdef.fog_height_tablesize, ptr(r_refdef.fog_height_table1d), ptr(r_refdef.fog_height_table2d), ptr(r_texture_fogheighttexture));
+	r_refdef.fog_height_table1d = r_refdef.fog_height_table2d = NULL;
+}
+
 static void views(void)
 {
 	anyview();
@@ -612,6 +674,57 @@ static void waterplanes(void)
 	put(TAG("view", 0), viewhash()); put_viewcache();
 }
 
+static void put_decals(const entity_render_t *ent)
+{
+	const decalsystem_t *d = &ent->decalsystem;
+	int n = d->numdecals;
+	puts4("deca", ptr(ent), ptr(d->model), d->maxdecals, n); put(TAG("dect", 0), hash(&d->lastupdatetime, 8));
+	if (!d->decals) return;
+	puts4("decp", ptr(d->decals), ptr(d->element3i), ptr(d->element3s), ptr(d->vertex3f));
+	puts4("decd", hashwords(d->decals, n * sizeof(tridecal_t) / 4), hashwords(d->vertex3f, d->maxdecals * 9), hashwords(d->texcoord2f, d->maxdecals * 6), hashwords(d->color4f, d->maxdecals * 12));
+	puts4("dece", hashwords(d->element3i, d->maxdecals * 3), d->element3s ? hash(d->element3s, d->maxdecals * 6) : 0, 0, 0);
+}
+static void decals(void)
+{
+	int i, j, n = 1 + rnd(4), some = 1 + rnd(8);
+	r_refdef.scene.numentities = rnd(10); r_refdef.fogplaneviewabove = CHANCE(50); r_refdef.scene.worldmodel = world->model; R_Main_ResizeViewCache();
+	particleframe.base = anytexture();
+	rndv(rsurface.localvieworigin, 3); rndv(rsurface.fogplane, 4); rsurface.fogheightfade = rndf(); rsurface.fogplaneviewdist = rndf(); rsurface.fogmasktabledistmultiplier = rnd(1000); rsurface.basepolygonfactor = rndf(); rsurface.basepolygonoffset = rndf();
+	rndv(r_refdef.fogmasktable, FOGMASKTABLEWIDTH); rndv(r_refdef.view.origin, 3);
+	for (j = 0;j < world->model->num_surfaces;j++) r_refdef.viewcache.world_surfacevisible[j] = CHANCE(70);
+	for (i = -1;i < 10;i++)
+	{
+		entity_render_t *ent = i < 0 ? world : entities[i];
+		if (CHANCE(30) && i >= 0) ent->model = CHANCE(10) ? NULL : models[rnd(COUNT(models))];
+		ent->allowdecals = CHANCE(90); ent->alpha = CHANCE(90) ? 1 : rnd(100) * 0.01f; ent->flags = CHANCE(80) ? 0 : 1 << rnd(24); ent->shadertime = rndf(); ent->scale = 0.25f * (1 + rnd(8));
+		Matrix4x4_CreateFromQuakeEntity(&ent->matrix, rndf(), rndf(), rndf(), CHANCE(50) ? 0 : rndf() * 90, CHANCE(50) ? 0 : rndf() * 90, CHANCE(70) ? 0 : rndf() * 90, ent->scale); Matrix4x4_Invert_Simple(&ent->inversematrix, &ent->matrix);
+		rndv(ent->mins, 3); rndv(ent->maxs, 3); if (CHANCE(60)) { VectorSet(ent->mins, -99, -99, -99); VectorSet(ent->maxs, 99, 99, 99); }
+	}
+	for (i = 0;i < n;i++)
+	{
+		int spawned = 0;
+		for (j = rnd(some);j > 0;j--)
+		{
+			vec3_t origin, normal;
+			rndv(origin, 3); if (CHANCE(20)) VectorScale(origin, 1000, origin);
+			if (CHANCE(20)) VectorSet(normal, 0, 0, (int)rnd(3) - 1); else rndv(normal, 3);
+			R_DecalSystem_SplatEntities(origin, normal, rndf(), rndf(), rndf(), CHANCE(70) ? 1 : rndf(), rndf(), rndf(), rndf(), rndf(), CHANCE(90) ? 0.25f * (1 + rnd(20)) : rnd(3) * 1e3f);
+		}
+		if (CHANCE(20)) cl.decalsequence = CHANCE(50) ? rnd(5) : cl.decalsequence + rnd(6000);
+		R_DecalSystem_ApplySplatEntitiesQueue(); put(TAG("dseq", cl.decalsequence), r_decalsystem_numqueued);
+		for (j = -1;j < 10;j++)
+		{
+			entity_render_t *ent = j < 0 ? world : entities[j];
+			put_decals(ent); spawned += ent->decalsystem.numdecals;
+			if (CHANCE(60)) { int before = ent->decalsystem.numdecals; R_DrawModelDecals_FadeEntity(ent); put_decals(ent); counts[N_DECALSFADED] += before != ent->decalsystem.numdecals; }
+			if (CHANCE(60)) { uint64_t before = counts[N_QUADS]; R_DrawModelDecals_Entity(ent); put_decals(ent); counts[N_DECALSDRAWN] += before != counts[N_QUADS]; }
+		}
+		counts[N_DECALS] += spawned;
+		r_refdef.scene.time += rnd(100) * (CHANCE(80) ? 0.01 : 1);
+		if (CHANCE(20)) { entity_render_t *ent = entities[rnd(10)]; ent->model = models[rnd(COUNT(models))]; }
+	}
+}
+
 /// the order of a real frame
 static void wholeframe(void)
 {
@@ -630,17 +743,38 @@ static void wholeframe(void)
 	R_RenderTarget_FreeUnused(CHANCE(2));
 }
 
+static void makemesh(model_t *m)
+{
+	static texture_t *textures;
+	surfmesh_t *mesh = &m->surfmesh;
+	int i;
+	mesh->num_vertices = 3 + rnd(60); mesh->num_triangles = 1 + rnd(80); mesh->isanimated = CHANCE(30);
+	mesh->data_vertex3f = (float *)test_alloc(mesh->num_vertices * sizeof(float[3])); mesh->data_normal3f = (float *)test_alloc(mesh->num_vertices * sizeof(float[3])); mesh->data_element3i = (int *)test_alloc(mesh->num_triangles * sizeof(int[3]));
+	rndv(mesh->data_vertex3f, mesh->num_vertices * 3); rndv(mesh->data_normal3f, mesh->num_vertices * 3);
+	for (i = 0;i < mesh->num_triangles * 3;i++) mesh->data_element3i[i] = rnd(mesh->num_vertices);
+	m->render_bih.numleafs = CHANCE(40); m->collision_bih.numleafs = CHANCE(40); m->brush.data_leafs = CHANCE(70) ? (mleaf_t *)m : NULL;
+	textures = (texture_t *)test_alloc(4 * sizeof(texture_t));
+	textures[1].currentmaterialflags = MATERIALFLAG_WALL; textures[2].currentmaterialflags = 1 << rnd(24); textures[3].surfaceflags = 1 << rnd(8);
+	for (i = 0;i < m->num_surfaces;i++)
+	{
+		msurface_t *surface = m->data_surfaces + i;
+		surface->texture = CHANCE(5) ? NULL : textures + (CHANCE(80) ? rnd(2) : 2 + rnd(2));
+		surface->num_firsttriangle = rnd(mesh->num_triangles); surface->num_triangles = rnd(mesh->num_triangles - surface->num_firsttriangle + 1); if (surface->num_triangles > 5) surface->num_triangles = rnd(5);
+		rndv(surface->mins, 3); rndv(surface->maxs, 3); if (CHANCE(70)) { VectorSet(surface->mins, -9, -9, -9); VectorSet(surface->maxs, 9, 9, 9); }
+	}
+}
 static void makemodel(model_t *m)
 {
 	int i, n, start, end;
-	m->num_surfaces = n = 1 + rnd(CHANCE(80) ? 40 : 2000);
-	start = CHANCE(60) ? 0 : rnd(n); end = CHANCE(60) ? n : CHANCE(10) ? start : start + rnd(n - start + 1);
+	m->num_surfaces = n = benchsurfaces ? benchsurfaces : 1 + rnd(CHANCE(80) ? 40 : 2000);
+	start = benchsurfaces || CHANCE(60) ? 0 : rnd(n); end = benchsurfaces || CHANCE(60) ? n : CHANCE(10) ? start : start + rnd(n - start + 1);
 	m->submodelsurfaces_start = start; m->submodelsurfaces_end = end;
 	m->data_surfaces = (msurface_t *)test_alloc(n * sizeof(msurface_t));
 	m->modelsurfaces_sorted = (int *)test_alloc(n * sizeof(int));
-	for (i = 0;i < n;i++) { m->data_surfaces[i].num_triangles = rnd(100); m->modelsurfaces_sorted[i] = i; }
+	for (i = 0;i < n;i++) { m->modelsurfaces_sorted[i] = i; }
+	makemesh(m);
 	// normally sorted within the submodel
-	if (CHANCE(85)) { for (i = end - 1;i > start;i--) { int j = start + rnd(i - start + 1), t = m->modelsurfaces_sorted[i]; m->modelsurfaces_sorted[i] = m->modelsurfaces_sorted[j]; m->modelsurfaces_sorted[j] = t; } }
+	if (benchsurfaces || CHANCE(85)) { for (i = end - 1;i > start;i--) { int j = start + rnd(i - start + 1), t = m->modelsurfaces_sorted[i]; m->modelsurfaces_sorted[i] = m->modelsurfaces_sorted[j]; m->modelsurfaces_sorted[j] = t; } }
 	else for (i = 0;i < n;i++) m->modelsurfaces_sorted[i] = rnd(n);
 	m->wantnormals = rnd(2); m->wanttangents = rnd(2);
 	m->Draw = CHANCE(80) ? test_draw : NULL; m->DrawSky = CHANCE(50) ? test_drawsky : NULL; m->DrawDepth = CHANCE(80) ? test_drawdepth : NULL; m->DrawDebug = CHANCE(80) ? test_drawdebug : NULL; m->DrawAddWaterPlanes = CHANCE(50) ? test_drawwater : NULL;
@@ -665,19 +799,20 @@ static void reset(uint64_t seed, unsigned char *memory, size_t size)
 	int i;
 	scene = seed;
 	rng = seed * 0x9E3779B97F4A7C15ull | 1; rng2 = seed * 0xD6E8FEB86659FD93ull | 1; srand((unsigned int)seed);
+	r_decalsystem_numqueued = 0;
 	arena = memory; arena_max = size; arena_used = 64; log_used = 0; numtextures = 0; numprograms = 0; currentprogram = 0;
 	memset(counts, 0, sizeof(counts)); memset(&rsurface, 0, sizeof(rsurface)); memset(&r_refdef, 0, sizeof(r_refdef)); memset(&vid, 0, sizeof(vid)); memset(&cl, 0, sizeof(cl)); memset(&host, 0, sizeof(host)); memset(&r_fb, 0, sizeof(r_fb));
 	memset(r_glsl_permutationhash, 0, sizeof(r_glsl_permutationhash)); r_glsl_permutation = NULL;
 	r_maxsurfacelist = 0; r_surfacelist = NULL; viewscalefpsadjusted = 1; host.realtime = 1;
 	if (!uniforms) uniforms = (uint32_t (*)[UNIFORMS][16])calloc(PROGRAMS, sizeof(*uniforms));
 	memset(uniforms[0], 0, sizeof(uniforms[0]));
-	Mem_ExpandableArray_NewArray(&r_glsl_permutationarray, NULL, sizeof(r_glsl_permutation_t), 256);
+	Mem_ExpandableArray_NewArray(&r_glsl_permutationarray, NULL, 3072, 256); // the records are larger with the port, but what comes after them has to be at the same place
 	Mem_ExpandableArray_NewArray(&r_fb.rendertargets, NULL, sizeof(r_rendertarget_t), CHANCE(50) ? 128 : 3);
 	for (i = 0;i < COUNT(switches);i++) set(switches[i], 0);
 	for (i = 0;i < COUNT(numbers);i++) set(numbers[i].var, numbers[i].value);
 	broken = CHANCE(50) ? 0 : CHANCE(80) ? 30 : 90; nomemory = CHANCE(80) ? 0 : 20;
 	leaf = (mleaf_t *)test_alloc(sizeof(*leaf));
-	for (i = 0;i < COUNT(models);i++) { models[i] = (model_t *)test_alloc(sizeof(model_t)); makemodel(models[i]); }
+	for (i = 0;i < COUNT(models);i++) { models[i] = (model_t *)test_alloc(sizeof(model_t)); makemodel(models[i]); benchsurfaces = 0; }
 	for (i = 0;i < ENTITIES;i++) entities[i] = (entity_render_t *)test_alloc(sizeof(entity_render_t));
 	for (i = 0;i < ENTITIES;i++) entities[i]->model = CHANCE(10) ? NULL : models[rnd(COUNT(models))];
 	world = (entity_render_t *)test_alloc(sizeof(entity_render_t)); world->model = models[0];
@@ -697,8 +832,10 @@ void TEST_NAME(run)(uint64_t seed, unsigned char *memory, size_t size, uint64_t 
 		int j;
 		if (CHANCE(60)) anystate();
 		if (CHANCE(60)) anycvars();
-		switch (rnd(10))
+		switch (rnd(13))
 		{
+		case 12: put(TAG("TABL", 0), 0); tables(); break;
+		case 10: case 11: put(TAG("DECA", 0), 0); decals(); break;
 		case 0: case 1: put(TAG("PROG", 0), 0); programs(); break;
 		case 2: case 3: put(TAG("ENTI", 0), 0); entityloops(); break;
 		case 4: put(TAG("IRIS", 0), 0); iris(); break;
@@ -710,4 +847,88 @@ void TEST_NAME(run)(uint64_t seed, unsigned char *memory, size_t size, uint64_t 
 		for (j = 0;j < r_stat_count;j++) if (r_refdef.stats[j]) put(TAG("stat", j), r_refdef.stats[j]);
 	}
 	result->words = log_used; result->used = arena_used; memcpy(result->counts, counts, sizeof(counts));
+}
+
+#include <time.h>
+static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec + t.tv_nsec * 1e-9; }
+
+/// `what`: see tests/rmain2_diff.rs. Other data every round, but the same for both sides. Returns the seconds without
+/// making the data.
+double TEST_NAME(bench)(int what, uint64_t round, unsigned char *memory, size_t size, uint64_t *log, size_t logsize)
+{
+	static uint32_t choice[4096];
+	double start;
+	int i, j;
+	fast = false; test_log = log; log_max = logsize;
+	benchsurfaces = what == 3 ? 20000 : what == 6 ? 500 : 0;
+	reset(round * 7919 + 13, memory, size);
+	broken = nomemory = 0;
+	for (i = 0;i < COUNT(switches);i++) set(switches[i], 0);
+	for (i = 0;i < COUNT(numbers);i++) set(numbers[i].var, numbers[i].value);
+	set(&cl_decals_models, 1); stereo = stereomasking = false; vid.maxtexturesize_2d = 16384; vid.renderpath = RENDERPATH_GL32;
+	r_refdef.scene.worldmodel = world->model; r_refdef.scene.numentities = ENTITIES; r_refdef.scene.lightmapintensity = 1; r_refdef.fogenabled = false;
+	R_Main_ResizeViewCache();
+	for (i = 0;i < ENTITIES;i++) { r_refdef.viewcache.entityvisible[i] = CHANCE(40); entities[i]->allowdecals = true; entities[i]->alpha = entities[i]->scale = 1; entities[i]->matrix = entities[i]->inversematrix = identitymatrix; rndv(entities[i]->mins, 3); for (j = 0;j < 3;j++) entities[i]->maxs[j] = entities[i]->mins[j] + 1; }
+	world->allowdecals = true; world->alpha = world->scale = 1; world->matrix = world->inversematrix = identitymatrix; particleframe.base = anytexture();
+	for (i = 0;i < COUNT(choice);i++) choice[i] = rnd(1 << 30);
+	switch (what)
+	{
+	case 0:
+		for (i = 0;i < 64;i++) R_SetupShader_Generic((rtexture_t *)(size_t)(i & 1), i & 2, i & 4, i & 8), R_SetupShader_DepthOrShadow(i & 1, i & 2, false);
+		fast = true; start = now();
+		for (i = 0;i < 1000;i++) { uint32_t c = choice[i]; if (c & 48) R_SetupShader_Generic((rtexture_t *)(size_t)(c >> 8 & 3), c & 2, c & 4, c & 8); else R_SetupShader_DepthOrShadow(c & 1, c & 2, false); }
+		return now() - start;
+	case 1:
+		for (i = 0;i < 32;i++) R_SetupShader_SetPermutationGLSL(choice[i] >> 8 & 3, choice[i] & 255);
+		fast = true; start = now();
+		for (i = 32;i < 1032;i++) { uint32_t c = choice[choice[i] & 31]; R_SetupShader_SetPermutationGLSL(c >> 8 & 3, c & 255); }
+		return now() - start;
+	case 2:
+		fast = true; start = now();
+		for (i = 0;i < 10;i++) R_DrawModels();
+		return now() - start;
+	case 3:
+		for (i = 0;i < world->model->num_surfaces;i++) r_refdef.viewcache.world_surfacevisible[i] = CHANCE(15);
+		R_DrawModelSurfaces(world, false, true, false, false, false, false);
+		fast = true; start = now();
+		for (i = 0;i < 5;i++) R_DrawModelSurfaces(world, false, true, i & 1, false, false, false);
+		return now() - start;
+	case 4:
+		fast = true; start = now();
+		for (i = 0;i < 1000;i++) { r_refdef.view.matrix.m[0][3] = choice[i] & 1023; R_RenderView_UpdateViewVectors(); R_SetupView(true, 1, NULL, NULL, 0, 0, 1920, 1080); }
+		return now() - start;
+	case 5: // bloom and what goes with it
+		set(&r_bloom, 1); set(&r_glsl_postprocess, 1); r_refdef.view.width = 1920; r_refdef.view.height = 1080;
+		for (i = 0;i < 2;i++) { R_Bloom_StartFrame(); R_MotionBlurView(1, NULL, NULL, 0, 0, 1920, 1080); R_BlendView(r_fb.rt_screen->colortexture[0], 0, NULL, NULL, 0, 0, 1920, 1080); R_RenderTarget_FreeUnused(false); host.realtime += 0.01; }
+		start = now(); fast = true;
+		for (i = 0;i < 100;i++) { R_Bloom_StartFrame(); R_MotionBlurView(1, NULL, NULL, 0, 0, 1920, 1080); R_BlendView(r_fb.rt_screen->colortexture[0], 0, NULL, NULL, 0, 0, 1920, 1080); R_RenderTarget_FreeUnused(false); host.realtime += 0.01; }
+		return now() - start;
+	case 6:
+	case 7:
+		for (i = 0;i < 64;i++) { vec3_t o, d; rndv(o, 3); rndv(d, 3); R_DecalSystem_SplatEntities(o, d, 1, 1, 1, 1, 0, 0, 1, 1, 0.5f + rnd(8) * 0.125f); }
+		r_refdef.scene.time = 1; fast = what == 6; start = now(); // new arrays of decals are from calloc then
+		R_DecalSystem_ApplySplatEntitiesQueue();
+		if (what == 6) { start = now() - start; for (i = -1;i < ENTITIES;i++) R_DecalSystem_Reset(i < 0 ? &world->decalsystem : &entities[i]->decalsystem); return start; }
+		for (i = 0;i < world->model->num_surfaces;i++) r_refdef.viewcache.world_surfacevisible[i] = 1;
+		fast = true; start = now();
+		for (i = 0;i < 5;i++) { r_refdef.scene.time += 0.01; for (j = -1;j < ENTITIES;j++) { entity_render_t *e = j < 0 ? world : entities[j]; R_DrawModelDecals_FadeEntity(e); R_DrawModelDecals_Entity(e); } }
+		return now() - start;
+	case 8:
+		fast = true; memcpy(r_refdef.fog_height_texturename, "fog", 4); start = now();
+		R_BuildFogHeightTexture();
+		return now() - start;
+	case 9:
+		fast = true; start = now();
+		R_BuildNormalizationCube();
+		return now() - start;
+	case 10:
+		fast = true; r_refdef.fog_alpha = 1; r_refdef.fogrange = 1000 + rnd(5000); r_refdef.fog_density = 0.5f; start = now();
+		R_BuildFogTexture();
+		return now() - start;
+	case 11:
+		fast = true; start = now();
+		R_SortEntities();
+		return now() - start;
+	}
+	return 0;
 }

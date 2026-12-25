@@ -17,11 +17,12 @@
 
 //! The engine's variables and functions that the modules for one frame use, and its types that nothing else mirrors.
 
+use super::decals::Queued;
 use super::program;
 use crate::material::env::{self as material, WaterState};
 use crate::matrix::Matrix4x4;
 use crate::shadow::{Plane, View, Viewport};
-use crate::sys::{cvar_t, entity_render_t, memexpandablearray_t, model_t, msurface_t, r_meshbuffer_t, rtexture_t};
+use crate::sys::{bih_t, cvar_t, decalsystem_t, entity_render_t, memexpandablearray_t, model_t, msurface_t, r_meshbuffer_t, rtexture_t, skinframe_s};
 use core::ffi::{c_int, c_uchar, c_uint, c_void};
 use core::mem::{offset_of, size_of};
 use core::ops::{Deref, DerefMut};
@@ -147,6 +148,12 @@ pub struct Env {
     pub numentities: *const c_int,
     pub surfacelist: *mut *mut *const msurface_t,
     pub maxsurfacelist: *mut c_int,
+    // decals
+    pub scenetime: *const f64,
+    pub decalsequence: *const c_uint,
+    pub decalqueue: *const Queued,
+    pub numqueueddecals: *mut c_int,
+    pub decalskinframe: *const *mut skinframe_s,
     // the client and the screen
     pub realtime: *const f64,
     pub time: *const f64,
@@ -222,6 +229,14 @@ pub struct Env {
     pub r_water_scissormode: *mut cvar_t,
     pub r_water_hideplayer: *mut cvar_t,
     pub chase_active: *mut cvar_t,
+    pub cl_decals_models: *mut cvar_t,
+    pub cl_decals_bias: *mut cvar_t,
+    pub cl_decals_newsystem_intensitymultiplier: *mut cvar_t,
+    pub cl_decals_max: *mut cvar_t,
+    pub cl_decals_time: *mut cvar_t,
+    pub cl_decals_fadetime: *mut cvar_t,
+    pub r_polygonoffset_decals_factor: *mut cvar_t,
+    pub r_polygonoffset_decals_offset: *mut cvar_t,
     pub r_shadows: *mut cvar_t,
     pub r_shadow_realtime_world: *mut cvar_t,
     pub r_shadow_realtime_dlight: *mut cvar_t,
@@ -244,6 +259,11 @@ pub struct Env {
     pub drawdebugmodel: unsafe extern "C" fn(),
     pub buildlightmap: unsafe extern "C" fn(*const entity_render_t, *mut msurface_t, c_int),
     pub queuesurfaces: unsafe extern "C" fn(*mut entity_render_t, c_int, *mut *const msurface_t, c_int, bool, bool, bool, bool),
+    // decals
+    pub resetdecals: unsafe extern "C" fn(*mut decalsystem_t),
+    pub expanddecals: unsafe extern "C" fn(*mut decalsystem_t),
+    pub trianglesforbox: unsafe extern "C" fn(*const bih_t, c_int, *mut c_int, *mut c_int, *const f32, *const f32) -> c_int,
+    pub decalentity: unsafe extern "C" fn(*mut entity_render_t, c_int, c_int),
     // views and render targets
     pub ortho: unsafe extern "C" fn(*mut Viewport, *const Matrix4x4, c_int, c_int, c_int, c_int, f32, f32, f32, f32, f32, f32, *const f32),
     pub ortho3d: unsafe extern "C" fn(*mut Viewport, *const Matrix4x4, c_int, c_int, c_int, c_int, f32, f32, f32, f32, *const f32),
@@ -285,7 +305,7 @@ const _: () = {
 };
 #[cfg(target_pointer_width = "64")]
 const _: () = {
-    assert!(size_of::<Env>() == 143 * 8);
+    assert!(size_of::<Env>() == 160 * 8);
     assert!(size_of::<ViewCache>() == 56 && offset_of!(ViewCache, entityvisible) == 16);
     assert!(size_of::<Target>() == 120 && offset_of!(Target, colortexture) == 72 && offset_of!(Target, lastusetime) == 112);
     assert!(offset_of!(Framebuffers, screen) == 16 && offset_of!(Framebuffers, ghosttexcoord2f) == 40);
@@ -327,6 +347,7 @@ pub mod stat {
     pub const ENTITIES: usize = 3;
     pub const ENTITIES_SURFACES: usize = 4;
     pub const ENTITIES_TRIANGLES: usize = 5;
+    pub const DRAWNDECALS: usize = 13;
     pub const BLOOM: usize = 33;
     pub const BLOOM_COPYPIXELS: usize = 34;
     pub const BLOOM_DRAWPIXELS: usize = 35;
