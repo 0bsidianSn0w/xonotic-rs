@@ -1,0 +1,16 @@
+unchanged: 0
+  matches 1
+caught clamp: seed 1 event 69 (draw, op 268): textures differs: c6913d48412b8e72, Rust 9b163c98498b5fa test backend ... FAILED test textures ... FAILED test counts ... FAILED test dds ... FAILED test state_and_textures ... FAILED 
+  matches 1
+caught viewport-not-set: seed 1 event 186 (draw, op 267): viewport or value differs: 1a3d4340b435587b, Rust e1cb5ccf1229b2bb test backend ... FAILED test state_and_textures ... FAILED 
+  matches 1
+caught wrong-row: seed 5 event 833 (texsubimage, op 337): viewport or value differs: cdf389e95d221bde, Rust cbbf930260a3223 test textures ... FAILED test counts ... FAILED test state_and_textures ... FAILED 
+  matches 1
+caught latency: seed 1 event 1698: C wait (op 220), Rust delete fence (op 220) test backend ... FAILED 
+  matches 1
+MISSED fbo
+  matches 1
+caught maxwidth: thread 'pictures_and_shapes_match' (10561) panicked at crates/xrs/tests/draw2d_diff.rs:80:13: test pictures_and_shapes_match ... FAILED 
+  matches 1
+caught anisotropy: seed 2 event 1566 (draw, op 343): textures differs: 5a8befe3e1d7902e, Rust 6a00de92e1a577f6 test textures ... FAILED test state_and_textures ... FAILED test dds ... FAILED 
+exit code 0
