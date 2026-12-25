@@ -88,8 +88,7 @@ pub fn build(engine: &Path, out: &Path) {
         }
         c += &function(&common, "int dpvsnprintf (");
         c += &function(&common, "int dpsnprintf (");
-        // without the caller's line number: its length changes where the long message is cut
-        c += &function(&common, "size_t dp__strlcpy(char *dst").replace("%s:%u: src", "%s: src").replace("func, line, ", "func, ");
+        c += &function(&common, "size_t dp__strlcpy(char *dst");
         c += &function(&common, "size_t dp__strlcat(char *dst");
         c += &function(&common, "char *va(");
         c += &function(&common, "char *dp_stpecpy(");

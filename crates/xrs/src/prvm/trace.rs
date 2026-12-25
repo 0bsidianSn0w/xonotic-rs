@@ -22,6 +22,7 @@ use super::engine::*;
 use super::print::xrs_prvm_globalstring;
 use crate::progs::find::xrs_progs_findfunction;
 use crate::progs::load::Statement;
+use crate::progs::types::strlcpy;
 use core::ffi::{c_char, c_int, CStr};
 
 const OP_IF: u32 = 49;
@@ -189,7 +190,7 @@ pub unsafe extern "C" fn xrs_prvm_stacktrace(prog: *mut Prog) {
 pub unsafe extern "C" fn xrs_prvm_shortstacktrace(prog: *mut Prog, buf: *mut c_char, size: usize) {
     let print = progs_env().snprintf;
     if prog.is_null() {
-        print(buf, size, c"%s".as_ptr(), c"<NO PROG>".as_ptr());
+        strlcpy(c"PRVM_ShortStackTrace", line!(), buf, c"<NO PROG>".as_ptr(), size);
         return;
     }
     let mut len = print(buf, size, c"(%s) ".as_ptr(), (*prog).name).max(0) as usize;

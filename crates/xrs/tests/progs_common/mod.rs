@@ -150,9 +150,18 @@ pub fn normal(s: String) -> String {
     let mut out = String::new();
     for line in s.split_inclusive('\n') {
         let mut line = line.to_string();
-        if let Some(i) = line.find(": src string") {
-            if let Some(j) = line[..i].rfind(':') {
+        // The line number of a cut text's warning. The log cuts a message to 4095 characters, which the number moves, so
+        // that end goes too. The next message is in the same line then.
+        let mut from = 0;
+        while let Some(i) = line[from..].find(": src string").map(|i| from + i) {
+            let end = line[from..i].rfind("^3").map_or(0, |j| from + j) + 4095;
+            if line.len() >= end {
+                line.replace_range(i + 3900..end, "");
+            }
+            from = i + 1;
+            if let Some(j) = line[..i].rfind(':').filter(|j| line[j + 1..i].bytes().all(|b| b.is_ascii_digit())) {
                 line.replace_range(j..i, "");
+                from = j + 1;
             }
         }
         // where in the source it was called

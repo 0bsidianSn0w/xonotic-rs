@@ -221,7 +221,8 @@ const char *csq_count(int i, int *n) { memcpy(n, csq_counts[i], sizeof(csq_count
 int csq_test(unsigned long long seed, int steps)
 {
 	int step, side, n; volatile int failed; unsigned long long s;
-	setup(0, seed); setup(1, seed);
+	// (the first also makes what both read)
+	setup(0, seed); setup(1, seed); csq_rng[0] = csq_rng[1];
 	if (compare(1)) return 1;
 	for (step = 0;step < steps;step++)
 	{
