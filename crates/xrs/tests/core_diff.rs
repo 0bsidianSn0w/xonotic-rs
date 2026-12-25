@@ -561,7 +561,8 @@ fn file_system() {
                         stats[3] += (coreref_Core_hang != 0) as u32;
                     }
                     9 => {
-                        let which = r.pick(&["base/data/a.txt", "base", "nowhere/x", "base/data/pak0.pk3"]);
+                        // (a directory is 2^63 bytes long, and the engine ends itself)
+                        let which = r.pick(&["base/data/a.txt", "base/Mod1/only.cfg", "nowhere/x", "base/data/pak0.pk3"]);
                         p.both(|s| {
                             let mut size = -7;
                             let d = (s.sys_load)(s.path(which).as_ptr(), null_mut(), f1, if f2 { &mut size } else { null_mut() });
@@ -803,6 +804,7 @@ fn wads() {
         p.both(|s| unsafe {
             (s.init)(s.path("base/").as_ptr(), c"".as_ptr(), c"data".as_ptr(), null());
             (s.set)(0, 0, 0, 0, 1, 78, null());
+            (s.set_game_dirs)(0, null(), false, false);
             (s.rescan)();
             (s.image_size)(&mut 5, &mut 6, true);
         });
@@ -966,6 +968,21 @@ fn bench() {
                 (s.free)(d as _);
             }));
         }
+        let name = |i: usize| format!("{}tex_{i}", b"{~-+"[i % 4] as char).into_bytes();
+        let lumps: Vec<_> = (0..3000).map(|i| (name(i), miptex(&mut r, &name(i)))).collect();
+        p.write("base/data/hl.wad", &wad(b"WAD3", &lumps));
+        report("load a wad of 3000 textures", race(&p, 20, |s| {
+            (s.wad_unload)();
+            (s.wad_load)(c"hl.wad".as_ptr() as _, 1);
+        }));
+        report("100 x W_GetTextureBGRA", race(&p, 20, |s| {
+            for i in 0..100 {
+                let d = (s.wad_texture)(c(&name(i * 29)).as_ptr() as _);
+                if !d.is_null() {
+                    (s.free)(d as _);
+                }
+            }
+        }));
         for s in &p.sides {
             (s.shutdown)();
         }

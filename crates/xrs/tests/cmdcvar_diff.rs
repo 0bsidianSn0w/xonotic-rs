@@ -49,6 +49,7 @@ sides! {
     set: cmdref_Cmd_H_Set cmdxrs_Cmd_H_Set (name: *const c_char, value: *const c_char);
     preprocess: cmdref_Cmd_H_Preprocess cmdxrs_Cmd_H_Preprocess (args: *const c_char, s: *const c_char, size: u32, aliased: c_int);
     quote: cmdref_Cmd_H_Quote cmdxrs_Cmd_H_Quote (s: *const c_char, set: *const c_char, size: usize, putquotes: c_int);
+    many_commands: cmdref_Cmd_H_ManyCommands cmdxrs_Cmd_H_ManyCommands (n: c_int);
     bench_find: cmdref_Cmd_H_BenchFind cmdxrs_Cmd_H_BenchFind (names: *const *const c_char, n: c_int, rounds: c_int) -> f32;
     bench_value: cmdref_Cmd_H_BenchValue cmdxrs_Cmd_H_BenchValue (names: *const *const c_char, n: c_int, rounds: c_int) -> f32;
     bench_preprocess: cmdref_Cmd_H_BenchPreprocess cmdxrs_Cmd_H_BenchPreprocess (texts: *const *const c_char, n: c_int, rounds: c_int);
@@ -537,6 +538,25 @@ fn bench() {
         (s.frame)(0.01, std::ptr::null());
         (s.clear_log)();
     });
+    compare("add 400 commands", 30, &|s| unsafe {
+        (s.init)(0, 0);
+        (s.many_commands)(400);
+        (s.clear_log)();
+    });
+    // the bench so far emptied both
+    for s in [&C, &RUST] {
+        for i in 0..600 {
+            unsafe { (s.execute)(0, cstr(format!("alias al_{i} \"wait_{i}\"").as_bytes()).as_ptr()) };
+        }
+    }
+    let lines = cstr((0..100).map(|i| format!("cmd_{:x} 1 2\nsv_gravity {i}\n", i * 4 * 7919 % 4099)).collect::<String>().as_bytes());
+    compare("run 200 commands of 430, with 600 aliases", 200, &|s| unsafe {
+        (s.add)(0, lines.as_ptr());
+        (s.frame)(0.01, std::ptr::null());
+        (s.clear_log)();
+    });
+    load(&C);
+    load(&RUST);
     compare("write the config", 100, &|s| unsafe {
         (s.write)();
         (s.clear_log)();

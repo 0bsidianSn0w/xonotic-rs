@@ -420,6 +420,18 @@ void Cmd_H_Quote(const char *s, const char *set, size_t size, int putquotes)
 
 // ---- for the benchmarks
 
+static void h_nothing_f(cmd_state_t *cmd) {}
+// about as many as the engine has
+void Cmd_H_ManyCommands(int n)
+{
+	char name[32];
+	while (n--)
+	{
+		dpsnprintf(name, sizeof(name), "cmd_%x", n * 7919 % 4099);
+		Cmd_AddCommand(CF_SHARED, strdup(name), h_nothing_f, "nothing");
+	}
+}
+
 float Cmd_H_BenchFind(const char *const *names, int n, int rounds)
 {
 	float sum = 0;
