@@ -1,0 +1,4 @@
+export CARGO_TERM_COLOR=never; cargo test --release -p xrs --features difftest --test prvm_diff -- --ignored --nocapture 2>&1 | grep "^call\|^entity\|^test"
+for t in x86_64-pc-windows-gnu x86_64-apple-darwin aarch64-apple-darwin; do rustup target add $t >/dev/null 2>&1; cargo check --release -p xrs --target $t > o.txt 2>&1; echo "$t $?"; grep -A8 "^error\|^warning" o.txt | head -30; done
+PORTABLE=1 engine/defrag/build.sh >/dev/null 2>&1; echo "engine $?"; grep -n "warning\|error:" engine/build.log | grep "csprogs\|prvm_e\|mvm_"
+cd engine; for f in csprogs.c mvm_cmds.c prvm_edict.c prvm_exec.c; do gcc -fsyntax-only -Wall -DCONFIG_MENU $(sdl2-config --cflags) -I. $f; echo "without Rust: $f $?"; done
