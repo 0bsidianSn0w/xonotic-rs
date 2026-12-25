@@ -57,6 +57,18 @@ size_t Mem_ExpandableArray_IndexRange(const memexpandablearray_t *l) { return 0;
 void *Mem_ExpandableArray_RecordAtIndex(const memexpandablearray_t *l, size_t index) { return NULL; }
 
 // ---- files ----
+/// what prvm_diff.rs sets (Config in progs_common/mod.rs)
+typedef struct t_config_s
+{
+	int neverinsameframe; float startuptime;
+	int developer, coverage, statementprofiling, timeprofiling, traceqc, breakpointdump, errordump, interpret;
+	unsigned seed;
+	double servertime;
+	const char *ignore_classnames;
+	const unsigned char *lno; fs_offset_t lnosize;
+}
+t_config_t;
+static t_config_t t_config;
 static const char *t_files[2]; // common.*.po, <progs>.*.po
 static char *t_out; static size_t t_outlen, t_outmax;
 fs_offset_t FS_Write(qfile_t *f, const void *data, size_t n)
@@ -79,6 +91,13 @@ qfile_t *FS_OpenRealFile(const char *filepath, const char *mode, qbool quiet) { 
 void FS_StripExtension(const char *in, char *out, size_t size_out) { dp_strlcpy(out, in, size_out); }
 unsigned char *FS_LoadFile(const char *path, mempool_t *pool, qbool quiet, fs_offset_t *filesizepointer)
 {
+	if (strstr(path, ".lno"))
+	{
+		if (!t_config.lno)
+			return NULL;
+		*filesizepointer = t_config.lnosize;
+		return memcpy(Mem_Alloc(pool, t_config.lnosize + 1), t_config.lno, t_config.lnosize);
+	}
 	const char *s = !strstr(path, ".po") ? NULL : t_files[strncmp(path, "common", 6) != 0];
 	return s ? memcpy(Mem_Alloc(pool, strlen(s) + 1), s, strlen(s) + 1) : NULL;
 }
@@ -101,7 +120,7 @@ cvar_t *Cvar_Get(cvar_state_t *cvars, const char *name, const char *value, unsig
 	v->next = cvars->vars;
 	return cvars->vars = v;
 }
-qbool Cvar_Readonly(cvar_t *var, const char *cmd_name) { return false; }
+qbool Cvar_Readonly(cvar_t *var, const char *cmd_name) { Con_Printf("%s asks for %s\n", cmd_name, var->name); return !strcmp(var->name, "v3"); }
 
 // ---- the rest: nothing, or a line in the log ----
 void Con_Print(const char *s) { Con_Printf("%s", s); }
@@ -112,28 +131,22 @@ void VM_Warning(prvm_prog_t *prog, const char *fmt, ...)
 	Con_Printf("WARNING %s state %s: %s", prog->name, prog->statestring ? prog->statestring : "none", b);
 }
 void Sys_Print(const char *text, size_t textlen) { }
-void Cmd_AddCommand(unsigned flags, const char *cmd_name, xcommand_t function, const char *description) { }
 void Cvar_RegisterVariable(cvar_t *variable) { }
 void Host_LockSession(void) { }
 void Crypto_LoadKeys(void) { }
-double Sys_DirtyTime(void) { return 1; }
+static double t_dirtytime;
+double Sys_DirtyTime(void) { return t_dirtytime += 0.125; }
 int Sys_CheckParm(const char *parm) { return 0; }
-void SV_LinkEdict(prvm_edict_t *ent) { }
-void SV_Savegame_to(prvm_prog_t *prog, const char *name) { }
-int matchpattern(const char *in, const char *pattern, int caseinsensitive) { return 1; }
-void PRVM_CallProfile_f(cmd_state_t *cmd) { }
-void PRVM_ChildProfile_f(cmd_state_t *cmd) { }
-void PRVM_Profile_f(cmd_state_t *cmd) { }
-void PRVM_PrintFunction_f(cmd_state_t *cmd) { }
+void SV_LinkEdict(prvm_edict_t *ent) { Con_Printf("link\n"); }
+void SV_FlushBroadcastMessages(void) { }
+qbool PRVM_Native_Execute(prvm_prog_t *prog, int fnum, const char *errormessage, const char *vmname) { return false; }
+void SV_Savegame_to(prvm_prog_t *prog, const char *name) { Con_Printf("savegame %s\n", name); }
 void PRVM_FieldOrder_Apply(prvm_prog_t *prog) { }
 void PRVM_FieldOrder_Free(prvm_prog_t *prog) { }
 void PRVM_FieldOrder_Init(void) { }
-void PRVM_Init_Exec(prvm_prog_t *prog) { }
 void PRVM_Native_Free(prvm_prog_t *prog) { }
 void PRVM_Native_Init(void) { }
 void PRVM_Native_Load(prvm_prog_t *prog) { }
-void PRVM_PrintState(prvm_prog_t *prog, int stack_index) { }
-void PRVM_ShortStackTrace(prvm_prog_t *prog, char *buf, size_t bufsize) { snprintf(buf, bufsize, "origin %i", prog->depth); }
 host_static_t host; server_t sv; client_state_t cl;
 cvar_t csqc_progname = {.string = "csprogs.dat"}, developer, developer_entityparsing, developer_insane;
 const char *vm_sv_extensions[1], *vm_m_extensions[1];
@@ -147,11 +160,33 @@ static void t_raise(const char *format, ...)
 	Con_Printf("ERROR %s\n", b);
 	longjmp(t_error, 1);
 }
+/// numbers by chance, the same in both builds
+static unsigned t_random(unsigned n) { t_config.seed = t_config.seed * 1103515245u + 12345u; return (t_config.seed >> 16) % n; }
 static void t_prog(prvm_prog_t *prog) { }
+static void t_count(prvm_prog_t *prog) { Con_Printf("count\n"); }
 static void t_grow(prvm_prog_t *prog) { Con_Printf("grow %i\n", prog->max_edicts); }
-static void t_edict(prvm_prog_t *prog, prvm_edict_t *ed) { }
-static qbool t_load_edict(prvm_prog_t *prog, prvm_edict_t *ed) { return true; }
-static void t_execute(prvm_prog_t *prog, func_t f, const char *message) { Con_Printf("execute %u %s\n", f, message); }
+static void t_init_edict(prvm_prog_t *prog, prvm_edict_t *ed) { if (t_config.seed) { Con_Printf("init %i\n", PRVM_NUM_FOR_EDICT(ed)); ed->fields.ip[1] = 77; } }
+static void t_free_edict(prvm_prog_t *prog, prvm_edict_t *ed) { if (t_config.seed) Con_Printf("free %i\n", PRVM_NUM_FOR_EDICT(ed)); }
+static qbool t_load_edict(prvm_prog_t *prog, prvm_edict_t *ed) { return !t_config.seed || t_random(8); }
+static void t_execute(prvm_prog_t *prog, func_t f, const char *message)
+{
+	int self = prog->globaloffsets.self >= 0 ? prog->globals.ip[prog->globaloffsets.self] : 0;
+	if (t_config.interpret)
+	{
+		switch (prog - prvm_prog_list)
+		{
+		case 0: SVVM_ExecuteProgram(prog, f, message); return;
+		case 1: CLVM_ExecuteProgram(prog, f, message); return;
+		default: MVM_ExecuteProgram(prog, f, message); return;
+		}
+	}
+	Con_Printf("execute %u %s, self %i, parameter %s\n", f, message, self, PRVM_G_STRING(OFS_PARM0));
+	if (!t_config.seed)
+		return;
+	// the function may remove the entity or make others
+	if (!t_random(6) && self > 0 && self < prog->num_edicts) PRVM_ED_Free(prog, prog->edicts + self);
+	if (!t_random(6)) Con_Printf("spawned %i\n", PRVM_NUM_FOR_EDICT(PRVM_ED_Alloc(prog)));
+}
 static void t_required(prvm_prog_t *prog, const char *filename) { }
 
 #define TRY(failed) if (setjmp(t_error)) return failed
@@ -186,6 +221,7 @@ void P(reset)(int which, qbool leaktest, int max_edicts, int limit_edicts, int r
 		_Mem_FreePool(&pool, "", 0);
 	p->head.next = p->head.prev = &p->head;
 	memset(prog, 0, sizeof(*prog));
+	t_dirtytime = 0;
 	prog->progs_mempool = (mempool_t *)p;
 	prog->name = names[which];
 	prog->console_cmd = &t_cmd;
@@ -198,9 +234,11 @@ void P(reset)(int which, qbool leaktest, int max_edicts, int limit_edicts, int r
 	prog->edictprivate_size = which == 0 ? sizeof(edict_engineprivate_t) : 0;
 	prog->error_cmd = (void *)t_raise;
 	prog->begin_increase_edicts = prog->end_increase_edicts = t_grow;
-	prog->init_edict = prog->free_edict = t_edict;
+	prog->init_edict = t_init_edict;
+	prog->free_edict = t_free_edict;
 	prog->load_edict = t_load_edict;
-	prog->init_cmd = prog->reset_cmd = prog->count_edicts = t_prog;
+	prog->init_cmd = prog->reset_cmd = t_prog;
+	prog->count_edicts = t_count;
 	prog->ExecuteProgram = t_execute;
 }
 void P(clearcvars)(void) { t_cvarstate.vars = NULL; }

@@ -1,12 +1,13 @@
 // Copyright (C) 2026 xonotic-rs contributors (GPL v2 or later, see difftest/mod.rs)
 
-// reference C for tests/progs_diff.rs: the whole of prvm_edict.c, twice, with progs_harness.c behind it. The first
+// reference C for tests/progs_diff.rs and prvm_diff.rs: the whole of prvm_edict.c and prvm_exec.c, twice, with
+// progs_harness.c and prvm_harness.c behind them. The first
 // (prefix Cprogs_) is the original, the second (Rprogs_) has XRS_RUST defined, so the test also covers the wrappers
 // that call the Rust and raise its errors. What the file needs of common.c and com_msg.c is the original in both.
 use crate::difftest::{compile_engine_c, function, span};
 use std::path::Path;
 
-/// what prvm_edict.c exports
+/// what prvm_edict.c and prvm_exec.c export
 const EXPORTS: &str = "\
     PRVM_AllocationOrigin PRVM_AllocString prvm_backtraceforwarnings prvm_badvalue PRVM_Breakpoint \
     prvm_breakpointdump PRVM_ChangeEngineString prvm_coverage PRVM_ED_Alloc PRVM_ED_CallPostspawnFunction \
@@ -23,6 +24,8 @@ const EXPORTS: &str = "\
     prvm_reuseedicts_neverinsameframe prvm_reuseedicts_startuptime prvm_runawaycheck PRVM_SetEngineString \
     PRVM_SetTempString prvm_statementprofiling prvm_stringdebug prvm_timeprofiling prvm_traceqc prvm_type_size \
     PRVM_UglyValueString PRVM_Watchpoint sv_entfields_noescapes \
+    CLVM_ExecuteProgram MVM_ExecuteProgram SVVM_ExecuteProgram PRVM_Crash PRVM_ExplicitCoverageEvent \
+    PRVM_PrintFunctionStatements PRVM_Profile PRVM_StackTrace \
 ";
 /// what it takes from the rest of the engine, except the console log shared by all tests
 const IMPORTS: &str = "\
@@ -35,7 +38,7 @@ const IMPORTS: &str = "\
     PRVM_FieldOrder_Apply PRVM_FieldOrder_Free PRVM_FieldOrder_Init PRVM_Init_Exec PRVM_Native_Free \
     PRVM_Native_Init PRVM_Native_Load PRVM_PrintFunction_f PRVM_PrintState PRVM_Profile_f PRVM_ShortStackTrace \
     sv SV_LinkEdict SV_Savegame_to Sys_CheckParm Sys_DirtyTime Sys_Print tempmempool va vm_m_extensions \
-    vm_sv_extensions VM_Warning \
+    vm_sv_extensions VM_Warning dp_stpecpy PRVM_Native_Execute SV_FlushBroadcastMessages matchpattern_with_separator \
 ";
 
 pub fn build(engine: &Path, out: &Path) {
@@ -44,15 +47,19 @@ pub fn build(engine: &Path, out: &Path) {
         std::fs::read_to_string(engine.join(f)).unwrap()
     };
     let edict = read("prvm_edict.c");
+    let exec = read("prvm_exec.c");
+    let match_ = read("filematch.c");
     let common = read("common.c");
     let msg = read("com_msg.c");
     let crc = read("com_crc16.c");
-    for f in ["progsvm.h", "pr_comp.h", "prvm_offsets.h"] {
+    for f in ["progsvm.h", "pr_comp.h", "prvm_offsets.h", "prvm_execprogram.h"] {
         read(f);
     }
-    let harness = Path::new(env!("CARGO_MANIFEST_DIR")).join("difftest/progs_harness.c");
-    println!("cargo:rerun-if-changed={}", harness.display());
-    let harness = std::fs::read_to_string(harness).unwrap();
+    let harness = ["progs_harness.c", "prvm_harness.c"].map(|f| {
+        let f = Path::new(env!("CARGO_MANIFEST_DIR")).join("difftest").join(f);
+        println!("cargo:rerun-if-changed={}", f.display());
+        std::fs::read_to_string(f).unwrap()
+    });
 
     for (prefix, name, rust) in [("Cprogs_", "xrs_c_progs", false), ("Rprogs_", "xrs_r_progs", true)] {
         let mut c = String::new();
@@ -66,7 +73,15 @@ pub fn build(engine: &Path, out: &Path) {
         // for an entity number over the limit, PRVM_ED_ParseEpair calls this for ever; the Rust side raises an error
         let endless = "\tif(prog->max_edicts >= prog->limit_edicts)\n\t\treturn;";
         assert!(edict.contains(endless));
-        c += &if rust { edict.clone() } else { edict.replace(endless, "\tif(prog->max_edicts >= prog->limit_edicts)\n\t\tprog->error_cmd(\"PRVM_EDICT_NUM: %s: bad number \", prog->name);") };
+        // PRVM_Fields_f looks at the character before the last one of every name: before the string for shorter names
+        let short = "if (name[strlen(name)-2] == '_')";
+        assert!(edict.matches(short).count() == 2);
+        c += &if rust {
+            edict.clone()
+        } else {
+            edict.replace(endless, "\tif(prog->max_edicts >= prog->limit_edicts)\n\t\tprog->error_cmd(\"PRVM_EDICT_NUM: %s: bad number \", prog->name);").replace(short, "if (strlen(name) > 1 && name[strlen(name)-2] == '_')")
+        };
+        c += &exec;
         c += "\n#undef vsnprintf\n#undef snprintf\nchar com_token[MAX_INPUTLINE];\nunsigned com_token_len;\n";
         for f in ["int BuffLittleLong (", "short BuffLittleShort ("] {
             c += &function(&msg, f);
@@ -76,6 +91,9 @@ pub fn build(engine: &Path, out: &Path) {
         c += &function(&common, "size_t dp__strlcpy(char *dst");
         c += &function(&common, "size_t dp__strlcat(char *dst");
         c += &function(&common, "char *va(");
+        c += &function(&common, "char *dp_stpecpy(");
+        c += &function(&match_, "int matchpattern_with_separator(");
+        c += &function(&match_, "int matchpattern(");
         if rust {
             c += "qbool xrs_com_parsetoken_simple(const char **datapointer, qbool returnnewline, qbool parsebackslash, qbool parsecomments, char *token, unsigned *token_len);\n\
                   qbool xrs_com_parsetoken_console(const char **datapointer, char *token, unsigned *token_len);\n\
@@ -88,7 +106,7 @@ pub fn build(engine: &Path, out: &Path) {
         c += &span(&crc, "#define CRC_INIT_VALUE", "#define CRC_XOR_VALUE\t0x0000\n");
         c += &span(&crc, "static const u16 crctable[256] =", "};\n");
         c += &function(&crc, "unsigned short CRC_Block(");
-        c += &harness;
+        c += &harness.concat();
         compile_engine_c(engine, out, name, &c);
     }
 }
